@@ -5,8 +5,8 @@ export function BrandMark({ className = "h-10 w-10" }: { className?: string }) {
     <Image
       src="/logo.png"
       alt=""
-      width={86}
-      height={86}
+      width={984}
+      height={984}
       className={className}
     />
   );
