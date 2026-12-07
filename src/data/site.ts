@@ -8,7 +8,6 @@ export const site = {
   contact: {
     email: "futsal360@futsoul.info",
     phone: "07791 121 888",
-    location: "Bristol, United Kingdom",
   },
 } as const;
 
@@ -20,6 +19,21 @@ export const navLinks = [
   { href: "/teams", label: "Teams" },
   { href: "/players", label: "Players" },
   { href: "/membership", label: "Membership" },
+] as const;
+
+export const venues = [
+  {
+    name: "Lyde Green Community School",
+    postcode: "BS16 7LS",
+  },
+  {
+    name: "Winterbourne Sports Village",
+    postcode: "BS36 1LA",
+  },
+  {
+    name: "Met Academy School",
+    postcode: "BS16 2HD",
+  },
 ] as const;
 
 export const socialPlaceholders = [

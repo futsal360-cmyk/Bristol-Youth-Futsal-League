@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { navLinks, site, socialPlaceholders } from "@/data/site";
+import { navLinks, site, socialPlaceholders, venues } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
 export function SiteFooter() {
@@ -39,7 +39,11 @@ export function SiteFooter() {
             Contact
           </h2>
           <ul className="mt-4 space-y-2 text-sm text-white/90">
-            <li>{site.contact.location}</li>
+            {venues.map((venue) => (
+              <li key={venue.postcode}>
+                {venue.name}, {venue.postcode}
+              </li>
+            ))}
             <li>
               <a href={`mailto:${site.contact.email}`} className="hover:text-white">
                 {site.contact.email}
