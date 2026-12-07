@@ -1,0 +1,124 @@
+import type { AgeGroup } from "@/data/demo";
+
+export type FutsalPosition = "Goalkeeper" | "Fixo" | "Ala" | "Pivot";
+
+export type FormResult = "W" | "D" | "L";
+
+export type PlayerProfile = {
+  id: string;
+  name: string;
+  team: string;
+  division: AgeGroup;
+  position: FutsalPosition;
+  number: number;
+  games: number;
+  goals: number;
+  assists: number;
+  wins: number;
+  mvp: number;
+  cleanSheets: number;
+  form: FormResult[];
+};
+
+export const players: PlayerProfile[] = [
+  {
+    id: "jamie-cole",
+    name: "Jamie Cole",
+    team: "Futsal 360 u9 Purples",
+    division: "U9",
+    position: "Ala",
+    number: 7,
+    games: 8,
+    goals: 5,
+    assists: 4,
+    wins: 5,
+    mvp: 1,
+    cleanSheets: 0,
+    form: ["W", "W", "D", "W", "L"],
+  },
+  {
+    id: "riley-hart",
+    name: "Riley Hart",
+    team: "Manor Farm u9",
+    division: "U9",
+    position: "Goalkeeper",
+    number: 1,
+    games: 8,
+    goals: 0,
+    assists: 1,
+    wins: 6,
+    mvp: 2,
+    cleanSheets: 4,
+    form: ["W", "W", "W", "D", "W"],
+  },
+  {
+    id: "sam-adeyemi",
+    name: "Sam Adeyemi",
+    team: "Clevedon U10s",
+    division: "U11 Gold",
+    position: "Pivot",
+    number: 9,
+    games: 7,
+    goals: 9,
+    assists: 2,
+    wins: 4,
+    mvp: 2,
+    cleanSheets: 0,
+    form: ["W", "L", "W", "W", "D"],
+  },
+  {
+    id: "noah-ellis",
+    name: "Noah Ellis",
+    team: "Kings Weston u11",
+    division: "U11 Green",
+    position: "Fixo",
+    number: 4,
+    games: 8,
+    goals: 1,
+    assists: 3,
+    wins: 5,
+    mvp: 0,
+    cleanSheets: 0,
+    form: ["D", "W", "W", "L", "W"],
+  },
+  {
+    id: "priya-shah",
+    name: "Priya Shah",
+    team: "Futsal 360 u12 B",
+    division: "U12",
+    position: "Ala",
+    number: 11,
+    games: 6,
+    goals: 4,
+    assists: 5,
+    wins: 3,
+    mvp: 1,
+    cleanSheets: 0,
+    form: ["W", "D", "L", "W", "W"],
+  },
+  {
+    id: "leo-bennett",
+    name: "Leo Bennett",
+    team: "Chilcompton U13s",
+    division: "U13 Gold",
+    position: "Pivot",
+    number: 10,
+    games: 8,
+    goals: 7,
+    assists: 2,
+    wins: 6,
+    mvp: 3,
+    cleanSheets: 0,
+    form: ["W", "W", "W", "D", "W"],
+  },
+];
+
+export function goalsPerGame(player: PlayerProfile) {
+  if (player.games === 0) return "0.00";
+  return (player.goals / player.games).toFixed(2);
+}
+
+export function winRate(player: PlayerProfile) {
+  if (player.games === 0) return "0%";
+  return `${Math.round((player.wins / player.games) * 100)}%`;
+}

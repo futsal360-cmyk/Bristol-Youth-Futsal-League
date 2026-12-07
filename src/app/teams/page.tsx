@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { ageGroups, leagueTables } from "@/data/demo";
+
+export const metadata: Metadata = {
+  title: "Teams",
+  description: "Divisions and teams entered in the Bristol Youth Futsal League for 2026/27.",
+};
+
+export default function TeamsPage() {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
+        2026/27
+      </p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Teams</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+        Forty-two sides across seven divisions, in the order from the divisions sheet.
+      </p>
+      <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        {ageGroups.map((group) => (
+          <div key={group}>
+            <h2 className="text-2xl font-semibold text-brand">{group}</h2>
+            <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
+              {leagueTables[group].map((row) => (
+                <li key={row.team} className="px-5 py-4 text-base font-semibold text-foreground">
+                  {row.team}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

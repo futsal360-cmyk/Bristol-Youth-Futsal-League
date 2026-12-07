@@ -1,0 +1,30 @@
+export const site = {
+  name: "Bristol Youth Futsal League",
+  shortName: "BYFL",
+  tagline: "Developing the next generation of futsal talent.",
+  season: "2026/27",
+  seasonStart: "January 2027",
+  membershipPrice: "£5",
+  contact: {
+    email: "futsal360@futsoul.info",
+    phone: "07791 121 888",
+    location: "Bristol, United Kingdom",
+  },
+} as const;
+
+export const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/league-tables", label: "League Tables" },
+  { href: "/fixtures", label: "Fixtures" },
+  { href: "/results", label: "Results" },
+  { href: "/teams", label: "Teams" },
+  { href: "/players", label: "Players" },
+  { href: "/membership", label: "Membership" },
+] as const;
+
+export const socialPlaceholders = [
+  "Instagram",
+  "Facebook",
+  "X",
+  "YouTube",
+] as const;
