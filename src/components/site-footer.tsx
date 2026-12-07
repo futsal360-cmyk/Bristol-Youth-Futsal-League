@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { navLinks, site, socialPlaceholders, venues } from "@/data/site";
+import { navLinks, site, socialLinks, socialPlaceholders, venues } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
 export function SiteFooter() {
@@ -61,12 +61,18 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
             Social
           </h2>
-          <p className="mt-4 text-sm leading-7 text-white/80">
-            Social accounts are placeholders and are not live yet.
-          </p>
-          <ul className="mt-3 space-y-2 text-sm text-white/90">
+          <ul className="mt-4 space-y-2 text-sm text-white/90">
+            {socialLinks.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className="hover:text-white" target="_blank" rel="noopener noreferrer">
+                  {link.name}
+                </a>
+              </li>
+            ))}
             {socialPlaceholders.map((name) => (
-              <li key={name}>{name}</li>
+              <li key={name} className="text-white/55">
+                {name}
+              </li>
             ))}
           </ul>
         </div>

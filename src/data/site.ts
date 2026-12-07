@@ -36,9 +36,11 @@ export const venues = [
   },
 ] as const;
 
-export const socialPlaceholders = [
-  "Instagram",
-  "Facebook",
-  "X",
-  "YouTube",
+export const socialLinks = [
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/futsal360bristol/",
+  },
 ] as const;
+
+export const socialPlaceholders = ["Facebook", "X", "YouTube"] as const;
