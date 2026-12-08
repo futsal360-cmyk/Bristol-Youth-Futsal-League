@@ -17,9 +17,6 @@ export default function PlayersPage() {
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-brand sm:text-5xl">
         Player profiles
       </h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        Registered cards show a child’s first name, team, shirt number, and position. Games, goals, and awards stay at zero until those stats are added.
-      </p>
       <div className="mt-8">
         <Suspense fallback={<p className="text-base text-muted">Loading players…</p>}>
           <PlayerDirectory />

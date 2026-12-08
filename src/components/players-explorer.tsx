@@ -38,11 +38,7 @@ export function PlayersExplorer({
 
   return (
     <div>
-      {registered ? (
-        <p className="rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-6 text-muted">
-          These are registered players. Each card uses the child’s first name. The shirt uses the club kit when those colours are known. Stats stay at zero until results are added.
-        </p>
-      ) : (
+      {registered ? null : (
         <DemoNotice detail="These names, numbers, and shirt colours are samples so the card can be reviewed. They are not registered players or real team kits." />
       )}
 
