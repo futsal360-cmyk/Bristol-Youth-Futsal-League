@@ -17,14 +17,16 @@ export default function TeamsPage() {
       </p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Teams</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        Forty-two sides across seven divisions, in the order from the divisions sheet.
+        Forty-two sides across seven divisions, listed alphabetically.
       </p>
       <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
         {ageGroups.map((group) => (
           <div key={group}>
             <h2 className="text-2xl font-semibold text-brand">{group}</h2>
             <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
-              {leagueTables[group].map((row) => {
+              {[...leagueTables[group]]
+                .sort((a, b) => a.team.localeCompare(b.team, "en", { sensitivity: "base" }))
+                .map((row) => {
                 const kit = teamKit(row.team);
                 const showShirt = Boolean(kit) || isFutsal360Team(row.team) || isDevelopTeam(row.team);
                 return (

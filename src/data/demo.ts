@@ -145,15 +145,21 @@ export function teamDivision(team: string): AgeGroup | undefined {
   return undefined;
 }
 
+function byTeamName(a: Standing, b: Standing) {
+  return a.team.localeCompare(b.team, "en", { sensitivity: "base" });
+}
+
 export function sortedStandings(rows: Standing[]) {
   const hasResults = rows.some((row) => row.played > 0);
-  if (!hasResults) return rows;
+  if (!hasResults) return [...rows].sort(byTeamName);
 
   return [...rows].sort((a, b) => {
     const pointGap = points(b) - points(a);
     if (pointGap !== 0) return pointGap;
     const goalGap = goalDifference(b) - goalDifference(a);
     if (goalGap !== 0) return goalGap;
-    return b.goalsFor - a.goalsFor;
+    const goalsGap = b.goalsFor - a.goalsFor;
+    if (goalsGap !== 0) return goalsGap;
+    return byTeamName(a, b);
   });
 }
