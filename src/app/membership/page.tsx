@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { MembershipPromo } from "@/components/membership-promo";
 import { SignupForm } from "@/components/signup-form";
 import { signupConfigured } from "@/lib/registrations";
+import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Membership",
@@ -26,12 +26,16 @@ export default function MembershipPage() {
       <div className="-mx-5 sm:-mx-8">
         <MembershipPromo showButton={false} />
       </div>
-      <p className="text-sm text-muted">
-        Already registered?{" "}
-        <Link href="/login" className="font-semibold text-brand underline-offset-4 hover:underline">
-          Login
-        </Link>{" "}
-        is a placeholder and does not sign anyone in.
+      <p className="text-sm leading-6 text-muted">
+        The {site.membershipPrice} membership is arranged separately. Email{" "}
+        <a href={`mailto:${site.contact.email}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+          {site.contact.email}
+        </a>{" "}
+        or call{" "}
+        <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+          {site.contact.phone}
+        </a>
+        . To add another child, submit the form again with that child’s details.
       </p>
     </div>
   );

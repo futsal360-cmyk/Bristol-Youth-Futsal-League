@@ -214,10 +214,10 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
   }
 
   if (!databaseHostOk(supabase.url)) {
+    console.error("Registration insert failed", "database host was not accepted");
     return {
       status: "error",
-      message:
-        "The live site’s database address is not a Supabase project URL. It should look like https://your-project.supabase.co.",
+      message: "The registration could not be saved. Try again in a moment.",
       errors: {},
     };
   }
@@ -237,7 +237,7 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
     console.error("Registration insert failed", failureReason(error));
     return {
       status: "error",
-      message: `The registration could not reach the database (${failureReason(error)}).`,
+      message: "The registration could not be saved. Try again in a moment.",
       errors: {},
     };
   }
@@ -262,13 +262,10 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
   } catch {
     detail = "";
   }
-  console.error("Registration insert failed", response.status, detail);
-  const safeDetail = detail.replace(/\s+/g, " ").slice(0, 180);
+  console.error("Registration insert failed", response.status, detail.replace(/\s+/g, " ").slice(0, 180));
   return {
     status: "error",
-    message: safeDetail
-      ? `The registration could not be saved (${response.status}: ${safeDetail}).`
-      : `The registration could not be saved (${response.status}).`,
+    message: "The registration could not be saved. Try again in a moment.",
     errors: {},
   };
 }
