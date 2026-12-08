@@ -1,5 +1,5 @@
 import { SeniorLogo } from "@/components/senior-logo";
-import type { SeniorAttribute, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
+import type { SeniorAttribute, SeniorDevelopment, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
@@ -13,8 +13,9 @@ function points(value: number) {
 }
 
 function signed(value: number, digits = 2) {
-  const text = value.toFixed(digits);
-  return value > 0 ? `+${text}` : text;
+  const text = Math.abs(value).toFixed(digits);
+  if (value > 0 || value === 0) return `+${text}`;
+  return `-${text}`;
 }
 
 function share(value: number, min: number, max: number) {
@@ -89,6 +90,49 @@ function DifferenceChart({ rows }: { rows: SeniorDifference[] }) {
         );
       })}
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Difference from the outfield average. Positive is favourable.</p>
+    </div>
+  );
+}
+
+const developMin = -2;
+const developMax = 12;
+
+function DevelopmentChart({ development }: { development: SeniorDevelopment }) {
+  const zero = share(0, developMin, developMax);
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-4 text-sm font-semibold">
+        <span className="inline-flex items-center gap-2 text-muted">
+          <span className="h-3 w-3 rounded-sm bg-[#0b1016]/25" />
+          {development.firstLabel}
+        </span>
+        <span className="inline-flex items-center gap-2 text-brand">
+          <span className="h-3 w-3 rounded-sm bg-[#067642]" />
+          {development.latestLabel}
+        </span>
+      </div>
+      <div className="space-y-5">
+        {development.rows.map((row) => (
+          <div key={row.label} className="grid items-center gap-3 sm:grid-cols-[11rem_1fr_5.5rem]">
+            <p className="text-sm font-semibold text-brand">
+              {row.label}
+              <span className="mt-0.5 block text-xs font-medium tabular-nums text-muted">
+                {points(row.first)} to {points(row.latest)}
+              </span>
+            </p>
+            <div className="relative h-8">
+              <div className="absolute inset-y-0 w-px bg-[#0b1016]/30" style={{ left: `${zero}%` }} />
+              <Bar value={row.first} min={developMin} max={developMax} className="top-1 bg-[#0b1016]/25" />
+              <Bar value={row.latest} min={developMin} max={developMax} className="bottom-1 bg-[#067642]" />
+            </div>
+            <p className={`text-sm font-semibold tabular-nums sm:text-right ${row.improved ? "text-[#045530]" : "text-red-700"}`}>
+              {signed(row.change)}
+              <span className="mt-0.5 block text-xs font-medium">{row.improved ? "Improved" : "Declined"}</span>
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -231,12 +275,18 @@ export function SeniorProfileView({
 }) {
   return (
     <article className="mt-8">
-      <div className="grid items-end gap-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[16rem_1fr]">
-        <img
-          src={profile.image}
-          alt=""
-          className="mx-auto h-80 w-full max-w-xs object-contain object-bottom"
-        />
+      <div
+        className={`grid items-end gap-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8 ${
+          profile.image ? "lg:grid-cols-[16rem_1fr]" : ""
+        }`}
+      >
+        {profile.image ? (
+          <img
+            src={profile.image}
+            alt=""
+            className="mx-auto h-80 w-full max-w-xs object-contain object-bottom"
+          />
+        ) : null}
         <div>
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
             <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />
@@ -280,9 +330,23 @@ export function SeniorProfileView({
         </div>
       </section>
 
+      {profile.development ? (
+        <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-tight text-brand">Performance development</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            {profile.development.firstLabel}: {profile.development.firstMatches}. {profile.development.latestLabel}:{" "}
+            {profile.development.latestMatches}.
+          </p>
+          <div className="mt-6">
+            <DevelopmentChart development={profile.development} />
+          </div>
+          <p className="mt-4 text-sm leading-6 text-muted">{profile.development.note}</p>
+        </section>
+      ) : null}
+
       <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Above or below average</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">Passing is the largest advantage. Movement is the largest gap.</p>
+        <p className="mt-2 text-sm leading-6 text-muted">{profile.differenceNote}</p>
         <div className="mt-6">
           <DifferenceChart rows={profile.differences} />
         </div>
@@ -292,6 +356,7 @@ export function SeniorProfileView({
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           Green is better than the other outfield players in that match. Red is below them.
+          {profile.matchNote ? ` ${profile.matchNote}` : ""}
         </p>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-center text-sm">
