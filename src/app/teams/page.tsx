@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { FutsalShirt } from "@/components/futsal-shirt";
 import { TeamName } from "@/components/team-name";
 import { ageGroups, leagueTables } from "@/data/demo";
+import { teamKit } from "@/data/team-kits";
 
 export const metadata: Metadata = {
   title: "Teams",
@@ -22,11 +24,17 @@ export default function TeamsPage() {
           <div key={group}>
             <h2 className="text-2xl font-semibold text-brand">{group}</h2>
             <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
-              {leagueTables[group].map((row) => (
-                <li key={row.team} className="px-5 py-4 text-base font-semibold text-foreground">
-                  <TeamName name={row.team} crestClassName="h-8 w-8" />
-                </li>
-              ))}
+              {leagueTables[group].map((row) => {
+                const kit = teamKit(row.team);
+                return (
+                  <li key={row.team} className="flex items-center justify-between gap-4 px-5 py-4 text-base font-semibold text-foreground">
+                    <TeamName name={row.team} crestClassName="h-8 w-8" />
+                    {kit ? (
+                      <FutsalShirt team={row.team} color={kit.shirt} className="w-14 shrink-0" />
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

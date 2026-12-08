@@ -1,3 +1,5 @@
+import { teamKit } from "@/data/team-kits";
+
 function channel(hex: string, start: number) {
   return parseInt(hex.slice(start, start + 2), 16);
 }
@@ -6,6 +8,17 @@ function numberInk(hex: string) {
   const brightness = channel(hex, 1) * 0.299 + channel(hex, 3) * 0.587 + channel(hex, 5) * 0.114;
   return brightness > 165 ? "#0b1016" : "#ffffff";
 }
+
+const shirtMask = {
+  maskImage: "url(/kit-shirt.png)",
+  WebkitMaskImage: "url(/kit-shirt.png)",
+  maskRepeat: "no-repeat",
+  WebkitMaskRepeat: "no-repeat",
+  maskPosition: "center",
+  WebkitMaskPosition: "center",
+  maskSize: "contain",
+  WebkitMaskSize: "contain",
+} as const;
 
 function shirtName(name?: string) {
   const last = name?.trim().split(/\s+/).at(-1);
@@ -28,7 +41,7 @@ export function FutsalShirt({
   kitImage,
   className = "w-28",
 }: {
-  number: number;
+  number?: number;
   color: string;
   name?: string;
   team?: string;
@@ -54,33 +67,37 @@ export function FutsalShirt({
     );
   }
 
-  const digits = String(number);
+  const kit = team ? teamKit(team) : null;
+  const shirt = kit?.shirt ?? color;
+  const digits = typeof number === "number" ? String(number) : "";
   const label = shirtName(name);
-  const ink = numberInk(color);
-  const shadow =
-    ink === "#ffffff" ? "0 1px 1px rgba(20, 8, 28, 0.45)" : "0 1px 0 rgba(255, 255, 255, 0.45)";
+  const ink = kit?.trim ?? numberInk(shirt);
+  const shadow = kit
+    ? "0 1px 1px rgba(0, 0, 0, 0.55)"
+    : ink === "#ffffff"
+      ? "0 1px 1px rgba(20, 8, 28, 0.45)"
+      : "0 1px 0 rgba(255, 255, 255, 0.45)";
 
   return (
     <div
       className={`relative isolate aspect-[787/946] ${className}`}
       style={{ containerType: "inline-size" }}
       role="img"
-      aria-label={`Football shirt, number ${digits}`}
+      aria-label={digits ? `Football shirt, number ${digits}` : "Football shirt"}
     >
       <div
         className="absolute inset-0"
         style={{
-          backgroundColor: color,
-          maskImage: "url(/kit-shirt.png)",
-          WebkitMaskImage: "url(/kit-shirt.png)",
-          maskRepeat: "no-repeat",
-          WebkitMaskRepeat: "no-repeat",
-          maskPosition: "center",
-          WebkitMaskPosition: "center",
-          maskSize: "contain",
-          WebkitMaskSize: "contain",
+          backgroundColor: shirt,
+          ...shirtMask,
         }}
       />
+      {kit ? (
+        <>
+          <div className="absolute inset-0" style={{ backgroundColor: kit.trim, clipPath: "inset(30% 80% 58% 2%)", ...shirtMask }} />
+          <div className="absolute inset-0" style={{ backgroundColor: kit.trim, clipPath: "inset(30% 2% 58% 80%)", ...shirtMask }} />
+        </>
+      ) : null}
       <img
         src="/kit-shirt.png"
         alt=""
@@ -101,24 +118,26 @@ export function FutsalShirt({
             {label}
           </span>
         ) : null}
-        <span
-          className="font-black leading-[0.85]"
-          style={{
-            color: ink,
-            fontFamily: "Arial, Helvetica, sans-serif",
-            fontSize: digits.length > 1 ? "30cqw" : "38cqw",
-            marginTop: "4cqw",
-            textShadow: shadow,
-          }}
-        >
-          {digits}
-        </span>
+        {digits ? (
+          <span
+            className="font-black leading-[0.85]"
+            style={{
+              color: ink,
+              fontFamily: "Arial, Helvetica, sans-serif",
+              fontSize: digits.length > 1 ? "30cqw" : "38cqw",
+              marginTop: "4cqw",
+              textShadow: shadow,
+            }}
+          >
+            {digits}
+          </span>
+        ) : null}
       </div>
     </div>
   );
 }
 
-function Futsal360Shirt({ number, name, className }: { number: number; name?: string; className: string }) {
+function Futsal360Shirt({ number, name, className }: { number?: number; name?: string; className: string }) {
   return <PhotoShirt src="/f360-back.png" number={number} name={name} className={className} label="Futsal 360 shirt" />;
 }
 
@@ -131,13 +150,13 @@ function PhotoShirt({
   ink = "#ffffff",
 }: {
   src: string;
-  number: number;
+  number?: number;
   name?: string;
   className: string;
   label: string;
   ink?: string;
 }) {
-  const digits = String(number);
+  const digits = typeof number === "number" ? String(number) : "";
   const printed = shirtName(name);
   const shadow = ink === "#ffffff" ? "0 1px 0 rgba(0, 0, 0, 0.35)" : "0 1px 0 rgba(255, 255, 255, 0.45)";
 
@@ -164,19 +183,21 @@ function PhotoShirt({
           {printed}
         </span>
       ) : null}
-      <span
-        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none"
-        style={{
-          top: "50%",
-          color: ink,
-          fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
-          fontSize: digits.length > 1 ? "34cqw" : "42cqw",
-          letterSpacing: "-0.04em",
-          textShadow: shadow,
-        }}
-      >
-        {digits}
-      </span>
+      {digits ? (
+        <span
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none"
+          style={{
+            top: "50%",
+            color: ink,
+            fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
+            fontSize: digits.length > 1 ? "34cqw" : "42cqw",
+            letterSpacing: "-0.04em",
+            textShadow: shadow,
+          }}
+        >
+          {digits}
+        </span>
+      ) : null}
     </div>
   );
 }

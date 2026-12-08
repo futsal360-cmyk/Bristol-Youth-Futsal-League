@@ -1,4 +1,5 @@
 import { ageGroups, teamDivision, type AgeGroup } from "@/data/demo";
+import { teamKit } from "@/data/team-kits";
 import {
   leagueShirtColor,
   type FutsalPosition,
@@ -283,7 +284,7 @@ function publicPlayer(row: RegistrationRow): PlayerProfile | null {
     division: row.division,
     position: row.position,
     number: row.shirt_number,
-    shirtColor: leagueShirtColor,
+    shirtColor: teamKit(row.team)?.shirt ?? leagueShirtColor,
     games: 0,
     goals: 0,
     assists: 0,
