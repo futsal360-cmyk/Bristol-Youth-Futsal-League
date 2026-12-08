@@ -51,11 +51,43 @@ type PreparedRegistration = {
   shirt_number: number;
 };
 
+function cleanEnv(value: string | undefined) {
+  return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
+}
+
 function config() {
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const url = cleanEnv(process.env.SUPABASE_URL)
+    .replace(/\/+$/, "")
+    .replace(/\/rest\/v1$/, "");
+  const key = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key) return null;
   return { url, key };
+}
+
+function databaseHostOk(url: string) {
+  try {
+    return new URL(url).hostname.endsWith(".supabase.co");
+  } catch {
+    return false;
+  }
+}
+
+function failureReason(error: unknown) {
+  if (!(error instanceof Error)) return "unknown";
+  const cause = error.cause;
+  let code = "";
+  let causeMessage = "";
+  if (cause && typeof cause === "object") {
+    if ("code" in cause && typeof cause.code === "string") code = cause.code;
+    if (cause instanceof Error) causeMessage = cause.message;
+  }
+  return [error.name, error.message, code, causeMessage]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/sb_(?:secret|publishable)_[A-Za-z0-9._-]+/g, "[key]")
+    .replace(/https?:\/\/\S+/g, "[url]")
+    .replace(/\s+/g, " ")
+    .slice(0, 180);
 }
 
 function supabaseHeaders(key: string, extra?: Record<string, string>) {
@@ -181,6 +213,15 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
     };
   }
 
+  if (!databaseHostOk(supabase.url)) {
+    return {
+      status: "error",
+      message:
+        "The live site’s database address is not a Supabase project URL. It should look like https://your-project.supabase.co.",
+      errors: {},
+    };
+  }
+
   let response: Response;
   try {
     response = await fetch(`${supabase.url}/rest/v1/registrations`, {
@@ -192,10 +233,11 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
       body: JSON.stringify(registration),
       cache: "no-store",
     });
-  } catch {
+  } catch (error) {
+    console.error("Registration insert failed", failureReason(error));
     return {
       status: "error",
-      message: "The registration could not reach the database. Try again in a moment.",
+      message: `The registration could not reach the database (${failureReason(error)}).`,
       errors: {},
     };
   }
