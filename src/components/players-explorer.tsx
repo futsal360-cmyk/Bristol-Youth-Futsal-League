@@ -91,14 +91,15 @@ export function PlayersExplorer({
             const active = player.id === selected?.id;
             return (
               <li key={player.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(player.id)}
-                  aria-pressed={active}
+                <Link
+                  href={`/players/${player.id}`}
+                  onMouseEnter={() => setSelectedId(player.id)}
+                  onFocus={() => setSelectedId(player.id)}
                   className="block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                  aria-current={active ? "page" : undefined}
                 >
                   <PlayerCard player={player} featured={active} />
-                </button>
+                </Link>
               </li>
             );
           })}
