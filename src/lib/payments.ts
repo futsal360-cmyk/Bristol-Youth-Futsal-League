@@ -48,6 +48,7 @@ export async function startMembershipPayment(registration: PreparedRegistration,
 
   const body = new URLSearchParams();
   body.set("mode", "payment");
+  body.set("payment_method_types[0]", "card");
   body.set("customer_email", registration.parent_email);
   body.set("success_url", `${origin}/membership/confirmed?session_id={CHECKOUT_SESSION_ID}`);
   body.set("cancel_url", `${origin}/membership?payment=cancelled`);
