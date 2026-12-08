@@ -128,3 +128,63 @@ export const previousDivisions: PreviousDivision[] = [
     ],
   },
 ];
+
+export type PreviousPosition = {
+  season: string;
+  division: string;
+  team: string;
+  position: number;
+  played: number;
+  goalDifference: number;
+  points: number;
+};
+
+export type PreviousScorer = {
+  name: string;
+  team: string;
+  division: string;
+  goals: number;
+};
+
+export const previousScorers: PreviousScorer[] = [];
+
+function teamKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/futsal\s*360|\bf360\b/g, "futsal360")
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length > 0)
+    .map((word) => (word.endsWith("s") && word.length > 2 ? word.slice(0, -1) : word))
+    .join(" ");
+}
+
+export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {
+  const wanted = new Set(teams.map(teamKey));
+  const seen = new Set<string>();
+  const positions: PreviousPosition[] = [];
+  for (const division of previousDivisions) {
+    division.rows.forEach((standing, index) => {
+      const key = teamKey(standing.team);
+      if (!wanted.has(key) || seen.has(`${division.name}:${key}`)) return;
+      seen.add(`${division.name}:${key}`);
+      positions.push({
+        season: previousSeason.name,
+        division: division.name,
+        team: standing.team,
+        position: index + 1,
+        played: standing.played,
+        goalDifference: standing.goalDifference,
+        points: standing.points,
+      });
+    });
+  }
+  return positions;
+}
+
+export function previousScorersForTeams(teams: string[]) {
+  const wanted = new Set(teams.map(teamKey));
+  return previousScorers
+    .filter((scorer) => wanted.has(teamKey(scorer.team)) && scorer.goals > 0)
+    .slice()
+    .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name));
+}

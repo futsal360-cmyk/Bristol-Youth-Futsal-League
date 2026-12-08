@@ -13,12 +13,13 @@ import {
   sortedStandings,
   type AgeGroup,
 } from "@/data/demo";
+import { previousPositionsForTeams, previousScorersForTeams, previousSeason } from "@/data/previous-season";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
 import { TeamName } from "@/components/team-name";
 
 export const metadata: Metadata = {
   title: "Club",
-  description: "Club view of players, fixtures, recent results with Veo links, and league tables.",
+  description: "Club view of players, fixtures, results, league tables, past positions, and top goal scorers.",
 };
 
 export default function ClubPage() {
@@ -44,6 +45,8 @@ async function ClubHome() {
   const divisions = ageGroups.filter((division) =>
     leagueTables[division].some((row) => club.teams.includes(row.team)),
   );
+  const pastPositions = previousPositionsForTeams(club.teams);
+  const scorers = previousScorersForTeams(club.teams);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
@@ -194,6 +197,76 @@ async function ClubHome() {
               <DivisionTable key={division} division={division} teams={club.teams} />
             ))}
           </div>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Past positions</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Finishing places from the {previousSeason.name}. A team is included when its published name matches a team on this account. Older seasons are not on this site.
+        </p>
+        {pastPositions.length === 0 ? (
+          <p className="mt-4 text-base text-muted">
+            None of your teams appear in the {previousSeason.name} tables under the same name.
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
+            <table className="min-w-[640px] w-full border-collapse text-left text-sm">
+              <thead className="bg-brand text-white">
+                <tr>
+                  {["Pos", "Team", "Division", "P", "GD", "Pts"].map((heading) => (
+                    <th key={heading} scope="col" className="px-4 py-3 font-semibold">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {pastPositions.map((place) => (
+                  <tr key={`${place.division}-${place.team}`} className="border-t border-line odd:bg-white even:bg-soft">
+                    <th scope="row" className="px-4 py-3 text-center font-semibold text-brand">
+                      {place.position}
+                    </th>
+                    <td className="px-4 py-3 font-semibold text-foreground">
+                      <TeamName name={place.team} />
+                    </td>
+                    <td className="px-4 py-3">{place.division}</td>
+                    <td className="px-4 py-3 text-center">{place.played}</td>
+                    <td className="px-4 py-3 text-center">{formatDifference(place.goalDifference)}</td>
+                    <td className="px-4 py-3 text-center font-semibold text-brand">{place.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Top goal scorers</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Goal totals for players at your teams. The {previousSeason.name} records team scores only, not who scored.
+        </p>
+        {scorers.length === 0 ? (
+          <p className="mt-4 text-base text-muted">No goal totals have been recorded for your teams yet.</p>
+        ) : (
+          <ol className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+            {scorers.map((scorer, index) => (
+              <li
+                key={`${scorer.team}-${scorer.name}`}
+                className="flex items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0"
+              >
+                <p className="font-semibold text-brand">
+                  <span className="mr-3 text-muted">{index + 1}</span>
+                  {scorer.name}
+                  <span className="mt-1 block text-sm font-medium text-muted">
+                    {scorer.team} · {scorer.division}
+                  </span>
+                </p>
+                <p className="text-lg font-semibold text-brand">{scorer.goals}</p>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
     </section>
