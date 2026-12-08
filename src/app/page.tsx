@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ActionGallery } from "@/components/action-gallery";
 import { Hero } from "@/components/hero";
 import { LeagueWordmark } from "@/components/league-wordmark";
 import { LatestResults } from "@/components/latest-results";
@@ -13,6 +14,7 @@ export default function Home() {
     <>
       <LeagueWordmark className="w-full" />
       <Hero />
+      <ActionGallery />
       <LeagueStats />
       <Venues />
       <LeagueTable />
