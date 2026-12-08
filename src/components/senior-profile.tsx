@@ -1,6 +1,7 @@
 import { SeniorLogo } from "@/components/senior-logo";
 import type { SeniorAttribute, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
+import type { NationalLeagueRecord } from "@/lib/national-league";
 
 const compareMin = -4;
 const compareMax = 24;
@@ -132,7 +133,7 @@ export function SeasonRecord({
   return (
     <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Season record</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">National Futsal Series</h2>
         <a href={shown.sourceUrl} className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
           National Futsal Series
         </a>
@@ -154,14 +155,85 @@ export function SeasonRecord({
   );
 }
 
+export function LeagueRecord({
+  record,
+  unavailable,
+}: {
+  record: NationalLeagueRecord | null;
+  unavailable: boolean;
+}) {
+  if (unavailable) {
+    return (
+      <p className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 px-6 py-5 text-base leading-7 text-amber-950">
+        The National Futsal League statistics could not be loaded. Refresh the page to read them again.
+      </p>
+    );
+  }
+
+  return (
+    <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">National Futsal League</h2>
+        <a
+          href={record?.profileUrl ?? "https://www.nationalfutsalleague.co.uk/statistics"}
+          className="text-sm font-semibold text-brand underline-offset-4 hover:underline"
+        >
+          League statistics
+        </a>
+      </div>
+      {record ? (
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-muted">
+                {["Competition", "Apps", "Goals", "Yellows", "2nd yellow", "Reds"].map((heading) => (
+                  <th key={heading} scope="col" className="px-3 py-2 font-semibold">
+                    {heading}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {record.lines.map((line) => (
+                <tr key={`${line.kind}-${line.competition}`} className="border-b border-line last:border-b-0">
+                  <th scope="row" className="px-3 py-3 font-semibold text-brand">
+                    {line.club}
+                    <span className="mt-1 block text-xs font-medium uppercase tracking-[0.12em] text-muted">
+                      {line.kind === "cup" ? "Cup" : "League"} · {line.competition}
+                    </span>
+                  </th>
+                  <td className="px-3 py-3 tabular-nums">{line.appearances}</td>
+                  <td className="px-3 py-3 tabular-nums">{line.goals}</td>
+                  <td className="px-3 py-3 tabular-nums">{line.yellowCards}</td>
+                  <td className="px-3 py-3 tabular-nums">{line.secondYellows}</td>
+                  <td className="px-3 py-3 tabular-nums">{line.straightReds}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-4 text-sm leading-6 text-muted">Read from the National Futsal League statistics just now.</p>
+        </div>
+      ) : (
+        <p className="mt-4 text-sm leading-6 text-muted">
+          This name is not on a Futsal 360 list on the National Futsal League statistics page.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function SeniorProfileView({
   profile,
   record,
   recordUnavailable,
+  league,
+  leagueUnavailable,
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
   recordUnavailable: boolean;
+  league: NationalLeagueRecord | null;
+  leagueUnavailable: boolean;
 }) {
   return (
     <article className="mt-8">
@@ -182,6 +254,7 @@ export function SeniorProfileView({
         </div>
       </div>
       <SeasonRecord record={record} unavailable={recordUnavailable} />
+      <LeagueRecord record={league} unavailable={leagueUnavailable} />
 
       <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">{profile.shortName} against the average outfield player</h2>

@@ -5,10 +5,11 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
-import { SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
+import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { seniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
+import { loadNationalLeague, nationalLeagueRecord, type NationalLeagueRecord } from "@/lib/national-league";
 import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 type PageParams = { slug: string };
@@ -42,8 +43,9 @@ async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
   const player = seniorBySlug(slug);
   if (!player) notFound();
   const profile = seniorProfile(slug);
-  const squad = await loadFullTimeSquad();
+  const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
   const record = fullTimeRecord(squad, player);
+  const league = nationalLeagueRecord(leagueSquad, player);
 
   return (
     <section className="f360 mx-auto w-full max-w-5xl px-5 py-16 sm:px-8">
@@ -62,9 +64,22 @@ async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
       </div>
 
       {profile ? (
-        <SeniorProfileView profile={profile} record={record} recordUnavailable={squad === null} />
+        <SeniorProfileView
+          profile={profile}
+          record={record}
+          recordUnavailable={squad === null}
+          league={league}
+          leagueUnavailable={leagueSquad === null}
+        />
       ) : (
-        <BlankProfile name={player} yours={player === senior.player} record={record} unavailable={squad === null} />
+        <BlankProfile
+          name={player}
+          yours={player === senior.player}
+          record={record}
+          unavailable={squad === null}
+          league={league}
+          leagueUnavailable={leagueSquad === null}
+        />
       )}
     </section>
   );
@@ -75,11 +90,15 @@ function BlankProfile({
   yours,
   record,
   unavailable,
+  league,
+  leagueUnavailable,
 }: {
   name: string;
   yours: boolean;
   record: FullTimeRecord | null;
   unavailable: boolean;
+  league: NationalLeagueRecord | null;
+  leagueUnavailable: boolean;
 }) {
   return (
     <article className="mt-8">
@@ -92,6 +111,7 @@ function BlankProfile({
       </div>
       <p className="mt-3 text-sm font-semibold text-muted">{yours ? "Your profile" : "Men’s squad"}</p>
       <SeasonRecord record={record} unavailable={unavailable} />
+      <LeagueRecord record={league} unavailable={leagueUnavailable} />
     </article>
   );
 }
