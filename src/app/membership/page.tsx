@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import { MembershipPromo } from "@/components/membership-promo";
 import { SignupForm } from "@/components/signup-form";
+import { paymentConfigured } from "@/lib/payments";
 import { signupConfigured } from "@/lib/registrations";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Membership",
   description:
-    "Register a player for the Bristol Youth Futsal League. The public page shows the child’s first name only. The £5 membership payment is not taken on this form.",
+    "Register a player for the Bristol Youth Futsal League. The £5 membership is paid by card during sign-up. The public page shows the child’s first name only.",
 };
 
-export default function MembershipPage() {
+export default async function MembershipPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ payment?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const payment = Array.isArray(params.payment) ? params.payment[0] : params.payment;
+
   return (
     <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Membership</p>
@@ -18,16 +26,21 @@ export default function MembershipPage() {
         Join the Bristol Youth Futsal League
       </h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        Register a player below. The surname and parent contact details are saved privately. The players page publishes the first name only. The £5 payment is not taken on this form.
+        Register a player below, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds. The surname and parent contact details stay private, and the players page publishes the first name only. Card details are taken by Stripe and are not stored on this site.
       </p>
+      {payment === "cancelled" ? (
+        <p className="mt-6 max-w-2xl rounded-2xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
+          The payment was cancelled, so the player has not been registered.
+        </p>
+      ) : null}
       <div className="mt-10">
-        <SignupForm connected={signupConfigured()} />
+        <SignupForm connected={signupConfigured()} payments={paymentConfigured()} />
       </div>
       <div className="-mx-5 sm:-mx-8">
         <MembershipPromo showButton={false} />
       </div>
       <p className="text-sm leading-6 text-muted">
-        The {site.membershipPrice} membership is arranged separately. Email{" "}
+        Each child needs a separate {site.membershipPrice} payment. If a payment succeeds but the player does not appear, email{" "}
         <a href={`mailto:${site.contact.email}`} className="font-semibold text-brand underline-offset-4 hover:underline">
           {site.contact.email}
         </a>{" "}
@@ -35,7 +48,7 @@ export default function MembershipPage() {
         <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-brand underline-offset-4 hover:underline">
           {site.contact.phone}
         </a>
-        . To add another child, submit the form again with that child’s details.
+        . Do not pay again.
       </p>
     </div>
   );

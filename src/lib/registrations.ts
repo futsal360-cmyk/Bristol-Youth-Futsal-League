@@ -39,7 +39,7 @@ type RegistrationRow = {
   shirt_number: number;
 };
 
-type PreparedRegistration = {
+export type PreparedRegistration = {
   parent_name: string;
   parent_email: string;
   parent_phone: string;

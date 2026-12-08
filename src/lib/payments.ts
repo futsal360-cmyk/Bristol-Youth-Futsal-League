@@ -1,0 +1,195 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { site } from "@/data/site";
+import {
+  insertRegistration,
+  prepareRegistration,
+  type PreparedRegistration,
+} from "@/lib/registrations";
+
+const metadataFields = [
+  "parent_name",
+  "parent_email",
+  "parent_phone",
+  "child_full_name",
+  "child_first_name",
+  "team",
+  "division",
+  "position",
+  "shirt_number",
+] as const;
+
+function cleanEnv(value: string | undefined) {
+  return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
+}
+
+function stripeConfig() {
+  const secretKey = cleanEnv(process.env.STRIPE_SECRET_KEY);
+  const webhookSecret = cleanEnv(process.env.STRIPE_WEBHOOK_SECRET);
+  if (!secretKey.startsWith("sk_")) return null;
+  return { secretKey, webhookSecret };
+}
+
+export function paymentConfigured() {
+  return stripeConfig() !== null;
+}
+
+export async function startMembershipPayment(registration: PreparedRegistration, origin: string) {
+  const stripe = stripeConfig();
+  if (!stripe) {
+    return {
+      ok: false as const,
+      state: {
+        status: "error" as const,
+        message: "Card payment is not available yet, so this player has not been registered.",
+        errors: {},
+      },
+    };
+  }
+
+  const body = new URLSearchParams();
+  body.set("mode", "payment");
+  body.set("customer_email", registration.parent_email);
+  body.set("success_url", `${origin}/membership/confirmed?session_id={CHECKOUT_SESSION_ID}`);
+  body.set("cancel_url", `${origin}/membership?payment=cancelled`);
+  body.set("line_items[0][quantity]", "1");
+  body.set("line_items[0][price_data][currency]", "gbp");
+  body.set("line_items[0][price_data][unit_amount]", String(site.membershipPricePence));
+  body.set(
+    "line_items[0][price_data][product_data][name]",
+    `${site.name} player membership`,
+  );
+  for (const [key, value] of Object.entries(registration)) {
+    body.set(`metadata[${key}]`, String(value));
+  }
+
+  let response: Response;
+  try {
+    response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${stripe.secretKey}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": crypto.randomUUID(),
+      },
+      body,
+      cache: "no-store",
+    });
+  } catch (error) {
+    console.error("Stripe checkout could not be opened", error instanceof Error ? error.name : "unknown");
+    return {
+      ok: false as const,
+      state: {
+        status: "error" as const,
+        message: "The payment page could not be opened. The player has not been registered.",
+        errors: {},
+      },
+    };
+  }
+
+  const payload = (await response.json()) as { url?: string; error?: { message?: string } };
+  if (!response.ok || !payload.url?.startsWith("https://checkout.stripe.com/")) {
+    console.error("Stripe checkout was refused", response.status);
+    return {
+      ok: false as const,
+      state: {
+        status: "error" as const,
+        message: "The payment page could not be opened. The player has not been registered.",
+        errors: {},
+      },
+    };
+  }
+
+  return { ok: true as const, url: payload.url };
+}
+
+type CheckoutSession = {
+  id?: string;
+  mode?: string;
+  payment_status?: string;
+  amount_total?: number;
+  currency?: string;
+  metadata?: Record<string, string> | null;
+};
+
+export async function completeMembershipPayment(sessionId: string) {
+  const stripe = stripeConfig();
+  if (!stripe || !sessionId.startsWith("cs_")) return { status: "invalid" as const };
+
+  let response: Response;
+  try {
+    response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+      headers: { Authorization: `Bearer ${stripe.secretKey}` },
+      cache: "no-store",
+    });
+  } catch {
+    return { status: "error" as const };
+  }
+
+  if (!response.ok) return { status: "invalid" as const };
+  const session = (await response.json()) as CheckoutSession;
+  if (
+    session.mode !== "payment" ||
+    session.payment_status !== "paid" ||
+    session.amount_total !== site.membershipPricePence ||
+    session.currency !== "gbp"
+  ) {
+    return { status: "unpaid" as const };
+  }
+
+  const metadata = session.metadata ?? {};
+  if (!metadataFields.every((field) => metadata[field])) return { status: "invalid" as const };
+
+  const formData = new FormData();
+  formData.set("parentName", metadata.parent_name);
+  formData.set("email", metadata.parent_email);
+  formData.set("phone", metadata.parent_phone);
+  formData.set("childName", metadata.child_full_name);
+  formData.set("team", metadata.team);
+  formData.set("position", metadata.position);
+  formData.set("number", metadata.shirt_number);
+  formData.set("consent", "yes");
+
+  const prepared = prepareRegistration(formData);
+  if (!prepared.ok) return { status: "invalid" as const };
+  if (
+    prepared.registration.child_first_name !== metadata.child_first_name ||
+    prepared.registration.division !== metadata.division
+  ) {
+    return { status: "invalid" as const };
+  }
+
+  const saved = await insertRegistration(prepared.registration);
+  if (saved.status === "success") {
+    return { status: "registered" as const, firstName: prepared.registration.child_first_name };
+  }
+  if (saved.errors.childName) {
+    return { status: "already" as const, firstName: prepared.registration.child_first_name };
+  }
+  if (saved.errors.number) {
+    return { status: "number" as const, firstName: prepared.registration.child_first_name };
+  }
+  return { status: "error" as const };
+}
+
+export function verifyStripeWebhook(payload: string, signatureHeader: string | null) {
+  const stripe = stripeConfig();
+  if (!stripe?.webhookSecret || !signatureHeader) return false;
+
+  const parts = signatureHeader.split(",").map((part) => {
+    const index = part.indexOf("=");
+    return [part.slice(0, index), part.slice(index + 1)] as const;
+  });
+  const timestamp = parts.find(([key]) => key === "t")?.[1];
+  const signatures = parts.filter(([key]) => key === "v1").map(([, value]) => value);
+  if (!timestamp || signatures.length === 0) return false;
+
+  const ageSeconds = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(ageSeconds) || ageSeconds > 300) return false;
+
+  const expected = createHmac("sha256", stripe.webhookSecret).update(`${timestamp}.${payload}`).digest("hex");
+  const expectedBuffer = Buffer.from(expected);
+  return signatures.some((signature) => {
+    const actual = Buffer.from(signature);
+    return actual.length === expectedBuffer.length && timingSafeEqual(actual, expectedBuffer);
+  });
+}

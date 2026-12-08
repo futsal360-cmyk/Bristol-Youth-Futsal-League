@@ -17,7 +17,7 @@ const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
 const fieldClass =
   "mt-2 h-12 w-full rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-export function SignupForm({ connected }: { connected: boolean }) {
+export function SignupForm({ connected, payments }: { connected: boolean; payments: boolean }) {
   const [state, formAction, pending] = useActionState(registerPlayer, initialSignupState);
   const [parentName, setParentName] = useState("");
   const [email, setEmail] = useState("");
@@ -36,8 +36,14 @@ export function SignupForm({ connected }: { connected: boolean }) {
     >
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Register a player</h2>
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
-        Enter the child’s full name. The public players page shows the first name, team, number, and position. The surname, and your email and phone, stay private. This form does not take the {site.membershipPrice} payment.
+        Enter the child’s full name, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds. The public players page shows the first name, team, number, and position. The surname, and your email and phone, stay private.
       </p>
+
+      {payments ? null : (
+        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+          Card payment is not connected on this copy of the site yet. A player is not registered until the {site.membershipPrice} payment succeeds.
+        </p>
+      )}
 
       {connected ? null : (
         <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
@@ -209,7 +215,7 @@ export function SignupForm({ connected }: { connected: boolean }) {
         disabled={pending}
         className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Saving…" : "Register player"}
+        {pending ? "Opening payment…" : `Pay ${site.membershipPrice} and register`}
       </button>
       {state.status === "success" ? (
         <p className="mt-4 text-sm leading-6 text-muted">

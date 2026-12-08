@@ -50,7 +50,7 @@ export function MembershipPromo({ showButton = true }: { showButton?: boolean })
             </Link>
           ) : (
             <p className="max-w-md text-sm leading-6 text-white/75">
-              The registration form saves a player. It does not take the £5 payment.
+              The {site.membershipPrice} is paid by card at the end of the form. The player is added after the payment succeeds.
             </p>
           )}
         </div>
