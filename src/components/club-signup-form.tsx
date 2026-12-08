@@ -20,7 +20,7 @@ export function ClubSignupForm() {
     <form action={formAction} className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Create a club account</h2>
       <p className="mt-3 text-base leading-7 text-muted">
-        Choose the teams you run. The account can then see those teams’ player names, fixtures, league tables, and Veo links. Parent phone numbers and emails stay hidden until the league confirms the club.
+        Registering a club is free. Choose the teams you run. The account can then see those teams’ player names, fixtures, league tables, and Veo links. Parent phone numbers and emails stay hidden until the league confirms the club.
       </p>
       {state.message ? (
         <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">

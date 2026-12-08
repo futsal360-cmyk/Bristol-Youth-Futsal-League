@@ -46,7 +46,7 @@ export function MembershipPromo({ showButton = true }: { showButton?: boolean })
               href="/membership"
               className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
             >
-              Join Now
+              New Membership
             </Link>
           ) : (
             <p className="max-w-md text-sm leading-6 text-white/75">

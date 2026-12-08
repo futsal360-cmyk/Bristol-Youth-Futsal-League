@@ -45,7 +45,7 @@ export function ClubLoginForm() {
       <p className="mt-4 text-sm text-muted">
         No club account yet?{" "}
         <Link href="/login/signup" className="font-semibold text-brand underline">
-          Create one
+          Register a club, free
         </Link>
       </p>
     </form>

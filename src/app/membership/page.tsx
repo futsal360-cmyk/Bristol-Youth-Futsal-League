@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { MembershipPromo } from "@/components/membership-promo";
 import { SignupForm } from "@/components/signup-form";
@@ -36,10 +37,14 @@ async function MembershipContent({
     <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Membership</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-brand sm:text-5xl">
-        Join the Bristol Youth Futsal League
+        New Membership
       </h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        Register a player below, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds. The surname and parent contact details stay private, and the players page publishes the first name only. Card details are taken by Stripe and are not stored on this site.
+        This is for parents. Register a player below, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds. Registering a club is free from{" "}
+        <Link href="/login/signup" className="font-semibold text-brand underline">
+          Club login
+        </Link>
+        . The surname and parent contact details stay private, and the players page publishes the first name only. Card details are taken by Stripe and are not stored on this site.
       </p>
       {payment === "cancelled" ? (
         <p className="mt-6 max-w-2xl rounded-2xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">

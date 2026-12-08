@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClubLoginForm } from "@/components/club-login-form";
 import { readClubSession } from "@/lib/clubs";
+import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Login",
@@ -25,11 +26,11 @@ async function LoginContent() {
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Login</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Sign in</h1>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Club login</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        Clubs create their own account, then sign in to see their teams. Parent login is not available yet. Register a player from{" "}
+        Registering a club is free. A parent registering a player pays {site.membershipPrice} from{" "}
         <Link href="/membership" className="font-semibold text-brand underline">
-          Membership
+          New Membership
         </Link>
         .
       </p>
