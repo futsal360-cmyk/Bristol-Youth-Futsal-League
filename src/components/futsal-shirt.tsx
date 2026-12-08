@@ -59,6 +59,10 @@ export function isFutsal360Team(team: string) {
   return /futsal\s*360|\bf360\b/i.test(team);
 }
 
+export function isManorFarmTeam(team: string) {
+  return /manor\s*farm/i.test(team);
+}
+
 export function isDevelopTeam(team: string) {
   return /\bdevelop\b/i.test(team);
 }
