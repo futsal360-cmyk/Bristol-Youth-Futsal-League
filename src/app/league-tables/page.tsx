@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "League Tables",
@@ -7,10 +7,26 @@ export const metadata: Metadata = {
 
 export default function LeagueTablesPage() {
   return (
-    <PlaceholderPage
-      eyebrow="Coming soon"
-      title="League tables"
-      description="All seven divisions are listed on the homepage. No results have been added, so those tables are not ranked."
-    />
+    <section className="mx-auto flex min-h-[50vh] w-full max-w-3xl flex-col justify-center px-5 py-24 sm:px-8">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Tables</p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">League tables</h1>
+      <p className="mt-5 text-lg leading-8 text-muted">
+        The new divisions are on the homepage. They have no results yet, so those tables are not ranked. The Season 2026/27 standings are on the results page.
+      </p>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Link
+          href="/"
+          className="inline-flex w-fit rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
+        >
+          New divisions
+        </Link>
+        <Link
+          href="/results"
+          className="inline-flex w-fit rounded-full border border-line px-5 py-3 text-sm font-semibold text-brand transition hover:border-brand"
+        >
+          Season 2026/27 tables
+        </Link>
+      </div>
+    </section>
   );
 }
