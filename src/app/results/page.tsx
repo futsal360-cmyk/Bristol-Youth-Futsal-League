@@ -14,7 +14,7 @@ export default function ResultsPage() {
         {previousSeason.name} tables
       </h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">
-        These are the published standings from the Bristol Futsal League. Every youth division is included. The University league is not. The new divisions on this site, starting January 2027, are separate and still have no results.
+        These are the published standings and every recorded match from the Bristol Futsal League. Every youth division is included. The University league is not. The new divisions on this site, starting January 2027, are separate and still have no results.
       </p>
       <p className="mt-4">
         <a

@@ -2,15 +2,29 @@
 
 import { useState } from "react";
 import { previousDivisions, previousSeason } from "@/data/previous-season";
+import { resultsForDivision, type PreviousResult } from "@/data/previous-results";
 
 function formatDifference(value: number) {
   if (value > 0) return `+${value}`;
   return String(value);
 }
 
+function scoreLabel(result: PreviousResult) {
+  if (result.note === "cancelled") return "Cancelled";
+  if (result.note === "home-walkover" || result.note === "away-walkover") return "Walkover";
+  return `${result.homeScore}–${result.awayScore}`;
+}
+
+function scoreDetail(result: PreviousResult) {
+  if (result.note === "home-walkover") return `Awarded to ${result.home}`;
+  if (result.note === "away-walkover") return `Awarded to ${result.away}`;
+  return null;
+}
+
 export function PreviousSeasonTables() {
   const [divisionName, setDivisionName] = useState(previousDivisions[0].name);
   const division = previousDivisions.find((item) => item.name === divisionName) ?? previousDivisions[0];
+  const results = resultsForDivision(division.name);
 
   return (
     <div>
@@ -106,6 +120,35 @@ export function PreviousSeasonTables() {
         <p className="border-t border-line px-5 py-3 text-xs leading-5 text-muted">
           Positions, results, and goal difference are shown as published. P played, W won, D drawn, L lost, GD goal difference, Pts points.
         </p>
+      </div>
+
+      <div className="mt-8">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Results</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          {results.length} published {results.length === 1 ? "match" : "matches"}, newest first. Walkovers and cancellations are included.
+        </p>
+        <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+          {results.map((result) => {
+            const detail = scoreDetail(result);
+            return (
+              <li
+                key={result.id}
+                className="grid gap-3 border-t border-line px-5 py-4 first:border-t-0 sm:grid-cols-[8rem_1fr_auto_1fr] sm:items-center"
+              >
+                <p className="text-sm text-muted">
+                  {result.displayDate}
+                  <span className="block">{result.time}</span>
+                </p>
+                <p className="font-semibold text-brand sm:text-right">{result.home}</p>
+                <p className="w-fit rounded-2xl bg-brand px-3 py-2 text-center text-sm font-semibold text-white">
+                  {scoreLabel(result)}
+                  {detail ? <span className="mt-1 block text-xs font-medium text-white/75">{detail}</span> : null}
+                </p>
+                <p className="font-semibold text-brand">{result.away}</p>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );
