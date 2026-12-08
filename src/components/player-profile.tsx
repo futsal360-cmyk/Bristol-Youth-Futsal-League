@@ -58,12 +58,12 @@ function PositionMap({ position }: { position: FutsalPosition }) {
 
   return (
     <svg viewBox="0 0 360 180" role="img" aria-label={`${position} shown on a futsal court`} className="h-auto w-full">
-      <rect width="360" height="180" rx="18" fill="#34115f" />
+      <rect width="360" height="180" rx="18" fill="#0b1016" />
       <rect x="16" y="16" width="328" height="148" rx="6" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="2" />
       <line x1="180" y1="16" x2="180" y2="164" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="2" />
       <circle cx="180" cy="90" r="22" fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="2" />
-      <circle cx={mark.x} cy={mark.y} r="9" fill="#14b84a" />
-      <circle cx={mark.x} cy={mark.y} r="14" fill="none" stroke="#14b84a" strokeOpacity="0.7" />
+      <circle cx={mark.x} cy={mark.y} r="9" fill="#fd9b1a" />
+      <circle cx={mark.x} cy={mark.y} r="14" fill="none" stroke="#fd9b1a" strokeOpacity="0.7" />
     </svg>
   );
 }
@@ -105,15 +105,15 @@ export function PlayerProfilePanel({
           <PositionMap position={player.position} />
         </div>
         <dl className="mt-6 grid grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-[#fbfafe] px-3 py-3">
+          <div className="rounded-2xl bg-soft px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Goals / game</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{goalsPerGame(player)}</dd>
           </div>
-          <div className="rounded-2xl bg-[#fbfafe] px-3 py-3">
+          <div className="rounded-2xl bg-soft px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Win rate</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{winRate(player)}</dd>
           </div>
-          <div className="rounded-2xl bg-[#fbfafe] px-3 py-3">
+          <div className="rounded-2xl bg-soft px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Goal contributions</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{player.goals + player.assists}</dd>
           </div>

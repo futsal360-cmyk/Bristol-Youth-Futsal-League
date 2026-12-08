@@ -7,11 +7,11 @@ export function Hero() {
     <section className="relative overflow-hidden bg-brand text-white">
       <div className="pointer-events-none absolute inset-0 opacity-40">
         <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-warm/25 blur-3xl" />
       </div>
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-warm">
             Season {site.season} · Starts {site.seasonStart}
           </p>
           <h1 className="mt-5 max-w-xl text-4xl font-semibold uppercase leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">

@@ -3,7 +3,7 @@ import { SectionHeading } from "@/components/section-heading";
 
 export function LatestResults() {
   return (
-    <section className="border-y border-line bg-[#fbfafe]" aria-labelledby="results-heading">
+    <section className="border-y border-line bg-soft" aria-labelledby="results-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <SectionHeading
           id="results-heading"

@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/brand-mark";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-brand-deep text-white">
+    <footer className="mt-auto border-t-4 border-accent bg-brand-deep text-white">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
@@ -17,7 +17,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-warm">
             Navigate
           </h2>
           <ul className="mt-4 space-y-2">
@@ -35,7 +35,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-warm">
             Contact
           </h2>
           <ul className="mt-4 space-y-2 text-sm text-white/90">
@@ -58,7 +58,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-warm">
             Social
           </h2>
           <ul className="mt-4 space-y-2 text-sm text-white/90">

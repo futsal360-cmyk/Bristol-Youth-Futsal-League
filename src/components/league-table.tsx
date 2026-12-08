@@ -22,7 +22,7 @@ export function LeagueTable() {
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
-    <section className="border-y border-line bg-[#fbfafe]" aria-labelledby="table-heading">
+    <section className="border-y border-line bg-soft" aria-labelledby="table-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <SectionHeading
           id="table-heading"
@@ -101,7 +101,7 @@ export function LeagueTable() {
                 {rows.map((row, index) => {
                   const position = hasResults ? index + 1 : "–";
                   return (
-                    <tr key={row.team} className="border-t border-line odd:bg-white even:bg-[#faf8fc]">
+                    <tr key={row.team} className="border-t border-line odd:bg-white even:bg-soft">
                       <th
                         scope="row"
                         className="px-4 py-3 text-center font-semibold text-brand"

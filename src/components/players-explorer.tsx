@@ -40,7 +40,7 @@ export function PlayersExplorer({
     <div>
       {registered ? (
         <p className="rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-6 text-muted">
-          These are registered players. Each card uses the child’s first name. Shirt colours stay in the league purple until each team’s kit colour is confirmed. Stats stay at zero until results are added.
+          These are registered players. Each card uses the child’s first name. Shirt colours stay dark, matching the badge, until each team’s kit colour is confirmed. Stats stay at zero until results are added.
         </p>
       ) : (
         <DemoNotice detail="These names, numbers, and shirt colours are samples so the card can be reviewed. They are not registered players or real team kits." />

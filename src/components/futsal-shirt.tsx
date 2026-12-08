@@ -4,7 +4,7 @@ function channel(hex: string, start: number) {
 
 function numberInk(hex: string) {
   const brightness = channel(hex, 1) * 0.299 + channel(hex, 3) * 0.587 + channel(hex, 5) * 0.114;
-  return brightness > 165 ? "#1c1428" : "#ffffff";
+  return brightness > 165 ? "#0b1016" : "#ffffff";
 }
 
 function shirtName(name?: string) {

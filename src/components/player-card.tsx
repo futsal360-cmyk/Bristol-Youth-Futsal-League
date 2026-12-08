@@ -22,7 +22,7 @@ export function PlayerCard({
       }`}
     >
       <div className="relative bg-brand px-5 pb-6 pt-5 text-white">
-        <div className="absolute inset-x-0 top-0 h-1 bg-accent" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-warm" />
         <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
           {player.division}
         </span>
@@ -32,7 +32,7 @@ export function PlayerCard({
               {player.name}
             </h3>
             <p className="mt-1 text-sm text-white/75">{player.team}</p>
-            <p className="mt-2 text-sm font-semibold uppercase tracking-[0.14em] text-accent">
+            <p className="mt-2 text-sm font-semibold uppercase tracking-[0.14em] text-warm">
               {player.position}
             </p>
           </div>
