@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { SeniorAuthForm } from "@/components/senior-auth-form";
+import { readSeniorSession } from "@/lib/seniors";
+
+export const metadata: Metadata = {
+  title: "Futsal 360 Seniors",
+  description: "Sign up or sign in for Futsal 360 Seniors player statistics.",
+};
+
+export default function SeniorLoginPage() {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-24 text-base text-muted sm:px-8">Loading login…</p>}>
+      <SeniorLoginContent />
+    </Suspense>
+  );
+}
+
+async function SeniorLoginContent() {
+  const senior = await readSeniorSession();
+  if (senior) redirect("/seniors");
+
+  return (
+    <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Futsal 360 Seniors</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+        Sign up with your squad name. Futsal 360 approves the account, and then this login opens the men’s player statistics.
+      </p>
+      <SeniorAuthForm />
+    </section>
+  );
+}

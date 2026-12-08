@@ -3,6 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
+import { SeniorApprovals } from "@/components/senior-approvals";
+import { site } from "@/data/site";
+import { listPendingSeniors } from "@/lib/seniors";
 import {
   ageGroups,
   fixturesForTeams,
@@ -23,10 +26,14 @@ export const metadata: Metadata = {
   description: "Club view of players, fixtures, results, league tables, past positions, and top goal scorers.",
 };
 
-export default function ClubPage() {
+export default function ClubPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ seniors?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading your club…</p>}>
-      <ClubHome />
+      <ClubHome searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -36,9 +43,17 @@ function formatDifference(value: number) {
   return String(value);
 }
 
-async function ClubHome() {
+async function ClubHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ seniors?: string | string[] }>;
+}) {
   const club = await readClubSession();
   if (!club) redirect("/login");
+  const params = await searchParams;
+  const seniorsDecision = Array.isArray(params.seniors) ? params.seniors[0] : params.seniors;
+  const isLeagueAdmin = club.email.trim().toLowerCase() === site.contact.email;
+  const pendingSeniors = isLeagueAdmin ? await listPendingSeniors() : null;
 
   const players = await playersForTeams(club.teams, club.approved);
   const fixtures = fixturesForTeams(club.teams);
@@ -77,6 +92,18 @@ async function ClubHome() {
           </button>
         </form>
       </div>
+
+      {seniorsDecision === "approved" ? (
+        <p className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+          That Futsal 360 Seniors account can now sign in.
+        </p>
+      ) : null}
+      {seniorsDecision === "declined" ? (
+        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          That Futsal 360 Seniors sign-up was declined.
+        </p>
+      ) : null}
+      {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
 
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Players</h2>
