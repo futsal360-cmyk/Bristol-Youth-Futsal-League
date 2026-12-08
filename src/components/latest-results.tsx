@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { latestResults } from "@/data/demo";
+import { veoUrlFor } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
 import { latestPreviousResults } from "@/data/previous-results";
 import { SectionHeading } from "@/components/section-heading";
 import { TeamName } from "@/components/team-name";
-
-function VideoCamera() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5V9l4.2-2.1a1 1 0 0 1 1.3.95v8.3a1 1 0 0 1-1.3.95L16 15v1.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 16.5v-9Z" />
-    </svg>
-  );
-}
+import { WatchCamera } from "@/components/watch-camera";
+import { readClubSession } from "@/lib/clubs";
 
 function Star({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -21,7 +16,9 @@ function Star({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-export function LatestResults() {
+export async function LatestResults() {
+  const club = await readClubSession();
+
   return (
     <section className="border-y border-line bg-soft" aria-labelledby="results-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
@@ -36,7 +33,8 @@ export function LatestResults() {
             <ul className="grid gap-4 lg:grid-cols-3">
               {latestPreviousResults(7).map((result) => {
                 const isFinal = result.stage === "final";
-                const watch = result.veoUrl?.startsWith("https://") ? result.veoUrl : null;
+                const video = veoUrlFor(result.id);
+                const watch = club && video ? video : null;
                 const scoreClass = "rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white";
                 const score = result.note === "score" ? (
                   <>
@@ -85,17 +83,7 @@ export function LatestResults() {
                       <TeamName name={result.home} className="flex-row-reverse" />
                     </p>
                     <div className="flex flex-col items-center gap-2">
-                      {watch ? (
-                        <a
-                          href={watch}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Watch ${result.home} against ${result.away} on Veo`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep"
-                        >
-                          <VideoCamera />
-                        </a>
-                      ) : null}
+                      {video ? <WatchCamera href={watch} home={result.home} away={result.away} /> : null}
                       <p className={scoreClass}>{score}</p>
                     </div>
                     <p className="text-right text-base font-semibold text-brand">

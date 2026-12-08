@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PreviousSeasonTables } from "@/components/previous-season-tables";
+import { veoUrlsForMember } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
+import { readClubSession } from "@/lib/clubs";
 
 export const metadata: Metadata = {
   title: "Results",
 };
+
+async function MemberResults() {
+  const club = await readClubSession();
+  return <PreviousSeasonTables videos={veoUrlsForMember(club !== null)} />;
+}
 
 export default function ResultsPage() {
   return (
@@ -25,7 +33,9 @@ export default function ResultsPage() {
         </a>
       </p>
       <div className="mt-10">
-        <PreviousSeasonTables />
+        <Suspense fallback={<p className="text-base text-muted">Loading results…</p>}>
+          <MemberResults />
+        </Suspense>
       </div>
     </section>
   );

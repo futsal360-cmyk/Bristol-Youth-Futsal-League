@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Hero } from "@/components/hero";
 import { LeagueWordmark } from "@/components/league-wordmark";
 import { LatestResults } from "@/components/latest-results";
@@ -16,7 +17,9 @@ export default function Home() {
       <Venues />
       <LeagueTable />
       <UpcomingFixtures />
-      <LatestResults />
+      <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-20 text-base text-muted sm:px-8">Loading results…</p>}>
+        <LatestResults />
+      </Suspense>
       <MembershipPromo />
     </>
   );
