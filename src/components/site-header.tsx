@@ -34,15 +34,9 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/login"
-            className="hidden rounded-full border border-brand/15 px-4 py-2 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand/5 lg:inline-flex"
+            className="inline-flex rounded-full border border-brand/15 px-4 py-2 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand/5"
           >
-            Club login
-          </Link>
-          <Link
-            href="/login/player"
-            className="hidden rounded-full border border-brand/15 px-4 py-2 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand/5 lg:inline-flex"
-          >
-            Player login
+            Login
           </Link>
           <Link
             href="/membership"
@@ -113,22 +107,6 @@ export function SiteHeader() {
                 </li>
               );
             })}
-            <li className="pt-2 lg:hidden">
-              <Link
-                href="/login"
-                className="block rounded-xl border border-line px-3 py-3 text-center text-base font-semibold text-brand"
-              >
-                Club login
-              </Link>
-            </li>
-            <li className="lg:hidden">
-              <Link
-                href="/login/player"
-                className="block rounded-xl border border-line px-3 py-3 text-center text-base font-semibold text-brand"
-              >
-                Player login
-              </Link>
-            </li>
           </ul>
         </nav>
       ) : null}

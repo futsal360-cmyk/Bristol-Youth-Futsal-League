@@ -20,9 +20,9 @@ export default function PlayerLoginPage() {
         <Link href="/membership" className="font-semibold text-brand underline">
           New Membership
         </Link>
-        . That costs {site.membershipPrice}, paid by card. Registering a club is free from{" "}
-        <Link href="/login" className="font-semibold text-brand underline">
-          Club login
+        . That costs {site.membershipPrice}, paid by card. A coach registers a club for free from{" "}
+        <Link href="/login/coach" className="font-semibold text-brand underline">
+          Coach login
         </Link>
         .
       </p>

@@ -17,7 +17,7 @@ export function ClubLoginForm() {
 
   return (
     <form action={formAction} className="mt-8 max-w-xl rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-brand">Club login</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-brand">Coach login</h2>
       <p className="mt-3 text-base leading-7 text-muted">
         Sign in with the email and password from your club account. You can then see your teams’ players, fixtures, league tables, and Veo links.
       </p>

@@ -93,7 +93,7 @@ export function ClubSignupForm() {
       </button>
       <p className="mt-4 text-sm text-muted">
         Already registered?{" "}
-        <Link href="/login" className="font-semibold text-brand underline">
+        <Link href="/login/coach" className="font-semibold text-brand underline">
           Sign in
         </Link>
       </p>
