@@ -5,6 +5,14 @@ import { previousDivisions, previousSeason } from "@/data/previous-season";
 import { resultsForDivision, type PreviousResult } from "@/data/previous-results";
 import { TeamName } from "@/components/team-name";
 
+function VideoCamera() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5V9l4.2-2.1a1 1 0 0 1 1.3.95v8.3a1 1 0 0 1-1.3.95L16 15v1.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 16.5v-9Z" />
+    </svg>
+  );
+}
+
 function formatDifference(value: number) {
   if (value > 0) return `+${value}`;
   return String(value);
@@ -133,6 +141,14 @@ export function PreviousSeasonTables() {
         <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
           {results.map((result) => {
             const detail = scoreDetail(result);
+            const watch = result.veoUrl?.startsWith("https://") ? result.veoUrl : null;
+            const scoreClass = "w-fit rounded-2xl bg-brand px-3 py-2 text-center text-sm font-semibold text-white";
+            const score = (
+              <>
+                {scoreLabel(result)}
+                {detail ? <span className="mt-1 block text-xs font-medium text-white/75">{detail}</span> : null}
+              </>
+            );
             return (
               <li
                 key={result.id}
@@ -145,10 +161,20 @@ export function PreviousSeasonTables() {
                 <p className="font-semibold text-brand sm:text-right">
                   <TeamName name={result.home} className="sm:flex-row-reverse" />
                 </p>
-                <p className="w-fit rounded-2xl bg-brand px-3 py-2 text-center text-sm font-semibold text-white">
-                  {scoreLabel(result)}
-                  {detail ? <span className="mt-1 block text-xs font-medium text-white/75">{detail}</span> : null}
-                </p>
+                <div className="flex flex-col items-start gap-2 sm:items-center">
+                  {watch ? (
+                    <a
+                      href={watch}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Watch ${result.home} against ${result.away} on Veo`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep"
+                    >
+                      <VideoCamera />
+                    </a>
+                  ) : null}
+                  <p className={scoreClass}>{score}</p>
+                </div>
                 <p className="font-semibold text-brand">
                   <TeamName name={result.away} />
                 </p>

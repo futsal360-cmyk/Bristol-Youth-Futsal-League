@@ -5,6 +5,14 @@ import { latestPreviousResults } from "@/data/previous-results";
 import { SectionHeading } from "@/components/section-heading";
 import { TeamName } from "@/components/team-name";
 
+function VideoCamera() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5V9l4.2-2.1a1 1 0 0 1 1.3.95v8.3a1 1 0 0 1-1.3.95L16 15v1.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 16.5v-9Z" />
+    </svg>
+  );
+}
+
 function Star({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" className={`fill-brand ${className}`}>
@@ -28,6 +36,19 @@ export function LatestResults() {
             <ul className="grid gap-4 lg:grid-cols-3">
               {latestPreviousResults(7).map((result) => {
                 const isFinal = result.stage === "final";
+                const watch = result.veoUrl?.startsWith("https://") ? result.veoUrl : null;
+                const scoreClass = "rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white";
+                const score = result.note === "score" ? (
+                  <>
+                    {result.homeScore}
+                    <span className="px-1 text-white/60">–</span>
+                    {result.awayScore}
+                  </>
+                ) : result.note === "cancelled" ? (
+                  "C"
+                ) : (
+                  "W"
+                );
                 return (
                 <li
                   key={result.id}
@@ -63,19 +84,20 @@ export function LatestResults() {
                     <p className="text-base font-semibold text-brand">
                       <TeamName name={result.home} className="flex-row-reverse" />
                     </p>
-                    <p className="rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white">
-                      {result.note === "score" ? (
-                        <>
-                          {result.homeScore}
-                          <span className="px-1 text-white/60">–</span>
-                          {result.awayScore}
-                        </>
-                      ) : result.note === "cancelled" ? (
-                        "C"
-                      ) : (
-                        "W"
-                      )}
-                    </p>
+                    <div className="flex flex-col items-center gap-2">
+                      {watch ? (
+                        <a
+                          href={watch}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Watch ${result.home} against ${result.away} on Veo`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep"
+                        >
+                          <VideoCamera />
+                        </a>
+                      ) : null}
+                      <p className={scoreClass}>{score}</p>
+                    </div>
                     <p className="text-right text-base font-semibold text-brand">
                       <TeamName name={result.away} className="justify-end" />
                     </p>
