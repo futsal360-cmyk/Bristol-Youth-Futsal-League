@@ -24,8 +24,19 @@ export function MembershipPromo({ showButton = true }: { showButton?: boolean })
         </div>
         <ul className="grid gap-3 border-t border-white/10 px-6 py-8 sm:grid-cols-2 sm:px-10 lg:grid-cols-4">
           {includes.map((item) => (
-            <li key={item} className="text-sm leading-6 text-white/85">
-              {item}
+            <li key={item} className="flex items-start gap-2 text-sm leading-6 text-white/85">
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0">
+                <circle cx="10" cy="10" r="10" className="fill-accent" />
+                <path
+                  d="M5.8 10.3 8.5 13 14.2 7.2"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{item}</span>
             </li>
           ))}
         </ul>
