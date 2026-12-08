@@ -12,6 +12,7 @@ export type ClubAccount = {
   name: string;
   email: string;
   teams: string[];
+  approved: boolean;
 };
 
 export type ClubPlayer = {
@@ -148,11 +149,14 @@ export async function readClubSession(): Promise<ClubAccount | null> {
 }
 
 async function clubById(id: string): Promise<ClubAccount | null> {
-  const clubs = await rest(
-    `clubs?id=eq.${encodeURIComponent(id)}&select=id,name,email&limit=1`,
+  const withApproval = await rest(
+    `clubs?id=eq.${encodeURIComponent(id)}&select=id,name,email,approved&limit=1`,
   );
+  const clubs = withApproval.ok
+    ? withApproval
+    : await rest(`clubs?id=eq.${encodeURIComponent(id)}&select=id,name,email&limit=1`);
   if (!clubs.ok) return null;
-  const club = clubs.rows[0] as { id: string; name: string; email: string } | undefined;
+  const club = clubs.rows[0] as { id: string; name: string; email: string; approved?: boolean } | undefined;
   if (!club?.id) return null;
   const teams = await rest(
     `club_teams?club_id=eq.${encodeURIComponent(club.id)}&select=team&order=team.asc`,
@@ -162,6 +166,7 @@ async function clubById(id: string): Promise<ClubAccount | null> {
     name: club.name,
     email: club.email,
     teams: teams.ok ? (teams.rows as TeamRow[]).map((row) => row.team).filter(Boolean) : [],
+    approved: club.approved === true,
   };
 }
 
@@ -252,12 +257,15 @@ export async function logoutClub() {
   jar.delete(cookieName);
 }
 
-export async function playersForTeams(teams: string[]): Promise<ClubPlayer[] | null> {
+export async function playersForTeams(teams: string[], includeContacts = false): Promise<ClubPlayer[] | null> {
   if (teams.length === 0) return [];
   const list = teams.map((team) => `"${team.replaceAll('"', "")}"`).join(",");
+  const columns = includeContacts
+    ? "id,child_full_name,team,division,position,shirt_number,parent_name,parent_email,parent_phone"
+    : "id,child_full_name,team,division,position,shirt_number";
   const result = await rest(
     encodeURI(
-      `registrations?select=id,child_full_name,team,division,position,shirt_number,parent_name,parent_email,parent_phone&team=in.(${list})&order=team.asc,shirt_number.asc`,
+      `registrations?select=${columns}&team=in.(${list})&order=team.asc,shirt_number.asc`,
     ),
   );
   if (!result.ok) return null;
@@ -271,9 +279,9 @@ export async function playersForTeams(teams: string[]): Promise<ClubPlayer[] | n
         division: row.division,
         position: row.position,
         number: row.shirt_number,
-        parentName: row.parent_name,
-        parentEmail: row.parent_email,
-        parentPhone: row.parent_phone,
+        parentName: includeContacts ? row.parent_name : "",
+        parentEmail: includeContacts ? row.parent_email : "",
+        parentPhone: includeContacts ? row.parent_phone : "",
       },
     ];
   });

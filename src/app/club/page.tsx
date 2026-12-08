@@ -39,7 +39,7 @@ async function ClubHome() {
   const club = await readClubSession();
   if (!club) redirect("/login");
 
-  const players = await playersForTeams(club.teams);
+  const players = await playersForTeams(club.teams, club.approved);
   const fixtures = fixturesForTeams(club.teams);
   const results = resultsForTeams(club.teams);
   const divisions = ageGroups.filter((division) =>
@@ -73,7 +73,9 @@ async function ClubHome() {
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Players</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Everyone registered to your teams, including the parent contact details. The public players page still shows the first name only.
+          {club.approved
+            ? "Everyone registered to your teams, including the parent contact details. The public players page still shows the first name only."
+            : "Player names for your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account. The public players page still shows the first name only."}
         </p>
         {players === null ? (
           <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -86,7 +88,10 @@ async function ClubHome() {
             <table className="min-w-[860px] w-full border-collapse text-left text-sm">
               <thead className="bg-brand text-white">
                 <tr>
-                  {["Player", "Team", "Division", "Position", "No", "Parent", "Email", "Phone"].map((heading) => (
+                  {(club.approved
+                  ? ["Player", "Team", "Division", "Position", "No", "Parent", "Email", "Phone"]
+                  : ["Player", "Team", "Division", "Position", "No"]
+                ).map((heading) => (
                     <th key={heading} scope="col" className="px-4 py-3 font-semibold">
                       {heading}
                     </th>
@@ -103,9 +108,13 @@ async function ClubHome() {
                     <td className="px-4 py-3">{player.division}</td>
                     <td className="px-4 py-3">{player.position}</td>
                     <td className="px-4 py-3 tabular-nums">{player.number}</td>
-                    <td className="px-4 py-3">{player.parentName}</td>
-                    <td className="px-4 py-3">{player.parentEmail}</td>
-                    <td className="px-4 py-3">{player.parentPhone}</td>
+                    {club.approved ? (
+                      <>
+                        <td className="px-4 py-3">{player.parentName}</td>
+                        <td className="px-4 py-3">{player.parentEmail}</td>
+                        <td className="px-4 py-3">{player.parentPhone}</td>
+                      </>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>

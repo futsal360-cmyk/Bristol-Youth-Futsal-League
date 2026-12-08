@@ -8,8 +8,11 @@ create table if not exists public.clubs (
   created_at timestamptz not null default now(),
   name text not null check (char_length(name) between 2 and 80),
   email text not null check (char_length(email) between 5 and 120),
-  password_hash text not null check (char_length(password_hash) between 20 and 200)
+  password_hash text not null check (char_length(password_hash) between 20 and 200),
+  approved boolean not null default false
 );
+
+alter table public.clubs add column if not exists approved boolean not null default false;
 
 create unique index if not exists clubs_email_idx on public.clubs (lower(email));
 
