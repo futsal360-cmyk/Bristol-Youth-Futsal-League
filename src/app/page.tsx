@@ -16,13 +16,13 @@ export default function Home() {
       <Hero />
       <ActionGallery />
       <LeagueStats />
-      <Venues />
       <LeagueTable />
       <UpcomingFixtures />
       <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-20 text-base text-muted sm:px-8">Loading results…</p>}>
         <LatestResults />
       </Suspense>
       <MembershipPromo />
+      <Venues />
     </>
   );
 }
