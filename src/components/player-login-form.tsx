@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { setParentPassword, signInParent, type ParentLoginState } from "@/app/login/player/actions";
+import { site } from "@/data/site";
 
 const idle: ParentLoginState = { status: "idle", message: "" };
 
@@ -45,7 +46,7 @@ export function PlayerLoginForm() {
       <form action={claimAction} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Already paid, but no password yet?</h2>
         <p className="mt-3 text-base leading-7 text-muted">
-          Enter the same email and phone you used for the £5 payment, then choose a password. That opens the account for the players already registered to you.
+          Enter the same email and phone you used for the {site.membershipPrice} payment, then choose a password. That opens the account for the players already registered to you.
         </p>
         {claimState.message ? (
           <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">

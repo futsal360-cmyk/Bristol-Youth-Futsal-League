@@ -10,7 +10,7 @@ import { site } from "@/data/site";
 export const metadata: Metadata = {
   title: "Membership",
   description:
-    "Register a player for the Bristol Youth Futsal League. The £5 membership is paid by card during sign-up. The public page shows the child’s first name only.",
+    `Register a player for the Bristol Youth Futsal League. The ${site.membershipPrice} membership is paid by card during sign-up. The public page shows the child’s first name only.`,
 };
 
 export default function MembershipPage({
