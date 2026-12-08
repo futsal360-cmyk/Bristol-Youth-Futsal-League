@@ -70,7 +70,7 @@ export function FutsalShirt({
         alt=""
         className="pointer-events-none absolute inset-0 h-full w-full object-contain mix-blend-multiply"
       />
-      <div className="pointer-events-none absolute inset-x-[12%] top-[36%] flex flex-col items-center text-center">
+      <div className="pointer-events-none absolute inset-x-[12%] top-[40%] flex flex-col items-center text-center">
         {label ? (
           <span
             className="max-w-full font-bold uppercase leading-none"
@@ -134,7 +134,7 @@ function PhotoShirt({
         <span
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none text-white"
           style={{
-            top: "24%",
+            top: "28%",
             fontFamily: "Arial, Helvetica, sans-serif",
             fontSize: printed.length > 8 ? "8cqw" : "11cqw",
             letterSpacing: "0.16em",
@@ -147,7 +147,7 @@ function PhotoShirt({
       <span
         className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none text-white"
         style={{
-          top: "46%",
+          top: "50%",
           fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
           fontSize: digits.length > 1 ? "34cqw" : "42cqw",
           letterSpacing: "-0.04em",

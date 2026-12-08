@@ -87,7 +87,7 @@ export function PlayerCard({
             name={player.name}
             team={kitImage ? undefined : player.team}
             kitImage={kitImage}
-            className={featured ? "w-40" : "w-36"}
+            className={featured ? "w-44" : "w-40"}
           />
         </div>
         <p className="sr-only">{player.name}</p>
