@@ -1,0 +1,262 @@
+import type { SeniorAttribute, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
+import type { FullTimeRecord } from "@/lib/fulltime";
+
+const compareMin = -4;
+const compareMax = 24;
+const diffMin = -12;
+const diffMax = 16;
+
+function points(value: number) {
+  return value.toFixed(2);
+}
+
+function signed(value: number, digits = 2) {
+  const text = value.toFixed(digits);
+  return value > 0 ? `+${text}` : text;
+}
+
+function share(value: number, min: number, max: number) {
+  return ((value - min) / (max - min)) * 100;
+}
+
+function CompareChart({ attributes, shortName }: { attributes: SeniorAttribute[]; shortName: string }) {
+  const zero = share(0, compareMin, compareMax);
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-4 text-sm font-semibold">
+        <span className="inline-flex items-center gap-2 text-brand">
+          <span className="h-3 w-3 rounded-sm bg-accent" />
+          {shortName}
+        </span>
+        <span className="inline-flex items-center gap-2 text-muted">
+          <span className="h-3 w-3 rounded-sm bg-brand/25" />
+          Outfield average
+        </span>
+      </div>
+      <div className="space-y-5">
+        {attributes.map((attribute) => (
+          <div key={attribute.label}>
+            <div className="mb-2 flex items-baseline justify-between gap-3">
+              <p className="text-sm font-semibold text-brand">
+                {attribute.label}
+                {attribute.lowerIsBetter ? <span className="ml-2 text-xs font-medium text-muted">Lower is stronger</span> : null}
+              </p>
+              <p className="text-sm font-semibold tabular-nums text-brand">{points(attribute.player)}</p>
+            </div>
+            <div className="relative h-8">
+              <div className="absolute inset-y-0 w-px bg-line" style={{ left: `${zero}%` }} />
+              <Bar value={attribute.average} min={compareMin} max={compareMax} className="top-1 bg-brand/25" />
+              <Bar value={attribute.player} min={compareMin} max={compareMax} className="bottom-1 bg-accent" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Points per 20 minutes</p>
+    </div>
+  );
+}
+
+function Bar({ value, min, max, className }: { value: number; min: number; max: number; className: string }) {
+  const start = share(Math.min(0, value), min, max);
+  const end = share(Math.max(0, value), min, max);
+  return <span className={`absolute h-3 rounded-sm ${className}`} style={{ left: `${start}%`, width: `${Math.max(end - start, 0.6)}%` }} />;
+}
+
+function DifferenceChart({ rows }: { rows: SeniorDifference[] }) {
+  return (
+    <div className="space-y-4">
+      {rows.map((row) => {
+        const zero = share(0, diffMin, diffMax);
+        const start = share(Math.min(0, row.value), diffMin, diffMax);
+        const end = share(Math.max(0, row.value), diffMin, diffMax);
+        return (
+          <div key={row.label} className="grid items-center gap-3 sm:grid-cols-[9rem_1fr_4.5rem]">
+            <p className="text-sm font-semibold text-brand">{row.label}</p>
+            <div className="relative h-7">
+              <div className="absolute inset-y-0 w-px bg-brand/30" style={{ left: `${zero}%` }} />
+              <span
+                className={`absolute top-1 h-5 rounded-sm ${row.value >= 0 ? "bg-accent" : "bg-red-700"}`}
+                style={{ left: `${start}%`, width: `${Math.max(end - start, 0.6)}%` }}
+              />
+            </div>
+            <p className={`text-sm font-semibold tabular-nums sm:text-right ${row.value >= 0 ? "text-accent-deep" : "text-red-700"}`}>
+              {signed(row.value)}
+            </p>
+          </div>
+        );
+      })}
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Difference from the outfield average. Positive is favourable.</p>
+    </div>
+  );
+}
+
+function heatClass(value: number) {
+  if (value >= 0.1) return "bg-accent text-white";
+  if (value <= -0.1) return "bg-red-700 text-white";
+  return "bg-brand/10 text-brand";
+}
+
+export function SeasonRecord({
+  record,
+  unavailable,
+}: {
+  record: FullTimeRecord | null;
+  unavailable: boolean;
+}) {
+  if (unavailable) {
+    return (
+      <p className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 px-6 py-5 text-base leading-7 text-amber-950">
+        The National Futsal Series record could not be loaded. Refresh the page to read it again.
+      </p>
+    );
+  }
+
+  const shown = record ?? {
+    appearances: 0,
+    goals: 0,
+    assists: 0,
+    starts: 0,
+    substitute: 0,
+    yellow: 0,
+    captain: 0,
+    sourceUrl: "https://fulltime.thefa.com/displayTeam.html?divisionseason=610703137&teamID=438296552",
+  };
+  const tiles = [
+    ["Appearances", shown.appearances],
+    ["Goals", shown.goals],
+    ["Assists", shown.assists],
+    ["Starts", shown.starts],
+    ["Substitute", shown.substitute],
+    ["Yellow cards", shown.yellow],
+    ["Captain", shown.captain],
+  ];
+
+  return (
+    <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Season record</h2>
+        <a href={shown.sourceUrl} className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
+          National Futsal Series
+        </a>
+      </div>
+      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {tiles.map(([label, value]) => (
+          <div key={label} className="rounded-2xl bg-soft px-4 py-4">
+            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">{label}</dt>
+            <dd className="mt-2 text-3xl font-semibold tabular-nums text-brand">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-sm leading-6 text-muted">
+        {record
+          ? `Read from Full-Time just now. Started ${record.starts}, substitute ${record.substitute}.`
+          : "This name is not on the Futsal 360 Bristol Seniors list on Full-Time."}
+      </p>
+    </section>
+  );
+}
+
+export function SeniorProfileView({
+  profile,
+  record,
+  recordUnavailable,
+}: {
+  profile: SeniorProfile;
+  record: FullTimeRecord | null;
+  recordUnavailable: boolean;
+}) {
+  return (
+    <article className="mt-8">
+      <div className="grid items-end gap-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[16rem_1fr]">
+        <img
+          src={profile.image}
+          alt=""
+          className="mx-auto h-80 w-full max-w-xs object-contain object-bottom"
+        />
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand sm:text-6xl">{profile.name}</h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">{profile.summary}</p>
+          <p className="mt-4 text-sm leading-6 text-muted">{profile.context}</p>
+        </div>
+      </div>
+      <SeasonRecord record={record} unavailable={recordUnavailable} />
+
+      <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">{profile.shortName} against the average outfield player</h2>
+        <div className="mt-6">
+          <CompareChart attributes={profile.attributes} shortName={profile.shortName} />
+        </div>
+        <div className="mt-8 overflow-x-auto">
+          <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-muted">
+                <th scope="col" className="py-2 pr-4 font-semibold">Attribute</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">{profile.shortName}</th>
+                <th scope="col" className="py-2 font-semibold">Average</th>
+              </tr>
+            </thead>
+            <tbody>
+              {profile.attributes.map((attribute) => (
+                <tr key={attribute.label} className="border-b border-line last:border-b-0">
+                  <th scope="row" className="py-3 pr-4 font-semibold text-brand">
+                    {attribute.label}
+                    {attribute.lowerIsBetter ? " ↓" : ""}
+                  </th>
+                  <td className="py-3 pr-4 font-semibold tabular-nums text-brand">{points(attribute.player)}</td>
+                  <td className="py-3 tabular-nums text-muted">{points(attribute.average)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Above or below average</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Passing is the largest advantage. Movement is the largest gap.</p>
+        <div className="mt-6">
+          <DifferenceChart rows={profile.differences} />
+        </div>
+      </section>
+
+      <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+          Green is better than the other outfield players in that match. Red is below them.
+        </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[40rem] border-collapse text-center text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className="pb-3 pr-3 text-left font-semibold text-brand" />
+                {profile.matchColumns.map((column) => (
+                  <th key={column} scope="col" className="px-2 pb-3 font-semibold text-brand">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {profile.matches.map((match) => (
+                <tr key={match.opponent}>
+                  <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-brand">
+                    {match.opponent}
+                  </th>
+                  {match.values.map((value, index) => (
+                    <td key={`${match.opponent}-${profile.matchColumns[index]}`} className="p-1.5">
+                      <span className={`flex h-12 items-center justify-center rounded-xl font-semibold tabular-nums ${heatClass(value)}`}>
+                        {signed(value, 1)}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+  );
+}

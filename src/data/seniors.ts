@@ -47,3 +47,16 @@ export type SeniorPlayerName = (typeof seniorPlayers)[number];
 export function isSeniorPlayer(value: string): value is SeniorPlayerName {
   return seniorPlayers.some((player) => player === value);
 }
+
+export function seniorSlug(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function seniorBySlug(slug: string) {
+  return seniorPlayers.find((player) => seniorSlug(player) === slug) ?? null;
+}

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutSenior } from "@/app/login/seniors/actions";
-import { seniorPlayers } from "@/data/seniors";
+import { seniorPlayers, seniorSlug } from "@/data/seniors";
+import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
 import { readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
@@ -21,6 +23,7 @@ export default function SeniorsPage() {
 async function SeniorsHome() {
   const senior = await readSeniorSession();
   if (!senior) redirect("/login/seniors");
+  const squad = await loadFullTimeSquad();
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
@@ -43,13 +46,13 @@ async function SeniorsHome() {
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Player statistics</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Every men’s player is listed. Games, goals, and assists stay at zero until those figures are added.
+          Open a name to see that player’s page. Appearances, goals, and assists are read from the National Futsal Series each time this list opens.
         </p>
         <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
           <table className="min-w-[640px] w-full border-collapse text-left text-sm">
             <thead className="bg-brand text-white">
               <tr>
-                {["Player", "Games", "Goals", "Assists"].map((heading) => (
+                {["Player", "Appearances", "Goals", "Assists"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-3 font-semibold">
                     {heading}
                   </th>
@@ -57,19 +60,31 @@ async function SeniorsHome() {
               </tr>
             </thead>
             <tbody>
-              {seniorPlayers.map((player) => (
-                <tr
-                  key={player}
-                  className={`border-t border-line ${player === senior.player ? "bg-accent/10" : "odd:bg-white even:bg-soft"}`}
-                >
-                  <th scope="row" className="px-4 py-3 font-semibold text-foreground">
-                    {player}
-                  </th>
-                  <td className="px-4 py-3 tabular-nums">0</td>
-                  <td className="px-4 py-3 tabular-nums">0</td>
-                  <td className="px-4 py-3 tabular-nums">0</td>
+              {squad === null ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-4 text-amber-950">
+                    The National Futsal Series record could not be loaded. Refresh the page to read it again.
+                  </td>
                 </tr>
-              ))}
+              ) : null}
+              {seniorPlayers.map((player) => {
+                const record = fullTimeRecord(squad, player);
+                return (
+                  <tr
+                    key={player}
+                    className={`border-t border-line ${player === senior.player ? "bg-accent/10" : "odd:bg-white even:bg-soft"}`}
+                  >
+                    <th scope="row" className="px-4 py-3 font-semibold text-foreground">
+                      <Link href={`/seniors/${seniorSlug(player)}`} className="underline-offset-4 hover:underline">
+                        {player}
+                      </Link>
+                    </th>
+                    <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.appearances ?? 0}</td>
+                    <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.goals ?? 0}</td>
+                    <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.assists ?? 0}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

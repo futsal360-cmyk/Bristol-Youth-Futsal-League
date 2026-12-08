@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { signOutSenior } from "@/app/login/seniors/actions";
+import { SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
+import { seniorProfile } from "@/data/senior-profiles";
+import { seniorBySlug } from "@/data/seniors";
+import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
+import { readSeniorSession } from "@/lib/seniors";
+
+type PageParams = { slug: string };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<PageParams>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const player = seniorBySlug(slug);
+  return {
+    title: player ? `${player} · Futsal 360 Seniors` : "Futsal 360 Seniors",
+  };
+}
+
+export default function SeniorPlayerPage({ params }: { params: Promise<PageParams> }) {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-5xl px-5 py-16 text-base text-muted sm:px-8">Loading player…</p>}>
+      <SeniorPlayer params={params} />
+    </Suspense>
+  );
+}
+
+async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
+  const senior = await readSeniorSession();
+  if (!senior) redirect("/login/seniors");
+
+  const { slug } = await params;
+  const player = seniorBySlug(slug);
+  if (!player) notFound();
+  const profile = seniorProfile(slug);
+  const squad = await loadFullTimeSquad();
+  const record = fullTimeRecord(squad, player);
+
+  return (
+    <section className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link href="/seniors" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
+          All seniors
+        </Link>
+        <form action={signOutSenior}>
+          <button
+            type="submit"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
+          >
+            Sign out
+          </button>
+        </form>
+      </div>
+
+      {profile ? (
+        <SeniorProfileView profile={profile} record={record} recordUnavailable={squad === null} />
+      ) : (
+        <BlankProfile name={player} yours={player === senior.player} record={record} unavailable={squad === null} />
+      )}
+    </section>
+  );
+}
+
+function BlankProfile({
+  name,
+  yours,
+  record,
+  unavailable,
+}: {
+  name: string;
+  yours: boolean;
+  record: FullTimeRecord | null;
+  unavailable: boolean;
+}) {
+  return (
+    <article className="mt-8">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
+      <h1 className="mt-3 text-5xl font-semibold tracking-tight text-brand">{name}</h1>
+      <p className="mt-3 text-sm font-semibold text-muted">{yours ? "Your profile" : "Men’s squad"}</p>
+      <SeasonRecord record={record} unavailable={unavailable} />
+    </article>
+  );
+}
