@@ -57,3 +57,15 @@ function kitKey(team: string) {
 export function teamKit(team: string): TeamKit | null {
   return kits[kitKey(team)] ?? null;
 }
+
+export function kitArtwork(team: string, fallback = "#0b1016") {
+  const kit = teamKit(team);
+  if (!kit) {
+    const hex = fallback.replace("#", "").toLowerCase();
+    if (hex === "1a1a1a" || hex === "0b1016") return `/kits/solid-${hex}.png`;
+    return "/kits/solid-0b1016.png";
+  }
+  const shirt = kit.shirt.slice(1).toLowerCase();
+  if (!kit.trim || !kit.pattern) return `/kits/solid-${shirt}.png`;
+  return `/kits/${kit.pattern}-${shirt}-${kit.trim.slice(1).toLowerCase()}.png`;
+}
