@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FutsalShirt } from "@/components/futsal-shirt";
+import { FutsalShirt, isDevelopTeam, isFutsal360Team } from "@/components/futsal-shirt";
 import { TeamName } from "@/components/team-name";
 import { ageGroups, leagueTables } from "@/data/demo";
 import { teamKit } from "@/data/team-kits";
@@ -26,11 +26,12 @@ export default function TeamsPage() {
             <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
               {leagueTables[group].map((row) => {
                 const kit = teamKit(row.team);
+                const showShirt = Boolean(kit) || isFutsal360Team(row.team) || isDevelopTeam(row.team);
                 return (
                   <li key={row.team} className="flex items-center justify-between gap-4 px-5 py-4 text-base font-semibold text-foreground">
                     <TeamName name={row.team} crestClassName="h-8 w-8" />
-                    {kit ? (
-                      <FutsalShirt team={row.team} color={kit.shirt} className="w-14 shrink-0" />
+                    {showShirt ? (
+                      <FutsalShirt team={row.team} color={kit?.shirt ?? "#1a1a1a"} className="w-14 shrink-0" />
                     ) : null}
                   </li>
                 );
