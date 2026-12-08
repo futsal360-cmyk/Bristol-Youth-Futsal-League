@@ -87,15 +87,11 @@ export function PlayerCard({
             name={player.name}
             team={kitImage ? undefined : player.team}
             kitImage={kitImage}
-            className={featured ? "w-28" : "w-24"}
+            className={featured ? "w-40" : "w-36"}
           />
         </div>
-        <div className="mt-2 text-center">
-          <h3 className={`truncate font-black uppercase tracking-[0.12em] ${featured ? "text-xl" : "text-lg"}`}>
-            {player.name}
-          </h3>
-          <p className="truncate text-[0.7rem] font-semibold uppercase tracking-wide text-white/80">{player.team}</p>
-        </div>
+        <p className="sr-only">{player.name}</p>
+        <p className="mt-1 truncate text-center text-[0.7rem] font-semibold uppercase tracking-wide text-white/80">{player.team}</p>
         <dl className="mt-3 grid grid-cols-4 border-t border-[#ffe08a]/70 pt-2">
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">

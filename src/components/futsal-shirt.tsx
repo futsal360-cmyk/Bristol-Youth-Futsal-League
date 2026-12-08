@@ -32,10 +32,10 @@ export function FutsalShirt({
   className?: string;
 }) {
   if (kitImage) {
-    return <PhotoShirt src={kitImage} number={number} className={className} label="Green and gold shirt" />;
+    return <PhotoShirt src={kitImage} number={number} name={name} className={className} label="Green and gold shirt" />;
   }
   if (team && isFutsal360Team(team)) {
-    return <Futsal360Shirt number={number} className={className} />;
+    return <Futsal360Shirt number={number} name={name} className={className} />;
   }
 
   const digits = String(number);
@@ -102,37 +102,54 @@ export function FutsalShirt({
   );
 }
 
-function Futsal360Shirt({ number, className }: { number: number; className: string }) {
-  return <PhotoShirt src="/f360-back.png" number={number} className={className} label="Futsal 360 shirt" />;
+function Futsal360Shirt({ number, name, className }: { number: number; name?: string; className: string }) {
+  return <PhotoShirt src="/f360-back.png" number={number} name={name} className={className} label="Futsal 360 shirt" />;
 }
 
 function PhotoShirt({
   src,
   number,
+  name,
   className,
   label,
 }: {
   src: string;
   number: number;
+  name?: string;
   className: string;
   label: string;
 }) {
   const digits = String(number);
+  const printed = shirtName(name);
 
   return (
     <div
       className={`relative isolate aspect-[780/819] ${className}`}
       style={{ containerType: "inline-size" }}
       role="img"
-      aria-label={`${label}, number ${digits}`}
+      aria-label={printed ? `${label}, ${printed}, number ${digits}` : `${label}, number ${digits}`}
     >
       <img src={src} alt="" className="h-full w-full object-contain" />
+      {printed ? (
+        <span
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none text-white"
+          style={{
+            top: "24%",
+            fontFamily: "Arial, Helvetica, sans-serif",
+            fontSize: printed.length > 8 ? "8cqw" : "11cqw",
+            letterSpacing: "0.16em",
+            textShadow: "0 1px 0 rgba(0, 0, 0, 0.35)",
+          }}
+        >
+          {printed}
+        </span>
+      ) : null}
       <span
         className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none text-white"
         style={{
-          top: "40.5%",
+          top: "46%",
           fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
-          fontSize: digits.length > 1 ? "36cqw" : "44cqw",
+          fontSize: digits.length > 1 ? "34cqw" : "42cqw",
           letterSpacing: "-0.04em",
           textShadow: "0 1px 0 rgba(40, 0, 70, 0.25)",
         }}
