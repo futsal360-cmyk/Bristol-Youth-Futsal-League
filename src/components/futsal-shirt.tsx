@@ -91,7 +91,7 @@ export function FutsalShirt({
             color: ink,
             fontFamily: "Arial, Helvetica, sans-serif",
             fontSize: digits.length > 1 ? "30cqw" : "38cqw",
-            marginTop: "1.5cqw",
+            marginTop: "4cqw",
             textShadow: shadow,
           }}
         >
@@ -134,7 +134,7 @@ function PhotoShirt({
         <span
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none text-white"
           style={{
-            top: "28%",
+            top: "21%",
             fontFamily: "Arial, Helvetica, sans-serif",
             fontSize: printed.length > 8 ? "8cqw" : "11cqw",
             letterSpacing: "0.16em",
