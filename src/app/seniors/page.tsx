@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
-import { readSeniorSession } from "@/lib/seniors";
+import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
   title: "Futsal 360 Seniors",
@@ -21,8 +22,9 @@ export default function SeniorsPage() {
 }
 
 async function SeniorsHome() {
-  const senior = await readSeniorSession();
+  const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
+  const signedInHere = await readSeniorSession();
   const squad = await loadFullTimeSquad();
 
   return (
@@ -31,9 +33,11 @@ async function SeniorsHome() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Seniors</h1>
-          <p className="mt-3 text-base leading-7 text-muted">Signed in as {senior.player}</p>
+          <p className="mt-3 text-base leading-7 text-muted">
+            Signed in as {senior.staff ? senior.email : senior.player}
+          </p>
         </div>
-        <form action={signOutSenior}>
+        <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
             className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
@@ -75,7 +79,10 @@ async function SeniorsHome() {
                     className={`border-t border-line ${player === senior.player ? "bg-accent/10" : "odd:bg-white even:bg-soft"}`}
                   >
                     <th scope="row" className="px-4 py-3 font-semibold text-foreground">
-                      <Link href={`/seniors/${seniorSlug(player)}`} className="underline-offset-4 hover:underline">
+                      <Link
+                        href={`/seniors/${seniorSlug(player)}`}
+                        className="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+                      >
                         {player}
                       </Link>
                     </th>

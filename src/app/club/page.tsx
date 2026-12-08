@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { SeniorApprovals } from "@/components/senior-approvals";
+import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
 import { listPendingSeniors } from "@/lib/seniors";
 import {
@@ -101,6 +102,16 @@ async function ClubHome({
       {seniorsDecision === "declined" ? (
         <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           That Futsal 360 Seniors sign-up was declined.
+        </p>
+      ) : null}
+      {isSeniorStaff(club.email) ? (
+        <p className="mt-6">
+          <Link
+            href="/seniors"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-deep"
+          >
+            Men’s player statistics
+          </Link>
         </p>
       ) : null}
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}

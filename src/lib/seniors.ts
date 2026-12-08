@@ -1,16 +1,19 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { isSeniorStaff } from "@/data/senior-staff";
 import { isSeniorPlayer, type SeniorPlayerName } from "@/data/seniors";
-import { checkStoredPassword, hashClubPassword } from "@/lib/clubs";
+import { checkStoredPassword, hashClubPassword, readClubSession } from "@/lib/clubs";
 import { sendSeniorApprovalEmail } from "@/lib/senior-mail";
 
 const cookieName = "byfl_senior";
 const sessionDays = 14;
 const bucket = "senior-accounts";
+const staffBucket = "senior-staff";
 
 export type SeniorSession = {
-  player: SeniorPlayerName;
+  player: SeniorPlayerName | null;
   email: string;
+  staff: boolean;
 };
 
 export type PendingSenior = {
@@ -22,6 +25,11 @@ export type PendingSenior = {
 };
 
 type SeniorStatus = "pending" | "approved" | "declined";
+
+type StoredStaff = {
+  email: string;
+  passwordHash: string;
+};
 
 type StoredSenior = {
   id: string;
@@ -100,18 +108,24 @@ function tokensMatch(left: string, right: string) {
   return timingSafeEqual(actual, expected);
 }
 
-async function ensureBucket() {
+async function ensureBucket(id = bucket) {
   const supabase = database();
   if (!supabase) return false;
   const response = await fetch(`${supabase.url}/storage/v1/bucket`, {
     method: "POST",
     headers: serviceHeaders(supabase.key, { "Content-Type": "application/json" }),
-    body: JSON.stringify({ id: bucket, name: bucket, public: false }),
+    body: JSON.stringify({ id, name: id, public: false }),
     cache: "no-store",
   });
   if (response.ok || response.status === 409) return true;
   const text = await response.text();
   return text.includes("already exists") || text.includes("BucketAlreadyExists");
+}
+
+function validStaff(value: unknown): value is StoredStaff {
+  if (!value || typeof value !== "object") return false;
+  const staff = value as Partial<StoredStaff>;
+  return Boolean(staff.email && isSeniorStaff(staff.email) && staff.passwordHash?.startsWith("scrypt$"));
 }
 
 async function readStored(email: string): Promise<StoredSenior | null> {
@@ -188,9 +202,26 @@ async function listStored(): Promise<StoredSenior[] | null> {
   return accounts.filter((account): account is StoredSenior => account !== null);
 }
 
-async function saveSession(email: string) {
+async function readStaff(email: string): Promise<StoredStaff | null> {
+  const supabase = database();
+  if (!supabase || !isSeniorStaff(email)) return null;
+  const response = await fetch(`${supabase.url}/storage/v1/object/${staffBucket}/${accountFile(email)}`, {
+    headers: serviceHeaders(supabase.key),
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
+  try {
+    const parsed = (await response.json()) as unknown;
+    if (!validStaff(parsed) || normalEmail(parsed.email) !== normalEmail(email)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function saveSession(email: string, kind: "senior" | "senior-staff" = "senior") {
   const exp = Date.now() + sessionDays * 24 * 60 * 60 * 1000;
-  const payload = Buffer.from(JSON.stringify({ kind: "senior", email: normalEmail(email), exp })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ kind, email: normalEmail(email), exp })).toString("base64url");
   const signature = sign(payload);
   if (!signature) return false;
   const jar = await cookies();
@@ -221,10 +252,23 @@ export async function readSeniorSession(): Promise<SeniorSession | null> {
   } catch {
     return null;
   }
-  if (parsed.kind !== "senior" || !parsed.email || !parsed.exp || parsed.exp < Date.now()) return null;
+  if (!parsed.email || !parsed.exp || parsed.exp < Date.now()) return null;
+  if (parsed.kind === "senior-staff") {
+    if (!isSeniorStaff(parsed.email)) return null;
+    return { player: null, email: parsed.email, staff: true };
+  }
+  if (parsed.kind !== "senior") return null;
   const account = await readStored(parsed.email);
   if (!account || account.status !== "approved") return null;
-  return { player: account.player, email: account.email };
+  return { player: account.player, email: account.email, staff: false };
+}
+
+export async function readSeniorAccess(): Promise<SeniorSession | null> {
+  const senior = await readSeniorSession();
+  if (senior) return senior;
+  const club = await readClubSession();
+  if (!club || !isSeniorStaff(club.email)) return null;
+  return { player: null, email: club.email, staff: true };
 }
 
 export async function logoutSenior() {
@@ -242,6 +286,7 @@ export async function registerSenior(input: {
   const email = normalEmail(input.email);
   const phone = input.phone.trim();
   if (!isSeniorPlayer(input.player)) return { ok: false as const, reason: "invalid" as const };
+  if (isSeniorStaff(email)) return { ok: false as const, reason: "duplicate" as const };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
     return { ok: false as const, reason: "invalid" as const };
   }
@@ -287,6 +332,16 @@ export async function registerSenior(input: {
 export async function loginSenior(email: string, password: string) {
   const normalised = normalEmail(email);
   if (!normalised || !password) return { ok: false as const, reason: "invalid" as const };
+  if (isSeniorStaff(normalised)) {
+    const staff = await readStaff(normalised);
+    const staffMatches = staff
+      ? await checkStoredPassword(password, staff.passwordHash)
+      : await checkStoredPassword(password, `scrypt$${"0".repeat(32)}$${"0".repeat(64)}`);
+    if (staff && staffMatches) {
+      if (!(await saveSession(staff.email, "senior-staff"))) return { ok: false as const, reason: "offline" as const };
+      return { ok: true as const };
+    }
+  }
   const account = await readStored(normalised);
   const matches = account
     ? await checkStoredPassword(password, account.passwordHash)

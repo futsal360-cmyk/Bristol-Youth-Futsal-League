@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { seniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
-import { readSeniorSession } from "@/lib/seniors";
+import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 type PageParams = { slug: string };
 
@@ -32,8 +33,9 @@ export default function SeniorPlayerPage({ params }: { params: Promise<PageParam
 }
 
 async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
-  const senior = await readSeniorSession();
+  const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
+  const signedInHere = await readSeniorSession();
 
   const { slug } = await params;
   const player = seniorBySlug(slug);
@@ -48,7 +50,7 @@ async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
         <Link href="/seniors" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
           All seniors
         </Link>
-        <form action={signOutSenior}>
+        <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
             className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
