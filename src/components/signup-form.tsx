@@ -35,9 +35,6 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
       className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-10"
     >
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Register a player</h2>
-      <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
-        Enter the child’s full name, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds. The public players page shows the first name, team, number, and position. The surname, and your email and phone, stay private.
-      </p>
 
       {payments ? null : (
         <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
