@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { readClubSession } from "@/lib/clubs";
 
 export const metadata: Metadata = {
@@ -8,7 +9,15 @@ export const metadata: Metadata = {
   description: "Choose coach login or player login for the Bristol Youth Futsal League.",
 };
 
-export default async function LoginPage() {
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-24 text-base text-muted sm:px-8">Loading login…</p>}>
+      <LoginContent />
+    </Suspense>
+  );
+}
+
+async function LoginContent() {
   const club = await readClubSession();
   if (club) redirect("/club");
 
