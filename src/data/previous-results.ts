@@ -16,6 +16,7 @@ export type PreviousResult = {
 };
 
 export const previousResults: PreviousResult[] = [
+  { id: "u10-playoff-final-20261204", division: "U10s Playoff", date: "2026-12-04", displayDate: "4 Dec 2026", time: "", home: "Bristol Manor Farm", away: "Develop FC", homeScore: 4, awayScore: 2, note: "score", stage: "final", hasVideo: true },
   { id: "45782333", division: "U12s", date: "2026-12-04", displayDate: "4 Dec 2026", time: "18:00", home: "Bristol Futsal u12s", away: "Futsal 360 u11s", homeScore: 11, awayScore: 19, note: "score", stage: "final", hasVideo: true },
   { id: "44815527", division: "Under 9/10s", date: "2026-09-04", displayDate: "4 Sep 2026", time: "18:00", home: "Bristol Futsal u10s", away: "Manor Farm u9", homeScore: 3, awayScore: 1, note: "score", },
   { id: "44815523", division: "Under 9/10s", date: "2026-09-04", displayDate: "4 Sep 2026", time: "18:00", home: "Futsal 360 u9 Black", away: "Bristol Futsal u10s", homeScore: 1, awayScore: 4, note: "score", },

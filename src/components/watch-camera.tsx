@@ -11,10 +11,21 @@ function VideoCamera() {
 const cameraClass =
   "inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep";
 
-export function WatchCamera({ href, home, away }: { href: string | null; home: string; away: string }) {
+export function WatchCamera({
+  href,
+  home,
+  away,
+  className = "",
+}: {
+  href: string | null;
+  home: string;
+  away: string;
+  className?: string;
+}) {
+  const classes = `${cameraClass} ${className}`;
   if (!href) {
     return (
-      <Link href="/login" aria-label={`Sign in to watch ${home} against ${away}`} className={cameraClass}>
+      <Link href="/login" aria-label={`Sign in to watch ${home} against ${away}`} className={classes}>
         <VideoCamera />
       </Link>
     );
@@ -26,7 +37,7 @@ export function WatchCamera({ href, home, away }: { href: string | null; home: s
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Watch ${home} against ${away} on Veo`}
-      className={cameraClass}
+      className={classes}
     >
       <VideoCamera />
     </a>

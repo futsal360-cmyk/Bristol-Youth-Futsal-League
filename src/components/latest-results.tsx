@@ -26,7 +26,6 @@ export async function LatestResults() {
           id="results-heading"
           eyebrow="Match centre"
           title="Latest results"
-          description="The latest scores from the Autumn League. The Winter League has no scores yet, and the University league is not included."
         />
         {latestResults.length === 0 ? (
           <div className="mt-8">
@@ -52,8 +51,8 @@ export async function LatestResults() {
                   key={result.id}
                   className={
                     isFinal
-                      ? "rounded-3xl border border-warm bg-warm p-6 shadow-sm"
-                      : "rounded-3xl border border-line bg-white p-6 shadow-sm"
+                      ? "flex h-full min-h-56 flex-col rounded-3xl border border-warm bg-warm p-6 shadow-sm"
+                      : "flex h-full min-h-56 flex-col rounded-3xl border border-line bg-white p-6 shadow-sm"
                   }
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -78,27 +77,20 @@ export async function LatestResults() {
                     </span>
                     <span className="text-xs font-semibold uppercase tracking-wide text-brand">{result.division}</span>
                   </div>
-                  <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                  <div className="mt-4 grid flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
                     <p className="text-base font-semibold text-brand">
                       <TeamName name={result.home} className="flex-row-reverse" />
                     </p>
-                    <div className="flex flex-col items-center gap-2">
-                      {video ? <WatchCamera href={watch} home={result.home} away={result.away} /> : null}
+                    <div className="flex flex-col items-center gap-1">
+                      {video ? <WatchCamera href={watch} home={result.home} away={result.away} className="h-6 w-6" /> : null}
                       <p className={scoreClass}>{score}</p>
                     </div>
                     <p className="text-right text-base font-semibold text-brand">
                       <TeamName name={result.away} className="justify-end" />
                     </p>
                   </div>
-                  {isFinal ? (
-                    <p className="mt-4 flex items-center justify-center gap-1.5">
-                      <Star className="h-3.5 w-3.5" />
-                      <Star className="h-5 w-5" />
-                      <Star className="h-3.5 w-3.5" />
-                    </p>
-                  ) : null}
-                  <p className={`mt-6 text-sm ${isFinal ? "text-brand" : "text-muted"}`}>
-                    {result.displayDate} · {result.time}
+                  <p className={`mt-4 text-sm ${isFinal ? "text-brand" : "text-muted"}`}>
+                    {result.displayDate}{result.time ? ` · ${result.time}` : ""}
                   </p>
                 </li>
                 );

@@ -29,7 +29,6 @@ export function LeagueTable() {
           id="table-heading"
           eyebrow="Standings"
           title="League table"
-          description="All seven Winter League divisions, in the sheet order. No results have been added, so the sides are not ranked."
         />
 
         <div className="mt-8">

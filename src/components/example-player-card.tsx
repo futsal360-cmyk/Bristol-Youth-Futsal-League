@@ -20,8 +20,8 @@ const examplePlayer: PlayerProfile = {
 
 export function ExamplePlayerCard() {
   return (
-    <div className="mt-6 max-w-md">
-      <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-warm">Example player card</p>
+    <div className="max-w-md">
+      <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-warm">Example player card</p>
           <PlayerCard player={examplePlayer} featured kitImage="/example-green-gold.png" />
     </div>
   );

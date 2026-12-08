@@ -12,9 +12,9 @@ const includes = [
   "Photos",
 ];
 
-export function MembershipPromo({ showButton = true }: { showButton?: boolean }) {
+export function MembershipPromo({ showButton = true, lead = false }: { showButton?: boolean; lead?: boolean }) {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8" aria-labelledby="membership-heading">
+    <section className={`mx-auto max-w-7xl px-5 sm:px-8 ${lead ? "pb-4 pt-8" : "py-20"}`} aria-labelledby="membership-heading">
       <div className="overflow-hidden rounded-[2rem] bg-brand text-white">
         <div className="flex flex-col gap-6 px-6 py-10 sm:px-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between">
           <h2 id="membership-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">

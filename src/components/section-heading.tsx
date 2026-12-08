@@ -6,7 +6,7 @@ export function SectionHeading({
 }: {
   eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
   id: string;
 }) {
   return (
@@ -17,7 +17,7 @@ export function SectionHeading({
       <h2 id={id} className="mt-3 text-3xl font-semibold tracking-tight text-brand sm:text-4xl">
         {title}
       </h2>
-      <p className="mt-4 text-lg leading-8 text-muted">{description}</p>
+      {description ? <p className="mt-4 text-lg leading-8 text-muted">{description}</p> : null}
     </div>
   );
 }

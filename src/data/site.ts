@@ -1,6 +1,6 @@
 export const site = {
   name: "Bristol Youth Futsal League",
-  shortName: "BYFL",
+  shortName: "FUTSOUL",
   tagline: "Developing the next generation of futsal talent.",
   season: "Winter League",
   seasonStart: "January 2027",
