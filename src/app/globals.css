@@ -32,3 +32,13 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+.f360 {
+  --brand: #bc12c2;
+  --brand-deep: #8d0e94;
+  --accent: #ecbb02;
+  --accent-deep: #8d0e94;
+  --warm: #ecbb02;
+  --soft: #fbf6fc;
+  --line: #f3d5f4;
+}

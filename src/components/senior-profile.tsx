@@ -27,11 +27,11 @@ function CompareChart({ attributes, shortName }: { attributes: SeniorAttribute[]
     <div>
       <div className="mb-4 flex flex-wrap gap-4 text-sm font-semibold">
         <span className="inline-flex items-center gap-2 text-brand">
-          <span className="h-3 w-3 rounded-sm bg-accent" />
+          <span className="h-3 w-3 rounded-sm bg-brand" />
           {shortName}
         </span>
         <span className="inline-flex items-center gap-2 text-muted">
-          <span className="h-3 w-3 rounded-sm bg-brand/25" />
+          <span className="h-3 w-3 rounded-sm bg-accent" />
           Outfield average
         </span>
       </div>
@@ -47,8 +47,8 @@ function CompareChart({ attributes, shortName }: { attributes: SeniorAttribute[]
             </div>
             <div className="relative h-8">
               <div className="absolute inset-y-0 w-px bg-line" style={{ left: `${zero}%` }} />
-              <Bar value={attribute.average} min={compareMin} max={compareMax} className="top-1 bg-brand/25" />
-              <Bar value={attribute.player} min={compareMin} max={compareMax} className="bottom-1 bg-accent" />
+              <Bar value={attribute.average} min={compareMin} max={compareMax} className="top-1 bg-accent" />
+              <Bar value={attribute.player} min={compareMin} max={compareMax} className="bottom-1 bg-brand" />
             </div>
           </div>
         ))}
@@ -77,11 +77,11 @@ function DifferenceChart({ rows }: { rows: SeniorDifference[] }) {
             <div className="relative h-7">
               <div className="absolute inset-y-0 w-px bg-brand/30" style={{ left: `${zero}%` }} />
               <span
-                className={`absolute top-1 h-5 rounded-sm ${row.value >= 0 ? "bg-accent" : "bg-red-700"}`}
+                className={`absolute top-1 h-5 rounded-sm ${row.value >= 0 ? "bg-brand" : "bg-red-700"}`}
                 style={{ left: `${start}%`, width: `${Math.max(end - start, 0.6)}%` }}
               />
             </div>
-            <p className={`text-sm font-semibold tabular-nums sm:text-right ${row.value >= 0 ? "text-accent-deep" : "text-red-700"}`}>
+            <p className={`text-sm font-semibold tabular-nums sm:text-right ${row.value >= 0 ? "text-brand" : "text-red-700"}`}>
               {signed(row.value)}
             </p>
           </div>
@@ -93,7 +93,7 @@ function DifferenceChart({ rows }: { rows: SeniorDifference[] }) {
 }
 
 function heatClass(value: number) {
-  if (value >= 0.1) return "bg-accent text-white";
+  if (value >= 0.1) return "bg-brand text-white";
   if (value <= -0.1) return "bg-red-700 text-white";
   return "bg-brand/10 text-brand";
 }
@@ -228,7 +228,7 @@ export function SeniorProfileView({
       <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Green is better than the other outfield players in that match. Red is below them.
+          Purple is better than the other outfield players in that match. Red is below them.
         </p>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-center text-sm">

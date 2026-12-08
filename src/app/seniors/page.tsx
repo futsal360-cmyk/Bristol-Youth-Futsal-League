@@ -30,7 +30,7 @@ async function SeniorsHome() {
   const players = [...seniorPlayers].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
+    <section className="f360 mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />

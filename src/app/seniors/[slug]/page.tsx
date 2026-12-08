@@ -46,7 +46,7 @@ async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
   const record = fullTimeRecord(squad, player);
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-8">
+    <section className="f360 mx-auto w-full max-w-5xl px-5 py-16 sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/seniors" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
           All seniors
