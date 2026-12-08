@@ -1,0 +1,280 @@
+import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { promisify } from "node:util";
+import { leagueTables } from "@/data/demo";
+
+const scrypt = promisify(scryptCallback);
+const cookieName = "byfl_club";
+const sessionDays = 14;
+
+export type ClubAccount = {
+  id: string;
+  name: string;
+  email: string;
+  teams: string[];
+};
+
+export type ClubPlayer = {
+  id: string;
+  fullName: string;
+  team: string;
+  division: string;
+  position: string;
+  number: number;
+  parentName: string;
+  parentEmail: string;
+  parentPhone: string;
+};
+
+type ClubRow = {
+  id: string;
+  name: string;
+  email: string;
+  password_hash: string;
+};
+
+type TeamRow = { team: string };
+
+type PlayerRow = {
+  id: string;
+  child_full_name: string;
+  team: string;
+  division: string;
+  position: string;
+  shirt_number: number;
+  parent_name: string;
+  parent_email: string;
+  parent_phone: string;
+};
+
+function cleanEnv(value: string | undefined) {
+  return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
+}
+
+function database() {
+  const url = cleanEnv(process.env.SUPABASE_URL)
+    .replace(/\/+$/, "")
+    .replace(/\/rest\/v1$/, "");
+  const key = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (!url || !key) return null;
+  try {
+    if (!new URL(url).hostname.endsWith(".supabase.co")) return null;
+  } catch {
+    return null;
+  }
+  return { url, key };
+}
+
+function headers(key: string) {
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: "application/json",
+    "User-Agent": "bristol-youth-futsal-league",
+  };
+}
+
+async function rest(path: string, init?: { method?: "GET" | "POST" | "DELETE"; body?: unknown }) {
+  const supabase = database();
+  if (!supabase) return { ok: false as const, status: 0, rows: [] as unknown[] };
+  const response = await fetch(`${supabase.url}/rest/v1/${path}`, {
+    method: init?.method ?? "GET",
+    headers: {
+      ...headers(supabase.key),
+      ...(init?.body === undefined ? {} : { "Content-Type": "application/json", Prefer: "return=representation" }),
+    },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  });
+  if (!response.ok) return { ok: false as const, status: response.status, rows: [] as unknown[] };
+  const text = await response.text();
+  if (!text) return { ok: true as const, status: response.status, rows: [] as unknown[] };
+  const rows = JSON.parse(text) as unknown;
+  return { ok: true as const, status: response.status, rows: Array.isArray(rows) ? rows : [] };
+}
+
+export function clubLoginConfigured() {
+  return database() !== null;
+}
+
+export async function hashClubPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const key = (await scrypt(password, salt, 32)) as Buffer;
+  return `scrypt$${salt}$${key.toString("hex")}`;
+}
+
+async function passwordMatches(password: string, stored: string) {
+  const [method, salt, hash] = stored.split("$");
+  if (method !== "scrypt" || !salt || !hash) return false;
+  const actual = (await scrypt(password, salt, 32)) as Buffer;
+  const expected = Buffer.from(hash, "hex");
+  if (actual.length !== expected.length) return false;
+  return timingSafeEqual(actual, expected);
+}
+
+function sign(payload: string) {
+  const secret = database()?.key;
+  if (!secret) return null;
+  return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+function sessionToken(clubId: string) {
+  const exp = Date.now() + sessionDays * 24 * 60 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ id: clubId, exp })).toString("base64url");
+  const signature = sign(payload);
+  if (!signature) return null;
+  return `${payload}.${signature}`;
+}
+
+export async function readClubSession(): Promise<ClubAccount | null> {
+  const jar = await cookies();
+  const token = jar.get(cookieName)?.value;
+  if (!token) return null;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return null;
+  const expected = sign(payload);
+  if (!expected) return null;
+  const actual = Buffer.from(signature);
+  const wanted = Buffer.from(expected);
+  if (actual.length !== wanted.length || !timingSafeEqual(actual, wanted)) return null;
+  let parsed: { id?: string; exp?: number };
+  try {
+    parsed = JSON.parse(Buffer.from(payload, "base64url").toString()) as { id?: string; exp?: number };
+  } catch {
+    return null;
+  }
+  if (!parsed.id || !parsed.exp || parsed.exp < Date.now()) return null;
+  return clubById(parsed.id);
+}
+
+async function clubById(id: string): Promise<ClubAccount | null> {
+  const clubs = await rest(
+    `clubs?id=eq.${encodeURIComponent(id)}&select=id,name,email&limit=1`,
+  );
+  if (!clubs.ok) return null;
+  const club = clubs.rows[0] as { id: string; name: string; email: string } | undefined;
+  if (!club?.id) return null;
+  const teams = await rest(
+    `club_teams?club_id=eq.${encodeURIComponent(club.id)}&select=team&order=team.asc`,
+  );
+  return {
+    id: club.id,
+    name: club.name,
+    email: club.email,
+    teams: teams.ok ? (teams.rows as TeamRow[]).map((row) => row.team).filter(Boolean) : [],
+  };
+}
+
+export async function loginClub(email: string, password: string) {
+  const normalised = email.trim().toLowerCase();
+  if (!normalised || !password) return { ok: false as const, reason: "invalid" as const };
+  const found = await rest(
+    `clubs?email=eq.${encodeURIComponent(normalised)}&select=id,name,email,password_hash&limit=1`,
+  );
+  if (!found.ok) {
+    if (found.status === 0) return { ok: false as const, reason: "offline" as const };
+    if (found.status === 404) return { ok: false as const, reason: "missing" as const };
+    return { ok: false as const, reason: "offline" as const };
+  }
+  const club = found.rows[0] as ClubRow | undefined;
+  const matches = club
+    ? await passwordMatches(password, club.password_hash)
+    : await passwordMatches(password, `scrypt$${ "0".repeat(32) }$${ "0".repeat(64) }`);
+  if (!club || !matches) return { ok: false as const, reason: "invalid" as const };
+  const saved = await saveClubSession(club.id);
+  if (!saved) return { ok: false as const, reason: "offline" as const };
+  return { ok: true as const };
+}
+
+async function saveClubSession(clubId: string) {
+  const token = sessionToken(clubId);
+  if (!token) return false;
+  const jar = await cookies();
+  jar.set(cookieName, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: sessionDays * 24 * 60 * 60,
+  });
+  return true;
+}
+
+export async function registerClub(input: { name: string; email: string; password: string; teams: string[] }) {
+  const name = input.name.trim().replace(/\s+/g, " ");
+  const email = input.email.trim().toLowerCase();
+  const teams = [...new Set(input.teams.map((team) => team.trim()).filter(Boolean))];
+  if (name.length < 2 || name.length > 80) return { ok: false as const, reason: "invalid" as const };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+    return { ok: false as const, reason: "invalid" as const };
+  }
+  if (input.password.length < 8 || input.password.length > 72) {
+    return { ok: false as const, reason: "invalid" as const };
+  }
+  const official = new Set(Object.values(leagueTables).flatMap((rows) => rows.map((row) => row.team)));
+  if (teams.length === 0 || teams.some((team) => !official.has(team))) {
+    return { ok: false as const, reason: "invalid" as const };
+  }
+
+  const passwordHash = await hashClubPassword(input.password);
+  const created = await rest("clubs", {
+    method: "POST",
+    body: { name, email, password_hash: passwordHash },
+  });
+  if (!created.ok) {
+    if (created.status === 401 || created.status === 403 || created.status === 404) {
+      return { ok: false as const, reason: "missing" as const };
+    }
+    if (created.status === 409) return { ok: false as const, reason: "duplicate" as const };
+    if (created.status === 0) return { ok: false as const, reason: "offline" as const };
+    return { ok: false as const, reason: "offline" as const };
+  }
+  const club = created.rows[0] as { id?: string } | undefined;
+  if (!club?.id) return { ok: false as const, reason: "offline" as const };
+
+  const linked = await rest("club_teams", {
+    method: "POST",
+    body: teams.map((team) => ({ club_id: club.id, team })),
+  });
+  if (!linked.ok) {
+    await rest(`clubs?id=eq.${encodeURIComponent(club.id)}`, { method: "DELETE" });
+    if (linked.status === 404) return { ok: false as const, reason: "missing" as const };
+    return { ok: false as const, reason: "offline" as const };
+  }
+
+  const saved = await saveClubSession(club.id);
+  if (!saved) return { ok: false as const, reason: "offline" as const };
+  return { ok: true as const };
+}
+
+export async function logoutClub() {
+  const jar = await cookies();
+  jar.delete(cookieName);
+}
+
+export async function playersForTeams(teams: string[]): Promise<ClubPlayer[] | null> {
+  if (teams.length === 0) return [];
+  const list = teams.map((team) => `"${team.replaceAll('"', "")}"`).join(",");
+  const result = await rest(
+    encodeURI(
+      `registrations?select=id,child_full_name,team,division,position,shirt_number,parent_name,parent_email,parent_phone&team=in.(${list})&order=team.asc,shirt_number.asc`,
+    ),
+  );
+  if (!result.ok) return null;
+  return (result.rows as PlayerRow[]).flatMap((row) => {
+    if (!row.id || !row.child_full_name || !row.team) return [];
+    return [
+      {
+        id: row.id,
+        fullName: row.child_full_name,
+        team: row.team,
+        division: row.division,
+        position: row.position,
+        number: row.shirt_number,
+        parentName: row.parent_name,
+        parentEmail: row.parent_email,
+        parentPhone: row.parent_phone,
+      },
+    ];
+  });
+}

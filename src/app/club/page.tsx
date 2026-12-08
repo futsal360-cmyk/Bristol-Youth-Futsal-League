@@ -1,0 +1,246 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { signOutClub } from "@/app/login/actions";
+import {
+  ageGroups,
+  fixturesForTeams,
+  goalDifference,
+  leagueTables,
+  points,
+  resultsForTeams,
+  sortedStandings,
+  type AgeGroup,
+} from "@/data/demo";
+import { playersForTeams, readClubSession } from "@/lib/clubs";
+import { TeamName } from "@/components/team-name";
+
+export const metadata: Metadata = {
+  title: "Club",
+  description: "Club view of players, fixtures, recent results with Veo links, and league tables.",
+};
+
+export default function ClubPage() {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading your club…</p>}>
+      <ClubHome />
+    </Suspense>
+  );
+}
+
+function formatDifference(value: number) {
+  if (value > 0) return `+${value}`;
+  return String(value);
+}
+
+async function ClubHome() {
+  const club = await readClubSession();
+  if (!club) redirect("/login");
+
+  const players = await playersForTeams(club.teams);
+  const fixtures = fixturesForTeams(club.teams);
+  const results = resultsForTeams(club.teams);
+  const divisions = ageGroups.filter((division) =>
+    leagueTables[division].some((row) => club.teams.includes(row.team)),
+  );
+
+  return (
+    <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Club</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">{club.name}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
+            {club.teams.length > 0
+              ? `Signed in for ${club.teams.join(", ")}.`
+              : "This account is not linked to a team yet."}
+          </p>
+        </div>
+        <form action={signOutClub}>
+          <button
+            type="submit"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
+          >
+            Sign out
+          </button>
+        </form>
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Players</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Everyone registered to your teams, including the parent contact details. The public players page still shows the first name only.
+        </p>
+        {players === null ? (
+          <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            The player list could not be loaded. Try again in a moment.
+          </p>
+        ) : players.length === 0 ? (
+          <p className="mt-4 text-base text-muted">No players are registered for your teams yet.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
+            <table className="min-w-[860px] w-full border-collapse text-left text-sm">
+              <thead className="bg-brand text-white">
+                <tr>
+                  {["Player", "Team", "Division", "Position", "No", "Parent", "Email", "Phone"].map((heading) => (
+                    <th key={heading} scope="col" className="px-4 py-3 font-semibold">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {players.map((player) => (
+                  <tr key={player.id} className="border-t border-line odd:bg-white even:bg-soft">
+                    <th scope="row" className="px-4 py-3 font-semibold text-foreground">
+                      {player.fullName}
+                    </th>
+                    <td className="px-4 py-3">{player.team}</td>
+                    <td className="px-4 py-3">{player.division}</td>
+                    <td className="px-4 py-3">{player.position}</td>
+                    <td className="px-4 py-3 tabular-nums">{player.number}</td>
+                    <td className="px-4 py-3">{player.parentName}</td>
+                    <td className="px-4 py-3">{player.parentEmail}</td>
+                    <td className="px-4 py-3">{player.parentPhone}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Fixtures</h2>
+        {fixtures.length === 0 ? (
+          <p className="mt-4 text-base text-muted">No fixtures have been added for your teams yet.</p>
+        ) : (
+          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+            {fixtures.map((fixture) => (
+              <li key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`} className="rounded-3xl border border-line bg-white p-6">
+                <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">{fixture.ageGroup}</p>
+                <p className="mt-3 text-lg font-semibold text-brand">
+                  {fixture.home} v {fixture.away}
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  {fixture.date} · {fixture.kickOff}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">Recent results</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Scores for your teams. The Veo link for a game sits on that result.
+        </p>
+        {results.length === 0 ? (
+          <p className="mt-4 text-base text-muted">
+            No results have been added for your teams yet. When a game is added, its Veo link will appear here with the score.
+          </p>
+        ) : (
+          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+            {results.map((result) => {
+              const watch = result.veoUrl?.startsWith("https://") ? result.veoUrl : null;
+              return (
+                <li
+                  key={`${result.date}-${result.home}-${result.away}`}
+                  className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0"
+                >
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">{result.ageGroup}</p>
+                    <p className="mt-2 text-lg font-semibold text-brand">
+                      {result.home} {result.homeScore}
+                      <span className="px-1 text-muted">–</span>
+                      {result.awayScore} {result.away}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">{result.date}</p>
+                  </div>
+                  {watch ? (
+                    <a
+                      href={watch}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white"
+                    >
+                      Watch on Veo
+                    </a>
+                  ) : (
+                    <p className="text-sm text-muted">Veo link not added yet</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">League tables</h2>
+        {divisions.length === 0 ? (
+          <p className="mt-4 text-base text-muted">
+            None of your teams are in the Winter League tables yet. The public tables are on the{" "}
+            <Link href="/league-tables" className="font-semibold text-brand underline">
+              league tables page
+            </Link>
+            .
+          </p>
+        ) : (
+          <div className="mt-4 space-y-8">
+            {divisions.map((division) => (
+              <DivisionTable key={division} division={division} teams={club.teams} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[] }) {
+  const rows = sortedStandings(leagueTables[division]);
+  const hasResults = rows.some((row) => row.played > 0);
+
+  return (
+    <div className="overflow-hidden rounded-3xl border border-line bg-white">
+      <p className="border-b border-line px-5 py-4 text-lg font-semibold text-brand">{division}</p>
+      <div className="overflow-x-auto">
+        <table className="min-w-[720px] w-full border-collapse text-left text-sm">
+          <thead className="bg-brand text-white">
+            <tr>
+              {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
+                <th key={heading} scope="col" className="px-4 py-3 font-semibold">
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => {
+              const mine = teams.includes(row.team);
+              return (
+                <tr key={row.team} className={`border-t border-line ${mine ? "bg-warm/25" : "odd:bg-white even:bg-soft"}`}>
+                  <th scope="row" className="px-4 py-3 text-center font-semibold text-brand">
+                    {hasResults ? index + 1 : "–"}
+                  </th>
+                  <td className="px-4 py-3 font-semibold text-foreground">
+                    <TeamName name={row.team} />
+                  </td>
+                  <td className="px-4 py-3 text-center">{row.played}</td>
+                  <td className="px-4 py-3 text-center">{row.won}</td>
+                  <td className="px-4 py-3 text-center">{row.drawn}</td>
+                  <td className="px-4 py-3 text-center">{row.lost}</td>
+                  <td className="px-4 py-3 text-center">{formatDifference(goalDifference(row))}</td>
+                  <td className="px-4 py-3 text-center font-semibold text-brand">{points(row)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

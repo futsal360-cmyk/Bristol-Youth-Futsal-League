@@ -35,6 +35,7 @@ export type Result = {
   awayScore: number;
   ageGroup: AgeGroup;
   date: string;
+  veoUrl?: string;
 };
 
 function entered(team: string): Standing {
@@ -118,6 +119,16 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
 export const upcomingFixtures: Fixture[] = [];
 
 export const latestResults: Result[] = [];
+
+export function fixturesForTeams(teams: string[]) {
+  const names = new Set(teams);
+  return upcomingFixtures.filter((fixture) => names.has(fixture.home) || names.has(fixture.away));
+}
+
+export function resultsForTeams(teams: string[]) {
+  const names = new Set(teams);
+  return latestResults.filter((result) => names.has(result.home) || names.has(result.away));
+}
 
 export function goalDifference(row: Standing) {
   return row.goalsFor - row.goalsAgainst;
