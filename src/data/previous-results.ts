@@ -11,9 +11,11 @@ export type PreviousResult = {
   homeScore: number | null;
   awayScore: number | null;
   note: PreviousResultNote;
+  stage?: "final";
 };
 
 export const previousResults: PreviousResult[] = [
+  { id: "45782333", division: "U12s", date: "2026-12-04", displayDate: "4 Dec 2026", time: "18:00", home: "Bristol Futsal u12s", away: "Futsal 360 u11s", homeScore: 11, awayScore: 19, note: "score", stage: "final" },
   { id: "44815527", division: "Under 9/10s", date: "2026-09-04", displayDate: "4 Sep 2026", time: "18:00", home: "Bristol Futsal u10s", away: "Manor Farm u9", homeScore: 3, awayScore: 1, note: "score", },
   { id: "44815523", division: "Under 9/10s", date: "2026-09-04", displayDate: "4 Sep 2026", time: "18:00", home: "Futsal 360 u9 Black", away: "Bristol Futsal u10s", homeScore: 1, awayScore: 4, note: "score", },
   { id: "44815526", division: "Under 9/10s", date: "2026-09-04", displayDate: "4 Sep 2026", time: "18:00", home: "Futsal 360 u9 Black", away: "Bristol Futsal u10s", homeScore: 2, awayScore: 3, note: "score", },

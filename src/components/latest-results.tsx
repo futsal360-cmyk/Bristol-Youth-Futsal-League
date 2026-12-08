@@ -4,6 +4,14 @@ import { previousSeason } from "@/data/previous-season";
 import { latestPreviousResults } from "@/data/previous-results";
 import { SectionHeading } from "@/components/section-heading";
 
+function Star({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={`fill-brand ${className}`}>
+      <path d="M10 1.4 12.2 7l5.8.5-4.4 3.8 1.4 5.7L10 14.2 4.9 17l1.4-5.7L2 7.5 7.8 7 10 1.4Z" />
+    </svg>
+  );
+}
+
 export function LatestResults() {
   return (
     <section className="border-y border-line bg-soft" aria-labelledby="results-heading">
@@ -17,11 +25,36 @@ export function LatestResults() {
         {latestResults.length === 0 ? (
           <div className="mt-8">
             <ul className="grid gap-4 lg:grid-cols-3">
-              {latestPreviousResults(6).map((result) => (
-                <li key={result.id} className="rounded-3xl border border-line bg-white p-6 shadow-sm">
+              {latestPreviousResults(7).map((result) => {
+                const isFinal = result.stage === "final";
+                return (
+                <li
+                  key={result.id}
+                  className={
+                    isFinal
+                      ? "rounded-3xl border border-warm bg-warm p-6 shadow-sm"
+                      : "rounded-3xl border border-line bg-white p-6 shadow-sm"
+                  }
+                >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-deep">
-                      {result.note === "score" ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
+                    <span className="inline-flex items-center gap-1.5">
+                      {isFinal ? <Star className="h-3.5 w-3.5" /> : null}
+                      <span
+                        className={
+                          isFinal
+                            ? "rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white"
+                            : "rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-deep"
+                        }
+                      >
+                        {isFinal
+                          ? "Final"
+                          : result.note === "score"
+                            ? "Full time"
+                            : result.note === "cancelled"
+                              ? "Cancelled"
+                              : "Walkover"}
+                      </span>
+                      {isFinal ? <Star className="h-3.5 w-3.5" /> : null}
                     </span>
                     <span className="text-xs font-semibold uppercase tracking-wide text-brand">{result.division}</span>
                   </div>
@@ -42,11 +75,19 @@ export function LatestResults() {
                     </p>
                     <p className="text-right text-base font-semibold text-brand">{result.away}</p>
                   </div>
-                  <p className="mt-6 text-sm text-muted">
+                  {isFinal ? (
+                    <p className="mt-4 flex items-center justify-center gap-1.5">
+                      <Star className="h-3.5 w-3.5" />
+                      <Star className="h-5 w-5" />
+                      <Star className="h-3.5 w-3.5" />
+                    </p>
+                  ) : null}
+                  <p className={`mt-6 text-sm ${isFinal ? "text-brand" : "text-muted"}`}>
                     {result.displayDate} · {result.time}
                   </p>
                 </li>
-              ))}
+                );
+              })}
             </ul>
             <Link
               href="/results"
