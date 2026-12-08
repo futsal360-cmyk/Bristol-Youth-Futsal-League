@@ -26,6 +26,7 @@ async function SeniorsHome() {
   if (!senior) redirect("/login/seniors");
   const signedInHere = await readSeniorSession();
   const squad = await loadFullTimeSquad();
+  const players = [...seniorPlayers].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
@@ -71,7 +72,7 @@ async function SeniorsHome() {
                   </td>
                 </tr>
               ) : null}
-              {seniorPlayers.map((player) => {
+              {players.map((player) => {
                 const record = fullTimeRecord(squad, player);
                 return (
                   <tr
