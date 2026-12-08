@@ -33,6 +33,14 @@ export function Hero() {
             >
               View Fixtures
             </Link>
+            <a
+              href={site.shopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-white/30 px-6 text-base font-semibold text-white transition hover:bg-white/10"
+            >
+              Futsal Shoes Shop
+            </a>
           </div>
         </div>
         <div className="rounded-[2rem] border border-white/15 bg-white/5 p-4 shadow-2xl shadow-black/20 sm:p-6">

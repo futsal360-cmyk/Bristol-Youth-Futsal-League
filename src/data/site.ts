@@ -6,6 +6,7 @@ export const site = {
   seasonStart: "January 2027",
   membershipPrice: "£5",
   membershipPricePence: 500,
+  shopUrl: "https://futsoul.store",
   contact: {
     email: "futsal360@futsoul.info",
     phone: "07791 121 888",
