@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { FutsalPosition, PlayerProfile } from "@/data/players";
-import { FutsalShirt, isFutsal360Team, isManorFarmTeam } from "@/components/futsal-shirt";
+import { FutsalShirt, teamCrest } from "@/components/futsal-shirt";
 
 const headlineStats = [
   { key: "games", label: "Games" },
@@ -28,9 +28,7 @@ export function PlayerCard({
   crestImage?: string;
 }) {
   const rawId = useId().replace(/:/g, "");
-  const crest =
-    crestImage ??
-    (isFutsal360Team(player.team) ? "/f360-logo.png" : isManorFarmTeam(player.team) ? "/manor-farm-logo.png" : "/logo.png");
+  const crest = crestImage ?? teamCrest(player.team) ?? "/logo.png";
   const gold = `${rawId}-gold`;
   const face = `${rawId}-face`;
   const shine = `${rawId}-shine`;

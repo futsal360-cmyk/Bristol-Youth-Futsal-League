@@ -63,6 +63,17 @@ export function isManorFarmTeam(team: string) {
   return /manor\s*farm/i.test(team);
 }
 
+export function isDownendTeam(team: string) {
+  return /\bdownend\b/i.test(team);
+}
+
+export function teamCrest(team: string) {
+  if (isFutsal360Team(team)) return "/f360-logo.png";
+  if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
+  if (isDownendTeam(team)) return "/downend-logo.png";
+  return null;
+}
+
 export function isDevelopTeam(team: string) {
   return /\bdevelop\b/i.test(team);
 }

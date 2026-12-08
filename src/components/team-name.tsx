@@ -1,4 +1,4 @@
-import { isFutsal360Team, isManorFarmTeam } from "@/components/futsal-shirt";
+import { teamCrest } from "@/components/futsal-shirt";
 
 export function TeamName({
   name,
@@ -9,13 +9,10 @@ export function TeamName({
   className?: string;
   crestClassName?: string;
 }) {
+  const crest = teamCrest(name);
   return (
     <span className={`inline-flex max-w-full items-center gap-2 ${className}`}>
-      {isFutsal360Team(name) ? (
-        <img src="/f360-logo.png" alt="" className={`${crestClassName} shrink-0 object-contain`} />
-      ) : isManorFarmTeam(name) ? (
-        <img src="/manor-farm-logo.png" alt="" className={`${crestClassName} shrink-0 object-contain`} />
-      ) : null}
+      {crest ? <img src={crest} alt="" className={`${crestClassName} shrink-0 object-contain`} /> : null}
       <span className="min-w-0">{name}</span>
     </span>
   );
