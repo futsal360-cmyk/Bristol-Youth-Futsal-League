@@ -29,7 +29,11 @@ export function SignupForm({ connected }: { connected: boolean }) {
   const [consent, setConsent] = useState(false);
 
   return (
-    <form action={formAction} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-10">
+    <form
+      action={formAction}
+      onReset={(event) => event.preventDefault()}
+      className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-10"
+    >
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Register a player</h2>
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
         Enter the child’s full name. The public players page shows the first name, team, number, and position. The surname, and your email and phone, stay private. This form does not take the {site.membershipPrice} payment.

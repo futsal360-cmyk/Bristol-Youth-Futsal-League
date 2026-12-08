@@ -52,10 +52,21 @@ type PreparedRegistration = {
 };
 
 function config() {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
   return { url, key };
+}
+
+function supabaseHeaders(key: string, extra?: Record<string, string>) {
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: "application/json",
+    // Secret keys are rejected when the request looks like it came from a browser.
+    "User-Agent": "bristol-youth-futsal-league",
+    ...extra,
+  };
 }
 
 export function signupConfigured() {
@@ -174,12 +185,10 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
   try {
     response = await fetch(`${supabase.url}/rest/v1/registrations`, {
       method: "POST",
-      headers: {
-        apikey: supabase.key,
-        Authorization: `Bearer ${supabase.key}`,
+      headers: supabaseHeaders(supabase.key, {
         "Content-Type": "application/json",
         Prefer: "return=minimal",
-      },
+      }),
       body: JSON.stringify(registration),
       cache: "no-store",
     });
@@ -201,8 +210,17 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
   }
 
   const body = await response.text();
-  if (response.status === 409 || body.includes("23505")) return duplicateMessage(body);
-  console.error("Registration insert failed", response.status);
+  if (response.status === 409 || body.includes("23505") || body.includes("duplicate key")) {
+    return duplicateMessage(body);
+  }
+  let detail = "";
+  try {
+    const parsed = JSON.parse(body) as { code?: string; message?: string };
+    detail = [parsed.code, parsed.message].filter(Boolean).join(" ");
+  } catch {
+    detail = "";
+  }
+  console.error("Registration insert failed", response.status, detail);
   return {
     status: "error",
     message: "The registration could not be saved. Try again in a moment.",
@@ -243,10 +261,7 @@ export async function listPublicPlayers(): Promise<
     const response = await fetch(
       `${supabase.url}/rest/v1/registrations?select=id,child_first_name,team,division,position,shirt_number&order=created_at.asc`,
       {
-        headers: {
-          apikey: supabase.key,
-          Authorization: `Bearer ${supabase.key}`,
-        },
+        headers: supabaseHeaders(supabase.key),
         cache: "no-store",
       },
     );
