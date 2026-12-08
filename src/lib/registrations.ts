@@ -195,7 +195,7 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
   } catch {
     return {
       status: "error",
-      message: "The registration could not be saved. Try again in a moment.",
+      message: "The registration could not reach the database. Try again in a moment.",
       errors: {},
     };
   }
@@ -221,9 +221,12 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
     detail = "";
   }
   console.error("Registration insert failed", response.status, detail);
+  const safeDetail = detail.replace(/\s+/g, " ").slice(0, 180);
   return {
     status: "error",
-    message: "The registration could not be saved. Try again in a moment.",
+    message: safeDetail
+      ? `The registration could not be saved (${response.status}: ${safeDetail}).`
+      : `The registration could not be saved (${response.status}).`,
     errors: {},
   };
 }
