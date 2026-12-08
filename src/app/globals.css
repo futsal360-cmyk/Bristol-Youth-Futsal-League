@@ -34,11 +34,11 @@ body {
 }
 
 .f360 {
-  --brand: #bc12c2;
-  --brand-deep: #8d0e94;
-  --accent: #ecbb02;
-  --accent-deep: #8d0e94;
-  --warm: #ecbb02;
-  --soft: #fbf6fc;
-  --line: #f3d5f4;
+  --brand: #a848c0;
+  --brand-deep: #7c008b;
+  --accent: #e89e27;
+  --accent-deep: #7c008b;
+  --warm: #e89e27;
+  --soft: #f8f1fa;
+  --line: #ead4ef;
 }
