@@ -1,37 +1,88 @@
+function channel(hex: string, start: number) {
+  return parseInt(hex.slice(start, start + 2), 16);
+}
+
+function numberInk(hex: string) {
+  const brightness = channel(hex, 1) * 0.299 + channel(hex, 3) * 0.587 + channel(hex, 5) * 0.114;
+  return brightness > 165 ? "#1c1428" : "#ffffff";
+}
+
+function shirtName(name?: string) {
+  const last = name?.trim().split(/\s+/).at(-1);
+  return last ? last.toUpperCase() : "";
+}
+
 export function FutsalShirt({
   number,
-  className = "h-28 w-24",
+  color,
+  name,
+  className = "w-28",
 }: {
   number: number;
+  color: string;
+  name?: string;
   className?: string;
 }) {
   const digits = String(number);
+  const label = shirtName(name);
+  const ink = numberInk(color);
+  const shadow =
+    ink === "#ffffff" ? "0 1px 1px rgba(20, 8, 28, 0.45)" : "0 1px 0 rgba(255, 255, 255, 0.45)";
 
   return (
-    <svg
-      viewBox="0 0 120 132"
-      className={className}
+    <div
+      className={`relative isolate aspect-[787/946] ${className}`}
+      style={{ containerType: "inline-size" }}
       role="img"
-      aria-label={`Futsal shirt, number ${digits}`}
+      aria-label={`Football shirt, number ${digits}`}
     >
-      <path d="M20 36 L2 50 L16 82 L36 64 Z" fill="#ffffff" />
-      <path d="M100 36 L118 50 L104 82 L84 64 Z" fill="#ffffff" />
-      <path d="M36 26 C48 18 72 18 84 26 L98 42 L94 118 C80 128 40 128 26 118 L22 42 Z" fill="#ffffff" />
-      <path d="M46 27 C54 42 66 42 74 27" fill="#34115f" />
-      <path d="M36 40 L22 50" fill="none" stroke="#14b84a" strokeWidth="4" strokeLinecap="round" />
-      <path d="M84 40 L98 50" fill="none" stroke="#14b84a" strokeWidth="4" strokeLinecap="round" />
-      <path d="M26 108 H94" fill="none" stroke="#14b84a" strokeWidth="3" strokeLinecap="round" />
-      <text
-        x="60"
-        y="86"
-        textAnchor="middle"
-        fill="#34115f"
-        fontSize={digits.length > 1 ? 32 : 40}
-        fontWeight="700"
-        fontFamily="inherit"
-      >
-        {digits}
-      </text>
-    </svg>
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundColor: color,
+          maskImage: "url(/kit-shirt.png)",
+          WebkitMaskImage: "url(/kit-shirt.png)",
+          maskRepeat: "no-repeat",
+          WebkitMaskRepeat: "no-repeat",
+          maskPosition: "center",
+          WebkitMaskPosition: "center",
+          maskSize: "contain",
+          WebkitMaskSize: "contain",
+        }}
+      />
+      <img
+        src="/kit-shirt.png"
+        alt=""
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain mix-blend-multiply"
+      />
+      <div className="pointer-events-none absolute inset-x-[12%] top-[36%] flex flex-col items-center text-center">
+        {label ? (
+          <span
+            className="max-w-full font-bold uppercase leading-none"
+            style={{
+              color: ink,
+              fontFamily: "Arial, Helvetica, sans-serif",
+              fontSize: label.length > 6 ? "11cqw" : "13cqw",
+              letterSpacing: "0.14em",
+              textShadow: shadow,
+            }}
+          >
+            {label}
+          </span>
+        ) : null}
+        <span
+          className="font-black leading-[0.85]"
+          style={{
+            color: ink,
+            fontFamily: "Arial, Helvetica, sans-serif",
+            fontSize: digits.length > 1 ? "30cqw" : "38cqw",
+            marginTop: "1.5cqw",
+            textShadow: shadow,
+          }}
+        >
+          {digits}
+        </span>
+      </div>
+    </div>
   );
 }

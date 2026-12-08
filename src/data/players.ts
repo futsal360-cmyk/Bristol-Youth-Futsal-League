@@ -11,6 +11,7 @@ export type PlayerProfile = {
   division: AgeGroup;
   position: FutsalPosition;
   number: number;
+  shirtColor: string;
   games: number;
   goals: number;
   assists: number;
@@ -28,6 +29,7 @@ export const players: PlayerProfile[] = [
     division: "U9",
     position: "Ala",
     number: 7,
+    shirtColor: "#6d28d9",
     games: 8,
     goals: 5,
     assists: 4,
@@ -43,6 +45,7 @@ export const players: PlayerProfile[] = [
     division: "U9",
     position: "Goalkeeper",
     number: 1,
+    shirtColor: "#f5c518",
     games: 8,
     goals: 0,
     assists: 1,
@@ -58,6 +61,7 @@ export const players: PlayerProfile[] = [
     division: "U11 Gold",
     position: "Pivot",
     number: 9,
+    shirtColor: "#1d4ed8",
     games: 7,
     goals: 9,
     assists: 2,
@@ -73,6 +77,7 @@ export const players: PlayerProfile[] = [
     division: "U11 Green",
     position: "Fixo",
     number: 4,
+    shirtColor: "#dc2626",
     games: 8,
     goals: 1,
     assists: 3,
@@ -88,6 +93,7 @@ export const players: PlayerProfile[] = [
     division: "U12",
     position: "Ala",
     number: 11,
+    shirtColor: "#6d28d9",
     games: 6,
     goals: 4,
     assists: 5,
@@ -103,6 +109,7 @@ export const players: PlayerProfile[] = [
     division: "U13 Gold",
     position: "Pivot",
     number: 10,
+    shirtColor: "#0f766e",
     games: 8,
     goals: 7,
     assists: 2,

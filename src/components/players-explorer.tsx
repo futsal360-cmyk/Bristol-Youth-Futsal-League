@@ -15,7 +15,7 @@ export function PlayersExplorer() {
 
   return (
     <div>
-      <DemoNotice detail="These names, teams, and numbers are sample profiles so the graphic can be reviewed. They are not registered players." />
+      <DemoNotice detail="These names, numbers, and shirt colours are samples so the card can be reviewed. They are not registered players or real team kits." />
 
       <div className="mt-8">
         <p id="player-division-label" className="text-sm font-semibold text-brand">
