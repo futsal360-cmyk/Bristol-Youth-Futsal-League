@@ -62,7 +62,7 @@ async function SeniorsHome() {
           <table className="min-w-[760px] w-full border-collapse text-left text-sm">
             <thead className="bg-brand text-white">
               <tr>
-                {["Player", "Series apps", "Series goals", "Assists", "League apps", "League goals"].map((heading) => (
+                {["Player", "NFS Apps", "NFS Goals", "NFL Apps", "NFL Goals"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-3 font-semibold">
                     {heading}
                   </th>
@@ -72,7 +72,7 @@ async function SeniorsHome() {
             <tbody>
               {squad === null || leagueSquad === null ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-4 text-amber-950">
+                  <td colSpan={5} className="px-4 py-4 text-amber-950">
                     {squad === null ? "The National Futsal Series record could not be loaded. " : ""}
                     {leagueSquad === null ? "The National Futsal League statistics could not be loaded. " : ""}
                     Refresh the page to read them again.
@@ -98,7 +98,6 @@ async function SeniorsHome() {
                     </th>
                     <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.appearances ?? 0}</td>
                     <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.goals ?? 0}</td>
-                    <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.assists ?? 0}</td>
                     <td className="px-4 py-3 tabular-nums">{leagueSquad === null ? "—" : leagueFigures?.appearances ?? 0}</td>
                     <td className="px-4 py-3 tabular-nums">{leagueSquad === null ? "—" : leagueFigures?.goals ?? 0}</td>
                   </tr>
