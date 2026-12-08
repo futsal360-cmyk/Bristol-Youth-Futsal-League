@@ -13,7 +13,7 @@ export function LeagueStats() {
           </h2>
         </div>
         <p className="max-w-sm text-sm leading-6 text-muted">
-          The 2026/27 season starts in January 2027. Forty-two sides are entered across seven divisions, and matches played stays at zero until results are added.
+          The Winter League starts in January 2027. Forty-two sides are entered across seven divisions, and matches played stays at zero until results are added.
         </p>
       </div>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

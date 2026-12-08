@@ -12,7 +12,7 @@ export function Hero() {
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-warm">
-            Season {site.season} · Starts {site.seasonStart}
+            {site.season} · Starts {site.seasonStart}
           </p>
           <h1 className="mt-5 max-w-xl text-4xl font-semibold uppercase leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
             Bristol Youth Futsal League

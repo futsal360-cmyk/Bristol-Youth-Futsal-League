@@ -11,20 +11,20 @@ export default function LeagueTablesPage() {
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Tables</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">League tables</h1>
       <p className="mt-5 text-lg leading-8 text-muted">
-        The new divisions are on the homepage. They have no results yet, so those tables are not ranked. The Season 2026/27 standings are on the results page.
+        The Winter League divisions are on the homepage. They have no results yet, so those tables are not ranked. The Autumn League standings are on the results page.
       </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
           href="/"
           className="inline-flex w-fit rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
         >
-          New divisions
+          Winter League
         </Link>
         <Link
           href="/results"
           className="inline-flex w-fit rounded-full border border-line px-5 py-3 text-sm font-semibold text-brand transition hover:border-brand"
         >
-          Season 2026/27 tables
+          Autumn League tables
         </Link>
       </div>
     </section>

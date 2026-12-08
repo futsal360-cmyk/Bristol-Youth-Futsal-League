@@ -27,7 +27,7 @@ function row(
 }
 
 export const previousSeason = {
-  name: "Season 2026/27",
+  name: "Autumn League",
   sourceName: "League Republic",
   sourceUrl: "https://bristolfutsalleague.leaguerepublic.com/index.html",
 } as const;

@@ -3,14 +3,14 @@ import { ageGroups, leagueTables } from "@/data/demo";
 
 export const metadata: Metadata = {
   title: "Teams",
-  description: "Divisions and teams entered in the Bristol Youth Futsal League for 2026/27.",
+  description: "Divisions and teams entered in the Bristol Youth Futsal League Winter League.",
 };
 
 export default function TeamsPage() {
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
-        2026/27
+        Winter League
       </p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Teams</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">

@@ -53,7 +53,7 @@ export const leagueStats = [
   { value: "42", label: "Teams" },
   { value: "7", label: "Divisions" },
   { value: "0", label: "Matches played" },
-  { value: "2026/27", label: "Current season" },
+  { value: "Winter", label: "League" },
 ] as const;
 
 export const leagueTables: Record<AgeGroup, Standing[]> = {

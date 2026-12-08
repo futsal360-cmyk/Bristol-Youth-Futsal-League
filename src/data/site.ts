@@ -2,7 +2,7 @@ export const site = {
   name: "Bristol Youth Futsal League",
   shortName: "BYFL",
   tagline: "Developing the next generation of futsal talent.",
-  season: "2026/27",
+  season: "Winter League",
   seasonStart: "January 2027",
   membershipPrice: "£5",
   contact: {

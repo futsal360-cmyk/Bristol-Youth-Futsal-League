@@ -12,7 +12,7 @@ export function SiteFooter() {
             <p className="text-lg font-semibold leading-tight">{site.name}</p>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-7 text-white/75">
-            {site.tagline} Season {site.season} starts {site.seasonStart}.
+            {site.tagline} The {site.season} starts {site.seasonStart}.
           </p>
         </div>
 

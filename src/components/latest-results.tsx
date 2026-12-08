@@ -12,7 +12,7 @@ export function LatestResults() {
           id="results-heading"
           eyebrow="Match centre"
           title="Latest results"
-          description="The latest scores from Season 2026/27. The new season has no scores yet, and the University league is not included."
+          description="The latest scores from the Autumn League. The Winter League has no scores yet, and the University league is not included."
         />
         {latestResults.length === 0 ? (
           <div className="mt-8">
