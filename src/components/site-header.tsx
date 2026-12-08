@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { navLinks, site } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
@@ -11,7 +11,19 @@ function isCurrent(pathname: string, href: string) {
 }
 
 export function SiteHeader() {
+  return (
+    <Suspense fallback={<Header pathname="" />}>
+      <HeaderWithPath />
+    </Suspense>
+  );
+}
+
+function HeaderWithPath() {
   const pathname = usePathname();
+  return <Header pathname={pathname} />;
+}
+
+function Header({ pathname }: { pathname: string }) {
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
 
