@@ -114,14 +114,11 @@ export function SeasonRecord({
     );
   }
 
-  const shown = record ?? {
-    appearances: 0,
-    goals: 0,
-    assists: 0,
-    yellow: 0,
-    captain: 0,
-    sourceUrl: "https://fulltime.thefa.com/displayTeam.html?divisionseason=610703137&teamID=438296552",
-  };
+  if (!record || [record.appearances, record.goals, record.assists, record.yellow, record.captain].every((value) => value === 0)) {
+    return null;
+  }
+
+  const shown = record;
   const tiles = [
     ["Appearances", shown.appearances],
     ["Goals", shown.goals],
@@ -146,11 +143,7 @@ export function SeasonRecord({
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm leading-6 text-muted">
-        {record
-          ? "Read from Full-Time just now."
-          : "This name is not on the Futsal 360 Bristol Seniors list on Full-Time."}
-      </p>
+      <p className="mt-4 text-sm leading-6 text-muted">Read from Full-Time just now.</p>
     </section>
   );
 }
@@ -162,6 +155,11 @@ export function LeagueRecord({
   record: NationalLeagueRecord | null;
   unavailable: boolean;
 }) {
+  const lines =
+    record?.lines.filter((line) =>
+      [line.appearances, line.goals, line.yellowCards, line.secondYellows, line.straightReds].some((value) => value > 0),
+    ) ?? [];
+
   if (unavailable) {
     return (
       <p className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 px-6 py-5 text-base leading-7 text-amber-950">
@@ -170,19 +168,20 @@ export function LeagueRecord({
     );
   }
 
+  if (!record || lines.length === 0) return null;
+
   return (
     <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">National Futsal League</h2>
         <a
-          href={record?.profileUrl ?? "https://www.nationalfutsalleague.co.uk/statistics"}
+          href={record.profileUrl}
           className="text-sm font-semibold text-brand underline-offset-4 hover:underline"
         >
           League statistics
         </a>
       </div>
-      {record ? (
-        <div className="mt-6 overflow-x-auto">
+      <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.14em] text-muted">
@@ -194,7 +193,7 @@ export function LeagueRecord({
               </tr>
             </thead>
             <tbody>
-              {record.lines.map((line) => (
+              {lines.map((line) => (
                 <tr key={`${line.kind}-${line.competition}`} className="border-b border-line last:border-b-0">
                   <th scope="row" className="px-3 py-3 font-semibold text-brand">
                     {line.club}
@@ -213,11 +212,6 @@ export function LeagueRecord({
           </table>
           <p className="mt-4 text-sm leading-6 text-muted">Read from the National Futsal League statistics just now.</p>
         </div>
-      ) : (
-        <p className="mt-4 text-sm leading-6 text-muted">
-          This name is not on a Futsal 360 list on the National Futsal League statistics page.
-        </p>
-      )}
     </section>
   );
 }
