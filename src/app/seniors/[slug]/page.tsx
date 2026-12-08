@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SeniorLogo } from "@/components/senior-logo";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
@@ -82,8 +83,13 @@ function BlankProfile({
 }) {
   return (
     <article className="mt-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
-      <h1 className="mt-3 text-5xl font-semibold tracking-tight text-brand">{name}</h1>
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+        <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
+          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-brand">{name}</h1>
+        </div>
+      </div>
       <p className="mt-3 text-sm font-semibold text-muted">{yours ? "Your profile" : "Men’s squad"}</p>
       <SeasonRecord record={record} unavailable={unavailable} />
     </article>

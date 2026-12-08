@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
+import { SeniorLogo } from "@/components/senior-logo";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
 import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
@@ -31,12 +32,15 @@ async function SeniorsHome() {
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Seniors</h1>
-          <p className="mt-3 text-base leading-7 text-muted">
-            Signed in as {senior.staff ? senior.email : senior.player}
-          </p>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Seniors</h1>
+            <p className="mt-3 text-base leading-7 text-muted">
+              Signed in as {senior.staff ? senior.email : senior.player}
+            </p>
+          </div>
         </div>
         <form action={signedInHere ? signOutSenior : signOutClub}>
           <button

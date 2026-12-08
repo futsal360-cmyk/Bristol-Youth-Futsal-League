@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { decideSeniorAccount } from "@/app/seniors/review/actions";
+import { SeniorLogo } from "@/components/senior-logo";
 import { seniorByToken } from "@/lib/seniors";
 
 export const metadata: Metadata = {
@@ -35,8 +36,13 @@ async function Review({
 
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Approve a Seniors account</h1>
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+        <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Approve a Seniors account</h1>
+        </div>
+      </div>
       {done === "approved" ? (
         <p className="mt-5 text-lg leading-8 text-muted">This account is approved. They can sign in.</p>
       ) : null}
