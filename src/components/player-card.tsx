@@ -40,6 +40,7 @@ export function PlayerCard({
             number={player.number}
             color={player.shirtColor}
             name={player.name}
+            team={player.team}
             className={featured ? "w-44 shrink-0" : "w-28 shrink-0"}
           />
         </div>

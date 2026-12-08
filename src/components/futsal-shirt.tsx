@@ -12,17 +12,27 @@ function shirtName(name?: string) {
   return last ? last.toUpperCase() : "";
 }
 
+export function isFutsal360Team(team: string) {
+  return /futsal\s*360|\bf360\b/i.test(team);
+}
+
 export function FutsalShirt({
   number,
   color,
   name,
+  team,
   className = "w-28",
 }: {
   number: number;
   color: string;
   name?: string;
+  team?: string;
   className?: string;
 }) {
+  if (team && isFutsal360Team(team)) {
+    return <Futsal360Shirt number={number} className={className} />;
+  }
+
   const digits = String(number);
   const label = shirtName(name);
   const ink = numberInk(color);
@@ -83,6 +93,33 @@ export function FutsalShirt({
           {digits}
         </span>
       </div>
+    </div>
+  );
+}
+
+function Futsal360Shirt({ number, className }: { number: number; className: string }) {
+  const digits = String(number);
+
+  return (
+    <div
+      className={`relative isolate aspect-[780/819] ${className}`}
+      style={{ containerType: "inline-size" }}
+      role="img"
+      aria-label={`Futsal 360 shirt, number ${digits}`}
+    >
+      <img src="/f360-back.png" alt="" className="h-full w-full object-contain" />
+      <span
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none text-white"
+        style={{
+          top: "40.5%",
+          fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
+          fontSize: digits.length > 1 ? "36cqw" : "44cqw",
+          letterSpacing: "-0.04em",
+          textShadow: "0 1px 0 rgba(40, 0, 70, 0.25)",
+        }}
+      >
+        {digits}
+      </span>
     </div>
   );
 }
