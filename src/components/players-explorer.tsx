@@ -95,7 +95,7 @@ export function PlayersExplorer({
                   type="button"
                   onClick={() => setSelectedId(player.id)}
                   aria-pressed={active}
-                  className="block w-full rounded-[1.75rem] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className="block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
                 >
                   <PlayerCard player={player} featured={active} />
                 </button>
