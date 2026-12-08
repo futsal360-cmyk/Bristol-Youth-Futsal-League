@@ -117,8 +117,6 @@ export function SeasonRecord({
     appearances: 0,
     goals: 0,
     assists: 0,
-    starts: 0,
-    substitute: 0,
     yellow: 0,
     captain: 0,
     sourceUrl: "https://fulltime.thefa.com/displayTeam.html?divisionseason=610703137&teamID=438296552",
@@ -127,8 +125,6 @@ export function SeasonRecord({
     ["Appearances", shown.appearances],
     ["Goals", shown.goals],
     ["Assists", shown.assists],
-    ["Starts", shown.starts],
-    ["Substitute", shown.substitute],
     ["Yellow cards", shown.yellow],
     ["Captain", shown.captain],
   ];
@@ -141,7 +137,7 @@ export function SeasonRecord({
           National Futsal Series
         </a>
       </div>
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-soft px-4 py-4">
             <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">{label}</dt>
@@ -151,7 +147,7 @@ export function SeasonRecord({
       </dl>
       <p className="mt-4 text-sm leading-6 text-muted">
         {record
-          ? `Read from Full-Time just now. Started ${record.starts}, substitute ${record.substitute}.`
+          ? "Read from Full-Time just now."
           : "This name is not on the Futsal 360 Bristol Seniors list on Full-Time."}
       </p>
     </section>
