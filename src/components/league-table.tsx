@@ -10,6 +10,7 @@ import {
   type AgeGroup,
 } from "@/data/demo";
 import { SectionHeading } from "@/components/section-heading";
+import { TeamName } from "@/components/team-name";
 
 function formatDifference(value: number) {
   if (value > 0) return `+${value}`;
@@ -109,7 +110,7 @@ export function LeagueTable() {
                         {position}
                       </th>
                       <td className="px-4 py-3 font-semibold text-foreground">
-                        {row.team}
+                        <TeamName name={row.team} />
                       </td>
                       <td className="px-4 py-3 text-center">{row.played}</td>
                       <td className="px-4 py-3 text-center">{row.won}</td>

@@ -1,5 +1,5 @@
 import type { PlayerProfile } from "@/data/players";
-import { FutsalShirt } from "@/components/futsal-shirt";
+import { FutsalShirt, isFutsal360Team } from "@/components/futsal-shirt";
 
 const headlineStats = [
   { key: "games", label: "Games" },
@@ -15,6 +15,8 @@ export function PlayerCard({
   player: PlayerProfile;
   featured?: boolean;
 }) {
+  const crest = isFutsal360Team(player.team);
+
   return (
     <article
       className={`overflow-hidden rounded-[1.75rem] border bg-white shadow-sm ${
@@ -23,9 +25,21 @@ export function PlayerCard({
     >
       <div className="relative bg-brand px-5 pb-6 pt-5 text-white">
         <div className="absolute inset-x-0 top-0 h-1 bg-warm" />
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-          {player.division}
-        </span>
+        <div
+          className={crest ? "inline-grid justify-items-center gap-2" : undefined}
+          style={crest ? { gridTemplateColumns: featured ? "4rem" : "3.5rem" } : undefined}
+        >
+          {crest ? (
+            <img
+              src="/f360-logo.png"
+              alt=""
+              className={`object-contain ${featured ? "h-16 w-16" : "h-14 w-14"}`}
+            />
+          ) : null}
+          <span className="justify-self-center whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+            {player.division}
+          </span>
+        </div>
         <div className="mt-4 flex items-end justify-between gap-3">
           <div className="min-w-0">
             <h3 className={`font-semibold tracking-tight ${featured ? "text-3xl" : "text-2xl"}`}>

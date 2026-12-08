@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { previousDivisions, previousSeason } from "@/data/previous-season";
 import { resultsForDivision, type PreviousResult } from "@/data/previous-results";
+import { TeamName } from "@/components/team-name";
 
 function formatDifference(value: number) {
   if (value > 0) return `+${value}`;
@@ -105,7 +106,9 @@ export function PreviousSeasonTables() {
                   <th scope="row" className="px-4 py-3 text-center font-semibold text-brand">
                     {index + 1}
                   </th>
-                  <td className="px-4 py-3 font-semibold text-foreground">{row.team}</td>
+                  <td className="px-4 py-3 font-semibold text-foreground">
+                    <TeamName name={row.team} />
+                  </td>
                   <td className="px-4 py-3 text-center">{row.played}</td>
                   <td className="px-4 py-3 text-center">{row.won}</td>
                   <td className="px-4 py-3 text-center">{row.drawn}</td>
@@ -139,12 +142,16 @@ export function PreviousSeasonTables() {
                   {result.displayDate}
                   <span className="block">{result.time}</span>
                 </p>
-                <p className="font-semibold text-brand sm:text-right">{result.home}</p>
+                <p className="font-semibold text-brand sm:text-right">
+                  <TeamName name={result.home} className="sm:flex-row-reverse" />
+                </p>
                 <p className="w-fit rounded-2xl bg-brand px-3 py-2 text-center text-sm font-semibold text-white">
                   {scoreLabel(result)}
                   {detail ? <span className="mt-1 block text-xs font-medium text-white/75">{detail}</span> : null}
                 </p>
-                <p className="font-semibold text-brand">{result.away}</p>
+                <p className="font-semibold text-brand">
+                  <TeamName name={result.away} />
+                </p>
               </li>
             );
           })}

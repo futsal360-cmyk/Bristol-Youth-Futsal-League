@@ -3,6 +3,7 @@ import { latestResults } from "@/data/demo";
 import { previousSeason } from "@/data/previous-season";
 import { latestPreviousResults } from "@/data/previous-results";
 import { SectionHeading } from "@/components/section-heading";
+import { TeamName } from "@/components/team-name";
 
 function Star({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -59,7 +60,9 @@ export function LatestResults() {
                     <span className="text-xs font-semibold uppercase tracking-wide text-brand">{result.division}</span>
                   </div>
                   <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                    <p className="text-base font-semibold text-brand">{result.home}</p>
+                    <p className="text-base font-semibold text-brand">
+                      <TeamName name={result.home} className="flex-row-reverse" />
+                    </p>
                     <p className="rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white">
                       {result.note === "score" ? (
                         <>
@@ -73,7 +76,9 @@ export function LatestResults() {
                         "W"
                       )}
                     </p>
-                    <p className="text-right text-base font-semibold text-brand">{result.away}</p>
+                    <p className="text-right text-base font-semibold text-brand">
+                      <TeamName name={result.away} className="justify-end" />
+                    </p>
                   </div>
                   {isFinal ? (
                     <p className="mt-4 flex items-center justify-center gap-1.5">
@@ -109,13 +114,17 @@ export function LatestResults() {
                   </span>
                 </div>
                 <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                  <p className="text-base font-semibold text-brand">{result.home}</p>
+                  <p className="text-base font-semibold text-brand">
+                    <TeamName name={result.home} className="flex-row-reverse" />
+                  </p>
                   <p className="rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white">
                     {result.homeScore}
                     <span className="px-1 text-white/60">–</span>
                     {result.awayScore}
                   </p>
-                  <p className="text-right text-base font-semibold text-brand">{result.away}</p>
+                  <p className="text-right text-base font-semibold text-brand">
+                    <TeamName name={result.away} />
+                  </p>
                 </div>
                 <p className="mt-6 text-sm text-muted">{result.date}</p>
               </li>

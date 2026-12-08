@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TeamName } from "@/components/team-name";
 import { ageGroups, leagueTables } from "@/data/demo";
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export default function TeamsPage() {
             <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
               {leagueTables[group].map((row) => (
                 <li key={row.team} className="px-5 py-4 text-base font-semibold text-foreground">
-                  {row.team}
+                  <TeamName name={row.team} crestClassName="h-8 w-8" />
                 </li>
               ))}
             </ul>
