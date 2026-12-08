@@ -68,13 +68,19 @@ function PositionMap({ position }: { position: FutsalPosition }) {
   );
 }
 
-export function PlayerProfilePanel({ player }: { player: PlayerProfile }) {
+export function PlayerProfilePanel({
+  player,
+  registered = false,
+}: {
+  player: PlayerProfile;
+  registered?: boolean;
+}) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       <PlayerCard player={player} featured />
       <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">
-          Sample season graphic
+          {registered ? "Season record" : "Sample season graphic"}
         </p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-brand">{player.name}</h3>
         <p className="mt-3 text-base leading-7 text-muted">
@@ -114,24 +120,28 @@ export function PlayerProfilePanel({ player }: { player: PlayerProfile }) {
         </dl>
         <div className="mt-6">
           <p className="text-sm font-semibold text-brand">Recent form</p>
-          <ol className="mt-3 flex gap-2">
-            {player.form.map((result, index) => (
-              <li key={`${player.id}-${index}`}>
-                <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
-                    result === "W"
-                      ? "bg-accent text-white"
-                      : result === "D"
-                        ? "bg-brand/10 text-brand"
-                        : "bg-brand text-white"
-                  }`}
-                >
-                  <span className="sr-only">{formLabel(result)}</span>
-                  <span aria-hidden="true">{result}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          {player.form.length === 0 ? (
+            <p className="mt-3 text-sm leading-6 text-muted">No matches played yet.</p>
+          ) : (
+            <ol className="mt-3 flex gap-2">
+              {player.form.map((result, index) => (
+                <li key={`${player.id}-${index}`}>
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
+                      result === "W"
+                        ? "bg-accent text-white"
+                        : result === "D"
+                          ? "bg-brand/10 text-brand"
+                          : "bg-brand text-white"
+                    }`}
+                  >
+                    <span className="sr-only">{formLabel(result)}</span>
+                    <span aria-hidden="true">{result}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </div>
     </div>

@@ -24,7 +24,7 @@ export function MembershipPromo({ showButton = true }: { showButton?: boolean })
             </Link>
           ) : (
             <p className="mt-8 max-w-md text-sm leading-6 text-white/75">
-              Join Now will take payment here later. Nothing on this page charges a card or creates a membership.
+              The registration form saves a player. It does not take the £5 payment.
             </p>
           )}
         </div>

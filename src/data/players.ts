@@ -4,6 +4,8 @@ export type FutsalPosition = "Goalkeeper" | "Fixo" | "Ala" | "Pivot";
 
 export type FormResult = "W" | "D" | "L";
 
+export const leagueShirtColor = "#34115f";
+
 export type PlayerProfile = {
   id: string;
   name: string;

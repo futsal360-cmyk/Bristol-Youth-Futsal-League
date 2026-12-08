@@ -64,7 +64,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Manor Farm girls u10"),
     entered("Manor Farm 10s B"),
     entered("G4A Elite"),
-    entered("Develop u9s"),
+    entered("Develop U9s"),
   ],
   "U11 Gold": [
     entered("Clevedon U10s"),
@@ -125,6 +125,13 @@ export function goalDifference(row: Standing) {
 
 export function points(row: Standing) {
   return row.won * 3 + row.drawn;
+}
+
+export function teamDivision(team: string): AgeGroup | undefined {
+  for (const division of ageGroups) {
+    if (leagueTables[division].some((row) => row.team === team)) return division;
+  }
+  return undefined;
 }
 
 export function sortedStandings(rows: Standing[]) {
