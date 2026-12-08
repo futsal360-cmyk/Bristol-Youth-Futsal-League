@@ -19,6 +19,7 @@ export const navLinks = [
   { href: "/results", label: "Results" },
   { href: "/teams", label: "Teams" },
   { href: "/players", label: "Players" },
+  { href: "/rules", label: "Rules" },
   { href: "/membership", label: "Membership" },
 ] as const;
 
