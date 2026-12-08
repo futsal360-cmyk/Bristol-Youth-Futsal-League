@@ -1,45 +1,47 @@
 import Link from "next/link";
 import { site } from "@/data/site";
 
+const includes = [
+  "Personalised Player Profile Card",
+  "Season & Career Stats",
+  "Appearances",
+  "Goals",
+  "Wins",
+  "Player of the Match",
+  "Veo Footage",
+  "Photos",
+];
+
 export function MembershipPromo({ showButton = true }: { showButton?: boolean }) {
   return (
     <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8" aria-labelledby="membership-heading">
-      <div className="grid overflow-hidden rounded-[2rem] bg-brand text-white lg:grid-cols-[1.3fr_0.7fr]">
-        <div className="px-6 py-10 sm:px-10 sm:py-14">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-            Parent membership
-          </p>
-          <h2 id="membership-heading" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Watch every match back for {site.membershipPrice} a year
+      <div className="overflow-hidden rounded-[2rem] bg-brand text-white">
+        <div className="flex flex-col gap-6 px-6 py-10 sm:px-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between">
+          <h2 id="membership-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Futsoul Registration
           </h2>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-white/80">
-            Annual parent membership is {site.membershipPrice}. Membership includes access to all Veo match footage, so families can follow the season from the sideline and from home.
-          </p>
+          <p className="text-5xl font-semibold tracking-tight">{site.membershipPrice}</p>
+        </div>
+        <ul className="grid gap-3 border-t border-white/10 px-6 py-8 sm:grid-cols-2 sm:px-10 lg:grid-cols-4">
+          {includes.map((item) => (
+            <li key={item} className="text-sm leading-6 text-white/85">
+              {item}
+            </li>
+          ))}
+        </ul>
+        <div className="px-6 pb-10 sm:px-10">
           {showButton ? (
             <Link
               href="/membership"
-              className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
             >
               Join Now
             </Link>
           ) : (
-            <p className="mt-8 max-w-md text-sm leading-6 text-white/75">
+            <p className="max-w-md text-sm leading-6 text-white/75">
               The registration form saves a player. It does not take the £5 payment.
             </p>
           )}
-        </div>
-        <div className="flex items-center bg-brand-deep px-6 py-10 sm:px-10">
-          <div>
-            <p className="text-5xl font-semibold tracking-tight">{site.membershipPrice}</p>
-            <p className="mt-2 text-sm font-semibold uppercase tracking-[0.16em] text-white/70">
-              Per year
-            </p>
-            <ul className="mt-6 space-y-3 text-sm leading-6 text-white/85">
-              <li>Annual parent membership</li>
-              <li>Access to all Veo match footage</li>
-              <li>Payments are not available on this site yet</li>
-            </ul>
-          </div>
         </div>
       </div>
     </section>
