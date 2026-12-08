@@ -13,7 +13,8 @@ import {
   sortedStandings,
   type AgeGroup,
 } from "@/data/demo";
-import { previousPositionsForTeams, previousScorersForTeams, previousSeason } from "@/data/previous-season";
+import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason } from "@/data/previous-season";
+import { veoUrlFor } from "@/data/match-videos";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
 import { TeamName } from "@/components/team-name";
 
@@ -42,6 +43,7 @@ async function ClubHome() {
   const players = await playersForTeams(club.teams, club.approved);
   const fixtures = fixturesForTeams(club.teams);
   const results = resultsForTeams(club.teams);
+  const pastResults = previousResultsForTeams(club.teams);
   const divisions = ageGroups.filter((division) =>
     leagueTables[division].some((row) => club.teams.includes(row.team)),
   );
@@ -157,7 +159,7 @@ async function ClubHome() {
         </p>
         {results.length === 0 ? (
           <p className="mt-4 text-base text-muted">
-            No results have been added for your teams yet. When a game is added, its Veo link will appear here with the score.
+            No Winter League results have been added for your teams yet.
           </p>
         ) : (
           <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
@@ -194,6 +196,51 @@ async function ClubHome() {
             })}
           </ul>
         )}
+        <h3 className="mt-8 text-lg font-semibold text-brand">{previousSeason.name} results</h3>
+        {pastResults.length === 0 ? (
+          <p className="mt-4 text-base text-muted">
+            None of your teams have {previousSeason.name} results linked yet.
+          </p>
+        ) : (
+          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+            {pastResults.map((result) => {
+              const watch = veoUrlFor(result.id);
+              const score =
+                result.note === "score"
+                  ? `${result.homeScore}–${result.awayScore}`
+                  : result.note === "cancelled"
+                    ? "Cancelled"
+                    : "Walkover";
+              return (
+                <li
+                  key={result.id}
+                  className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0"
+                >
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">
+                      {result.division}
+                      {result.stage === "final" ? " · Final" : ""}
+                    </p>
+                    <p className="mt-2 text-lg font-semibold text-brand">
+                      {result.home} {score} {result.away}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">{result.displayDate}</p>
+                  </div>
+                  {watch ? (
+                    <a
+                      href={watch}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white"
+                    >
+                      Watch on Veo
+                    </a>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="mt-12">
@@ -218,11 +265,11 @@ async function ClubHome() {
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Past positions</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Finishing places from the {previousSeason.name}. A team is included when its published name matches a team on this account. Older seasons are not on this site.
+          Finishing places from the {previousSeason.name} for the sides linked to this account. Older seasons are not on this site.
         </p>
         {pastPositions.length === 0 ? (
           <p className="mt-4 text-base text-muted">
-            None of your teams appear in the {previousSeason.name} tables under the same name.
+            None of your teams are linked to a {previousSeason.name} table.
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
