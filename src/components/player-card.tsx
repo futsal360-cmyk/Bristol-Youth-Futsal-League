@@ -20,13 +20,15 @@ export function PlayerCard({
   player,
   featured = false,
   kitImage,
+  crestImage,
 }: {
   player: PlayerProfile;
   featured?: boolean;
   kitImage?: string;
+  crestImage?: string;
 }) {
   const rawId = useId().replace(/:/g, "");
-  const crest = isFutsal360Team(player.team);
+  const crest = crestImage ?? (isFutsal360Team(player.team) ? "/f360-logo.png" : "/logo.png");
   const gold = `${rawId}-gold`;
   const face = `${rawId}-face`;
   const shine = `${rawId}-shine`;
@@ -52,11 +54,11 @@ export function PlayerCard({
           </linearGradient>
         </defs>
         <path
-          d="M24 14h252c10 0 16 7 16 16v214c0 34-22 62-62 92l-68 68c-7 7-17 7-24 0l-68-68c-40-30-62-58-62-92V30c0-9 6-16 16-16z"
+          d="M24 14h252c10 0 16 7 16 16v246c0 26-18 46-54 66l-72 58c-8 7-20 7-28 0l-72-58c-36-20-54-40-54-66V30c0-9 6-16 16-16z"
           fill={`url(#${gold})`}
         />
         <path
-          d="M34 24h232c8 0 12 5 12 12v208c0 30-20 55-56 82l-62 62c-5 5-13 5-18 0l-62-62c-36-27-56-52-56-82V36c0-7 4-12 12-12z"
+          d="M34 24h232c8 0 12 5 12 12v240c0 20-16 36-46 54l-66 52c-6 5-16 5-22 0l-66-52c-30-18-46-34-46-54V36c0-7 4-12 12-12z"
           fill={`url(#${face})`}
           stroke="#ffe08a"
           strokeOpacity="0.45"
@@ -67,45 +69,40 @@ export function PlayerCard({
           fill={`url(#${shine})`}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col px-[14%] pb-[16%] pt-[11%] text-white">
+      <div className="absolute inset-0 flex flex-col px-[13%] pb-[14%] pt-[9%] text-white">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className={`font-black leading-none tracking-tight text-[#ffe08a] ${featured ? "text-5xl" : "text-4xl"}`}>
-              {player.number}
-            </p>
+            <img src={crest} alt="" className="h-14 w-14 rounded-full bg-white object-contain p-0.5" />
             <p className="mt-1 text-sm font-black tracking-[0.18em] text-white">{positionCode[player.position]}</p>
-            <p className="sr-only">{player.position}</p>
+            <p className="sr-only">{player.position}. Shirt number {player.number}.</p>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            {crest ? <img src="/f360-logo.png" alt="" className="h-11 w-11 object-contain" /> : null}
-            <span className="rounded-full bg-black/25 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#ffe08a]">
-              {player.division}
-            </span>
-          </div>
+          <span className="rounded-full bg-black/35 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#ffe08a]">
+            {player.division}
+          </span>
         </div>
-        <div className="flex flex-1 items-center justify-center py-1">
+        <div className="flex flex-1 items-end justify-center">
           <FutsalShirt
             number={player.number}
             color={player.shirtColor}
             name={player.name}
             team={kitImage ? undefined : player.team}
             kitImage={kitImage}
-            className={featured ? "w-[58%]" : "w-[52%]"}
+            className={featured ? "w-[48%]" : "w-[44%]"}
           />
         </div>
-        <div className="text-center">
-          <h3 className={`truncate font-black uppercase tracking-[0.12em] ${featured ? "text-2xl" : "text-xl"}`}>
+        <div className="mt-1 text-center">
+          <h3 className={`truncate font-black uppercase tracking-[0.12em] ${featured ? "text-xl" : "text-lg"}`}>
             {player.name}
           </h3>
-          <p className="truncate text-xs font-semibold uppercase tracking-wide text-white/75">{player.team}</p>
+          <p className="truncate text-[0.7rem] font-semibold uppercase tracking-wide text-white/80">{player.team}</p>
         </div>
-        <dl className="mt-3 grid grid-cols-4 border-t border-[#ffe08a]/40 pt-2">
+        <dl className="mt-2 grid grid-cols-4 border-t border-[#ffe08a]/70 pt-2">
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">
-              <dd className={`font-black leading-none tabular-nums text-[#ffe08a] ${featured ? "text-2xl" : "text-xl"}`}>
+              <dd className={`font-black leading-none tabular-nums text-white ${featured ? "text-3xl" : "text-2xl"}`} style={{ textShadow: "0 1px 0 #06341c" }}>
                 {player[stat.key]}
               </dd>
-              <dt className="mt-1 text-[0.62rem] font-bold uppercase tracking-wide text-white/80">{stat.label}</dt>
+              <dt className="mt-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#ffe08a]">{stat.label}</dt>
             </div>
           ))}
         </dl>
