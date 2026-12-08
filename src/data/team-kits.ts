@@ -1,14 +1,59 @@
+export type KitPattern = "cuffs" | "hoops" | "stripes" | "waves";
+
 export type TeamKit = {
   shirt: string;
-  trim: string;
+  trim?: string;
+  pattern?: KitPattern;
+  number?: string;
 };
 
-const valley: TeamKit = {
-  shirt: "#302422",
-  trim: "#f2cc4f",
+const black = "#1a1a1a";
+const white = "#f7f7f7";
+const gold = "#c9a227";
+const goldYellow = "#e6c200";
+const orange = "#f97316";
+const red = "#d0122d";
+const yellow = "#f2cc4f";
+const blue = "#1d4f91";
+const green = "#1f7a3a";
+const sky = "#79c4e8";
+const maroon = "#6b1d2a";
+
+const kits: Record<string, TeamKit> = {
+  "manor farm u9": { shirt: black, trim: white, pattern: "cuffs" },
+  "bristol futsal u10": { shirt: black, trim: gold, pattern: "cuffs" },
+  "manor farm girls u10": { shirt: black, trim: white, pattern: "cuffs" },
+  "manor farm 10s b": { shirt: black, trim: white, pattern: "cuffs" },
+  "manor farm u10": { shirt: red, trim: white, pattern: "cuffs" },
+  "bristol futsal": { shirt: black, trim: gold, pattern: "cuffs" },
+  "downend u10": { shirt: orange, trim: black, pattern: "cuffs" },
+  "clevedon u10s": { shirt: goldYellow },
+  "kings weston u11": { shirt: black, trim: white, pattern: "cuffs" },
+  "clevedon u11s": { shirt: gold },
+  tidenham: { shirt: gold },
+  "winterborne u11": { shirt: black, trim: yellow, pattern: "cuffs" },
+  "manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
+  "cheltenham girls u12s": { shirt: red, trim: white, pattern: "cuffs" },
+  "tidenham u12": { shirt: gold },
+  "bristol futsal u12": { shirt: black, trim: gold, pattern: "cuffs" },
+  "bristol manor farm u12": { shirt: black, trim: white, pattern: "cuffs" },
+  "bristol futsal u12s": { shirt: black, trim: gold, pattern: "cuffs" },
+  "chilcompton u13s": { shirt: yellow, trim: blue, pattern: "cuffs" },
+  "bromley heath u12": { shirt: blue, trim: yellow, pattern: "cuffs" },
+  "futsal foxes u13": { shirt: green, trim: white, pattern: "hoops" },
+  "boco u13": { shirt: sky, trim: black, pattern: "cuffs" },
+  mangotsfield: { shirt: maroon },
+  "longwell u15": { shirt: sky, trim: white, pattern: "stripes" },
+  "yate u16": { shirt: white, trim: red, pattern: "waves", number: black },
+  "banwell u15s": { shirt: red, trim: black, pattern: "cuffs" },
+  "valley futsal u12": { shirt: "#302422", trim: yellow, pattern: "cuffs" },
+  "valley futsal u13": { shirt: "#302422", trim: yellow, pattern: "cuffs" },
 };
+
+function kitKey(team: string) {
+  return team.trim().toLowerCase().replace(/\s+/g, " ");
+}
 
 export function teamKit(team: string): TeamKit | null {
-  if (/futsal valley|valley futsal/i.test(team)) return valley;
-  return null;
+  return kits[kitKey(team)] ?? null;
 }

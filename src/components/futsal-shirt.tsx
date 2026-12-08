@@ -1,12 +1,42 @@
-import { teamKit } from "@/data/team-kits";
+import { teamKit, type TeamKit } from "@/data/team-kits";
 
 function channel(hex: string, start: number) {
   return parseInt(hex.slice(start, start + 2), 16);
 }
 
+function brightness(hex: string) {
+  return channel(hex, 1) * 0.299 + channel(hex, 3) * 0.587 + channel(hex, 5) * 0.114;
+}
+
 function numberInk(hex: string) {
-  const brightness = channel(hex, 1) * 0.299 + channel(hex, 3) * 0.587 + channel(hex, 5) * 0.114;
-  return brightness > 165 ? "#0b1016" : "#ffffff";
+  return brightness(hex) > 150 ? "#0b1016" : "#ffffff";
+}
+
+function kitNumberInk(kit: TeamKit) {
+  if (kit.number) return kit.number;
+  if (kit.pattern === "hoops" || kit.pattern === "stripes") return "#0b1016";
+  const body = numberInk(kit.shirt);
+  if (kit.pattern === "cuffs" && kit.trim && body === "#ffffff" && brightness(kit.trim) > 120) return kit.trim;
+  return body;
+}
+
+function patternFill(kit: TeamKit): { backgroundColor?: string; backgroundImage?: string } {
+  if (kit.pattern === "hoops" && kit.trim) {
+    return {
+      backgroundImage: `repeating-linear-gradient(to bottom, ${kit.shirt} 0 8%, ${kit.trim} 8% 16%)`,
+    };
+  }
+  if (kit.pattern === "stripes" && kit.trim) {
+    return {
+      backgroundImage: `repeating-linear-gradient(to right, ${kit.shirt} 0 8%, ${kit.trim} 8% 16%)`,
+    };
+  }
+  return { backgroundColor: kit.shirt };
+}
+
+function waveLines(red: string, black: string) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80' preserveAspectRatio='none'><path d='M0 16 Q15 4 30 16 T60 16 T90 16 T120 16' fill='none' stroke='${red}' stroke-width='3.5'/><path d='M0 34 Q15 22 30 34 T60 34 T90 34 T120 34' fill='none' stroke='${black}' stroke-width='3.5'/><path d='M0 52 Q15 40 30 52 T60 52 T90 52 T120 52' fill='none' stroke='${red}' stroke-width='3.5'/><path d='M0 70 Q15 58 30 70 T60 70 T90 70 T120 70' fill='none' stroke='${black}' stroke-width='3.5'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
 const shirtMask = {
@@ -71,12 +101,9 @@ export function FutsalShirt({
   const shirt = kit?.shirt ?? color;
   const digits = typeof number === "number" ? String(number) : "";
   const label = shirtName(name);
-  const ink = kit?.trim ?? numberInk(shirt);
-  const shadow = kit
-    ? "0 1px 1px rgba(0, 0, 0, 0.55)"
-    : ink === "#ffffff"
-      ? "0 1px 1px rgba(20, 8, 28, 0.45)"
-      : "0 1px 0 rgba(255, 255, 255, 0.45)";
+  const ink = kit ? kitNumberInk(kit) : numberInk(shirt);
+  const shadow =
+    ink === "#ffffff" ? "0 1px 1px rgba(20, 8, 28, 0.45)" : "0 1px 0 rgba(255, 255, 255, 0.55)";
 
   return (
     <div
@@ -85,24 +112,30 @@ export function FutsalShirt({
       role="img"
       aria-label={digits ? `Football shirt, number ${digits}` : "Football shirt"}
     >
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundColor: shirt,
-          ...shirtMask,
-        }}
-      />
-      {kit ? (
-        <>
-          <div className="absolute inset-0" style={{ backgroundColor: kit.trim, clipPath: "inset(30% 80% 58% 2%)", ...shirtMask }} />
-          <div className="absolute inset-0" style={{ backgroundColor: kit.trim, clipPath: "inset(30% 2% 58% 80%)", ...shirtMask }} />
-        </>
-      ) : null}
+      <div className="absolute inset-0" style={{ ...(kit ? patternFill(kit) : { backgroundColor: shirt }), ...shirtMask }} />
       <img
         src="/kit-shirt.png"
         alt=""
         className="pointer-events-none absolute inset-0 h-full w-full object-contain mix-blend-multiply"
       />
+      {kit?.pattern === "cuffs" && kit.trim ? (
+        <>
+          <div className="absolute inset-0" style={{ backgroundColor: kit.trim, clipPath: "inset(28% 74% 54% 0%)", ...shirtMask }} />
+          <div className="absolute inset-0" style={{ backgroundColor: kit.trim, clipPath: "inset(28% 0% 54% 74%)", ...shirtMask }} />
+        </>
+      ) : null}
+      {kit?.pattern === "waves" && kit.trim ? (
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: waveLines(kit.trim, "#1a1a1a"),
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center 48%",
+            backgroundSize: "58% 46%",
+            ...shirtMask,
+          }}
+        />
+      ) : null}
       <div className="pointer-events-none absolute inset-x-[12%] top-[40%] flex flex-col items-center text-center">
         {label ? (
           <span
