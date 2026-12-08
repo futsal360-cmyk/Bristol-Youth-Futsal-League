@@ -16,6 +16,10 @@ export function isFutsal360Team(team: string) {
   return /futsal\s*360|\bf360\b/i.test(team);
 }
 
+export function isDevelopTeam(team: string) {
+  return /\bdevelop\b/i.test(team);
+}
+
 export function FutsalShirt({
   number,
   color,
@@ -36,6 +40,18 @@ export function FutsalShirt({
   }
   if (team && isFutsal360Team(team)) {
     return <Futsal360Shirt number={number} name={name} className={className} />;
+  }
+  if (team && isDevelopTeam(team)) {
+    return (
+      <PhotoShirt
+        src="/develop-kit-back.png"
+        number={number}
+        name={name}
+        className={className}
+        label="Develop shirt"
+        ink="#1c1c1c"
+      />
+    );
   }
 
   const digits = String(number);
@@ -112,15 +128,18 @@ function PhotoShirt({
   name,
   className,
   label,
+  ink = "#ffffff",
 }: {
   src: string;
   number: number;
   name?: string;
   className: string;
   label: string;
+  ink?: string;
 }) {
   const digits = String(number);
   const printed = shirtName(name);
+  const shadow = ink === "#ffffff" ? "0 1px 0 rgba(0, 0, 0, 0.35)" : "0 1px 0 rgba(255, 255, 255, 0.45)";
 
   return (
     <div
@@ -132,26 +151,28 @@ function PhotoShirt({
       <img src={src} alt="" className="h-full w-full object-contain" />
       {printed ? (
         <span
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none text-white"
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none"
           style={{
             top: "21%",
+            color: ink,
             fontFamily: "Arial, Helvetica, sans-serif",
             fontSize: printed.length > 8 ? "8cqw" : "11cqw",
             letterSpacing: "0.16em",
-            textShadow: "0 1px 0 rgba(0, 0, 0, 0.35)",
+            textShadow: shadow,
           }}
         >
           {printed}
         </span>
       ) : null}
       <span
-        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none text-white"
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none"
         style={{
           top: "50%",
+          color: ink,
           fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
           fontSize: digits.length > 1 ? "34cqw" : "42cqw",
           letterSpacing: "-0.04em",
-          textShadow: "0 1px 0 rgba(40, 0, 70, 0.25)",
+          textShadow: shadow,
         }}
       >
         {digits}
