@@ -80,20 +80,28 @@ export async function startMembershipPayment(registration: PreparedRegistration,
       ok: false as const,
       state: {
         status: "error" as const,
-        message: "The payment page could not be opened. The player has not been registered.",
+        message: "The payment page could not be reached. The player has not been registered.",
         errors: {},
       },
     };
   }
 
-  const payload = (await response.json()) as { url?: string; error?: { message?: string } };
+  const payload = (await response.json()) as { url?: string; error?: { message?: string; code?: string; type?: string } };
+  const stripeReason = [payload.error?.code, payload.error?.type, payload.error?.message]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/[sr]k_(?:live|test)_[A-Za-z0-9]+/g, "[key]")
+    .replace(/\s+/g, " ")
+    .slice(0, 180);
   if (!response.ok || !payload.url?.startsWith("https://checkout.stripe.com/")) {
-    console.error("Stripe checkout was refused", response.status);
+    console.error("Stripe checkout was refused", response.status, stripeReason);
     return {
       ok: false as const,
       state: {
         status: "error" as const,
-        message: "The payment page could not be opened. The player has not been registered.",
+        message: stripeReason
+          ? `The payment page could not be opened (${response.status}: ${stripeReason}). The player has not been registered.`
+          : "The payment page could not be opened. The player has not been registered.",
         errors: {},
       },
     };
