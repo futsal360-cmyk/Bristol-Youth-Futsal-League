@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/data/site";
 import { CourtGraphic } from "@/components/court-graphic";
+import { ExamplePlayerCard } from "@/components/example-player-card";
 
 export function Hero() {
   return (
@@ -14,9 +15,8 @@ export function Hero() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-warm">
             {site.season} · Starts {site.seasonStart}
           </p>
-          <h1 className="mt-5 max-w-xl text-4xl font-semibold uppercase leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-            Bristol Youth Futsal League
-          </h1>
+          <h1 className="sr-only">Bristol Youth Futsal League</h1>
+          <ExamplePlayerCard />
           <p className="mt-6 max-w-lg text-lg leading-8 text-white/80 sm:text-xl">
             {site.tagline}
           </p>

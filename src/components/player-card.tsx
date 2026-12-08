@@ -11,9 +11,11 @@ const headlineStats = [
 export function PlayerCard({
   player,
   featured = false,
+  kitImage,
 }: {
   player: PlayerProfile;
   featured?: boolean;
+  kitImage?: string;
 }) {
   const crest = isFutsal360Team(player.team);
 
@@ -54,7 +56,8 @@ export function PlayerCard({
             number={player.number}
             color={player.shirtColor}
             name={player.name}
-            team={player.team}
+            team={kitImage ? undefined : player.team}
+            kitImage={kitImage}
             className={featured ? "w-44 shrink-0" : "w-28 shrink-0"}
           />
         </div>

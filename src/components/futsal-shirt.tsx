@@ -21,14 +21,19 @@ export function FutsalShirt({
   color,
   name,
   team,
+  kitImage,
   className = "w-28",
 }: {
   number: number;
   color: string;
   name?: string;
   team?: string;
+  kitImage?: string;
   className?: string;
 }) {
+  if (kitImage) {
+    return <PhotoShirt src={kitImage} number={number} className={className} label="Green and gold shirt" />;
+  }
   if (team && isFutsal360Team(team)) {
     return <Futsal360Shirt number={number} className={className} />;
   }
@@ -98,6 +103,20 @@ export function FutsalShirt({
 }
 
 function Futsal360Shirt({ number, className }: { number: number; className: string }) {
+  return <PhotoShirt src="/f360-back.png" number={number} className={className} label="Futsal 360 shirt" />;
+}
+
+function PhotoShirt({
+  src,
+  number,
+  className,
+  label,
+}: {
+  src: string;
+  number: number;
+  className: string;
+  label: string;
+}) {
   const digits = String(number);
 
   return (
@@ -105,9 +124,9 @@ function Futsal360Shirt({ number, className }: { number: number; className: stri
       className={`relative isolate aspect-[780/819] ${className}`}
       style={{ containerType: "inline-size" }}
       role="img"
-      aria-label={`Futsal 360 shirt, number ${digits}`}
+      aria-label={`${label}, number ${digits}`}
     >
-      <img src="/f360-back.png" alt="" className="h-full w-full object-contain" />
+      <img src={src} alt="" className="h-full w-full object-contain" />
       <span
         className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none text-white"
         style={{
