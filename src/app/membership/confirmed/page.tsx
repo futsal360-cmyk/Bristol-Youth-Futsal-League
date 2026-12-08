@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { ContinueToAccount } from "@/components/continue-to-account";
 import { completeMembershipPayment } from "@/lib/payments";
 import { site } from "@/data/site";
 
@@ -30,12 +31,14 @@ async function PaymentResult({
   const result = sessionId ? await completeMembershipPayment(sessionId) : { status: "invalid" as const };
 
   const message = confirmationMessage(result.status, "firstName" in result ? result.firstName : undefined);
+  const paid = result.status === "registered" || result.status === "already" || result.status === "number";
 
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Membership</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Payment</h1>
       <p className="mt-5 text-lg leading-8 text-muted">{message}</p>
+      {paid && sessionId ? <ContinueToAccount sessionId={sessionId} /> : null}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
           href="/players"

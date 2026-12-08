@@ -6,7 +6,7 @@ import { latestPreviousResults } from "@/data/previous-results";
 import { SectionHeading } from "@/components/section-heading";
 import { TeamName } from "@/components/team-name";
 import { WatchCamera } from "@/components/watch-camera";
-import { readClubSession } from "@/lib/clubs";
+import { memberSignedIn } from "@/lib/parents";
 
 function Star({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -17,7 +17,7 @@ function Star({ className = "h-4 w-4" }: { className?: string }) {
 }
 
 export async function LatestResults() {
-  const club = await readClubSession();
+  const member = await memberSignedIn();
 
   return (
     <section className="border-y border-line bg-soft" aria-labelledby="results-heading">
@@ -33,7 +33,7 @@ export async function LatestResults() {
               {latestPreviousResults(7).map((result) => {
                 const isFinal = result.stage === "final";
                 const video = veoUrlFor(result.id);
-                const watch = club && video ? video : null;
+                const watch = member && video ? video : null;
                 const scoreClass = "rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white";
                 const score = result.note === "score" ? (
                   <>

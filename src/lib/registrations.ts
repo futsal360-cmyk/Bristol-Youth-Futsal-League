@@ -15,7 +15,8 @@ export type SignupField =
   | "team"
   | "number"
   | "position"
-  | "consent";
+  | "consent"
+  | "password";
 
 export type SignupState = {
   status: "idle" | "success" | "error";

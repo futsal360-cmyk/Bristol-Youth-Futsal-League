@@ -3,15 +3,15 @@ import { Suspense } from "react";
 import { PreviousSeasonTables } from "@/components/previous-season-tables";
 import { veoUrlsForMember } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
-import { readClubSession } from "@/lib/clubs";
+import { memberSignedIn } from "@/lib/parents";
 
 export const metadata: Metadata = {
   title: "Results",
 };
 
 async function MemberResults() {
-  const club = await readClubSession();
-  return <PreviousSeasonTables videos={veoUrlsForMember(club !== null)} />;
+  const member = await memberSignedIn();
+  return <PreviousSeasonTables videos={veoUrlsForMember(member)} />;
 }
 
 export default function ResultsPage() {

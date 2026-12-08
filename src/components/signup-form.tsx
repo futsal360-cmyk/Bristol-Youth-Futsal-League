@@ -108,7 +108,33 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
             <FieldError message={state.errors.phone} />
           </label>
+          <label className="block text-sm font-semibold text-brand">
+            Password
+            <input
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              className={fieldClass}
+            />
+            <FieldError message={state.errors.password} />
+          </label>
+          <label className="block text-sm font-semibold text-brand">
+            Confirm password
+            <input
+              name="confirm"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              className={fieldClass}
+            />
+          </label>
         </div>
+        <p className="mt-4 text-sm leading-6 text-muted">
+          This password is how you sign back in after payment. Player login then shows every child registered with this email.
+        </p>
       </fieldset>
 
       <fieldset className="mt-10">

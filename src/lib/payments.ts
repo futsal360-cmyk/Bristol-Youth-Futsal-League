@@ -168,14 +168,15 @@ export async function completeMembershipPayment(sessionId: string) {
   }
 
   const saved = await insertRegistration(prepared.registration);
+  const email = prepared.registration.parent_email;
   if (saved.status === "success") {
-    return { status: "registered" as const, firstName: prepared.registration.child_first_name };
+    return { status: "registered" as const, firstName: prepared.registration.child_first_name, email };
   }
   if (saved.errors.childName) {
-    return { status: "already" as const, firstName: prepared.registration.child_first_name };
+    return { status: "already" as const, firstName: prepared.registration.child_first_name, email };
   }
   if (saved.errors.number) {
-    return { status: "number" as const, firstName: prepared.registration.child_first_name };
+    return { status: "number" as const, firstName: prepared.registration.child_first_name, email };
   }
   return { status: "error" as const };
 }

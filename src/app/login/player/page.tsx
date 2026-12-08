@@ -1,31 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { PlayerLoginForm } from "@/components/player-login-form";
+import { readParentSession } from "@/lib/parents";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Player login",
-  description: "Player login for parents who already have a Bristol Youth Futsal League membership.",
+  description: "Parent login for Bristol Youth Futsal League player memberships.",
 };
 
 export default function PlayerLoginPage() {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-24 text-base text-muted sm:px-8">Loading login…</p>}>
+      <PlayerLoginContent />
+    </Suspense>
+  );
+}
+
+async function PlayerLoginContent() {
+  const parent = await readParentSession();
+  if (parent) redirect("/account");
+
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Parent</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Player login</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        This is for a parent who has already paid the {site.membershipPrice} membership. Player login is not open yet, so this page does not take a password and does not sign anyone in.
-      </p>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
         A new player is registered from{" "}
         <Link href="/membership" className="font-semibold text-brand underline">
           New Membership
         </Link>
-        . That costs {site.membershipPrice}, paid by card. A coach registers a club for free from{" "}
-        <Link href="/login/coach" className="font-semibold text-brand underline">
-          Coach login
-        </Link>
-        .
+        . That costs {site.membershipPrice} and includes the password for this login.
       </p>
+      <PlayerLoginForm />
     </section>
   );
 }

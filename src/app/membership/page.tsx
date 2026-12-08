@@ -42,7 +42,7 @@ async function MembershipContent({
         New Membership
       </h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        This is for parents. Register a player below, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds. Registering a club is free from{" "}
+        This is for parents. Register a player below, choose a password, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds, and that password signs you back into your account. Registering a club is free from{" "}
         <Link href="/login/signup" className="font-semibold text-brand underline">
           Club login
         </Link>
@@ -50,7 +50,7 @@ async function MembershipContent({
       </p>
       {payment === "cancelled" ? (
         <p className="mt-6 max-w-2xl rounded-2xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
-          The payment was cancelled, so the player has not been registered.
+          The payment was cancelled, so the player has not been registered. If you chose a password, you can sign in from Player login and pay again.
         </p>
       ) : null}
       <div className="mt-10">

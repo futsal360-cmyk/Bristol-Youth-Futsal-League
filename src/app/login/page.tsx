@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { readClubSession } from "@/lib/clubs";
+import { readParentSession } from "@/lib/parents";
 
 export const metadata: Metadata = {
   title: "Login",
@@ -18,8 +19,9 @@ export default function LoginPage() {
 }
 
 async function LoginContent() {
-  const club = await readClubSession();
-  if (club) redirect("/club");
+  const [club, parent] = await Promise.all([readClubSession(), readParentSession()]);
+  if (parent && !club) redirect("/account");
+  if (club && !parent) redirect("/club");
 
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">

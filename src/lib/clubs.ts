@@ -109,7 +109,7 @@ export async function hashClubPassword(password: string) {
   return `scrypt$${salt}$${key.toString("hex")}`;
 }
 
-async function passwordMatches(password: string, stored: string) {
+export async function checkStoredPassword(password: string, stored: string) {
   const [method, salt, hash] = stored.split("$");
   if (method !== "scrypt" || !salt || !hash) return false;
   const actual = (await scrypt(password, salt, 32)) as Buffer;
@@ -212,8 +212,8 @@ export async function loginClub(email: string, password: string) {
   }
   const club = found.rows[0] as ClubRow | undefined;
   const matches = club
-    ? await passwordMatches(password, club.password_hash)
-    : await passwordMatches(password, `scrypt$${ "0".repeat(32) }$${ "0".repeat(64) }`);
+    ? await checkStoredPassword(password, club.password_hash)
+    : await checkStoredPassword(password, `scrypt$${ "0".repeat(32) }$${ "0".repeat(64) }`);
   if (!club || !matches) return { ok: false as const, reason: "invalid" as const };
   const saved = await saveClubSession(club.id);
   if (!saved) return { ok: false as const, reason: "offline" as const };
