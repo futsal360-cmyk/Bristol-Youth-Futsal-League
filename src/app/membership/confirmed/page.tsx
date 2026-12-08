@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { completeMembershipPayment } from "@/lib/payments";
 import { site } from "@/data/site";
@@ -7,7 +8,19 @@ export const metadata: Metadata = {
   title: "Membership payment",
 };
 
-export default async function MembershipConfirmedPage({
+export default function MembershipConfirmedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string | string[] }>;
+}) {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-20 text-base text-muted sm:px-8">Checking the payment…</p>}>
+      <PaymentResult searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PaymentResult({
   searchParams,
 }: {
   searchParams: Promise<{ session_id?: string | string[] }>;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { MembershipPromo } from "@/components/membership-promo";
 import { SignupForm } from "@/components/signup-form";
 import { paymentConfigured } from "@/lib/payments";
@@ -11,7 +12,19 @@ export const metadata: Metadata = {
     "Register a player for the Bristol Youth Futsal League. The £5 membership is paid by card during sign-up. The public page shows the child’s first name only.",
 };
 
-export default async function MembershipPage({
+export default function MembershipPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ payment?: string | string[] }>;
+}) {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading membership…</p>}>
+      <MembershipContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function MembershipContent({
   searchParams,
 }: {
   searchParams: Promise<{ payment?: string | string[] }>;
