@@ -59,7 +59,13 @@ async function ClubHome() {
               ? `Signed in for ${club.teams.join(", ")}.`
               : "This account is not linked to a team yet."}
           </p>
+          {club.kitColours ? (
+            <p className="mt-3 text-sm font-semibold text-brand">Kit colours: {club.kitColours}</p>
+          ) : null}
         </div>
+        {club.logoUrl ? (
+          <img src={club.logoUrl} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1" />
+        ) : null}
         <form action={signOutClub}>
           <button
             type="submit"

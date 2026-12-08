@@ -55,6 +55,18 @@ export async function signUpClub(
   if (teams.length === 0) {
     return { status: "error", message: "Choose at least one team." };
   }
+  const kitColours = formData.get("kit");
+  if (typeof kitColours !== "string" || kitColours.trim().length < 2) {
+    return { status: "error", message: "Enter the kit colours." };
+  }
+  const logo = formData.get("logo");
+  let logoFile: { bytes: Uint8Array; type: string } | null = null;
+  if (logo instanceof File && logo.size > 0) {
+    if (logo.size > 2 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(logo.type)) {
+      return { status: "error", message: "Use a PNG, JPG, or WebP logo under 2 MB, or leave the logo blank." };
+    }
+    logoFile = { bytes: new Uint8Array(await logo.arrayBuffer()), type: logo.type };
+  }
   const name = formData.get("name");
   const email = formData.get("email");
   const result = await registerClub({
@@ -62,6 +74,8 @@ export async function signUpClub(
     email: typeof email === "string" ? email : "",
     password,
     teams,
+    kitColours,
+    logo: logoFile,
   });
   if (result.ok) redirect("/club");
   if (result.reason === "duplicate") {
@@ -70,11 +84,14 @@ export async function signUpClub(
   if (result.reason === "missing") {
     return {
       status: "error",
-      message: "Club accounts are not switched on yet. The league still needs to finish the database setup.",
+      message: "Club sign-up needs one more database update before kit colours and logos can be saved.",
     };
   }
+  if (result.reason === "logo") {
+    return { status: "error", message: "The logo could not be saved. Use a PNG, JPG, or WebP under 2 MB, or leave it blank." };
+  }
   if (result.reason === "invalid") {
-    return { status: "error", message: "Check the club name, email, password, and teams, then try again." };
+    return { status: "error", message: "Check the club name, email, password, kit colours, and teams, then try again." };
   }
   return { status: "error", message: "The club account could not be created. Try again in a moment." };
 }

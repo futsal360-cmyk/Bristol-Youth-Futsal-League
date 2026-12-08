@@ -13,6 +13,11 @@ create table if not exists public.clubs (
 );
 
 alter table public.clubs add column if not exists approved boolean not null default false;
+alter table public.clubs add column if not exists kit_colours text;
+alter table public.clubs add column if not exists logo_url text;
+alter table public.clubs drop constraint if exists clubs_kit_colours_length;
+alter table public.clubs add constraint clubs_kit_colours_length
+  check (kit_colours is null or char_length(kit_colours) between 2 and 60);
 
 create unique index if not exists clubs_email_idx on public.clubs (lower(email));
 

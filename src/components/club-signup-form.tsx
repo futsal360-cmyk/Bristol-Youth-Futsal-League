@@ -35,6 +35,23 @@ export function ClubSignupForm() {
         Email
         <input name="email" type="email" autoComplete="email" required className={fieldClass} />
       </label>
+      <label className="mt-4 block text-sm font-semibold text-brand">
+        Kit colours
+        <input
+          name="kit"
+          type="text"
+          required
+          minLength={2}
+          maxLength={60}
+          placeholder="Green and gold"
+          className={fieldClass}
+        />
+      </label>
+      <label className="mt-4 block text-sm font-semibold text-brand">
+        Club logo
+        <span className="mt-1 block text-sm font-medium text-muted">Optional. PNG, JPG, or WebP, up to 2 MB.</span>
+        <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="mt-2 block w-full text-sm text-foreground" />
+      </label>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-brand">
           Password
