@@ -16,13 +16,12 @@ const sponsors: Sponsor[] = [
 
 export function Sponsorship() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8" aria-labelledby="sponsorship-heading">
+    <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8" aria-labelledby="partners-heading">
       <div className="overflow-hidden rounded-[2rem] border border-line bg-soft">
         <div className="h-2 bg-warm" />
         <div className="px-6 py-10 sm:px-10 sm:py-12">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Partners</p>
-          <h2 id="sponsorship-heading" className="mt-3 text-3xl font-semibold tracking-tight text-brand sm:text-4xl">
-            Sponsorship
+          <h2 id="partners-heading" className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
+            Partners
           </h2>
           {sponsors.length > 0 ? (
             <ul className="mt-8 grid gap-4">
