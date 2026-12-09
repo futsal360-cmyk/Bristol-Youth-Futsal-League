@@ -21,29 +21,32 @@ export function CompetitionChampions() {
           <h2 id="champions-heading" className="mt-2 text-3xl font-black tracking-tight sm:text-5xl">
             Hall of Champions
           </h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+          <ul className="mt-8 overflow-hidden rounded-2xl border-2 border-warm">
             {ageGroups.map((division) => {
               const honours = winners[division] ?? [];
               return (
-                <li key={division} className="flex min-h-36 flex-col rounded-2xl border-2 border-warm bg-white/10 px-3 py-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-warm">{division}</p>
+                <li
+                  key={division}
+                  className="grid gap-2 border-t border-warm/40 px-4 py-4 first:border-t-0 sm:grid-cols-[9rem_1fr] sm:items-center sm:gap-6 sm:px-6"
+                >
+                  <p className="text-sm font-bold uppercase tracking-[0.16em] text-warm">{division}</p>
                   {honours.length > 0 ? (
-                    <ul className="mt-3 space-y-3">
+                    <ul className="space-y-3">
                       {honours.map((honour) => {
                         const crest = teamCrest(honour.team);
                         return (
-                          <li key={`${honour.season}-${honour.team}`}>
-                            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-white/60">{honour.season}</p>
-                            <p className="mt-1 flex items-start gap-2 text-sm font-black leading-5 tracking-tight">
-                              {crest ? <img src={crest} alt="" className="h-7 w-7 shrink-0 object-contain" /> : null}
-                              <span className="min-w-0">{honour.team}</span>
-                            </p>
+                          <li key={`${honour.season}-${honour.team}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{honour.season}</span>
+                            <span className="flex items-center gap-2 text-lg font-black tracking-tight">
+                              {crest ? <img src={crest} alt="" className="h-8 w-8 shrink-0 object-contain" /> : null}
+                              <span>{honour.team}</span>
+                            </span>
                           </li>
                         );
                       })}
                     </ul>
                   ) : (
-                    <p className="mt-auto pt-6 text-sm font-semibold text-white/55">Winner to be added</p>
+                    <p className="text-base font-semibold text-white/55">Winner to be added</p>
                   )}
                 </li>
               );
