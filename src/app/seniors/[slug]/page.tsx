@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
+import { ManagerProfile } from "@/components/manager-profile";
 import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { seniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug } from "@/data/seniors";
@@ -26,20 +27,34 @@ export async function generateMetadata({
   };
 }
 
-export default function SeniorPlayerPage({ params }: { params: Promise<PageParams> }) {
+export default function SeniorPlayerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<PageParams>;
+  searchParams: Promise<{ view?: string }>;
+}) {
   return (
     <Suspense fallback={<p className="mx-auto max-w-5xl px-5 py-16 text-base text-muted sm:px-8">Loading player…</p>}>
-      <SeniorPlayer params={params} />
+      <SeniorPlayer params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
+async function SeniorPlayer({
+  params,
+  searchParams,
+}: {
+  params: Promise<PageParams>;
+  searchParams: Promise<{ view?: string }>;
+}) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
   const signedInHere = await readSeniorSession();
 
   const { slug } = await params;
+  const { view } = await searchParams;
+  const manager = view === "manager";
   const player = seniorBySlug(slug);
   if (!player) notFound();
   const profile = seniorProfile(slug);
@@ -64,13 +79,33 @@ async function SeniorPlayer({ params }: { params: Promise<PageParams> }) {
       </div>
 
       {profile ? (
-        <SeniorProfileView
-          profile={profile}
-          record={record}
-          recordUnavailable={squad === null}
-          league={league}
-          leagueUnavailable={leagueSquad === null}
-        />
+        <>
+          <p className="mt-6 text-sm font-semibold">
+            <Link
+              href={manager ? `/seniors/${slug}` : `/seniors/${slug}?view=manager`}
+              className="text-brand underline-offset-4 hover:underline"
+            >
+              {manager ? "Current profile" : "Manager style"}
+            </Link>
+          </p>
+          {manager ? (
+            <ManagerProfile
+              profile={profile}
+              record={record}
+              recordUnavailable={squad === null}
+              league={league}
+              leagueUnavailable={leagueSquad === null}
+            />
+          ) : (
+            <SeniorProfileView
+              profile={profile}
+              record={record}
+              recordUnavailable={squad === null}
+              league={league}
+              leagueUnavailable={leagueSquad === null}
+            />
+          )}
+        </>
       ) : (
         <BlankProfile
           name={player}
