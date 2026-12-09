@@ -82,7 +82,7 @@ function Header({
           ) : null}
           <Link
             href="/membership"
-            className="inline-flex rounded-full bg-accent px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-deep sm:px-4"
+            className="inline-flex rounded-full bg-accent px-3 py-2 text-sm font-semibold text-[#1a1a1a] shadow-sm transition hover:bg-accent-deep sm:px-4"
           >
             New Membership
           </Link>

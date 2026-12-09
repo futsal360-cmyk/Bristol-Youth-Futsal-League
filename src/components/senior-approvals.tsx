@@ -37,7 +37,7 @@ export function SeniorApprovals({
                   type="submit"
                   name="decision"
                   value="approved"
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition hover:bg-accent-deep"
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
                 >
                   Approve
                 </button>

@@ -8,7 +8,7 @@ const examplePlayer: PlayerProfile = {
   division: "U9",
   position: "Ala",
   number: 10,
-  shirtColor: "#067642",
+  shirtColor: "#2b2b2b",
   games: 8,
   goals: 11,
   assists: 4,

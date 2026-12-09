@@ -62,8 +62,8 @@ function PositionMap({ position }: { position: FutsalPosition }) {
       <rect x="16" y="16" width="328" height="148" rx="6" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="2" />
       <line x1="180" y1="16" x2="180" y2="164" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="2" />
       <circle cx="180" cy="90" r="22" fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="2" />
-      <circle cx={mark.x} cy={mark.y} r="9" fill="#fd9b1a" />
-      <circle cx={mark.x} cy={mark.y} r="14" fill="none" stroke="#fd9b1a" strokeOpacity="0.7" />
+      <circle cx={mark.x} cy={mark.y} r="9" fill="#e89020" />
+      <circle cx={mark.x} cy={mark.y} r="14" fill="none" stroke="#e89020" strokeOpacity="0.7" />
     </svg>
   );
 }
@@ -129,7 +129,7 @@ export function PlayerProfilePanel({
                   <span
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
                       result === "W"
-                        ? "bg-accent text-white"
+                        ? "bg-accent text-[#1a1a1a]"
                         : result === "D"
                           ? "bg-brand/10 text-brand"
                           : "bg-brand text-white"

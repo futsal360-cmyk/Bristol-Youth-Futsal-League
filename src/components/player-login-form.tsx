@@ -73,7 +73,7 @@ export function PlayerLoginForm() {
         <button
           type="submit"
           disabled={claiming}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep disabled:opacity-60"
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep disabled:opacity-60"
         >
           {claiming ? "Saving…" : "Create my login"}
         </button>

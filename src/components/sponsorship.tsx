@@ -42,7 +42,7 @@ export function Sponsorship() {
           ) : null}
           <a
             href={`mailto:${site.contact.email}?subject=League%20sponsorship`}
-            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
+            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
           >
             Become a sponsor
           </a>

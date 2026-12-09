@@ -42,7 +42,7 @@ async function PaymentResult({
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
           href="/players"
-          className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
+          className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
         >
           View players
         </Link>

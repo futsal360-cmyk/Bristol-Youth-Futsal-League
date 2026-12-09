@@ -5,7 +5,7 @@ import { ExamplePlayerCard } from "@/components/example-player-card";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-accent text-white">
+    <section className="relative overflow-hidden bg-brand text-white">
       <div className="relative mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:py-8">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-warm">
           {site.season} · Starts {site.seasonStart}

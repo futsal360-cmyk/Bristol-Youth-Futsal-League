@@ -39,14 +39,14 @@ export function PlayerCard({
         <defs>
           <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#fff1c2" />
-            <stop offset="28%" stopColor="#fd9b1a" />
+            <stop offset="28%" stopColor="#e89020" />
             <stop offset="62%" stopColor="#8a5a12" />
             <stop offset="100%" stopColor="#ffe08a" />
           </linearGradient>
           <linearGradient id={face} x1="0.15" y1="0" x2="0.85" y2="1">
-            <stop offset="0%" stopColor={featured ? "#128a4e" : "#0c6b3c"} />
-            <stop offset="48%" stopColor="#06341c" />
-            <stop offset="100%" stopColor="#07140e" />
+            <stop offset="0%" stopColor={featured ? "#3a3a3a" : "#2b2b2b"} />
+            <stop offset="48%" stopColor="#1f1f1f" />
+            <stop offset="100%" stopColor="#141414" />
           </linearGradient>
           <linearGradient id={shine} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
