@@ -24,9 +24,6 @@ export function Sponsorship() {
           <h2 id="sponsorship-heading" className="mt-3 text-3xl font-semibold tracking-tight text-brand sm:text-4xl">
             Sponsorship
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
-            Local businesses can support the Bristol Youth Futsal League. Your logo appears here, with a link to your site.
-          </p>
           {sponsors.length > 0 ? (
             <ul className="mt-8 grid gap-4">
               {sponsors.map((sponsor) => (
