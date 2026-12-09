@@ -1,8 +1,8 @@
 export function LeagueWordmark({ className = "" }: { className?: string }) {
   return (
     <img
-      src="/futsoul-header.webp"
-      alt="Futsoul, UK futsal shoe specialists"
+      src="/futsoul-league-header.webp"
+      alt="Futsoul, Bristol Futsal League"
       width={2658}
       height={984}
       className={className}
