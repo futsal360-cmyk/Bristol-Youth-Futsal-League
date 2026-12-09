@@ -34,16 +34,17 @@ export function LeagueTable() {
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
-    <section className="border-y border-line bg-soft" aria-labelledby="table-heading">
+    <section className="band-a" aria-labelledby="table-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <SectionHeading
           id="table-heading"
           eyebrow="Standings"
           title="League table"
+          onDark
         />
 
         <div className="mt-8">
-          <p id="age-group-label" className="text-sm font-semibold text-brand">
+          <p id="age-group-label" className="text-sm font-semibold text-[#f0b45a]">
             Division
           </p>
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="age-group-label">

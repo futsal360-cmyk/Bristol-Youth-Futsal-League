@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Suspense } from "react";
 import { ActionGallery } from "@/components/action-gallery";
 import { CompetitionChampions } from "@/components/competition-champions";
@@ -21,7 +22,7 @@ export default function Home() {
       <CompetitionChampions />
       <LeagueTable />
       <UpcomingFixtures />
-      <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-20 text-base text-muted sm:px-8">Loading results…</p>}>
+      <Suspense fallback={<PageSkeleton label="Loading results…" />}>
         <LatestResults />
       </Suspense>
       <MembershipPromo />

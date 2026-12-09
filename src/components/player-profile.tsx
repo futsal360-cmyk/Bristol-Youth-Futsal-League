@@ -78,7 +78,7 @@ export function PlayerProfilePanel({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       <PlayerCard player={player} featured />
-      <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <div className="card p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">
           {registered ? "Season record" : "Sample season graphic"}
         </p>

@@ -12,12 +12,13 @@ export async function LatestResults() {
   const member = await memberSignedIn();
 
   return (
-    <section className="border-y border-line bg-soft" aria-labelledby="results-heading">
+    <section className="band-a" aria-labelledby="results-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <SectionHeading
           id="results-heading"
           eyebrow="Match centre"
           title="Latest results"
+          onDark
         />
         {latestResults.length === 0 ? (
           <div className="mt-8">
@@ -56,7 +57,7 @@ export async function LatestResults() {
             </ul>
             <Link
               href="/results"
-              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
+              className="btn mt-6"
             >
               View all {previousSeason.name} results
             </Link>

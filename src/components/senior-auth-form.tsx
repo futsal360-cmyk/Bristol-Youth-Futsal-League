@@ -28,7 +28,7 @@ export function SeniorAuthForm() {
 
   return (
     <div className="mt-8 grid gap-6">
-      <form action={signInAction} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <form action={signInAction} className="card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Sign in</h2>
         <p className="mt-3 text-base leading-7 text-muted">
           Use the email and password from your Futsal 360 Seniors account. Sign-in opens after Futsal 360 approves it.
@@ -46,13 +46,13 @@ export function SeniorAuthForm() {
         <button
           type="submit"
           disabled={signingIn}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+          className="mt-6 btn"
         >
           {signingIn ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
-      <form action={signUpAction} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <form action={signUpAction} className="card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Sign up</h2>
         <p className="mt-3 text-base leading-7 text-muted">
           Choose your name from the squad list. Futsal 360 approves the account before you can sign in.
@@ -93,7 +93,7 @@ export function SeniorAuthForm() {
         <button
           type="submit"
           disabled={signingUp}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep disabled:opacity-60"
+          className="mt-6 btn disabled:opacity-60"
         >
           {signingUp ? "Sending…" : "Create account"}
         </button>

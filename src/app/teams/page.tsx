@@ -23,7 +23,7 @@ export default function TeamsPage() {
         {ageGroups.map((group) => (
           <div key={group}>
             <h2 className="text-2xl font-semibold text-brand">{group}</h2>
-            <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
+            <ul className="mt-4 divide-y divide-line overflow-hidden card">
               {[...leagueTables[group]]
                 .sort((a, b) => a.team.localeCompare(b.team, "en", { sensitivity: "base" }))
                 .map((row) => {

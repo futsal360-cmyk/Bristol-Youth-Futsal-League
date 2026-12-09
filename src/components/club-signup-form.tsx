@@ -18,7 +18,7 @@ export function ClubSignupForm() {
   const [state, formAction, pending] = useActionState(signUpClub, idleState);
 
   return (
-    <form action={formAction} className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+    <form action={formAction} className="mt-8 card p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Create a club account</h2>
       <p className="mt-3 text-base leading-7 text-muted">
         Registering is free. Tick every club this login should cover. The account stays closed until {site.contact.email} confirms it, and then it can see those clubs’ players, fixtures, league tables, and Veo links.
@@ -86,7 +86,7 @@ export function ClubSignupForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+        className="mt-8 btn"
       >
         {pending ? "Sending for confirmation…" : "Submit for confirmation"}
       </button>

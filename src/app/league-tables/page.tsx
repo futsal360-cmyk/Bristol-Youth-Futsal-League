@@ -16,7 +16,7 @@ export default function LeagueTablesPage() {
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
           href="/"
-          className="inline-flex w-fit rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
+          className="btn"
         >
           Winter League
         </Link>

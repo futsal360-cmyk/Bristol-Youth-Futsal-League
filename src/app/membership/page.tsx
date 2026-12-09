@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -19,7 +20,7 @@ export default function MembershipPage({
   searchParams: Promise<{ payment?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading membership…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading membership…" />}>
       <MembershipContent searchParams={searchParams} />
     </Suspense>
   );

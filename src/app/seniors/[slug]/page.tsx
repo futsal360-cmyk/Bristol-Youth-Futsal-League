@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SeniorLogo } from "@/components/senior-logo";
@@ -35,7 +36,7 @@ export default function SeniorPlayerPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-5xl px-5 py-16 text-base text-muted sm:px-8">Loading player…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading player…" />}>
       <SeniorPlayer params={params} searchParams={searchParams} />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PreviousSeasonTables } from "@/components/previous-season-tables";
@@ -33,7 +34,7 @@ export default function ResultsPage() {
         </a>
       </p>
       <div className="mt-10">
-        <Suspense fallback={<p className="text-base text-muted">Loading results…</p>}>
+        <Suspense fallback={<PageSkeleton label="Loading results…" />}>
           <MemberResults />
         </Suspense>
       </div>

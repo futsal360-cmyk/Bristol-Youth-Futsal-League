@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-24 text-base text-muted sm:px-8">Loading login…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading login…" />}>
       <LoginContent />
     </Suspense>
   );
@@ -39,19 +40,19 @@ async function LoginContent() {
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         <Link
           href="/login/coach"
-          className="rounded-[2rem] border border-line bg-white p-6 shadow-sm transition hover:border-brand"
+          className="card p-6 shadow-sm transition hover:border-brand"
         >
           <h2 className="text-2xl font-semibold tracking-tight text-brand">Coach login</h2>
         </Link>
         <Link
           href="/login/player"
-          className="rounded-[2rem] border border-line bg-white p-6 shadow-sm transition hover:border-brand"
+          className="card p-6 shadow-sm transition hover:border-brand"
         >
           <h2 className="text-2xl font-semibold tracking-tight text-brand">Player login</h2>
         </Link>
         <Link
           href="/login/seniors"
-          className="rounded-[2rem] border border-line bg-white p-6 shadow-sm transition hover:border-brand"
+          className="card p-6 shadow-sm transition hover:border-brand"
         >
           <h2 className="text-2xl font-semibold tracking-tight text-brand">Futsal 360 Seniors</h2>
         </Link>

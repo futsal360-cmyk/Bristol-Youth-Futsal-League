@@ -22,13 +22,13 @@ export function PlayersExplorer({
 
   if (registered && players.length === 0) {
     return (
-      <div className="rounded-3xl border border-line bg-white px-6 py-8">
+      <div className="card px-6 py-8">
         <p className="text-base leading-7 text-muted">
           No players have registered yet. After a parent signs up, the card here shows the child’s first name only.
         </p>
         <Link
           href="/membership"
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
+          className="mt-6 btn"
         >
           Register a player
         </Link>
@@ -73,7 +73,7 @@ export function PlayersExplorer({
           <PlayerProfilePanel player={selected} registered={registered} />
         </div>
       ) : (
-        <p className="mt-10 rounded-3xl border border-line bg-white px-6 py-8 text-base leading-7 text-muted">
+        <p className="mt-10 card px-6 py-8 text-base leading-7 text-muted">
           {registered ? "No registered players in this division yet." : "No sample profiles in this division yet."}
         </p>
       )}

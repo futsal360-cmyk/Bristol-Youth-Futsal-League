@@ -15,7 +15,7 @@ export function PlayerLoginForm() {
 
   return (
     <div className="mt-8 grid gap-6">
-      <form action={signInAction} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <form action={signInAction} className="card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Sign in</h2>
         <p className="mt-3 text-base leading-7 text-muted">
           Use the email and password from your player registration. Your account shows each child you have paid for.
@@ -37,13 +37,13 @@ export function PlayerLoginForm() {
         <button
           type="submit"
           disabled={signingIn}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+          className="mt-6 btn"
         >
           {signingIn ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
-      <form action={claimAction} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+      <form action={claimAction} className="card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Already paid, but no password yet?</h2>
         <p className="mt-3 text-base leading-7 text-muted">
           Enter the same email and phone you used for the {site.membershipPrice} payment, then choose a password. That opens the account for the players already registered to you.
@@ -73,7 +73,7 @@ export function PlayerLoginForm() {
         <button
           type="submit"
           disabled={claiming}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep disabled:opacity-60"
+          className="mt-6 btn disabled:opacity-60"
         >
           {claiming ? "Saving…" : "Create my login"}
         </button>

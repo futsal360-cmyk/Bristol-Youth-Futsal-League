@@ -16,7 +16,7 @@ export function ClubLoginForm() {
   const [state, formAction, pending] = useActionState(signInClub, idleClubLoginState);
 
   return (
-    <form action={formAction} className="mt-8 max-w-xl rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+    <form action={formAction} className="mt-8 max-w-xl card p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Coach login</h2>
       <p className="mt-3 text-base leading-7 text-muted">
         Sign in with the email and password from your club account. You can then see your teams’ players, fixtures, league tables, and Veo links.
@@ -44,7 +44,7 @@ export function ClubLoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+        className="mt-6 btn"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

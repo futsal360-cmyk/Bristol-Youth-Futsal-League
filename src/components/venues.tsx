@@ -2,15 +2,16 @@ import { venues } from "@/data/site";
 
 export function Venues() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8" aria-labelledby="venues-heading">
+    <section className="band-a" aria-labelledby="venues-heading">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
       <div className="max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
           Where we play
         </p>
-        <h2 id="venues-heading" className="mt-3 text-3xl font-semibold tracking-tight text-brand sm:text-4xl">
+        <h2 id="venues-heading" className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
           League venues
         </h2>
-        <p className="mt-4 text-lg leading-8 text-muted">
+        <p className="mt-4 text-lg leading-8 text-white/70">
           Matches are played at three venues. Fixture dates will show which venue is used each week.
         </p>
       </div>
@@ -18,7 +19,7 @@ export function Venues() {
         {venues.map((venue, index) => {
           const query = encodeURIComponent(`${venue.name}, ${venue.postcode}`);
           return (
-            <li key={venue.postcode} className="rounded-3xl border border-line bg-white p-6 shadow-sm">
+            <li key={venue.postcode} className="card p-6">
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">
                 Venue {index + 1}
               </p>
@@ -36,6 +37,7 @@ export function Venues() {
           );
         })}
       </ol>
+      </div>
     </section>
   );
 }

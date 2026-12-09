@@ -32,7 +32,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
     <form
       action={formAction}
       onReset={(event) => event.preventDefault()}
-      className="rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-10"
+      className="card p-6 shadow-sm sm:p-10"
     >
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Register a player</h2>
 
@@ -236,7 +236,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
       <button
         type="submit"
         disabled={pending}
-        className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-8 btn disabled:cursor-not-allowed"
       >
         {pending ? "Opening payment…" : `Pay ${site.membershipPrice} and register`}
       </button>

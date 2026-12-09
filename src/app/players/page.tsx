@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function PlayersPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading players…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading players…" />}>
       <PlayerDirectory />
     </Suspense>
   );
@@ -26,7 +27,7 @@ async function PlayerDirectory() {
   const directory = await listPublicPlayers();
   const content =
     directory.source === "error" ? (
-      <p className="rounded-3xl border border-line bg-white px-6 py-8 text-base leading-7 text-muted">
+      <p className="card px-6 py-8 text-base leading-7 text-muted">
         Registered players could not be loaded. Refresh the page to try again.
       </p>
     ) : directory.source === "sample" ? (

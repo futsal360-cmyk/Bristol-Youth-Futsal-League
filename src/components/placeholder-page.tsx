@@ -18,7 +18,7 @@ export function PlaceholderPage({
       <p className="mt-5 text-lg leading-8 text-muted">{description}</p>
       <Link
         href="/"
-        className="mt-8 inline-flex w-fit rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
+        className="mt-8 btn"
       >
         Back to homepage
       </Link>

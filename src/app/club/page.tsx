@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -50,7 +51,7 @@ export default function ClubPage({
   searchParams: Promise<{ seniors?: string | string[]; club?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading your club…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading your club…" />}>
       <ClubHome searchParams={searchParams} />
     </Suspense>
   );
@@ -127,7 +128,7 @@ async function ClubHome({
         <p className="mt-6">
           <Link
             href="/seniors"
-            className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-deep"
+            className="btn h-11 px-5"
           >
             Men’s player statistics
           </Link>
@@ -376,7 +377,7 @@ async function ClubHome({
         {scorers.length === 0 ? (
           <p className="mt-4 text-base text-muted">No goal totals have been recorded for your teams yet.</p>
         ) : (
-          <ol className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+          <ol className="mt-4 overflow-hidden card">
             {scorers.map((scorer, index) => (
               <li
                 key={`${scorer.team}-${scorer.name}`}

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function CoachLoginPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-24 text-base text-muted sm:px-8">Loading login…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading login…" />}>
       <CoachLoginContent />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TeamName } from "@/components/team-name";
@@ -45,7 +46,7 @@ export default function StatsPage() {
         Top appearances, MVPs, and top scorers. These lists fill in as match stats are added.
       </p>
       <div className="mt-10">
-        <Suspense fallback={<p className="text-base text-muted">Loading stats…</p>}>
+        <Suspense fallback={<PageSkeleton label="Loading stats…" />}>
           <StatBoards />
         </Suspense>
       </div>
@@ -57,7 +58,7 @@ async function StatBoards() {
   const directory = await listPublicPlayers();
   if (directory.source === "error") {
     return (
-      <p className="rounded-3xl border border-line bg-white px-6 py-8 text-base leading-7 text-muted">
+      <p className="card px-6 py-8 text-base leading-7 text-muted">
         Stats could not be loaded. Refresh the page to try again.
       </p>
     );
@@ -83,7 +84,7 @@ async function StatBoards() {
           }));
           const rows = recordedRows.length > 0 ? recordedRows : sampleRows[board.key];
           return (
-            <section key={board.key} className="rounded-[2rem] border border-line bg-white p-6 shadow-sm">
+            <section key={board.key} className="card p-6 shadow-sm">
               <h2 className="text-2xl font-semibold tracking-tight text-brand">{board.title}</h2>
               <ol className="mt-5 divide-y divide-line">
                 {rows.map((player, index) => (

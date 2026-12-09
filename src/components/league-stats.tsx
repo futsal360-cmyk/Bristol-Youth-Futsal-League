@@ -2,12 +2,13 @@ import { leagueStats } from "@/data/demo";
 
 export function LeagueStats() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8" aria-labelledby="league-info-heading">
+    <section className="band-a" aria-labelledby="league-info-heading">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
       <div className="max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
           League information
         </p>
-        <h2 id="league-info-heading" className="mt-3 text-3xl font-semibold tracking-tight text-brand sm:text-4xl">
+        <h2 id="league-info-heading" className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
           The competition at a glance
         </h2>
       </div>
@@ -15,7 +16,7 @@ export function LeagueStats() {
         {leagueStats.map((stat) => (
           <li
             key={stat.label}
-            className="rounded-3xl border border-line bg-white px-6 py-8 shadow-sm"
+            className="card px-6 py-8"
           >
             <p className="text-4xl font-semibold tracking-tight text-brand">{stat.value}</p>
             <p className="mt-3 text-sm font-semibold uppercase tracking-[0.14em] text-muted">
@@ -25,6 +26,7 @@ export function LeagueStats() {
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }

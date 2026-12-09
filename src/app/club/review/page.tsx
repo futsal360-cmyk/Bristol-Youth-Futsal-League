@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { decideClubAccount } from "@/app/club/review/actions";
@@ -13,7 +14,7 @@ export default function ClubReviewPage({
   searchParams: Promise<{ token?: string | string[]; club?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-20 text-base text-muted sm:px-8">Loading the sign-up…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading the sign-up…" />}>
       <Review searchParams={searchParams} />
     </Suspense>
   );
@@ -49,7 +50,7 @@ async function Review({
         <p className="mt-5 text-lg leading-8 text-muted">This confirmation link is not valid.</p>
       ) : null}
       {signup && signup.status === "pending" ? (
-        <div className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-8 card p-6 shadow-sm sm:p-8">
           <p className="text-2xl font-semibold tracking-tight text-brand">{signup.name}</p>
           <p className="mt-3 text-base text-muted">{signup.email}</p>
           <p className="mt-2 text-base text-muted">Clubs: {signup.clubs.join(", ")}</p>
@@ -61,7 +62,7 @@ async function Review({
               type="submit"
               name="decision"
               value="approved"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
+              className="btn"
             >
               Confirm
             </button>

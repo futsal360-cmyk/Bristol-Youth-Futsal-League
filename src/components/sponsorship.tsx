@@ -16,8 +16,9 @@ const sponsors: Sponsor[] = [
 
 export function Sponsorship() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8" aria-labelledby="partners-heading">
-      <div className="overflow-hidden rounded-[2rem] border border-line bg-soft">
+    <section className="band-b" aria-labelledby="partners-heading">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+      <div className="card overflow-hidden">
         <div className="h-2 bg-warm" />
         <div className="px-6 py-10 sm:px-10 sm:py-12">
           <h2 id="partners-heading" className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
@@ -31,9 +32,9 @@ export function Sponsorship() {
                     href={sponsor.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block max-w-xl overflow-hidden rounded-2xl"
+                    className="flex h-28 max-w-md items-center overflow-hidden rounded-2xl bg-white sm:h-32"
                   >
-                    <img src={sponsor.logo} alt={sponsor.name} className="h-auto w-full" />
+                    <img src={sponsor.logo} alt={sponsor.name} className="h-full w-full object-contain object-left" />
                   </a>
                 </li>
               ))}
@@ -41,11 +42,12 @@ export function Sponsorship() {
           ) : null}
           <a
             href={`mailto:${site.contact.email}?subject=League%20sponsorship`}
-            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
+            className="btn mt-8"
           >
             Become a sponsor
           </a>
         </div>
+      </div>
       </div>
     </section>
   );

@@ -54,8 +54,8 @@ export default function RulesPage() {
       <LeagueWordmark className="mt-10 w-full rounded-3xl" />
       <ul className="mt-8 grid gap-6 sm:grid-cols-2">
         {slides.map((slide) => (
-          <li key={slide.src} className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-            <img src={slide.src} alt={slide.alt} width={1500} height={1500} className="h-auto w-full" />
+          <li key={slide.src} className="overflow-hidden card">
+            <img src={slide.src} alt={slide.alt} width={1500} height={1500} className="aspect-square w-full object-cover object-top" />
           </li>
         ))}
       </ul>

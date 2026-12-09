@@ -26,7 +26,7 @@ export function ClubApprovals({
       {pending && pending.length > 0 ? (
         <ul className="mt-4 grid gap-4">
           {pending.map((signup) => (
-            <li key={signup.token} className="rounded-3xl border border-line bg-white p-6">
+            <li key={signup.token} className="card p-6">
               <p className="text-lg font-semibold text-brand">{signup.name}</p>
               <p className="mt-2 text-sm text-muted">{signup.email}</p>
               <p className="text-sm text-muted">Clubs: {signup.clubs.join(", ")}</p>
@@ -38,7 +38,7 @@ export function ClubApprovals({
                   type="submit"
                   name="decision"
                   value="approved"
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-[#1a1a1a] transition hover:bg-accent-deep"
+                  className="btn h-11 px-5"
                 >
                   Confirm
                 </button>

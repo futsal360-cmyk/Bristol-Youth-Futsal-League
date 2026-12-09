@@ -32,15 +32,18 @@ export function FixtureList() {
 
 export function UpcomingFixtures() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8" aria-labelledby="fixtures-heading">
+    <section className="band-b" aria-labelledby="fixtures-heading">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
       <SectionHeading
         id="fixtures-heading"
         eyebrow="Schedule"
         title="Upcoming fixtures"
         description="Match dates and kick-off times will appear here once they are added."
+        onDark
       />
       <div className="mt-8">
         <FixtureList />
+      </div>
       </div>
     </section>
   );

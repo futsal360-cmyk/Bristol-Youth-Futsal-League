@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function SeniorsPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading seniors…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading seniors…" />}>
       <SeniorsHome />
     </Suspense>
   );
@@ -58,7 +59,7 @@ async function SeniorsHome() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
         </p>
-        <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
+        <div className="mt-4 overflow-x-auto card">
           <table className="min-w-[760px] w-full border-collapse text-left text-sm">
             <thead className="bg-brand text-white">
               <tr>

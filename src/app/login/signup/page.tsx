@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ClubSignupPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-5xl px-5 py-24 text-base text-muted sm:px-8">Loading club sign-up…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading club sign-up…" />}>
       <SignupContent />
     </Suspense>
   );
