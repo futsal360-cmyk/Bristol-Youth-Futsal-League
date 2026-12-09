@@ -51,7 +51,7 @@ export type SeniorProfile = {
 const henrique: SeniorProfile = {
   name: "Henrique Zangiacomi",
   shortName: "Henrique",
-  image: "/seniors/henrique-zangiacomi.png",
+  image: "/seniors/henrique-portrait.png",
   boots: "/seniors/henrique-boots.png",
   summary: "Passing, dribbling, ball winning and defence compare favourably. Movement trails the average.",
   attributes: [
