@@ -10,7 +10,7 @@ const sponsors: Sponsor[] = [
   {
     name: "Futsoul, UK futsal shoe specialists",
     href: site.shopUrl,
-    logo: "/sponsors/futsoul.png",
+    logo: "/sponsors/futsoul-banner.png",
   },
 ];
 
@@ -32,7 +32,7 @@ export function Sponsorship() {
                     href={sponsor.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block max-w-3xl overflow-hidden rounded-2xl"
+                    className="block max-w-xl overflow-hidden rounded-2xl"
                   >
                     <img src={sponsor.logo} alt={sponsor.name} className="h-auto w-full" />
                   </a>
