@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import { PlayerProfilePanel } from "@/components/player-profile";
+import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixturesForTeams, resultsForTeams } from "@/data/demo";
 import { registeredPlayerProfile } from "@/data/players";
@@ -96,15 +98,13 @@ async function AccountHome() {
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
-              <li key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`} className="rounded-3xl border border-line bg-white p-6">
-                <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">{fixture.ageGroup}</p>
-                <p className="mt-3 text-lg font-semibold text-brand">
-                  {fixture.home} v {fixture.away}
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  {fixture.date} · {fixture.kickOff}
-                </p>
-              </li>
+              <FixtureTicket
+                key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
+                ageGroup={fixture.ageGroup}
+                home={fixture.home}
+                away={fixture.away}
+                when={`${fixture.date} · ${fixture.kickOff}`}
+              />
             ))}
           </ul>
         )}
@@ -115,20 +115,23 @@ async function AccountHome() {
         {results.length === 0 ? (
           <p className="mt-4 text-base text-muted">No Winter League results have been added for these teams yet.</p>
         ) : (
-          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {results.map((result) => (
-              <li
+              <ResultTicket
                 key={`${result.date}-${result.home}-${result.away}`}
-                className="border-t border-line px-5 py-4 first:border-t-0"
-              >
-                <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">{result.ageGroup}</p>
-                <p className="mt-2 text-lg font-semibold text-brand">
-                  {result.home} {result.homeScore}
-                  <span className="px-1 text-muted">–</span>
-                  {result.awayScore} {result.away}
-                </p>
-                <p className="mt-1 text-sm text-muted">{result.date}</p>
-              </li>
+                division={result.ageGroup}
+                status="Full time"
+                home={result.home}
+                away={result.away}
+                score={
+                  <>
+                    {result.homeScore}
+                    <span className="px-1">–</span>
+                    {result.awayScore}
+                  </>
+                }
+                meta={result.date}
+              />
             ))}
           </ul>
         )}
@@ -136,38 +139,35 @@ async function AccountHome() {
         {pastResults.length === 0 ? (
           <p className="mt-4 text-base text-muted">None of these teams have {previousSeason.name} results linked yet.</p>
         ) : (
-          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {pastResults.map((result) => {
               const watch = veoUrlFor(result.id);
-              const score =
-                result.note === "score"
-                  ? `${result.homeScore}–${result.awayScore}`
-                  : result.note === "cancelled"
-                    ? "Cancelled"
-                    : "Walkover";
+              const played = result.note === "score";
               return (
-                <li key={result.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">
-                      {result.division}
-                      {result.stage === "final" ? " · Final" : ""}
-                    </p>
-                    <p className="mt-2 text-lg font-semibold text-brand">
-                      {result.home} {score} {result.away}
-                    </p>
-                    <p className="mt-1 text-sm text-muted">{result.displayDate}</p>
-                  </div>
-                  {watch ? (
-                    <a
-                      href={watch}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white"
-                    >
-                      Watch on Veo
-                    </a>
-                  ) : null}
-                </li>
+                <ResultTicket
+                  key={result.id}
+                  division={result.division}
+                  status={result.stage === "final" ? "Final" : played ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
+                  home={result.home}
+                  away={result.away}
+                  quiet={!played}
+                  highlight={result.stage === "final"}
+                  score={
+                    played ? (
+                      <>
+                        {result.homeScore}
+                        <span className="px-1">–</span>
+                        {result.awayScore}
+                      </>
+                    ) : result.note === "cancelled" ? (
+                      "Cancelled"
+                    ) : (
+                      "Walkover"
+                    )
+                  }
+                  meta={result.displayDate}
+                  camera={watch ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" /> : undefined}
+                />
               );
             })}
           </ul>

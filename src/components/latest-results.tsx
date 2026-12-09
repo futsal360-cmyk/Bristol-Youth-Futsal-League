@@ -3,18 +3,10 @@ import { latestResults } from "@/data/demo";
 import { veoUrlFor } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
 import { latestPreviousResults } from "@/data/previous-results";
+import { ResultTicket } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
-import { TeamName } from "@/components/team-name";
 import { WatchCamera } from "@/components/watch-camera";
 import { memberSignedIn } from "@/lib/parents";
-
-function Star({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={`fill-brand ${className}`}>
-      <path d="M10 1.4 12.2 7l5.8.5-4.4 3.8 1.4 5.7L10 14.2 4.9 17l1.4-5.7L2 7.5 7.8 7 10 1.4Z" />
-    </svg>
-  );
-}
 
 export async function LatestResults() {
   const member = await memberSignedIn();
@@ -34,65 +26,31 @@ export async function LatestResults() {
                 const isFinal = result.stage === "final";
                 const video = veoUrlFor(result.id);
                 const watch = member && video ? video : null;
-                const scoreClass = "rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white";
-                const score = result.note === "score" ? (
+                const played = result.note === "score";
+                const score = played ? (
                   <>
                     {result.homeScore}
-                    <span className="px-1 text-white/60">–</span>
+                    <span className="px-1">–</span>
                     {result.awayScore}
                   </>
                 ) : result.note === "cancelled" ? (
-                  "C"
+                  "Cancelled"
                 ) : (
-                  "W"
+                  "Walkover"
                 );
                 return (
-                <li
-                  key={result.id}
-                  className={
-                    isFinal
-                      ? "flex h-full min-h-56 flex-col rounded-3xl border border-warm bg-warm p-6 shadow-sm"
-                      : "flex h-full min-h-56 flex-col rounded-3xl border border-line bg-white p-6 shadow-sm"
-                  }
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5">
-                      {isFinal ? <Star className="h-3.5 w-3.5" /> : null}
-                      <span
-                        className={
-                          isFinal
-                            ? "rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white"
-                            : "rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-deep"
-                        }
-                      >
-                        {isFinal
-                          ? "Final"
-                          : result.note === "score"
-                            ? "Full time"
-                            : result.note === "cancelled"
-                              ? "Cancelled"
-                              : "Walkover"}
-                      </span>
-                      {isFinal ? <Star className="h-3.5 w-3.5" /> : null}
-                    </span>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-brand">{result.division}</span>
-                  </div>
-                  <div className="mt-4 grid flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
-                    <p className="text-base font-semibold text-brand">
-                      <TeamName name={result.home} className="flex-row-reverse" />
-                    </p>
-                    <div className="flex flex-col items-center gap-1">
-                      {video ? <WatchCamera href={watch} home={result.home} away={result.away} className="h-6 w-6" /> : null}
-                      <p className={scoreClass}>{score}</p>
-                    </div>
-                    <p className="text-right text-base font-semibold text-brand">
-                      <TeamName name={result.away} className="justify-end" />
-                    </p>
-                  </div>
-                  <p className={`mt-4 text-sm ${isFinal ? "text-brand" : "text-muted"}`}>
-                    {result.displayDate}{result.time ? ` · ${result.time}` : ""}
-                  </p>
-                </li>
+                  <ResultTicket
+                    key={result.id}
+                    division={result.division}
+                    status={isFinal ? "Final" : played ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
+                    home={result.home}
+                    away={result.away}
+                    score={score}
+                    quiet={!played}
+                    highlight={isFinal}
+                    meta={`${result.displayDate}${result.time ? ` · ${result.time}` : ""}`}
+                    camera={video ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" className="h-7 w-7" /> : undefined}
+                  />
                 );
               })}
             </ul>
@@ -106,30 +64,21 @@ export async function LatestResults() {
         ) : (
           <ul className="mt-8 grid gap-4 lg:grid-cols-3">
             {latestResults.map((result) => (
-              <li key={`${result.home}-${result.away}`} className="rounded-3xl border border-line bg-white p-6 shadow-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-deep">
-                    Full time
-                  </span>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-brand">
-                    {result.ageGroup}
-                  </span>
-                </div>
-                <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                  <p className="text-base font-semibold text-brand">
-                    <TeamName name={result.home} className="flex-row-reverse" />
-                  </p>
-                  <p className="rounded-2xl bg-brand px-3 py-2 text-lg font-semibold tracking-wide text-white">
+              <ResultTicket
+                key={`${result.home}-${result.away}`}
+                division={result.ageGroup}
+                status="Full time"
+                home={result.home}
+                away={result.away}
+                score={
+                  <>
                     {result.homeScore}
-                    <span className="px-1 text-white/60">–</span>
+                    <span className="px-1">–</span>
                     {result.awayScore}
-                  </p>
-                  <p className="text-right text-base font-semibold text-brand">
-                    <TeamName name={result.away} />
-                  </p>
-                </div>
-                <p className="mt-6 text-sm text-muted">{result.date}</p>
-              </li>
+                  </>
+                }
+                meta={result.date}
+              />
             ))}
           </ul>
         )}

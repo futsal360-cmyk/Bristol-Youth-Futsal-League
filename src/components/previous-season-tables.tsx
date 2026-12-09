@@ -14,6 +14,7 @@ import {
   standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
+import { MatchBoard, ScorePill } from "@/components/match-ticket";
 import { TeamName } from "@/components/team-name";
 import { WatchCamera } from "@/components/watch-camera";
 
@@ -143,40 +144,52 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
         <p className="mt-2 text-sm leading-6 text-muted">
           {results.length} published {results.length === 1 ? "match" : "matches"}, newest first. Walkovers and cancellations are included.
         </p>
-        <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
-          {results.map((result) => {
-            const detail = scoreDetail(result);
-            const watch = videos[result.id]?.startsWith("https://") ? videos[result.id] : null;
-            const scoreClass = "w-fit rounded-2xl bg-brand px-3 py-2 text-center text-sm font-semibold text-white";
-            const score = (
-              <>
-                {scoreLabel(result)}
-                {detail ? <span className="mt-1 block text-xs font-medium text-white/75">{detail}</span> : null}
-              </>
-            );
-            return (
-              <li
-                key={result.id}
-                className="grid gap-3 border-t border-line px-5 py-4 first:border-t-0 sm:grid-cols-[8rem_1fr_auto_1fr] sm:items-center"
-              >
-                <p className="text-sm text-muted">
-                  {result.displayDate}
-                  <span className="block">{result.time}</span>
-                </p>
-                <p className="font-semibold text-brand sm:text-right">
-                  <TeamName name={result.home} className="sm:flex-row-reverse" />
-                </p>
-                <div className="flex flex-col items-start gap-2 sm:items-center">
-                  {result.hasVideo || watch ? <WatchCamera href={watch} home={result.home} away={result.away} /> : null}
-                  <p className={scoreClass}>{score}</p>
-                </div>
-                <p className="font-semibold text-brand">
-                  <TeamName name={result.away} />
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-4">
+          <MatchBoard>
+            <ul>
+              {results.map((result) => {
+                const detail = scoreDetail(result);
+                const watch = videos[result.id]?.startsWith("https://") ? videos[result.id] : null;
+                const played = result.note === "score";
+                const homeWon = played && (result.homeScore ?? 0) > (result.awayScore ?? 0);
+                const awayWon = played && (result.awayScore ?? 0) > (result.homeScore ?? 0);
+                return (
+                  <li
+                    key={result.id}
+                    className={`grid gap-3 border-t px-4 py-4 first:border-t-0 sm:grid-cols-[7.5rem_minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center sm:px-5 ${
+                      result.stage === "final"
+                        ? "border-[#f0c14a]/40 bg-[#3a2c12] shadow-[inset_6px_0_0_#f0c14a]"
+                        : "border-white/10"
+                    }`}
+                  >
+                    <p>
+                      <span className="block text-xs font-bold uppercase tracking-[0.14em] text-[#f0b45a]">{result.displayDate}</span>
+                      {result.time ? <span className="mt-1 block text-sm text-white/50">{result.time}</span> : null}
+                    </p>
+                    <p className={`flex sm:justify-end ${homeWon ? "font-black text-white" : played && awayWon ? "font-medium text-white/45" : "font-semibold text-white"}`}>
+                      <TeamName name={result.home} className="sm:flex-row-reverse" />
+                    </p>
+                    <div className="flex flex-col items-start gap-2 sm:items-center">
+                      {result.hasVideo || watch ? (
+                        <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" />
+                      ) : null}
+                      <ScorePill quiet={!played} champion={result.stage === "final"}>
+                        {scoreLabel(result)}
+                        {detail ? <span className="mt-1 block text-[0.65rem] font-semibold uppercase tracking-wide">{detail}</span> : null}
+                      </ScorePill>
+                      {result.stage === "final" ? (
+                        <p className="rounded-full bg-[#f0c14a] px-2 py-0.5 text-[0.65rem] font-black uppercase tracking-[0.16em] text-[#241804]">Playoff final</p>
+                      ) : null}
+                    </div>
+                    <p className={awayWon ? "font-black text-white" : played && homeWon ? "font-medium text-white/45" : "font-semibold text-white"}>
+                      <TeamName name={result.away} />
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </MatchBoard>
+        </div>
       </div>
     </div>
   );

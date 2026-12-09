@@ -1,0 +1,115 @@
+import type { ReactNode } from "react";
+import { TeamName } from "@/components/team-name";
+
+export function MatchBoard({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-[1.75rem] bg-[#171717] text-white shadow-xl shadow-black/15">
+      <div className="h-1.5 bg-[#e89020]" />
+      {children}
+    </div>
+  );
+}
+
+export function ScorePill({
+  children,
+  quiet = false,
+  champion = false,
+}: {
+  children: ReactNode;
+  quiet?: boolean;
+  champion?: boolean;
+}) {
+  const tone = champion
+    ? "bg-[#f0c14a] text-[#241804] ring-2 ring-[#fff1c2]"
+    : quiet
+      ? "bg-white/10 text-white"
+      : "bg-[#e89020] text-[#1a1204]";
+  return <p className={`w-fit rounded-full px-3 py-1.5 text-center text-sm font-black tabular-nums ${tone}`}>{children}</p>;
+}
+
+export function FixtureTicket({
+  ageGroup,
+  home,
+  away,
+  when,
+}: {
+  ageGroup: string;
+  home: string;
+  away: string;
+  when: string;
+}) {
+  return (
+    <li className="flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15">
+      <div className="h-1.5 bg-[#e89020]" />
+      <div className="flex items-center justify-between gap-3 px-5 pt-4">
+        <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]">{ageGroup}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">Fixture</p>
+      </div>
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 py-5">
+        <p className="flex justify-end text-base font-semibold">
+          <TeamName name={home} className="flex-row-reverse text-right" />
+        </p>
+        <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[#f0b45a]">vs</p>
+        <p className="text-base font-semibold">
+          <TeamName name={away} />
+        </p>
+      </div>
+      <p className="border-t border-white/10 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</p>
+    </li>
+  );
+}
+
+export function ResultTicket({
+  division,
+  status,
+  home,
+  away,
+  score,
+  quiet = false,
+  meta,
+  camera,
+  highlight = false,
+}: {
+  division: string;
+  status: string;
+  home: string;
+  away: string;
+  score: ReactNode;
+  quiet?: boolean;
+  meta: string;
+  camera?: ReactNode;
+  highlight?: boolean;
+}) {
+  return (
+    <li
+      className={
+        highlight
+          ? "flex h-full min-h-56 flex-col overflow-hidden rounded-[1.5rem] bg-[#3a2c12] text-white shadow-[0_16px_40px_rgba(240,193,74,0.28)] ring-2 ring-[#f0c14a] lg:col-span-3"
+          : "flex h-full min-h-52 flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15"
+      }
+    >
+      <div className={highlight ? "h-2 bg-[#f0c14a]" : "h-1.5 bg-[#e89020]"} />
+      <div className="flex items-center justify-between gap-3 px-5 pt-4">
+        <p className={`text-[0.68rem] font-bold uppercase tracking-[0.16em] ${highlight ? "text-[#ffe7a3]" : "text-[#f0b45a]"}`}>{division}</p>
+        {highlight ? (
+          <p className="rounded-full bg-[#f0c14a] px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.18em] text-[#241804]">★ Playoff final</p>
+        ) : (
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">{status}</p>
+        )}
+      </div>
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 py-6">
+        <p className={`flex justify-end font-semibold ${highlight ? "text-xl sm:text-2xl" : "text-base"}`}>
+          <TeamName name={home} className="flex-row-reverse" />
+        </p>
+        <ScorePill quiet={quiet} champion={highlight}>{score}</ScorePill>
+        <p className={`font-semibold ${highlight ? "text-xl sm:text-2xl" : "text-base"}`}>
+          <TeamName name={away} />
+        </p>
+      </div>
+      <div className={`mt-auto flex items-center justify-between gap-3 border-t px-5 py-3 ${highlight ? "border-[#f0c14a]/40" : "border-white/10"}`}>
+        <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${highlight ? "text-[#ffe7a3]" : "text-white/55"}`}>{meta}</p>
+        {camera}
+      </div>
+    </li>
+  );
+}

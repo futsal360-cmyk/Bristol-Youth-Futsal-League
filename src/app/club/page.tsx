@@ -34,6 +34,8 @@ import {
   standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
+import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
+import { WatchCamera } from "@/components/watch-camera";
 import { TeamName } from "@/components/team-name";
 import { registeredPlayerProfile } from "@/data/players";
 
@@ -208,15 +210,13 @@ async function ClubHome({
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
-              <li key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`} className="rounded-3xl border border-line bg-white p-6">
-                <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">{fixture.ageGroup}</p>
-                <p className="mt-3 text-lg font-semibold text-brand">
-                  {fixture.home} v {fixture.away}
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  {fixture.date} · {fixture.kickOff}
-                </p>
-              </li>
+              <FixtureTicket
+                key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
+                ageGroup={fixture.ageGroup}
+                home={fixture.home}
+                away={fixture.away}
+                when={`${fixture.date} · ${fixture.kickOff}`}
+              />
             ))}
           </ul>
         )}
@@ -232,36 +232,32 @@ async function ClubHome({
             No Winter League results have been added for your teams yet.
           </p>
         ) : (
-          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {results.map((result) => {
               const watch = result.veoUrl?.startsWith("https://") ? result.veoUrl : null;
               return (
-                <li
+                <ResultTicket
                   key={`${result.date}-${result.home}-${result.away}`}
-                  className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0"
-                >
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">{result.ageGroup}</p>
-                    <p className="mt-2 text-lg font-semibold text-brand">
-                      {result.home} {result.homeScore}
-                      <span className="px-1 text-muted">–</span>
-                      {result.awayScore} {result.away}
-                    </p>
-                    <p className="mt-1 text-sm text-muted">{result.date}</p>
-                  </div>
-                  {watch ? (
-                    <a
-                      href={watch}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white"
-                    >
-                      Watch on Veo
-                    </a>
-                  ) : (
-                    <p className="text-sm text-muted">Veo link not added yet</p>
-                  )}
-                </li>
+                  division={result.ageGroup}
+                  status="Full time"
+                  home={result.home}
+                  away={result.away}
+                  score={
+                    <>
+                      {result.homeScore}
+                      <span className="px-1">–</span>
+                      {result.awayScore}
+                    </>
+                  }
+                  meta={result.date}
+                  camera={
+                    watch ? (
+                      <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" />
+                    ) : (
+                      <p className="text-xs text-white/45">Veo link not added yet</p>
+                    )
+                  }
+                />
               );
             })}
           </ul>
@@ -272,41 +268,35 @@ async function ClubHome({
             None of your teams have {previousSeason.name} results linked yet.
           </p>
         ) : (
-          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {pastResults.map((result) => {
               const watch = veoUrlFor(result.id);
-              const score =
-                result.note === "score"
-                  ? `${result.homeScore}–${result.awayScore}`
-                  : result.note === "cancelled"
-                    ? "Cancelled"
-                    : "Walkover";
+              const played = result.note === "score";
               return (
-                <li
+                <ResultTicket
                   key={result.id}
-                  className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0"
-                >
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-accent-deep">
-                      {result.division}
-                      {result.stage === "final" ? " · Final" : ""}
-                    </p>
-                    <p className="mt-2 text-lg font-semibold text-brand">
-                      {result.home} {score} {result.away}
-                    </p>
-                    <p className="mt-1 text-sm text-muted">{result.displayDate}</p>
-                  </div>
-                  {watch ? (
-                    <a
-                      href={watch}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white"
-                    >
-                      Watch on Veo
-                    </a>
-                  ) : null}
-                </li>
+                  division={result.division}
+                  status={result.stage === "final" ? "Final" : played ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
+                  home={result.home}
+                  away={result.away}
+                  quiet={!played}
+                  highlight={result.stage === "final"}
+                  score={
+                    played ? (
+                      <>
+                        {result.homeScore}
+                        <span className="px-1">–</span>
+                        {result.awayScore}
+                      </>
+                    ) : result.note === "cancelled" ? (
+                      "Cancelled"
+                    ) : (
+                      "Walkover"
+                    )
+                  }
+                  meta={result.displayDate}
+                  camera={watch ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" /> : undefined}
+                />
               );
             })}
           </ul>

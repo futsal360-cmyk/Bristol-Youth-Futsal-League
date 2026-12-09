@@ -1,5 +1,34 @@
 import { upcomingFixtures } from "@/data/demo";
+import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
+
+export function FixtureList() {
+  if (upcomingFixtures.length === 0) {
+    return (
+      <MatchBoard>
+        <div className="px-6 py-10 sm:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f0b45a]">Winter League</p>
+          <p className="mt-3 text-3xl font-black uppercase tracking-tight">Fixtures to follow</p>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">No fixtures have been added yet.</p>
+        </div>
+      </MatchBoard>
+    );
+  }
+
+  return (
+    <ul className="grid gap-4 lg:grid-cols-3">
+      {upcomingFixtures.map((fixture) => (
+        <FixtureTicket
+          key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
+          ageGroup={fixture.ageGroup}
+          home={fixture.home}
+          away={fixture.away}
+          when={`${fixture.date} · ${fixture.kickOff}`}
+        />
+      ))}
+    </ul>
+  );
+}
 
 export function UpcomingFixtures() {
   return (
@@ -10,33 +39,9 @@ export function UpcomingFixtures() {
         title="Upcoming fixtures"
         description="Match dates and kick-off times will appear here once they are added."
       />
-      {upcomingFixtures.length === 0 ? (
-        <p className="mt-8 rounded-3xl border border-line bg-white px-6 py-8 text-base leading-7 text-muted">
-          No fixtures have been added yet.
-        </p>
-      ) : (
-        <ul className="mt-8 grid gap-4 lg:grid-cols-3">
-          {upcomingFixtures.map((fixture) => (
-            <li
-              key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
-              className="flex flex-col rounded-3xl border border-line bg-white p-6 shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand">
-                  {fixture.ageGroup}
-                </span>
-                <span className="text-sm font-semibold text-accent-deep">{fixture.kickOff}</span>
-              </div>
-              <h3 className="mt-6 text-xl font-semibold leading-snug text-brand">
-                {fixture.home}
-                <span className="mt-1 block text-base font-medium text-muted">versus</span>
-                {fixture.away}
-              </h3>
-              <p className="mt-6 text-sm leading-6 text-muted">{fixture.date}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="mt-8">
+        <FixtureList />
+      </div>
     </section>
   );
 }

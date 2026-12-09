@@ -8,20 +8,23 @@ function VideoCamera() {
   );
 }
 
-const cameraClass =
-  "inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep";
-
 export function WatchCamera({
   href,
   home,
   away,
   className = "",
+  tone = "brand",
 }: {
   href: string | null;
   home: string;
   away: string;
   className?: string;
+  tone?: "brand" | "orange";
 }) {
+  const cameraClass =
+    tone === "orange"
+      ? "inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#e89020] text-[#1a1204] transition hover:bg-[#f0c14a]"
+      : "inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep";
   const classes = `${cameraClass} ${className}`;
   if (!href) {
     return (
