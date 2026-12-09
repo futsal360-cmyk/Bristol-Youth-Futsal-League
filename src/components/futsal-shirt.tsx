@@ -41,6 +41,7 @@ export function teamCrest(team: string) {
   if (isFutsal360Team(team)) return "/f360-logo.png";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
   if (isDownendTeam(team)) return "/downend-logo.png";
+  if (isDevelopTeam(team)) return "/develop-logo.png";
   return null;
 }
 
