@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ActionGallery } from "@/components/action-gallery";
+import { CompetitionChampions } from "@/components/competition-champions";
 import { Hero } from "@/components/hero";
 import { LeagueWordmark } from "@/components/league-wordmark";
 import { LatestResults } from "@/components/latest-results";
@@ -16,6 +17,7 @@ export default function Home() {
       <Hero />
       <ActionGallery />
       <LeagueStats />
+      <CompetitionChampions />
       <LeagueTable />
       <UpcomingFixtures />
       <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-20 text-base text-muted sm:px-8">Loading results…</p>}>
