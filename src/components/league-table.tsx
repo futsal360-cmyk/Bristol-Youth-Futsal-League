@@ -10,6 +10,16 @@ import {
   type AgeGroup,
 } from "@/data/demo";
 import { SectionHeading } from "@/components/section-heading";
+import {
+  differenceClass,
+  PointsMark,
+  PositionBadge,
+  StandingsBoard,
+  standingsCellClass,
+  standingsHeadClass,
+  standingsRowClass,
+  standingsTableClass,
+} from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
 
 function formatDifference(value: number) {
@@ -46,8 +56,8 @@ export function LeagueTable() {
                   onClick={() => setAgeGroup(group)}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     selected
-                      ? "bg-brand text-white"
-                      : "border border-line bg-white text-brand hover:border-brand"
+                      ? "bg-[#e89020] text-[#1a1204]"
+                      : "border border-line bg-white text-brand hover:border-[#e89020]"
                   }`}
                 >
                   {group}
@@ -57,23 +67,23 @@ export function LeagueTable() {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-            <p className="text-lg font-semibold text-brand">{ageGroup} table</p>
-            <p className="text-sm text-muted">Swipe sideways on small screens</p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-[720px] w-full border-collapse text-left text-sm">
+        <div className="mt-6">
+          <StandingsBoard
+            title={`${ageGroup} table`}
+            aside={<p className="text-sm text-white/55">Swipe sideways on small screens</p>}
+            note="P played, W won, D drawn, L lost, GD goal difference, Pts points."
+          >
+            <table className={standingsTableClass}>
               <caption className="sr-only">
                 {ageGroup} league table for the Bristol Youth Futsal League
               </caption>
-              <thead className="bg-brand text-white">
-                <tr>
+              <thead>
+                <tr className={standingsHeadClass}>
                   {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
                     <th
                       key={heading}
                       scope="col"
-                      className={`px-4 py-3 font-semibold ${heading === "Team" ? "text-left" : "text-center"}`}
+                      className={`px-4 py-3 ${heading === "Team" ? "text-left" : "text-center"}`}
                     >
                       <span className="sr-only">
                         {heading === "P"
@@ -101,35 +111,29 @@ export function LeagueTable() {
                 {rows.map((row, index) => {
                   const position = hasResults ? index + 1 : "–";
                   return (
-                    <tr key={row.team} className="border-t border-line odd:bg-white even:bg-soft">
-                      <th
-                        scope="row"
-                        className="px-4 py-3 text-center font-semibold text-brand"
-                      >
-                        {position}
+                    <tr key={row.team} className={standingsRowClass}>
+                      <th scope="row" className="px-4 py-3 text-center">
+                        <PositionBadge position={position} />
                       </th>
-                      <td className="px-4 py-3 font-semibold text-foreground">
+                      <td className="px-4 py-3 font-semibold text-white">
                         <TeamName name={row.team} />
                       </td>
-                      <td className="px-4 py-3 text-center">{row.played}</td>
-                      <td className="px-4 py-3 text-center">{row.won}</td>
-                      <td className="px-4 py-3 text-center">{row.drawn}</td>
-                      <td className="px-4 py-3 text-center">{row.lost}</td>
-                      <td className="px-4 py-3 text-center font-medium">
+                      <td className={standingsCellClass}>{row.played}</td>
+                      <td className={standingsCellClass}>{row.won}</td>
+                      <td className={standingsCellClass}>{row.drawn}</td>
+                      <td className={standingsCellClass}>{row.lost}</td>
+                      <td className={differenceClass(goalDifference(row))}>
                         {formatDifference(goalDifference(row))}
                       </td>
-                      <td className="px-4 py-3 text-center text-base font-semibold text-brand">
-                        {points(row)}
+                      <td className="px-4 py-3 text-center">
+                        <PointsMark value={points(row)} />
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-          </div>
-          <p className="border-t border-line px-5 py-3 text-xs leading-5 text-muted">
-            P played, W won, D drawn, L lost, GD goal difference, Pts points.
-          </p>
+          </StandingsBoard>
         </div>
       </div>
     </section>

@@ -1,0 +1,60 @@
+import type { ReactNode } from "react";
+
+export function StandingsBoard({
+  title,
+  aside,
+  note,
+  children,
+}: {
+  title: string;
+  aside?: ReactNode;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-[1.75rem] bg-[#171717] text-white shadow-xl shadow-black/15">
+      <div className="h-1.5 bg-[#e89020]" />
+      <div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-lg font-black uppercase tracking-wide">{title}</p>
+        {aside}
+      </div>
+      <div className="overflow-x-auto">{children}</div>
+      {note ? <p className="border-t border-white/10 px-5 py-3 text-xs leading-5 text-white/55">{note}</p> : null}
+    </div>
+  );
+}
+
+export function PositionBadge({ position }: { position: number | string }) {
+  const tone =
+    position === 1
+      ? "bg-[#f0c14a] text-[#241804]"
+      : position === 2
+        ? "bg-[#ececec] text-[#1c1c1c]"
+        : position === 3
+          ? "bg-[#d4894a] text-[#241804]"
+          : "bg-white/10 text-white";
+  return (
+    <span className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1 text-sm font-black tabular-nums ${tone}`}>
+      {position}
+    </span>
+  );
+}
+
+export function PointsMark({ value }: { value: number }) {
+  return (
+    <span className="inline-flex min-w-9 items-center justify-center rounded-full bg-[#e89020] px-2 py-1 text-sm font-black tabular-nums text-[#1a1204]">
+      {value}
+    </span>
+  );
+}
+
+export const standingsTableClass = "min-w-[720px] w-full border-collapse text-left text-sm text-white";
+export const standingsHeadClass = "text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]";
+export const standingsRowClass = "border-t border-white/10";
+export const standingsCellClass = "px-4 py-3 text-center tabular-nums text-white/75";
+
+export function differenceClass(value: number) {
+  if (value > 0) return "px-4 py-3 text-center font-semibold tabular-nums text-[#f0c14a]";
+  if (value < 0) return "px-4 py-3 text-center font-semibold tabular-nums text-white/45";
+  return "px-4 py-3 text-center font-semibold tabular-nums text-white/75";
+}

@@ -23,6 +23,16 @@ import { veoUrlFor } from "@/data/match-videos";
 import { listPendingClubSignups } from "@/lib/club-signups";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
 import { PlayerProfilePanel } from "@/components/player-profile";
+import {
+  differenceClass,
+  PointsMark,
+  PositionBadge,
+  StandingsBoard,
+  standingsCellClass,
+  standingsHeadClass,
+  standingsRowClass,
+  standingsTableClass,
+} from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
 import { registeredPlayerProfile } from "@/data/players";
 
@@ -331,34 +341,38 @@ async function ClubHome({
             None of your teams are linked to a {previousSeason.name} table.
           </p>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
-            <table className="min-w-[640px] w-full border-collapse text-left text-sm">
-              <thead className="bg-brand text-white">
-                <tr>
-                  {["Pos", "Team", "Division", "P", "GD", "Pts"].map((heading) => (
-                    <th key={heading} scope="col" className="px-4 py-3 font-semibold">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {pastPositions.map((place) => (
-                  <tr key={`${place.division}-${place.team}`} className="border-t border-line odd:bg-white even:bg-soft">
-                    <th scope="row" className="px-4 py-3 text-center font-semibold text-brand">
-                      {place.position}
-                    </th>
-                    <td className="px-4 py-3 font-semibold text-foreground">
-                      <TeamName name={place.team} />
-                    </td>
-                    <td className="px-4 py-3">{place.division}</td>
-                    <td className="px-4 py-3 text-center">{place.played}</td>
-                    <td className="px-4 py-3 text-center">{formatDifference(place.goalDifference)}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-brand">{place.points}</td>
+          <div className="mt-4">
+            <StandingsBoard title="Past positions">
+              <table className={`${standingsTableClass} min-w-[640px]`}>
+                <thead>
+                  <tr className={standingsHeadClass}>
+                    {["Pos", "Team", "Division", "P", "GD", "Pts"].map((heading) => (
+                      <th key={heading} scope="col" className={`px-4 py-3 ${heading === "Team" || heading === "Division" ? "text-left" : "text-center"}`}>
+                        {heading}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {pastPositions.map((place) => (
+                    <tr key={`${place.division}-${place.team}`} className={standingsRowClass}>
+                      <th scope="row" className="px-4 py-3 text-center">
+                        <PositionBadge position={place.position} />
+                      </th>
+                      <td className="px-4 py-3 font-semibold text-white">
+                        <TeamName name={place.team} />
+                      </td>
+                      <td className="px-4 py-3 text-white/75">{place.division}</td>
+                      <td className={standingsCellClass}>{place.played}</td>
+                      <td className={differenceClass(place.goalDifference)}>{formatDifference(place.goalDifference)}</td>
+                      <td className="px-4 py-3 text-center">
+                        <PointsMark value={place.points} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </StandingsBoard>
           </div>
         )}
       </div>
@@ -399,42 +413,41 @@ function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-white">
-      <p className="border-b border-line px-5 py-4 text-lg font-semibold text-brand">{division}</p>
-      <div className="overflow-x-auto">
-        <table className="min-w-[720px] w-full border-collapse text-left text-sm">
-          <thead className="bg-brand text-white">
-            <tr>
-              {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
-                <th key={heading} scope="col" className="px-4 py-3 font-semibold">
-                  {heading}
+    <StandingsBoard title={division}>
+      <table className={standingsTableClass}>
+        <thead>
+          <tr className={standingsHeadClass}>
+            {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
+              <th key={heading} scope="col" className={`px-4 py-3 ${heading === "Team" ? "text-left" : "text-center"}`}>
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => {
+            const mine = teams.includes(row.team);
+            return (
+              <tr key={row.team} className={`${standingsRowClass} ${mine ? "bg-[#e89020]/15" : ""}`}>
+                <th scope="row" className="px-4 py-3 text-center">
+                  <PositionBadge position={hasResults ? index + 1 : "–"} />
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => {
-              const mine = teams.includes(row.team);
-              return (
-                <tr key={row.team} className={`border-t border-line ${mine ? "bg-warm/25" : "odd:bg-white even:bg-soft"}`}>
-                  <th scope="row" className="px-4 py-3 text-center font-semibold text-brand">
-                    {hasResults ? index + 1 : "–"}
-                  </th>
-                  <td className="px-4 py-3 font-semibold text-foreground">
-                    <TeamName name={row.team} />
-                  </td>
-                  <td className="px-4 py-3 text-center">{row.played}</td>
-                  <td className="px-4 py-3 text-center">{row.won}</td>
-                  <td className="px-4 py-3 text-center">{row.drawn}</td>
-                  <td className="px-4 py-3 text-center">{row.lost}</td>
-                  <td className="px-4 py-3 text-center">{formatDifference(goalDifference(row))}</td>
-                  <td className="px-4 py-3 text-center font-semibold text-brand">{points(row)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
+                <td className="px-4 py-3 font-semibold text-white">
+                  <TeamName name={row.team} />
+                </td>
+                <td className={standingsCellClass}>{row.played}</td>
+                <td className={standingsCellClass}>{row.won}</td>
+                <td className={standingsCellClass}>{row.drawn}</td>
+                <td className={standingsCellClass}>{row.lost}</td>
+                <td className={differenceClass(goalDifference(row))}>{formatDifference(goalDifference(row))}</td>
+                <td className="px-4 py-3 text-center">
+                  <PointsMark value={points(row)} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </StandingsBoard>
   );
 }
