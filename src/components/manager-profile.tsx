@@ -71,6 +71,12 @@ export function ManagerProfile({
           ) : null}
         </div>
       </header>
+      {profile.boots ? (
+        <section className="flex items-center gap-5 border-b border-[#2a3344] bg-[#18202c] px-5 py-4 sm:px-6">
+          <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="h-28 w-44 bg-[#f3f4f6] object-contain" />
+          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Boots</h2>
+        </section>
+      ) : null}
 
       <div className="grid lg:grid-cols-2">
         <section className="border-b border-[#2a3344] p-5 sm:p-6 lg:border-r">

@@ -296,6 +296,12 @@ export function SeniorProfileView({
           <p className="mt-4 text-sm leading-6 text-muted">{profile.context}</p>
         </div>
       </div>
+      {profile.boots ? (
+        <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-tight text-brand">Boots</h2>
+          <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-5 h-48 w-full max-w-sm object-contain" />
+        </section>
+      ) : null}
       <SeasonRecord record={record} unavailable={recordUnavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
 

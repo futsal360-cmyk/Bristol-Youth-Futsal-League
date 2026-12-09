@@ -36,6 +36,7 @@ export type SeniorProfile = {
   name: string;
   shortName: string;
   image: string;
+  boots?: string;
   summary: string;
   attributes: SeniorAttribute[];
   differences: SeniorDifference[];
@@ -51,6 +52,7 @@ const henrique: SeniorProfile = {
   name: "Henrique Zangiacomi",
   shortName: "Henrique",
   image: "/seniors/henrique-zangiacomi.png",
+  boots: "/seniors/henrique-boots.webp",
   summary: "Passing, dribbling, ball winning and defence compare favourably. Movement trails the average.",
   attributes: [
     { label: "Passing", player: 20.61, average: 5.76 },
