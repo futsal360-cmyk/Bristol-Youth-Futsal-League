@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { navLinks, site, socialLinks, socialPlaceholders, venues } from "@/data/site";
+import { site, socialLinks, socialPlaceholders, venues, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
-export function SiteFooter() {
+export function SiteFooter({ showPlayers }: { showPlayers: boolean }) {
+  const links = visibleNavLinks(showPlayers);
   return (
     <footer className="mt-auto border-t-4 border-accent bg-brand-deep text-white">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
@@ -21,7 +22,7 @@ export function SiteFooter() {
             Navigate
           </h2>
           <ul className="mt-4 space-y-2">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}

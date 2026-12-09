@@ -3,27 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
-import { navLinks, site } from "@/data/site";
+import { site, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
 function isCurrent(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function SiteHeader() {
+export function SiteHeader({ showPlayers }: { showPlayers: boolean }) {
   return (
-    <Suspense fallback={<Header pathname="" />}>
-      <HeaderWithPath />
+    <Suspense fallback={<Header pathname="" showPlayers={showPlayers} />}>
+      <HeaderWithPath showPlayers={showPlayers} />
     </Suspense>
   );
 }
 
-function HeaderWithPath() {
+function HeaderWithPath({ showPlayers }: { showPlayers: boolean }) {
   const pathname = usePathname();
-  return <Header pathname={pathname} />;
+  return <Header pathname={pathname} showPlayers={showPlayers} />;
 }
 
-function Header({ pathname }: { pathname: string }) {
+function Header({ pathname, showPlayers }: { pathname: string; showPlayers: boolean }) {
+  const links = visibleNavLinks(showPlayers);
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
 
@@ -77,7 +78,7 @@ function Header({ pathname }: { pathname: string }) {
         className="mx-auto hidden max-w-7xl gap-1 px-5 pb-4 sm:px-8 xl:flex"
         aria-label="Primary"
       >
-        {navLinks.map((link) => {
+        {links.map((link) => {
           const current = isCurrent(pathname, link.href);
           return (
             <Link
@@ -103,7 +104,7 @@ function Header({ pathname }: { pathname: string }) {
           className="border-t border-line px-5 py-4 xl:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {navLinks.map((link) => {
+            {links.map((link) => {
               const current = isCurrent(pathname, link.href);
               return (
                 <li key={link.href}>

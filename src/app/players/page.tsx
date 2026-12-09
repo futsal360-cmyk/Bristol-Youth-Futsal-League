@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PlayersExplorer } from "@/components/players-explorer";
 import { players } from "@/data/players";
+import { memberSignedIn } from "@/lib/parents";
 import { listPublicPlayers } from "@/lib/registrations";
 
 export const metadata: Metadata = {
@@ -10,7 +12,9 @@ export const metadata: Metadata = {
     "Player profiles for the Bristol Youth Futsal League. Public cards show a child’s first name, team, number, and position.",
 };
 
-export default function PlayersPage() {
+export default async function PlayersPage() {
+  if (!(await memberSignedIn())) redirect("/login");
+
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Players</p>

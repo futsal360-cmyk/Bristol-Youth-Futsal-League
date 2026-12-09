@@ -24,6 +24,10 @@ export const navLinks = [
   { href: "/membership", label: "Membership" },
 ] as const;
 
+export function visibleNavLinks(showPlayers: boolean) {
+  return navLinks.filter((link) => showPlayers || link.href !== "/players");
+}
+
 export const venues = [
   {
     name: "Lyde Green Community School",
