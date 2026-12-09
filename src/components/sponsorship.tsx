@@ -6,7 +6,13 @@ type Sponsor = {
   logo: string;
 };
 
-const sponsors: Sponsor[] = [];
+const sponsors: Sponsor[] = [
+  {
+    name: "Futsoul, UK futsal shoe specialists",
+    href: site.shopUrl,
+    logo: "/sponsors/futsoul.png",
+  },
+];
 
 export function Sponsorship() {
   return (
@@ -21,28 +27,28 @@ export function Sponsorship() {
           <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
             Local businesses can support the Bristol Youth Futsal League. Your logo appears here, with a link to your site.
           </p>
-          <a
-            href={`mailto:${site.contact.email}?subject=League%20sponsorship`}
-            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
-          >
-            Become a sponsor
-          </a>
           {sponsors.length > 0 ? (
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid gap-4">
               {sponsors.map((sponsor) => (
                 <li key={sponsor.name}>
                   <a
                     href={sponsor.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-28 items-center justify-center rounded-2xl border border-line bg-white px-6"
+                    className="block max-w-3xl overflow-hidden rounded-2xl"
                   >
-                    <img src={sponsor.logo} alt={sponsor.name} className="max-h-16 w-auto object-contain" />
+                    <img src={sponsor.logo} alt={sponsor.name} className="h-auto w-full" />
                   </a>
                 </li>
               ))}
             </ul>
           ) : null}
+          <a
+            href={`mailto:${site.contact.email}?subject=League%20sponsorship`}
+            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-white transition hover:bg-accent-deep"
+          >
+            Become a sponsor
+          </a>
         </div>
       </div>
     </section>
