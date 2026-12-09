@@ -1,3 +1,4 @@
+import { SeniorLogo } from "@/components/senior-logo";
 import type { SeniorAttribute, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
@@ -49,13 +50,14 @@ export function ManagerProfile({
     <article className="mt-8 overflow-hidden rounded-lg border border-[#2a3344] bg-[#10151d] text-[#e7edf4]">
       <header className="relative overflow-hidden bg-[#3b1464]">
         <div className="h-1.5 bg-[#e8b84a]" />
+        <SeniorLogo className="absolute right-3 top-4 z-10 h-16 w-16 sm:right-5 sm:h-24 sm:w-24" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">
           {profile.image ? (
             <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
           ) : (
             <div />
           )}
-          <div className="px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-8">
+          <div className="px-5 pb-6 pr-20 pt-5 sm:px-8 sm:pb-8 sm:pr-32 sm:pt-8">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · Seniors</p>
             <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{profile.name}</h1>
             {profile.boots ? (
@@ -131,7 +133,6 @@ export function ManagerProfile({
               </ul>
             </div>
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{profile.differenceNote} Positive is better than the outfield average.</p>
         </section>
       </div>
 
@@ -201,7 +202,6 @@ export function ManagerProfile({
           </div>
         ) : null}
         {leagueUnavailable ? <p className="mt-4 text-sm text-[#e6c15a]">The National Futsal League statistics could not be loaded.</p> : null}
-        <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{profile.context}</p>
       </section>
     </article>
   );
@@ -270,9 +270,6 @@ function AttributeRadar({ attributes, name }: { attributes: SeniorAttribute[]; n
           Outfield average
         </span>
       </figcaption>
-      <p className="mt-2 text-xs leading-5 text-[#9aa6b6]">
-        Further from the centre is stronger. Defence is drawn the other way, because a lower score is better.
-      </p>
     </figure>
   );
 }

@@ -1,7 +1,7 @@
 export function SeniorLogo({ className = "h-24 w-24" }: { className?: string }) {
   return (
     <img
-      src="/seniors/futsal-360-logo.png"
+      src="/seniors/futsal-360-mark.png"
       alt="Futsal 360"
       width={1897}
       height={1925}
