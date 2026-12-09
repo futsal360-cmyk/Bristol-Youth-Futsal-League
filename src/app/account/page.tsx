@@ -4,12 +4,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { signOutParent } from "@/app/login/player/actions";
-import { ageGroups, fixturesForTeams, resultsForTeams, type AgeGroup } from "@/data/demo";
-import { leagueShirtColor, type FutsalPosition, type PlayerProfile } from "@/data/players";
+import { fixturesForTeams, resultsForTeams } from "@/data/demo";
+import { registeredPlayerProfile } from "@/data/players";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
-import { teamKit } from "@/data/team-kits";
 import { veoUrlFor } from "@/data/match-videos";
-import { playersForParent, readParentSession, type ParentPlayer } from "@/lib/parents";
+import { playersForParent, readParentSession } from "@/lib/parents";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -73,7 +72,18 @@ async function AccountHome() {
         ) : (
           <div className="grid gap-10">
             {players.map((player) => (
-              <PlayerProfilePanel key={player.id} player={profileFor(player)} registered />
+              <PlayerProfilePanel
+                key={player.id}
+                player={registeredPlayerProfile({
+                  id: player.id,
+                  name: player.firstName.trim().split(/\s+/)[0] || player.fullName,
+                  team: player.team,
+                  division: player.division,
+                  position: player.position,
+                  number: player.number,
+                })}
+                registered
+              />
             ))}
           </div>
         )}
@@ -167,26 +177,3 @@ async function AccountHome() {
   );
 }
 
-const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
-
-function profileFor(player: ParentPlayer): PlayerProfile {
-  const division = (ageGroups.find((group) => group === player.division) ?? player.division) as AgeGroup;
-  const position: FutsalPosition = positions.find((value) => value === player.position) ?? "Ala";
-  const name = player.firstName.trim().split(/\s+/)[0] || player.fullName;
-  return {
-    id: player.id,
-    name,
-    team: player.team,
-    division,
-    position,
-    number: player.number,
-    shirtColor: teamKit(player.team)?.shirt ?? leagueShirtColor,
-    games: 0,
-    goals: 0,
-    assists: 0,
-    wins: 0,
-    mvp: 0,
-    cleanSheets: 0,
-    form: [],
-  };
-}

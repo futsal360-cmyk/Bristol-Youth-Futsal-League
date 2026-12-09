@@ -1,4 +1,5 @@
-import type { AgeGroup } from "@/data/demo";
+import { ageGroups, type AgeGroup } from "@/data/demo";
+import { teamKit } from "@/data/team-kits";
 
 export type FutsalPosition = "Goalkeeper" | "Fixo" | "Ala" | "Pivot";
 
@@ -121,6 +122,36 @@ export const players: PlayerProfile[] = [
     form: ["W", "W", "W", "D", "W"],
   },
 ];
+
+const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
+
+export function registeredPlayerProfile(player: {
+  id: string;
+  name: string;
+  team: string;
+  division: string;
+  position: string;
+  number: number;
+}): PlayerProfile {
+  const division = (ageGroups.find((group) => group === player.division) ?? player.division) as AgeGroup;
+  const position = positions.find((value) => value === player.position) ?? "Ala";
+  return {
+    id: player.id,
+    name: player.name,
+    team: player.team,
+    division,
+    position,
+    number: Number.isInteger(player.number) ? player.number : 0,
+    shirtColor: teamKit(player.team)?.shirt ?? leagueShirtColor,
+    games: 0,
+    goals: 0,
+    assists: 0,
+    wins: 0,
+    mvp: 0,
+    cleanSheets: 0,
+    form: [],
+  };
+}
 
 export function goalsPerGame(player: PlayerProfile) {
   if (player.games === 0) return "0.00";

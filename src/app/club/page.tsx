@@ -20,7 +20,9 @@ import {
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
+import { PlayerProfilePanel } from "@/components/player-profile";
 import { TeamName } from "@/components/team-name";
+import { registeredPlayerProfile } from "@/data/players";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -118,53 +120,57 @@ async function ClubHome({
 
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Players</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           {club.approved
-            ? "Everyone registered to your teams, including the parent contact details. The public players page still shows the first name only."
-            : "Player names for your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account. The public players page still shows the first name only."}
+            ? "A card for every player registered to your teams. Parent contact details sit with that card."
+            : "A card for every player registered to your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account."}
         </p>
         {players === null ? (
           <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            The player list could not be loaded. Try again in a moment.
+            The player cards could not be loaded. Try again in a moment.
           </p>
         ) : players.length === 0 ? (
           <p className="mt-4 text-base text-muted">No players are registered for your teams yet.</p>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
-            <table className="min-w-[860px] w-full border-collapse text-left text-sm">
-              <thead className="bg-brand text-white">
-                <tr>
-                  {(club.approved
-                  ? ["Player", "Team", "Division", "Position", "No", "Parent", "Email", "Phone"]
-                  : ["Player", "Team", "Division", "Position", "No"]
-                ).map((heading) => (
-                    <th key={heading} scope="col" className="px-4 py-3 font-semibold">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {players.map((player) => (
-                  <tr key={player.id} className="border-t border-line odd:bg-white even:bg-soft">
-                    <th scope="row" className="px-4 py-3 font-semibold text-foreground">
-                      {player.fullName}
-                    </th>
-                    <td className="px-4 py-3">{player.team}</td>
-                    <td className="px-4 py-3">{player.division}</td>
-                    <td className="px-4 py-3">{player.position}</td>
-                    <td className="px-4 py-3 tabular-nums">{player.number}</td>
-                    {club.approved ? (
+          <div className="mt-8 grid gap-10">
+            {players.map((player) => (
+              <div key={player.id}>
+                <PlayerProfilePanel
+                  player={registeredPlayerProfile({
+                    id: player.id,
+                    name: player.fullName,
+                    team: player.team,
+                    division: player.division,
+                    position: player.position,
+                    number: player.number,
+                  })}
+                  registered
+                />
+                {club.approved ? (
+                  <p className="mt-4 text-sm leading-6 text-muted">
+                    Parent: {player.parentName}
+                    {player.parentEmail ? (
                       <>
-                        <td className="px-4 py-3">{player.parentName}</td>
-                        <td className="px-4 py-3">{player.parentEmail}</td>
-                        <td className="px-4 py-3">{player.parentPhone}</td>
+                        {" "}
+                        ·{" "}
+                        <a href={`mailto:${player.parentEmail}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+                          {player.parentEmail}
+                        </a>
                       </>
                     ) : null}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    {player.parentPhone ? (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+                          {player.parentPhone}
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
+              </div>
+            ))}
           </div>
         )}
       </div>
