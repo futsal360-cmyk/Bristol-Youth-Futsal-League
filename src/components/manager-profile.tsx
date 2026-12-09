@@ -1,4 +1,4 @@
-import type { SeniorProfile } from "@/data/senior-profiles";
+import type { SeniorAttribute, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
@@ -56,8 +56,6 @@ export function ManagerProfile({
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e8b84a]">Futsal 360 · Seniors</p>
           <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">{profile.name}</h1>
-          <p className="mt-3 text-sm font-semibold text-[#9aa6b6]">Outfield · Points per 20 minutes</p>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[#c5d0dc]">{profile.summary}</p>
           {season ? (
             <dl className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
               {season.map(([label, value]) => (
@@ -100,7 +98,9 @@ export function ManagerProfile({
         </section>
 
         <section className="border-b border-[#2a3344] p-5 sm:p-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Profile</h2>
+          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h2>
+          <AttributeRadar attributes={profile.attributes} name={profile.shortName} />
+          <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Profile</h2>
           <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#74c06a]">Strengths</h3>
@@ -198,6 +198,76 @@ export function ManagerProfile({
         <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{profile.context}</p>
       </section>
     </article>
+  );
+}
+
+const radarMin = -4;
+const radarMax = 24;
+
+function AttributeRadar({ attributes, name }: { attributes: SeniorAttribute[]; name: string }) {
+  const size = 440;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = 112;
+  const count = attributes.length;
+
+  function share(attribute: SeniorAttribute, value: number) {
+    const raw = (value - radarMin) / (radarMax - radarMin);
+    const clamped = Math.min(1, Math.max(0, raw));
+    return attribute.lowerIsBetter ? 1 - clamped : clamped;
+  }
+
+  function at(index: number, distance: number) {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
+    return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance] as const;
+  }
+
+  function polygon(pick: "player" | "average") {
+    return attributes.map((attribute, index) => at(index, radius * share(attribute, attribute[pick])).join(",")).join(" ");
+  }
+
+  return (
+    <figure className="mt-3">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${name} compared with the outfield average`} className="mx-auto h-auto w-full max-w-sm">
+        {[0.25, 0.5, 0.75, 1].map((ring) => (
+          <polygon
+            key={ring}
+            points={attributes.map((_, index) => at(index, radius * ring).join(",")).join(" ")}
+            fill="none"
+            stroke="#2a3344"
+            strokeWidth="1"
+          />
+        ))}
+        {attributes.map((_, index) => {
+          const [x, y] = at(index, radius);
+          return <line key={index} x1={cx} y1={cy} x2={x} y2={y} stroke="#2a3344" />;
+        })}
+        <polygon points={polygon("average")} fill="#9aa6b6" fillOpacity="0.16" stroke="#9aa6b6" strokeWidth="1.5" />
+        <polygon points={polygon("player")} fill="#74c06a" fillOpacity="0.35" stroke="#74c06a" strokeWidth="2" />
+        {attributes.map((attribute, index) => {
+          const [x, y] = at(index, radius + 28);
+          const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
+          return (
+            <text key={attribute.label} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#c5d0dc" fontSize="12" fontWeight="700">
+              {attribute.label}
+            </text>
+          );
+        })}
+      </svg>
+      <figcaption className="mt-1 flex flex-wrap gap-4 text-xs font-semibold text-[#9aa6b6]">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 bg-[#74c06a]" />
+          {name}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 bg-[#9aa6b6]" />
+          Outfield average
+        </span>
+      </figcaption>
+      <p className="mt-2 text-xs leading-5 text-[#9aa6b6]">
+        Further from the centre is stronger. Defence is drawn the other way, because a lower score is better.
+      </p>
+    </figure>
   );
 }
 

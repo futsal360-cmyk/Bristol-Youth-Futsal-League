@@ -293,7 +293,6 @@ export function SeniorProfileView({
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
           </div>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand sm:text-6xl">{profile.name}</h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">{profile.summary}</p>
           <p className="mt-4 text-sm leading-6 text-muted">{profile.context}</p>
         </div>
       </div>
