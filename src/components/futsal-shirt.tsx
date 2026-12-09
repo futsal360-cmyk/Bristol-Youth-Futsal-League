@@ -37,11 +37,16 @@ export function isDownendTeam(team: string) {
   return /\bdownend\b/i.test(team);
 }
 
+export function isBristolFutsalTeam(team: string) {
+  return /bristol\s+futsal/i.test(team);
+}
+
 export function teamCrest(team: string) {
   if (isFutsal360Team(team)) return "/f360-logo.png";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
   if (isDownendTeam(team)) return "/downend-logo.png";
   if (isDevelopTeam(team)) return "/develop-logo.png";
+  if (isBristolFutsalTeam(team)) return "/bristol-futsal-logo.png";
   return null;
 }
 
