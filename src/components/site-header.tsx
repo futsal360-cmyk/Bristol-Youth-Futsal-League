@@ -10,20 +10,42 @@ function isCurrent(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function SiteHeader({ showPlayers }: { showPlayers: boolean }) {
+export type AccountLink = { href: string; label: string; shortLabel: string };
+
+export function SiteHeader({
+  showPlayers,
+  accountLinks = [],
+}: {
+  showPlayers: boolean;
+  accountLinks?: AccountLink[];
+}) {
   return (
-    <Suspense fallback={<Header pathname="" showPlayers={showPlayers} />}>
-      <HeaderWithPath showPlayers={showPlayers} />
+    <Suspense fallback={<Header pathname="" showPlayers={showPlayers} accountLinks={accountLinks} />}>
+      <HeaderWithPath showPlayers={showPlayers} accountLinks={accountLinks} />
     </Suspense>
   );
 }
 
-function HeaderWithPath({ showPlayers }: { showPlayers: boolean }) {
+function HeaderWithPath({
+  showPlayers,
+  accountLinks,
+}: {
+  showPlayers: boolean;
+  accountLinks: AccountLink[];
+}) {
   const pathname = usePathname();
-  return <Header pathname={pathname} showPlayers={showPlayers} />;
+  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} />;
 }
 
-function Header({ pathname, showPlayers }: { pathname: string; showPlayers: boolean }) {
+function Header({
+  pathname,
+  showPlayers,
+  accountLinks,
+}: {
+  pathname: string;
+  showPlayers: boolean;
+  accountLinks: AccountLink[];
+}) {
   const links = visibleNavLinks(showPlayers);
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
@@ -45,18 +67,36 @@ function Header({ pathname, showPlayers }: { pathname: string; showPlayers: bool
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            href="/login"
-            className="inline-flex rounded-full border border-brand/15 px-4 py-2 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand/5"
-          >
-            Login
-          </Link>
+          {accountLinks.length === 0 ? (
+            <Link
+              href="/login"
+              className="inline-flex rounded-full border border-brand/15 px-3 py-2 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand/5 sm:px-4"
+            >
+              Login
+            </Link>
+          ) : null}
           <Link
             href="/membership"
-            className="inline-flex rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-deep"
+            className="inline-flex rounded-full bg-accent px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-deep sm:px-4"
           >
             New Membership
           </Link>
+          {accountLinks.map((link) => {
+            const current = isCurrent(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={current ? "page" : undefined}
+                className={`inline-flex rounded-full px-3 py-2 text-sm font-semibold text-white shadow-sm transition sm:px-4 ${
+                  current ? "bg-brand-deep" : "bg-brand hover:bg-brand-deep"
+                }`}
+              >
+                <span className="sm:hidden">{link.shortLabel}</span>
+                <span className="hidden sm:inline">{link.label}</span>
+              </Link>
+            );
+          })}
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-brand xl:hidden"

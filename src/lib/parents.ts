@@ -196,9 +196,16 @@ export async function readParentSession(): Promise<ParentAccount | null> {
   return account ? publicAccount(account) : null;
 }
 
+export const viewerAccess = cache(async function viewerAccess() {
+  const [parent, club] = await Promise.all([readParentSession(), readClubSession()]);
+  const links: { href: string; label: string; shortLabel: string }[] = [];
+  if (club) links.push({ href: "/club", label: "My club", shortLabel: "My club" });
+  if (parent) links.push({ href: "/account", label: "My player profile", shortLabel: "My profile" });
+  return { showPlayers: links.length > 0, links };
+});
+
 export const memberSignedIn = cache(async function memberSignedIn() {
-  if (await readParentSession()) return true;
-  return (await readClubSession()) !== null;
+  return (await viewerAccess()).showPlayers;
 });
 
 export async function openParentSession(email: string) {

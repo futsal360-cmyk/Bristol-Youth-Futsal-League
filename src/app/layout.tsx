@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { memberSignedIn } from "@/lib/parents";
+import { viewerAccess } from "@/lib/parents";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,9 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 }
 
 async function SignedInHeader() {
-  return <SiteHeader showPlayers={await memberSignedIn()} />;
+  const access = await viewerAccess();
+  return <SiteHeader showPlayers={access.showPlayers} accountLinks={access.links} />;
 }
 
 async function SignedInFooter() {
-  return <SiteFooter showPlayers={await memberSignedIn()} />;
+  return <SiteFooter showPlayers={(await viewerAccess()).showPlayers} />;
 }
