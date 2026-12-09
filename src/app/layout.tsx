@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -24,19 +25,29 @@ export const metadata: Metadata = {
     "Developing the next generation of futsal talent. The homepage of the Bristol Youth Futsal League.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const showPlayers = await memberSignedIn();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white font-sans text-foreground">
-        <SiteHeader showPlayers={showPlayers} />
+        <Suspense fallback={<SiteHeader showPlayers={false} />}>
+          <SignedInHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
-        <SiteFooter showPlayers={showPlayers} />
+        <Suspense fallback={<SiteFooter showPlayers={false} />}>
+          <SignedInFooter />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+async function SignedInHeader() {
+  return <SiteHeader showPlayers={await memberSignedIn()} />;
+}
+
+async function SignedInFooter() {
+  return <SiteFooter showPlayers={await memberSignedIn()} />;
 }

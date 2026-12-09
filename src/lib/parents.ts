@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { checkStoredPassword, hashClubPassword, readClubSession } from "@/lib/clubs";
 
@@ -195,10 +196,10 @@ export async function readParentSession(): Promise<ParentAccount | null> {
   return account ? publicAccount(account) : null;
 }
 
-export async function memberSignedIn() {
+export const memberSignedIn = cache(async function memberSignedIn() {
   if (await readParentSession()) return true;
   return (await readClubSession()) !== null;
-}
+});
 
 export async function openParentSession(email: string) {
   const account = await readStored(email);
