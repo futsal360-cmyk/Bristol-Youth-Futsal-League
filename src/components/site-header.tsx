@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
-import { site, visibleNavLinks } from "@/data/site";
+import { leagueLinks, site, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
 function isCurrent(pathname: string, href: string) {
@@ -46,9 +46,14 @@ function Header({
   showPlayers: boolean;
   accountLinks: AccountLink[];
 }) {
-  const links = visibleNavLinks(showPlayers);
+  const links = visibleNavLinks(showPlayers).filter(
+    (link) => !leagueLinks.some((item) => item.href === link.href),
+  );
+  const leagueCurrent = leagueLinks.some((link) => isCurrent(pathname, link.href));
   const [menuPath, setMenuPath] = useState<string | null>(null);
+  const [leaguePath, setLeaguePath] = useState<string | null>(null);
   const open = menuPath === pathname;
+  const leagueOpen = leaguePath === pathname;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
@@ -120,7 +125,7 @@ function Header({
       >
         {links.map((link) => {
           const current = isCurrent(pathname, link.href);
-          return (
+          const item = (
             <Link
               key={link.href}
               href={link.href}
@@ -133,6 +138,54 @@ function Header({
             >
               {link.label}
             </Link>
+          );
+          if (link.href !== "/") return item;
+          return (
+            <span key={link.href} className="contents">
+              {item}
+              <span
+                className="relative"
+                onMouseEnter={() => setLeaguePath(pathname)}
+                onMouseLeave={() => setLeaguePath(null)}
+              >
+                <button
+                  type="button"
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold transition ${
+                    leagueCurrent || leagueOpen
+                      ? "bg-brand text-white"
+                      : "text-foreground/80 hover:bg-brand/5 hover:text-brand"
+                  }`}
+                  aria-expanded={leagueOpen}
+                  aria-controls="league-menu"
+                  onClick={() => setLeaguePath(leagueOpen ? null : pathname)}
+                >
+                  League
+                  <span aria-hidden="true" className="text-[0.65rem]">
+                    ▾
+                  </span>
+                </button>
+                <div className={`absolute left-0 top-full z-50 pt-2 ${leagueOpen ? "block" : "hidden"}`}>
+                  <div id="league-menu" className="min-w-48 rounded-2xl border border-line bg-white p-2 shadow-lg">
+                    {leagueLinks.map((entry) => {
+                      const selected = isCurrent(pathname, entry.href);
+                      return (
+                        <Link
+                          key={entry.href}
+                          href={entry.href}
+                          aria-current={selected ? "page" : undefined}
+                          className={`block rounded-xl px-3 py-2 text-sm font-semibold ${
+                            selected ? "bg-brand text-white" : "text-brand hover:bg-brand/5"
+                          }`}
+                          onClick={() => setLeaguePath(null)}
+                        >
+                          {entry.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              </span>
+            </span>
           );
         })}
       </nav>
@@ -157,6 +210,39 @@ function Header({
                   >
                     {link.label}
                   </Link>
+                  {link.href === "/" ? (
+                    <div className="mt-1">
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-base font-semibold text-brand hover:bg-brand/5"
+                        aria-expanded={leagueOpen}
+                        onClick={() => setLeaguePath(leagueOpen ? null : pathname)}
+                      >
+                        League
+                        <span aria-hidden="true">{leagueOpen ? "▴" : "▾"}</span>
+                      </button>
+                      {leagueOpen ? (
+                        <ul className="mb-2 ml-3 border-l border-line pl-3">
+                          {leagueLinks.map((item) => {
+                            const selected = isCurrent(pathname, item.href);
+                            return (
+                              <li key={item.href}>
+                                <Link
+                                  href={item.href}
+                                  aria-current={selected ? "page" : undefined}
+                                  className={`block rounded-xl px-3 py-2 text-base font-semibold ${
+                                    selected ? "bg-brand text-white" : "text-brand hover:bg-brand/5"
+                                  }`}
+                                >
+                                  {item.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

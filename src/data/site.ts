@@ -13,19 +13,24 @@ export const site = {
   },
 } as const;
 
-export const navLinks = [
-  { href: "/", label: "Home" },
+export const leagueLinks = [
   { href: "/league-tables", label: "League Tables" },
   { href: "/fixtures", label: "Fixtures" },
   { href: "/results", label: "Results" },
   { href: "/teams", label: "Teams" },
+  { href: "/stats", label: "Stats" },
+] as const;
+
+export const navLinks = [
+  { href: "/", label: "Home" },
   { href: "/players", label: "Players" },
   { href: "/rules", label: "Rules" },
   { href: "/membership", label: "Membership" },
 ] as const;
 
 export function visibleNavLinks(showPlayers: boolean) {
-  return navLinks.filter((link) => showPlayers || link.href !== "/players");
+  const links = navLinks.filter((link) => showPlayers || link.href !== "/players");
+  return [links[0], ...leagueLinks, ...links.slice(1)];
 }
 
 export const venues = [
