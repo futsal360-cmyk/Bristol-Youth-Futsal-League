@@ -2,16 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { PlayerProfilePanel } from "@/components/player-profile";
 import { signOutParent } from "@/app/login/player/actions";
-import { fixturesForTeams, resultsForTeams } from "@/data/demo";
+import { ageGroups, fixturesForTeams, resultsForTeams, type AgeGroup } from "@/data/demo";
+import { leagueShirtColor, type FutsalPosition, type PlayerProfile } from "@/data/players";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { teamKit } from "@/data/team-kits";
 import { veoUrlFor } from "@/data/match-videos";
-import { playersForParent, readParentSession } from "@/lib/parents";
+import { playersForParent, readParentSession, type ParentPlayer } from "@/lib/parents";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "Your account",
-  description: "Parent account for Bristol Youth Futsal League player memberships.",
+  title: "My player profile",
+  description: "Player profile for a signed-in Bristol Youth Futsal League parent.",
 };
 
 export default function AccountPage() {
@@ -59,44 +62,19 @@ async function AccountHome() {
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Your players</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          These are the children registered with this email. The public players page still shows the first name only.
-        </p>
         {players === null ? (
-          <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            Your players could not be loaded. Try again in a moment.
+          <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            Your player profile could not be loaded. Try again in a moment.
           </p>
         ) : players.length === 0 ? (
-          <p className="mt-4 text-base leading-7 text-muted">
-            No players are on this account yet. A player is added after the {site.membershipPrice} payment succeeds.
+          <p className="text-base leading-7 text-muted">
+            No player profile is on this account yet. A profile is added after the {site.membershipPrice} payment succeeds.
           </p>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-3xl border border-line bg-white">
-            <table className="min-w-[640px] w-full border-collapse text-left text-sm">
-              <thead className="bg-brand text-white">
-                <tr>
-                  {["Player", "Team", "Division", "Position", "No"].map((heading) => (
-                    <th key={heading} scope="col" className="px-4 py-3 font-semibold">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {players.map((player) => (
-                  <tr key={player.id} className="border-t border-line odd:bg-white even:bg-soft">
-                    <th scope="row" className="px-4 py-3 font-semibold text-foreground">
-                      {player.fullName}
-                    </th>
-                    <td className="px-4 py-3">{player.team}</td>
-                    <td className="px-4 py-3">{player.division}</td>
-                    <td className="px-4 py-3">{player.position}</td>
-                    <td className="px-4 py-3 tabular-nums">{player.number}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-10">
+            {players.map((player) => (
+              <PlayerProfilePanel key={player.id} player={profileFor(player)} registered />
+            ))}
           </div>
         )}
       </div>
@@ -187,4 +165,28 @@ async function AccountHome() {
       </div>
     </section>
   );
+}
+
+const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
+
+function profileFor(player: ParentPlayer): PlayerProfile {
+  const division = (ageGroups.find((group) => group === player.division) ?? player.division) as AgeGroup;
+  const position: FutsalPosition = positions.find((value) => value === player.position) ?? "Ala";
+  const name = player.firstName.trim().split(/\s+/)[0] || player.fullName;
+  return {
+    id: player.id,
+    name,
+    team: player.team,
+    division,
+    position,
+    number: player.number,
+    shirtColor: teamKit(player.team)?.shirt ?? leagueShirtColor,
+    games: 0,
+    goals: 0,
+    assists: 0,
+    wins: 0,
+    mvp: 0,
+    cleanSheets: 0,
+    form: [],
+  };
 }
