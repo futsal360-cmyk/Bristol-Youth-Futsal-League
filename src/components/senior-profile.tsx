@@ -275,33 +275,25 @@ export function SeniorProfileView({
 }) {
   return (
     <article className="mt-8">
-      <div
-        className={`grid items-end gap-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8 ${
-          profile.image ? "lg:grid-cols-[16rem_1fr]" : ""
-        }`}
-      >
-        {profile.image ? (
-          <img
-            src={profile.image}
-            alt=""
-            className="mx-auto h-80 w-full max-w-xs object-contain object-bottom"
-          />
-        ) : null}
-        <div>
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
+      <div className="overflow-hidden rounded-[2rem] bg-[#3b1464] text-white">
+        <div className="h-1.5 bg-[#e8b84a]" />
+        <div className={`grid items-end ${profile.image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
+          {profile.image ? (
+            <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
+          ) : null}
+          <div className="px-6 py-6 sm:px-8 sm:py-8">
+            <div className="flex items-center gap-3">
+              <SeniorLogo className="h-14 w-14" />
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 Seniors</p>
+            </div>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{profile.name}</h1>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">{profile.context}</p>
+            {profile.boots ? (
+              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-6 h-24 w-auto max-w-xs object-contain" />
+            ) : null}
           </div>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand sm:text-6xl">{profile.name}</h1>
-          <p className="mt-4 text-sm leading-6 text-muted">{profile.context}</p>
         </div>
       </div>
-      {profile.boots ? (
-        <section className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-brand">Boots</h2>
-          <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-5 h-48 w-full max-w-sm object-contain" />
-        </section>
-      ) : null}
       <SeasonRecord record={record} unavailable={recordUnavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
 

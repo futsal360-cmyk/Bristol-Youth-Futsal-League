@@ -47,36 +47,36 @@ export function ManagerProfile({
 
   return (
     <article className="mt-8 overflow-hidden rounded-lg border border-[#2a3344] bg-[#10151d] text-[#e7edf4]">
-      <header className="grid gap-6 border-b border-[#2a3344] bg-[#18202c] p-5 sm:grid-cols-[15rem_1fr] sm:p-6">
-        {profile.image ? (
-          <div className="flex items-end justify-center bg-[#f4f6f8]">
-            <img src={profile.image} alt="" className="h-72 w-full object-contain object-bottom" />
+      <header className="relative overflow-hidden bg-[#3b1464]">
+        <div className="h-1.5 bg-[#e8b84a]" />
+        <div className="grid items-end sm:grid-cols-[16rem_1fr]">
+          {profile.image ? (
+            <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
+          ) : (
+            <div />
+          )}
+          <div className="px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-8">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · Seniors</p>
+            <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{profile.name}</h1>
+            {profile.boots ? (
+              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-5 h-20 w-auto max-w-[16rem] object-contain sm:h-24" />
+            ) : null}
+            {season ? (
+              <dl className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {season.map(([label, value]) => (
+                  <div key={label} className="bg-black/25 px-3 py-2">
+                    <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#f3d48a]">{label}</dt>
+                    <dd className="mt-1 text-2xl font-black tabular-nums text-white">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {recordUnavailable ? (
+              <p className="mt-4 text-sm text-[#f3d48a]">The National Futsal Series record could not be loaded.</p>
+            ) : null}
           </div>
-        ) : null}
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e8b84a]">Futsal 360 · Seniors</p>
-          <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">{profile.name}</h1>
-          {season ? (
-            <dl className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {season.map(([label, value]) => (
-                <div key={label} className="border border-[#2a3344] bg-[#10151d] px-3 py-2">
-                  <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#9aa6b6]">{label}</dt>
-                  <dd className="mt-1 text-2xl font-black tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {recordUnavailable ? (
-            <p className="mt-4 text-sm text-[#e6c15a]">The National Futsal Series record could not be loaded.</p>
-          ) : null}
         </div>
       </header>
-      {profile.boots ? (
-        <section className="flex items-center gap-5 border-b border-[#2a3344] bg-[#18202c] px-5 py-4 sm:px-6">
-          <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="h-28 w-44 bg-[#f3f4f6] object-contain" />
-          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Boots</h2>
-        </section>
-      ) : null}
 
       <div className="grid lg:grid-cols-2">
         <section className="border-b border-[#2a3344] p-5 sm:p-6 lg:border-r">
