@@ -51,6 +51,25 @@ export function PointsMark({ value }: { value: number }) {
 export const standingsTableClass = "min-w-[720px] w-full border-collapse text-left text-sm text-white";
 export const standingsHeadClass = "text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]";
 export const standingsRowClass = "border-t border-white/10";
+
+const topTwoDivisions = new Set(["u12", "under 12s", "u13 green", "under 13 green", "u15 green"]);
+
+export function playoffPlaces(division: string) {
+  return topTwoDivisions.has(division.trim().toLowerCase()) ? 2 : 4;
+}
+
+export function standingRowClass(position: number | string, division: string) {
+  const places = playoffPlaces(division);
+  const inPlayoff = typeof position === "number" && position >= 1 && position <= places;
+  const wash = inPlayoff ? " bg-[#e89020]/18" : "";
+  const cutoff = inPlayoff && position === places ? " shadow-[inset_0_-3px_0_#e89020]" : "";
+  return `${standingsRowClass}${wash}${cutoff}`;
+}
+
+export function playoffNote(division: string) {
+  const places = playoffPlaces(division);
+  return `Shaded rows are the playoff places. This division qualifies the top ${places}.`;
+}
 export const standingsCellClass = "px-4 py-3 text-center tabular-nums text-white/75";
 
 export function differenceClass(value: number) {

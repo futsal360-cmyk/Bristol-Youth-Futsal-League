@@ -8,9 +8,10 @@ import {
   PointsMark,
   PositionBadge,
   StandingsBoard,
+  playoffNote,
   standingsCellClass,
   standingsHeadClass,
-  standingsRowClass,
+  standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
@@ -77,7 +78,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
               Open this division on {previousSeason.sourceName}
             </a>
           }
-          note="Positions, results, and goal difference are shown as published. P played, W won, D drawn, L lost, GD goal difference, Pts points."
+          note={`Positions, results, and goal difference are shown as published. P played, W won, D drawn, L lost, GD goal difference, Pts points. ${playoffNote(division.name)}`}
         >
           <table className={standingsTableClass}>
             <caption className="sr-only">
@@ -115,7 +116,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
             </thead>
             <tbody>
               {division.rows.map((row, index) => (
-                <tr key={row.team} className={standingsRowClass}>
+                <tr key={row.team} className={standingRowClass(index + 1, division.name)}>
                   <th scope="row" className="px-4 py-3 text-center">
                     <PositionBadge position={index + 1} />
                   </th>

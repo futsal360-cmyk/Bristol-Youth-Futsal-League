@@ -15,9 +15,10 @@ import {
   PointsMark,
   PositionBadge,
   StandingsBoard,
+  playoffNote,
   standingsCellClass,
   standingsHeadClass,
-  standingsRowClass,
+  standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
@@ -71,7 +72,7 @@ export function LeagueTable() {
           <StandingsBoard
             title={`${ageGroup} table`}
             aside={<p className="text-sm text-white/55">Swipe sideways on small screens</p>}
-            note="P played, W won, D drawn, L lost, GD goal difference, Pts points."
+            note={`P played, W won, D drawn, L lost, GD goal difference, Pts points.${hasResults ? ` ${playoffNote(ageGroup)}` : ""}`}
           >
             <table className={standingsTableClass}>
               <caption className="sr-only">
@@ -111,7 +112,7 @@ export function LeagueTable() {
                 {rows.map((row, index) => {
                   const position = hasResults ? index + 1 : "–";
                   return (
-                    <tr key={row.team} className={standingsRowClass}>
+                    <tr key={row.team} className={standingRowClass(position, ageGroup)}>
                       <th scope="row" className="px-4 py-3 text-center">
                         <PositionBadge position={position} />
                       </th>

@@ -28,9 +28,10 @@ import {
   PointsMark,
   PositionBadge,
   StandingsBoard,
+  playoffNote,
   standingsCellClass,
   standingsHeadClass,
-  standingsRowClass,
+  standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
@@ -355,7 +356,7 @@ async function ClubHome({
                 </thead>
                 <tbody>
                   {pastPositions.map((place) => (
-                    <tr key={`${place.division}-${place.team}`} className={standingsRowClass}>
+                    <tr key={`${place.division}-${place.team}`} className={standingRowClass(place.position, place.division)}>
                       <th scope="row" className="px-4 py-3 text-center">
                         <PositionBadge position={place.position} />
                       </th>
@@ -413,7 +414,7 @@ function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
-    <StandingsBoard title={division}>
+    <StandingsBoard title={division} note={hasResults ? playoffNote(division) : undefined}>
       <table className={standingsTableClass}>
         <thead>
           <tr className={standingsHeadClass}>
@@ -428,7 +429,7 @@ function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[
           {rows.map((row, index) => {
             const mine = teams.includes(row.team);
             return (
-              <tr key={row.team} className={`${standingsRowClass} ${mine ? "bg-[#e89020]/15" : ""}`}>
+              <tr key={row.team} className={`${standingRowClass(hasResults ? index + 1 : "–", division)} ${mine ? "shadow-[inset_3px_0_0_#fff]" : ""}`}>
                 <th scope="row" className="px-4 py-3 text-center">
                   <PositionBadge position={hasResults ? index + 1 : "–"} />
                 </th>
