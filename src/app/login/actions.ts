@@ -1,10 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { loginClub, logoutClub, registerClub } from "@/lib/clubs";
+import { clubSignupAccess, requestClubSignup } from "@/lib/club-signups";
+import { loginClub, logoutClub } from "@/lib/clubs";
+import { site } from "@/data/site";
 
 export type ClubLoginState = {
-  status: "idle" | "error";
+  status: "idle" | "error" | "pending";
   message: string;
 };
 
@@ -23,6 +26,18 @@ export async function signInClub(
     typeof password === "string" ? password : "",
   );
   if (result.ok) redirect("/club");
+  if (result.reason === "invalid") {
+    const waiting = await clubSignupAccess(typeof email === "string" ? email : "", typeof password === "string" ? password : "");
+    if (waiting === "pending") {
+      return {
+        status: "pending",
+        message: `This account is waiting for confirmation from ${site.contact.email}. You can sign in after it is confirmed.`,
+      };
+    }
+    if (waiting === "declined") {
+      return { status: "error", message: "This club sign-up was declined. Contact the league if that is a mistake." };
+    }
+  }
   if (result.reason === "missing") {
     return {
       status: "error",
@@ -51,9 +66,9 @@ export async function signUpClub(
   if (password !== confirm) {
     return { status: "error", message: "The two passwords do not match." };
   }
-  const teams = formData.getAll("teams").filter((value): value is string => typeof value === "string");
-  if (teams.length === 0) {
-    return { status: "error", message: "Choose at least one team." };
+  const clubs = formData.getAll("clubs").filter((value): value is string => typeof value === "string");
+  if (clubs.length === 0) {
+    return { status: "error", message: "Choose at least one club." };
   }
   const kitColours = formData.get("kit");
   if (typeof kitColours !== "string" || kitColours.trim().length < 2) {
@@ -67,31 +82,40 @@ export async function signUpClub(
     }
     logoFile = { bytes: new Uint8Array(await logo.arrayBuffer()), type: logo.type };
   }
-  const name = formData.get("name");
+  const headerList = await headers();
+  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
+  const proto = headerList.get("x-forwarded-proto") ?? "https";
+  if (!host) {
+    return { status: "error", message: "The club account could not be created. Try again in a moment." };
+  }
   const email = formData.get("email");
-  const result = await registerClub({
-    name: typeof name === "string" ? name : "",
+  const result = await requestClubSignup({
+    clubs,
     email: typeof email === "string" ? email : "",
     password,
-    teams,
     kitColours,
     logo: logoFile,
+    origin: `${proto}://${host}`,
   });
-  if (result.ok) redirect("/club");
+  if (result.ok) {
+    return {
+      status: "pending",
+      message: result.emailed
+        ? `Those clubs are saved. A confirmation email has gone to ${site.contact.email}. You can sign in after the account is confirmed.`
+        : `Those clubs are saved, but the confirmation email could not be sent. Contact ${site.contact.email} and the league can confirm the account.`,
+    };
+  }
+  if (result.reason === "pending") {
+    return { status: "pending", message: "That email already has a club sign-up waiting for confirmation." };
+  }
   if (result.reason === "duplicate") {
     return { status: "error", message: "That email already has a club account. Sign in instead." };
-  }
-  if (result.reason === "missing") {
-    return {
-      status: "error",
-      message: "Club sign-up needs one more database update before kit colours and logos can be saved.",
-    };
   }
   if (result.reason === "logo") {
     return { status: "error", message: "The logo could not be saved. Use a PNG, JPG, or WebP under 2 MB, or leave it blank." };
   }
   if (result.reason === "invalid") {
-    return { status: "error", message: "Check the club name, email, password, kit colours, and teams, then try again." };
+    return { status: "error", message: "Check the email, password, kit colours, and clubs, then try again." };
   }
   return { status: "error", message: "The club account could not be created. Try again in a moment." };
 }

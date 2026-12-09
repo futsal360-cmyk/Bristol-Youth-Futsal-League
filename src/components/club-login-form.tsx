@@ -22,7 +22,13 @@ export function ClubLoginForm() {
         Sign in with the email and password from your club account. You can then see your teams’ players, fixtures, league tables, and Veo links.
       </p>
       {state.message ? (
-        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        <p
+          className={`mt-6 rounded-2xl px-4 py-3 text-sm leading-6 ${
+            state.status === "pending"
+              ? "border border-emerald-200 bg-emerald-50 text-emerald-950"
+              : "border border-amber-200 bg-amber-50 text-amber-950"
+          }`}
+        >
           {state.message}
         </p>
       ) : null}

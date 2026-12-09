@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { signUpClub, type ClubLoginState } from "@/app/login/actions";
-import { ageGroups, leagueTables } from "@/data/demo";
+import { leagueClubs } from "@/data/league-clubs";
+import { site } from "@/data/site";
 
 const idleState: ClubLoginState = {
   status: "idle",
@@ -20,18 +21,20 @@ export function ClubSignupForm() {
     <form action={formAction} className="mt-8 rounded-[2rem] border border-line bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-semibold tracking-tight text-brand">Create a club account</h2>
       <p className="mt-3 text-base leading-7 text-muted">
-        Registering a club is free. Choose the teams you run. The account can then see those teams’ player names, fixtures, league tables, and Veo links. Parent phone numbers and emails stay hidden until the league confirms the club.
+        Registering is free. Tick every club this login should cover. The account stays closed until {site.contact.email} confirms it, and then it can see those clubs’ players, fixtures, league tables, and Veo links.
       </p>
       {state.message ? (
-        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        <p
+          className={`mt-6 rounded-2xl px-4 py-3 text-sm leading-6 ${
+            state.status === "pending"
+              ? "border border-emerald-200 bg-emerald-50 text-emerald-950"
+              : "border border-amber-200 bg-amber-50 text-amber-950"
+          }`}
+        >
           {state.message}
         </p>
       ) : null}
       <label className="mt-6 block text-sm font-semibold text-brand">
-        Club name
-        <input name="name" type="text" autoComplete="organization" required maxLength={80} className={fieldClass} />
-      </label>
-      <label className="mt-4 block text-sm font-semibold text-brand">
         Email
         <input name="email" type="email" autoComplete="email" required className={fieldClass} />
       </label>
@@ -63,25 +66,21 @@ export function ClubSignupForm() {
         </label>
       </div>
       <fieldset className="mt-8">
-        <legend className="text-sm font-semibold text-brand">Teams</legend>
-        <p className="mt-1 text-sm text-muted">Tick every side this account should open. A club can cover more than one team.</p>
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
-          {ageGroups.map((group) => (
-            <div key={group}>
-              <p className="text-sm font-semibold text-accent-deep">{group}</p>
-              <ul className="mt-2 space-y-2">
-                {leagueTables[group].map((row) => (
-                  <li key={row.team}>
-                    <label className="flex items-start gap-3 text-sm text-foreground">
-                      <input name="teams" type="checkbox" value={row.team} className="mt-1" />
-                      <span>{row.team}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <legend className="text-sm font-semibold text-brand">Clubs</legend>
+        <p className="mt-1 text-sm text-muted">Tick more than one if this login runs several clubs. Each club includes the sides listed under it.</p>
+        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          {leagueClubs.map((club) => (
+            <li key={club.name}>
+              <label className="flex items-start gap-3 rounded-2xl border border-line px-4 py-3 text-sm text-foreground">
+                <input name="clubs" type="checkbox" value={club.name} className="mt-1" />
+                <span>
+                  <span className="block font-semibold text-brand">{club.name}</span>
+                  <span className="mt-1 block text-muted">{club.teams.join(", ")}</span>
+                </span>
+              </label>
+            </li>
           ))}
-        </div>
+        </ul>
       </fieldset>
       <input name="website" type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <button
@@ -89,7 +88,7 @@ export function ClubSignupForm() {
         disabled={pending}
         className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-brand px-6 text-base font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
       >
-        {pending ? "Creating account…" : "Create account"}
+        {pending ? "Sending for confirmation…" : "Submit for confirmation"}
       </button>
       <p className="mt-4 text-sm text-muted">
         Already registered?{" "}

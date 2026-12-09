@@ -199,6 +199,13 @@ async function clubById(id: string): Promise<ClubAccount | null> {
   };
 }
 
+export async function clubEmailExists(email: string) {
+  const normalised = email.trim().toLowerCase();
+  if (!normalised) return false;
+  const found = await rest(`clubs?email=eq.${encodeURIComponent(normalised)}&select=id&limit=1`);
+  return found.ok && found.rows.length > 0;
+}
+
 export async function loginClub(email: string, password: string) {
   const normalised = email.trim().toLowerCase();
   if (!normalised || !password) return { ok: false as const, reason: "invalid" as const };
@@ -268,13 +275,44 @@ async function ensureLogoBucket() {
   return text.includes("already exists") || text.includes("BucketAlreadyExists");
 }
 
-export async function registerClub(input: {
+export async function saveClubLogo(logo: { bytes: Uint8Array; type: string }) {
+  if (!logoTypes[logo.type] || logo.bytes.byteLength > 2 * 1024 * 1024) {
+    return { ok: false as const, reason: "logo" as const };
+  }
+  const ready = await ensureLogoBucket();
+  if (!ready) return { ok: false as const, reason: "logo" as const };
+  const logoPath = `${crypto.randomUUID()}.${logoTypes[logo.type]}`;
+  const uploaded = await storage(`object/club-logos/${logoPath}`, {
+    method: "POST",
+    contentType: logo.type,
+    body: Buffer.from(logo.bytes),
+  });
+  if (!uploaded.ok || !uploaded.url) return { ok: false as const, reason: "logo" as const };
+  return {
+    ok: true as const,
+    logoUrl: `${uploaded.url}/storage/v1/object/public/club-logos/${logoPath}`,
+    logoPath,
+  };
+}
+
+export async function removeClubLogo(logoPath: string | null) {
+  if (!logoPath) return;
+  await storage("object/club-logos", {
+    method: "DELETE",
+    contentType: "application/json",
+    body: JSON.stringify({ prefixes: [logoPath] }),
+  });
+}
+
+export async function createClubAccount(input: {
   name: string;
   email: string;
-  password: string;
+  passwordHash: string;
   teams: string[];
   kitColours: string;
-  logo: { bytes: Uint8Array; type: string } | null;
+  logoUrl: string | null;
+  logoPath: string | null;
+  approved: boolean;
 }) {
   const name = input.name.trim().replace(/\s+/g, " ");
   const email = input.email.trim().toLowerCase();
@@ -282,12 +320,8 @@ export async function registerClub(input: {
   const teams = [...new Set(input.teams.map((team) => team.trim()).filter(Boolean))];
   if (name.length < 2 || name.length > 80) return { ok: false as const, reason: "invalid" as const };
   if (kitColours.length < 2 || kitColours.length > 60) return { ok: false as const, reason: "invalid" as const };
-  if (input.logo && !logoTypes[input.logo.type]) return { ok: false as const, reason: "logo" as const };
-  if (input.logo && input.logo.bytes.byteLength > 2 * 1024 * 1024) return { ok: false as const, reason: "logo" as const };
+  if (!input.passwordHash.startsWith("scrypt$")) return { ok: false as const, reason: "invalid" as const };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
-    return { ok: false as const, reason: "invalid" as const };
-  }
-  if (input.password.length < 8 || input.password.length > 72) {
     return { ok: false as const, reason: "invalid" as const };
   }
   const official = new Set(Object.values(leagueTables).flatMap((rows) => rows.map((row) => row.team)));
@@ -295,55 +329,27 @@ export async function registerClub(input: {
     return { ok: false as const, reason: "invalid" as const };
   }
 
-  const passwordHash = await hashClubPassword(input.password);
-  let logoUrl: string | null = null;
-  let logoPath: string | null = null;
-  if (input.logo) {
-    const ready = await ensureLogoBucket();
-    if (!ready) return { ok: false as const, reason: "logo" as const };
-    const extension = logoTypes[input.logo.type];
-    logoPath = `${crypto.randomUUID()}.${extension}`;
-    const uploaded = await storage(`object/club-logos/${logoPath}`, {
-      method: "POST",
-      contentType: input.logo.type,
-      body: Buffer.from(input.logo.bytes),
-    });
-    if (!uploaded.ok || !uploaded.url) {
-      return { ok: false as const, reason: "logo" as const };
-    }
-    logoUrl = `${uploaded.url}/storage/v1/object/public/club-logos/${logoPath}`;
-  }
   const created = await rest("clubs", {
     method: "POST",
-    body: { name, email, password_hash: passwordHash, kit_colours: kitColours, logo_url: logoUrl },
+    body: {
+      name,
+      email,
+      password_hash: input.passwordHash,
+      kit_colours: kitColours,
+      logo_url: input.logoUrl,
+      approved: input.approved,
+    },
   });
   if (!created.ok) {
-    if (logoPath) {
-      await storage("object/club-logos", {
-        method: "DELETE",
-        contentType: "application/json",
-        body: JSON.stringify({ prefixes: [logoPath] }),
-      });
-    }
-    const schema = /kit_colours|logo_url|column/.test(created.errorText ?? "");
+    const schema = /kit_colours|logo_url|approved|column/.test(created.errorText ?? "");
     if (created.status === 401 || created.status === 403 || created.status === 404 || schema) {
       return { ok: false as const, reason: "missing" as const };
     }
     if (created.status === 409) return { ok: false as const, reason: "duplicate" as const };
-    if (created.status === 0) return { ok: false as const, reason: "offline" as const };
     return { ok: false as const, reason: "offline" as const };
   }
   const club = created.rows[0] as { id?: string } | undefined;
-  if (!club?.id) {
-    if (logoPath) {
-      await storage("object/club-logos", {
-        method: "DELETE",
-        contentType: "application/json",
-        body: JSON.stringify({ prefixes: [logoPath] }),
-      });
-    }
-    return { ok: false as const, reason: "offline" as const };
-  }
+  if (!club?.id) return { ok: false as const, reason: "offline" as const };
 
   const linked = await rest("club_teams", {
     method: "POST",
@@ -351,19 +357,9 @@ export async function registerClub(input: {
   });
   if (!linked.ok) {
     await rest(`clubs?id=eq.${encodeURIComponent(club.id)}`, { method: "DELETE" });
-    if (logoPath) {
-      await storage("object/club-logos", {
-        method: "DELETE",
-        contentType: "application/json",
-        body: JSON.stringify({ prefixes: [logoPath] }),
-      });
-    }
     if (linked.status === 404) return { ok: false as const, reason: "missing" as const };
     return { ok: false as const, reason: "offline" as const };
   }
-
-  const saved = await saveClubSession(club.id);
-  if (!saved) return { ok: false as const, reason: "offline" as const };
   return { ok: true as const };
 }
 

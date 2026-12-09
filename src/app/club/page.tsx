@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
+import { ClubApprovals } from "@/components/club-approvals";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
@@ -19,6 +20,7 @@ import {
 } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
+import { listPendingClubSignups } from "@/lib/club-signups";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { TeamName } from "@/components/team-name";
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
 export default function ClubPage({
   searchParams,
 }: {
-  searchParams: Promise<{ seniors?: string | string[] }>;
+  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-16 text-base text-muted sm:px-8">Loading your club…</p>}>
@@ -49,14 +51,16 @@ function formatDifference(value: number) {
 async function ClubHome({
   searchParams,
 }: {
-  searchParams: Promise<{ seniors?: string | string[] }>;
+  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[] }>;
 }) {
   const club = await readClubSession();
   if (!club) redirect("/login");
   const params = await searchParams;
   const seniorsDecision = Array.isArray(params.seniors) ? params.seniors[0] : params.seniors;
+  const clubDecision = Array.isArray(params.club) ? params.club[0] : params.club;
   const isLeagueAdmin = club.email.trim().toLowerCase() === site.contact.email;
   const pendingSeniors = isLeagueAdmin ? await listPendingSeniors() : null;
+  const pendingClubs = isLeagueAdmin ? await listPendingClubSignups() : null;
 
   const players = await playersForTeams(club.teams, club.approved);
   const fixtures = fixturesForTeams(club.teams);
@@ -116,6 +120,17 @@ async function ClubHome({
           </Link>
         </p>
       ) : null}
+      {clubDecision === "approved" ? (
+        <p className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+          That club account is confirmed. They can sign in.
+        </p>
+      ) : null}
+      {clubDecision === "declined" ? (
+        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          That club sign-up was declined.
+        </p>
+      ) : null}
+      {isLeagueAdmin ? <ClubApprovals pending={pendingClubs} failed={pendingClubs === null} /> : null}
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
 
       <div className="mt-12">

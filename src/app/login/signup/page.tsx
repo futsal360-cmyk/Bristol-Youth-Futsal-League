@@ -6,7 +6,7 @@ import { readClubSession } from "@/lib/clubs";
 
 export const metadata: Metadata = {
   title: "Create a club account",
-  description: "Create a club login for the Bristol Youth Futsal League and choose the teams it can open.",
+  description: "Create a club login for the Bristol Youth Futsal League and choose the clubs it can open.",
 };
 
 export default function ClubSignupPage() {
@@ -26,7 +26,7 @@ async function SignupContent() {
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Club</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Sign up</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-        A club sets up its own login. Pick the teams you run, and the account opens only those sides.
+        Choose one or more clubs. The account opens those sides after Futsal 360 confirms it.
       </p>
       <ClubSignupForm />
     </section>
