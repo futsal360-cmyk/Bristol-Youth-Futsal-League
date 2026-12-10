@@ -4,7 +4,7 @@ export const site = {
   tagline: "Developing the next generation of futsal talent.",
   season: "Winter League",
   seasonStart: "January 2027",
-  membershipPrice: "£8.50",
+  membershipPrice: "£8.50 per season",
   membershipPricePence: 850,
   shopUrl: "https://futsoul.store",
   contact: {

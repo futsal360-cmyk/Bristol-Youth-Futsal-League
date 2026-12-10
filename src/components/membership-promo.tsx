@@ -30,7 +30,7 @@ export function MembershipPromo({ showButton = true, lead = false }: { showButto
                 <h2 id="membership-heading" className="text-4xl font-semibold tracking-tight sm:text-5xl">
                   Futsoul Registration
                 </h2>
-                <p className="rounded-full bg-[#f0b45a] px-4 py-2 text-3xl font-semibold tracking-tight text-[#1a1204]">
+                <p className="rounded-full bg-[#f0b45a] px-4 py-2 text-xl font-semibold tracking-tight text-[#1a1204] sm:text-2xl">
                   {site.membershipPrice}
                 </p>
               </div>
