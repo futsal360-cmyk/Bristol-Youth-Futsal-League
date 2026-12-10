@@ -50,9 +50,11 @@ export function Hero() {
           <h1 className="mt-3 max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">Bristol Youth Futsal League</h1>
           <p className="mt-4 max-w-lg text-base leading-7 text-white/85 sm:text-lg">{site.tagline}</p>
         </div>
-        <aside aria-label="Futsoul registration" className="mx-auto w-full max-w-[16.25rem] overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#5c2d91]/95 text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-sm lg:max-w-none">
-          <div className="h-1.5 bg-[#e89020]" />
-          <div className="px-3 py-3">
+        <aside aria-label="Futsoul registration" className="relative mx-auto w-full max-w-[16.25rem] overflow-hidden rounded-[1.5rem] border border-white/30 bg-[linear-gradient(155deg,#8d4ec8_0%,#5c2d91_38%,#3d1768_100%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.45)] lg:max-w-none">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.12)_16%,transparent_34%,transparent_62%,rgba(255,255,255,0.08)_100%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-16 h-36 w-44 rounded-full bg-white/30 blur-2xl" />
+          <div className="relative h-1.5 bg-[#e89020]" />
+          <div className="relative px-3 py-3">
             <div className="flex items-center justify-between gap-2">
               <p className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">Player membership</p>
               <p className="shrink-0 rounded-full bg-[#f0b45a] px-2.5 py-1 text-base font-semibold leading-none text-[#1a1204]">{site.membershipPrice}</p>
