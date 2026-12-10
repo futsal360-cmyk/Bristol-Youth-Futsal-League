@@ -2,15 +2,10 @@ import { DivisionName } from "@/components/division-name";
 import { teamCrest } from "@/components/futsal-shirt";
 import { ageGroups } from "@/data/demo";
 
-type Champion = {
-  season: string;
-  team: string;
-};
-
-const winners: Record<string, Champion[]> = {
-  U10s: [{ season: "Autumn", team: "Bristol Manor Farm U10s" }],
-  U12: [{ season: "Autumn", team: "Futsal 360 U11s" }],
-  "U12/13s Gold": [{ season: "Autumn", team: "Futsal 360 U13s" }],
+const winners: Record<string, string[]> = {
+  U10s: ["Bristol Manor Farm U10s"],
+  U12: ["Futsal 360 U11s"],
+  "U12/13s Gold": ["Futsal 360 U13s"],
 };
 
 const honourDivisions = [...ageGroups, "U12"];
@@ -37,14 +32,13 @@ export function CompetitionChampions() {
                   </p>
                   {honours.length > 0 ? (
                     <ul className="space-y-3">
-                      {honours.map((honour) => {
-                        const crest = teamCrest(honour.team);
+                      {honours.map((team) => {
+                        const crest = teamCrest(team);
                         return (
-                          <li key={`${honour.season}-${honour.team}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{honour.season}</span>
+                          <li key={team} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="flex items-center gap-2 text-lg font-black tracking-tight">
                               {crest ? <img src={crest} alt="" className="h-8 w-8 shrink-0 object-contain" /> : null}
-                              <span>{honour.team}</span>
+                              <span>{team}</span>
                               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" role="img" aria-label="Champions">
                                 <path
                                   fill="#f0c14a"
