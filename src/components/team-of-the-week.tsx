@@ -11,70 +11,71 @@ const examples: { awards: number; player: PlayerProfile }[] = [
 ];
 
 const placeClass: Record<number, string> = {
-  0: "lg:col-start-3 lg:col-span-2 lg:row-start-1",
-  1: "lg:col-start-1 lg:col-span-2 lg:row-start-2",
-  2: "lg:col-start-5 lg:col-span-2 lg:row-start-2",
-  3: "lg:col-start-3 lg:col-span-2 lg:row-start-3",
-  4: "lg:col-start-3 lg:col-span-2 lg:row-start-4",
+  0: "col-start-3 col-span-2 row-start-1",
+  1: "col-start-1 col-span-2 row-start-2",
+  2: "col-start-5 col-span-2 row-start-2",
+  3: "col-start-3 col-span-2 row-start-3",
+  4: "col-start-3 col-span-2 row-start-4",
 };
 
 export function TeamOfTheWeek({
   places,
-  weekLabel,
-  framed = true,
+  panel = false,
 }: {
   places: WeekPlace[];
-  weekLabel: string;
-  framed?: boolean;
+  panel?: boolean;
 }) {
   const picked = places.filter((place) => place.player).length;
   const preview = picked === 0;
-  const body = (
-    <>
-      <div className={framed ? "mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10" : ""}>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">This week</p>
-        <h2 id="team-of-the-week-heading" className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-          Team of the Week
-        </h2>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-          A five-a-side team for {weekLabel}. Pivot, two alas, fixo and goalkeeper. Each place is the player in that position with the most MVP awards that week.
-          {preview ? " The cards below are examples, so you can see the lineup. They are not this week’s awards." : ""}
-        </p>
-        <ul className="mx-auto mt-6 grid max-w-3xl gap-2 lg:grid-cols-6 lg:gap-x-3 lg:gap-y-1">
-          {places.map((place, index) => {
-            const shown = place.player ? { player: place.player, awards: place.awards, example: false } : preview ? { ...examples[index], example: true } : null;
-            return (
-              <li key={`${place.position}-${index}`} className={placeClass[index]}>
-                {shown ? (
-                  <div>
-                    <p className="mb-1 text-center text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#f0b45a]">
-                      {shown.example ? "Example · " : ""}
-                      {shown.awards} {shown.awards === 1 ? "MVP" : "MVPs"} this week
-                    </p>
-                    <PlayerCard player={shown.player} compact />
-                  </div>
-                ) : (
-                  <OpenPlace position={place.position} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </>
+  const lineup = (
+    <ul className={`mx-auto grid grid-cols-6 ${panel ? "mt-4 max-w-sm gap-x-1 gap-y-1" : "mt-6 max-w-3xl gap-2 lg:gap-x-3 lg:gap-y-1"}`}>
+      {places.map((place, index) => {
+        const shown = place.player ? { player: place.player, awards: place.awards } : preview ? examples[index] : null;
+        return (
+          <li key={`${place.position}-${index}`} className={`min-w-0 ${placeClass[index]}`}>
+            {shown ? (
+              <div>
+                <p className={`text-center font-bold uppercase tracking-[0.12em] text-[#ffe08a] ${panel ? "mb-0.5 text-[0.55rem]" : "mb-1 text-[0.65rem]"}`}>
+                  {shown.awards} {shown.awards === 1 ? "MVP" : "MVPs"}
+                </p>
+                <PlayerCard player={shown.player} compact={!panel} mini={panel} />
+              </div>
+            ) : (
+              <OpenPlace position={place.position} mini={panel} />
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 
-  if (!framed) return <div className="mt-12" aria-labelledby="team-of-the-week-heading">{body}</div>;
+  if (panel) {
+    return (
+      <div className="h-full overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)]" aria-labelledby="team-of-the-week-heading">
+        <div className="h-2 bg-warm" />
+        <div className="px-4 py-6 sm:px-6 sm:py-8">
+          <h2 id="team-of-the-week-heading" className="text-center text-3xl font-black tracking-tight text-[#ffe08a] sm:text-4xl">
+            Team of the Week
+          </h2>
+          {lineup}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <section className="band-b" aria-labelledby="team-of-the-week-heading">
-      {body}
-    </section>
+    <div className="mt-12" aria-labelledby="team-of-the-week-heading">
+      <h2 id="team-of-the-week-heading" className="text-3xl font-black tracking-tight text-[#ffe08a] sm:text-4xl">
+        Team of the Week
+      </h2>
+      {lineup}
+    </div>
   );
 }
 
-function OpenPlace({ position }: { position: string }) {
+function OpenPlace({ position, mini = false }: { position: string; mini?: boolean }) {
   return (
-    <div className="relative mx-auto w-full max-w-[12.5rem]">
+    <div className={`relative mx-auto w-full ${mini ? "max-w-[8.75rem]" : "max-w-[12.5rem]"}`}>
       <svg viewBox="0 0 300 430" className="block h-auto w-full opacity-80" aria-hidden="true">
         <path
           d="M20 12h260c12 0 16 8 16 20v286c0 30-26 50-86 74l-48 26c-8 6-20 6-28 0l-48-26c-60-24-86-44-86-74V32c0-12 4-20 16-20z"

@@ -23,10 +23,14 @@ export default function Home({
     <>
       <Hero />
       <ActionGallery />
-      <CompetitionChampions />
-      <Suspense fallback={<PageSkeleton label="Loading Team of the Week…" cards={5} />}>
-        <HomeTeamOfTheWeek />
-      </Suspense>
+      <section className="band-a" aria-label="Honours and Team of the Week">
+        <div className="mx-auto grid max-w-7xl items-start gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-2">
+          <CompetitionChampions />
+          <Suspense fallback={<div className="min-h-64 rounded-[2rem] bg-brand" aria-busy="true" aria-label="Loading Team of the Week" />}>
+            <HomeTeamOfTheWeek />
+          </Suspense>
+        </div>
+      </section>
       <Suspense fallback={<PageSkeleton label="Loading the division…" />}>
         <HomeDivision searchParams={searchParams} />
       </Suspense>
@@ -40,7 +44,7 @@ async function HomeTeamOfTheWeek() {
   const directory = await listPublicPlayers();
   const players = directory.source === "registered" ? directory.players : [];
   const week = weekOf();
-  return <TeamOfTheWeek places={teamOfTheWeek(players, weeklyMvpAwards, week.id)} weekLabel={week.label} />;
+  return <TeamOfTheWeek places={teamOfTheWeek(players, weeklyMvpAwards, week.id)} panel />;
 }
 
 async function HomeDivision({

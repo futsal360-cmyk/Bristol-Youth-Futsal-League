@@ -33,7 +33,7 @@ async function Dashboard() {
   const directory = await listPublicPlayers();
   const players = directory.source === "registered" ? directory.players : [];
   const week = weekOf();
-  const team = <TeamOfTheWeek places={teamOfTheWeek(players, weeklyMvpAwards, week.id)} weekLabel={week.label} framed={false} />;
+  const team = <TeamOfTheWeek places={teamOfTheWeek(players, weeklyMvpAwards, week.id)} />;
   if (directory.source === "error") {
     return (
       <>

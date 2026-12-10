@@ -16,9 +16,7 @@ const honourDivisions = [...ageGroups, "U12"];
 
 export function CompetitionChampions() {
   return (
-    <section className="band-a" aria-labelledby="champions-heading">
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
-      <div className="overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)]">
+      <div className="h-full overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)]">
         <div className="h-2 bg-warm" />
         <div className="px-6 py-8 sm:px-10 sm:py-10">
           <p className="text-sm font-bold uppercase tracking-[0.22em] text-warm">Honours</p>
@@ -60,7 +58,5 @@ export function CompetitionChampions() {
           </ul>
         </div>
       </div>
-      </div>
-    </section>
   );
 }
