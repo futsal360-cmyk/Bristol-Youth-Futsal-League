@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MembershipPromo } from "@/components/membership-promo";
+import { PageBand } from "@/components/page-band";
 import { SignupForm } from "@/components/signup-form";
 import { paymentConfigured } from "@/lib/payments";
 import { signupConfigured } from "@/lib/registrations";
@@ -35,16 +36,16 @@ async function MembershipContent({
   const payment = Array.isArray(params.payment) ? params.payment[0] : params.payment;
 
   return (
-    <div>
+    <PageBand>
       <MembershipPromo showButton={false} lead />
-      <div className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Membership</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-brand sm:text-5xl">
+      <div className="pt-10">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Membership</p>
+      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">
         New Membership
       </h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
         This is for parents. Register a player below, choose a password, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds, and that password signs you back into your account. Registering a club is free from{" "}
-        <Link href="/login/signup" className="font-semibold text-brand underline">
+        <Link href="/login/signup" className="font-semibold text-[#f0b45a] underline">
           Club login
         </Link>
         . The surname and parent contact details stay private, and the players page publishes the first name only. Card details are taken by Stripe and are not stored on this site.
@@ -57,18 +58,18 @@ async function MembershipContent({
       <div className="mt-10">
         <SignupForm connected={signupConfigured()} payments={paymentConfigured()} />
       </div>
-      <p className="mt-8 text-sm leading-6 text-muted">
+      <p className="mt-8 text-sm leading-6 text-white/70">
         Each child needs a separate {site.membershipPrice} payment. If a payment succeeds but the player does not appear, email{" "}
-        <a href={`mailto:${site.contact.email}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+        <a href={`mailto:${site.contact.email}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
           {site.contact.email}
         </a>{" "}
         or call{" "}
-        <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+        <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
           {site.contact.phone}
         </a>
         . Do not pay again.
       </p>
       </div>
-    </div>
+    </PageBand>
   );
 }

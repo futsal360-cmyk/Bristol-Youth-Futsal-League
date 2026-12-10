@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { PageBand } from "@/components/page-band";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { ContinueToAccount } from "@/components/continue-to-account";
 import { completeMembershipPayment } from "@/lib/payments";
 import { site } from "@/data/site";
@@ -15,7 +17,7 @@ export default function MembershipConfirmedPage({
   searchParams: Promise<{ session_id?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-3xl px-5 py-20 text-base text-muted sm:px-8">Checking the payment…</p>}>
+    <Suspense fallback={<PageSkeleton label="Checking the payment…" />}>
       <PaymentResult searchParams={searchParams} />
     </Suspense>
   );
@@ -34,10 +36,10 @@ async function PaymentResult({
   const paid = result.status === "registered" || result.status === "already" || result.status === "number";
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Membership</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Payment</h1>
-      <p className="mt-5 text-lg leading-8 text-muted">{message}</p>
+    <PageBand width="max-w-3xl">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Membership</p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Payment</h1>
+      <p className="mt-5 text-lg leading-8 text-white/70">{message}</p>
       {paid && sessionId ? <ContinueToAccount sessionId={sessionId} /> : null}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
@@ -48,12 +50,12 @@ async function PaymentResult({
         </Link>
         <Link
           href="/membership"
-          className="inline-flex h-12 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-brand transition hover:border-brand"
+          className="inline-flex h-12 items-center justify-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition hover:border-white"
         >
           Register another player
         </Link>
       </div>
-    </section>
+    </PageBand>
   );
 }
 

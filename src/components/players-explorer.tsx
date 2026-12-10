@@ -43,7 +43,7 @@ export function PlayersExplorer({
       )}
 
       <div className="mt-8">
-        <p id="player-division-label" className="text-sm font-semibold text-brand">
+        <p id="player-division-label" className="text-sm font-semibold text-[#f0b45a]">
           Division
         </p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="player-division-label">
@@ -57,7 +57,7 @@ export function PlayersExplorer({
                 onClick={() => setDivision(group)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                   selectedGroup
-                    ? "bg-brand text-white"
+                    ? "bg-[#5c2d91] text-white"
                     : "border border-line bg-white text-brand hover:border-brand"
                 }`}
               >

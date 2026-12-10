@@ -1,6 +1,7 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageBand } from "@/components/page-band";
 import { TeamName } from "@/components/team-name";
 import type { PlayerProfile } from "@/data/players";
 import { listPublicPlayers } from "@/lib/registrations";
@@ -39,10 +40,10 @@ const sampleRows: Record<(typeof boards)[number]["key"], { id: string; name: str
 
 export default function StatsPage() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">League</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-brand sm:text-5xl">Stats</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+    <PageBand>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">League</p>
+      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Stats</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
         Top appearances, MVPs, and top scorers. These lists fill in as match stats are added.
       </p>
       <div className="mt-10">
@@ -50,7 +51,7 @@ export default function StatsPage() {
           <StatBoards />
         </Suspense>
       </div>
-    </section>
+    </PageBand>
   );
 }
 

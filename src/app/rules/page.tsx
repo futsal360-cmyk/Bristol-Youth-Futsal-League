@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LeagueWordmark } from "@/components/league-wordmark";
+import { PageBand } from "@/components/page-band";
 
 export const metadata: Metadata = {
   title: "Rules",
@@ -43,12 +44,12 @@ const slides = [
 
 export default function RulesPage() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
+    <PageBand>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
         FUTSOUL
       </p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Rules</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Rules</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
         How matches are played in the Bristol Youth Futsal League, from the court itself through to cards.
       </p>
       <LeagueWordmark className="mt-10 w-full rounded-3xl" />
@@ -59,6 +60,6 @@ export default function RulesPage() {
           </li>
         ))}
       </ul>
-    </section>
+    </PageBand>
   );
 }

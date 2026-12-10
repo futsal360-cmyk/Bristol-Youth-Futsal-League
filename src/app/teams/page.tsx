@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FutsalShirt, isDevelopTeam, isFutsal360Team } from "@/components/futsal-shirt";
 import { TeamName } from "@/components/team-name";
 import { ageGroups, leagueTables } from "@/data/demo";
+import { PageBand } from "@/components/page-band";
 import { teamKit } from "@/data/team-kits";
 
 export const metadata: Metadata = {
@@ -11,18 +12,18 @@ export const metadata: Metadata = {
 
 export default function TeamsPage() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">
+    <PageBand>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
         Winter League
       </p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Teams</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Teams</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
         Forty-two sides across seven divisions, listed alphabetically.
       </p>
       <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
         {ageGroups.map((group) => (
           <div key={group}>
-            <h2 className="text-2xl font-semibold text-brand">{group}</h2>
+            <h2 className="text-2xl font-semibold text-white">{group}</h2>
             <ul className="mt-4 divide-y divide-line overflow-hidden card">
               {[...leagueTables[group]]
                 .sort((a, b) => a.team.localeCompare(b.team, "en", { sensitivity: "base" }))
@@ -42,6 +43,6 @@ export default function TeamsPage() {
           </div>
         ))}
       </div>
-    </section>
+    </PageBand>
   );
 }

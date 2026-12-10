@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
+import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
@@ -32,14 +33,14 @@ async function SeniorsHome() {
   const players = [...seniorPlayers].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
   return (
-    <section className="f360 mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
+    <PageBand>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Seniors</h1>
-            <p className="mt-3 text-base leading-7 text-muted">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360</p>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Seniors</h1>
+            <p className="mt-3 text-base leading-7 text-white/70">
               Signed in as {senior.staff ? senior.email : senior.player}
             </p>
           </div>
@@ -47,7 +48,7 @@ async function SeniorsHome() {
         <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
           >
             Sign out
           </button>
@@ -55,13 +56,13 @@ async function SeniorsHome() {
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Player statistics</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Player statistics</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
         </p>
         <div className="mt-4 overflow-x-auto card">
           <table className="min-w-[760px] w-full border-collapse text-left text-sm">
-            <thead className="bg-brand text-white">
+            <thead className="bg-[#5c2d91] text-white">
               <tr>
                 {["Player", "NFS Apps", "NFS Goals", "NFL Apps", "NFL Goals"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-3 font-semibold">
@@ -108,6 +109,6 @@ async function SeniorsHome() {
           </table>
         </div>
       </div>
-    </section>
+    </PageBand>
   );
 }

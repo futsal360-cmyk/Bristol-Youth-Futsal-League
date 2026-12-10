@@ -43,7 +43,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
   return (
     <div>
       <div>
-        <p id="previous-division-label" className="text-sm font-semibold text-brand">
+        <p id="previous-division-label" className="text-sm font-semibold text-[#f0b45a]">
           Division
         </p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="previous-division-label">
@@ -57,7 +57,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
                 onClick={() => setDivisionName(item.name)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                   selected
-                    ? "bg-[#e89020] text-[#1a1204]"
+                    ? "bg-[#5c2d91] text-white"
                     : "border border-line bg-white text-brand hover:border-[#e89020]"
                 }`}
               >
@@ -140,8 +140,8 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
       </div>
 
       <div className="mt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Results</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Results</h2>
+        <p className="mt-2 text-sm leading-6 text-white/70">
           {results.length} published {results.length === 1 ? "match" : "matches"}, newest first. Walkovers and cancellations are included.
         </p>
         <div className="mt-4">

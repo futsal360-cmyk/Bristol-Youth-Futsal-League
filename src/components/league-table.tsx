@@ -58,7 +58,7 @@ export function LeagueTable() {
                   onClick={() => setAgeGroup(group)}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     selected
-                      ? "bg-[#e89020] text-[#1a1204]"
+                      ? "bg-[#5c2d91] text-white"
                       : "border border-line bg-white text-brand hover:border-[#e89020]"
                   }`}
                 >

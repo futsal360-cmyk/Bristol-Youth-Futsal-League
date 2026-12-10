@@ -2,6 +2,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { PageBand } from "@/components/page-band";
 import { PlayersExplorer } from "@/components/players-explorer";
 import { players } from "@/data/players";
 import { memberSignedIn } from "@/lib/parents";
@@ -37,12 +38,12 @@ async function PlayerDirectory() {
     );
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Players</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-brand sm:text-5xl">
+    <PageBand>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Players</p>
+      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">
         Player profiles
       </h1>
       <div className="mt-8">{content}</div>
-    </section>
+    </PageBand>
   );
 }

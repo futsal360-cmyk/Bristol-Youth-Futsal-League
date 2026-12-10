@@ -36,6 +36,7 @@ import {
   standingsTableClass,
 } from "@/components/standings-board";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
+import { PageBand } from "@/components/page-band";
 import { WatchCamera } from "@/components/watch-camera";
 import { TeamName } from "@/components/team-name";
 import { registeredPlayerProfile } from "@/data/players";
@@ -87,18 +88,18 @@ async function ClubHome({
   const scorers = previousScorersForTeams(club.teams);
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
+    <PageBand>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Club</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">{club.name}</h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Club</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{club.name}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
             {club.teams.length > 0
               ? `Signed in for ${club.teams.join(", ")}.`
               : "This account is not linked to a team yet."}
           </p>
           {club.kitColours ? (
-            <p className="mt-3 text-sm font-semibold text-brand">Kit colours: {club.kitColours}</p>
+            <p className="mt-3 text-sm font-semibold text-[#f0b45a]">Kit colours: {club.kitColours}</p>
           ) : null}
         </div>
         {club.logoUrl ? (
@@ -107,7 +108,7 @@ async function ClubHome({
         <form action={signOutClub}>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
           >
             Sign out
           </button>
@@ -148,8 +149,8 @@ async function ClubHome({
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Players</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Players</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           {club.approved
             ? "A card for every player registered to your teams. Parent contact details sit with that card."
             : "A card for every player registered to your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account."}
@@ -159,7 +160,7 @@ async function ClubHome({
             The player cards could not be loaded. Try again in a moment.
           </p>
         ) : players.length === 0 ? (
-          <p className="mt-4 text-base text-muted">No players are registered for your teams yet.</p>
+          <p className="mt-4 text-base text-white/70">No players are registered for your teams yet.</p>
         ) : (
           <div className="mt-8 grid gap-10">
             {players.map((player) => (
@@ -176,13 +177,13 @@ async function ClubHome({
                   registered
                 />
                 {club.approved ? (
-                  <p className="mt-4 text-sm leading-6 text-muted">
+                  <p className="mt-4 text-sm leading-6 text-white/70">
                     Parent: {player.parentName}
                     {player.parentEmail ? (
                       <>
                         {" "}
                         ·{" "}
-                        <a href={`mailto:${player.parentEmail}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+                        <a href={`mailto:${player.parentEmail}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
                           {player.parentEmail}
                         </a>
                       </>
@@ -191,7 +192,7 @@ async function ClubHome({
                       <>
                         {" "}
                         ·{" "}
-                        <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+                        <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
                           {player.parentPhone}
                         </a>
                       </>
@@ -205,9 +206,9 @@ async function ClubHome({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Fixtures</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Fixtures</h2>
         {fixtures.length === 0 ? (
-          <p className="mt-4 text-base text-muted">No fixtures have been added for your teams yet.</p>
+          <p className="mt-4 text-base text-white/70">No fixtures have been added for your teams yet.</p>
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
@@ -224,12 +225,12 @@ async function ClubHome({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Recent results</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Recent results</h2>
+        <p className="mt-2 text-sm leading-6 text-white/70">
           Scores for your teams. The Veo link for a game sits on that result.
         </p>
         {results.length === 0 ? (
-          <p className="mt-4 text-base text-muted">
+          <p className="mt-4 text-base text-white/70">
             No Winter League results have been added for your teams yet.
           </p>
         ) : (
@@ -263,9 +264,9 @@ async function ClubHome({
             })}
           </ul>
         )}
-        <h3 className="mt-8 text-lg font-semibold text-brand">{previousSeason.name} results</h3>
+        <h3 className="mt-8 text-lg font-semibold text-white">{previousSeason.name} results</h3>
         {pastResults.length === 0 ? (
-          <p className="mt-4 text-base text-muted">
+          <p className="mt-4 text-base text-white/70">
             None of your teams have {previousSeason.name} results linked yet.
           </p>
         ) : (
@@ -305,11 +306,11 @@ async function ClubHome({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">League tables</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">League tables</h2>
         {divisions.length === 0 ? (
-          <p className="mt-4 text-base text-muted">
+          <p className="mt-4 text-base text-white/70">
             None of your teams are in the Winter League tables yet. The public tables are on the{" "}
-            <Link href="/league-tables" className="font-semibold text-brand underline">
+            <Link href="/league-tables" className="font-semibold text-[#f0b45a] underline">
               league tables page
             </Link>
             .
@@ -324,12 +325,12 @@ async function ClubHome({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Past positions</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Past positions</h2>
+        <p className="mt-2 text-sm leading-6 text-white/70">
           Finishing places from the {previousSeason.name} for the sides linked to this account. Older seasons are not on this site.
         </p>
         {pastPositions.length === 0 ? (
-          <p className="mt-4 text-base text-muted">
+          <p className="mt-4 text-base text-white/70">
             None of your teams are linked to a {previousSeason.name} table.
           </p>
         ) : (
@@ -370,12 +371,12 @@ async function ClubHome({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Top goal scorers</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Top goal scorers</h2>
+        <p className="mt-2 text-sm leading-6 text-white/70">
           Goal totals for players at your teams. The {previousSeason.name} records team scores only, not who scored.
         </p>
         {scorers.length === 0 ? (
-          <p className="mt-4 text-base text-muted">No goal totals have been recorded for your teams yet.</p>
+          <p className="mt-4 text-base text-white/70">No goal totals have been recorded for your teams yet.</p>
         ) : (
           <ol className="mt-4 overflow-hidden card">
             {scorers.map((scorer, index) => (
@@ -396,7 +397,7 @@ async function ClubHome({
           </ol>
         )}
       </div>
-    </section>
+    </PageBand>
   );
 }
 

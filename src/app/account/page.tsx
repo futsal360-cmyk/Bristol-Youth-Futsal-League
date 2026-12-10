@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
+import { PageBand } from "@/components/page-band";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
@@ -38,12 +39,12 @@ async function AccountHome() {
   const pastResults = previousResultsForTeams(teams);
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
+    <PageBand>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Parent</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">{parent.name}</h1>
-          <p className="mt-3 text-base leading-7 text-muted">Signed in as {parent.email}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Parent</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{parent.name}</h1>
+          <p className="mt-3 text-base leading-7 text-white/70">Signed in as {parent.email}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -55,7 +56,7 @@ async function AccountHome() {
           <form action={signOutParent}>
             <button
               type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
             >
               Sign out
             </button>
@@ -69,7 +70,7 @@ async function AccountHome() {
             Your player profile could not be loaded. Try again in a moment.
           </p>
         ) : players.length === 0 ? (
-          <p className="text-base leading-7 text-muted">
+          <p className="text-base leading-7 text-white/70">
             No player profile is on this account yet. A profile is added after the {site.membershipPrice} payment succeeds.
           </p>
         ) : (
@@ -93,9 +94,9 @@ async function AccountHome() {
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Fixtures</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Fixtures</h2>
         {fixtures.length === 0 ? (
-          <p className="mt-4 text-base text-muted">No fixtures have been added for these teams yet.</p>
+          <p className="mt-4 text-base text-white/70">No fixtures have been added for these teams yet.</p>
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
@@ -112,9 +113,9 @@ async function AccountHome() {
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Results</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Results</h2>
         {results.length === 0 ? (
-          <p className="mt-4 text-base text-muted">No Winter League results have been added for these teams yet.</p>
+          <p className="mt-4 text-base text-white/70">No Winter League results have been added for these teams yet.</p>
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {results.map((result) => (
@@ -136,9 +137,9 @@ async function AccountHome() {
             ))}
           </ul>
         )}
-        <h3 className="mt-8 text-lg font-semibold text-brand">{previousSeason.name}</h3>
+        <h3 className="mt-8 text-lg font-semibold text-white">{previousSeason.name}</h3>
         {pastResults.length === 0 ? (
-          <p className="mt-4 text-base text-muted">None of these teams have {previousSeason.name} results linked yet.</p>
+          <p className="mt-4 text-base text-white/70">None of these teams have {previousSeason.name} results linked yet.</p>
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {pastResults.map((result) => {
@@ -174,7 +175,7 @@ async function AccountHome() {
           </ul>
         )}
       </div>
-    </section>
+    </PageBand>
   );
 }
 

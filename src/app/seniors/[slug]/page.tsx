@@ -64,15 +64,16 @@ async function SeniorPlayer({
   const league = nationalLeagueRecord(leagueSquad, player);
 
   return (
-    <section className="f360 mx-auto w-full max-w-5xl px-5 py-16 sm:px-8">
+    <section className="band-a">
+      <div className="f360 mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/seniors" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
+        <Link href="/seniors" className="text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
           All seniors
         </Link>
         <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-brand transition hover:border-brand"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
           >
             Sign out
           </button>
@@ -84,7 +85,7 @@ async function SeniorPlayer({
           <p className="mt-6 text-sm font-semibold">
             <Link
               href={manager ? `/seniors/${slug}` : `/seniors/${slug}?view=manager`}
-              className="text-brand underline-offset-4 hover:underline"
+              className="text-[#f0b45a] underline-offset-4 hover:underline"
             >
               {manager ? "Current profile" : "Manager style"}
             </Link>
@@ -117,6 +118,7 @@ async function SeniorPlayer({
           leagueUnavailable={leagueSquad === null}
         />
       )}
+      </div>
     </section>
   );
 }
@@ -141,11 +143,11 @@ function BlankProfile({
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
         <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360 Seniors</p>
-          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-brand">{name}</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360 Seniors</p>
+          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-white">{name}</h1>
         </div>
       </div>
-      <p className="mt-3 text-sm font-semibold text-muted">{yours ? "Your profile" : "Men’s squad"}</p>
+      <p className="mt-3 text-sm font-semibold text-white/70">{yours ? "Your profile" : "Men’s squad"}</p>
       <SeasonRecord record={record} unavailable={unavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
     </article>

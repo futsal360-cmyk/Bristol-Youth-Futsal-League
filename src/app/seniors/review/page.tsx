@@ -2,6 +2,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { decideSeniorAccount } from "@/app/seniors/review/actions";
+import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { seniorByToken } from "@/lib/seniors";
 
@@ -36,25 +37,25 @@ async function Review({
   const signup = token ? await seniorByToken(token) : null;
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-5 py-20 sm:px-8">
+    <PageBand width="max-w-3xl">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
         <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-deep">Futsal 360</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand">Approve a Seniors account</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Approve a Seniors account</h1>
         </div>
       </div>
       {done === "approved" ? (
-        <p className="mt-5 text-lg leading-8 text-muted">This account is approved. They can sign in.</p>
+        <p className="mt-5 text-lg leading-8 text-white/70">This account is approved. They can sign in.</p>
       ) : null}
       {done === "declined" ? (
-        <p className="mt-5 text-lg leading-8 text-muted">This sign-up was declined.</p>
+        <p className="mt-5 text-lg leading-8 text-white/70">This sign-up was declined.</p>
       ) : null}
       {done === "offline" ? (
-        <p className="mt-5 text-lg leading-8 text-muted">The decision could not be saved. Try again in a moment.</p>
+        <p className="mt-5 text-lg leading-8 text-white/70">The decision could not be saved. Try again in a moment.</p>
       ) : null}
       {!signup && done !== "approved" && done !== "declined" ? (
-        <p className="mt-5 text-lg leading-8 text-muted">This approval link is not valid.</p>
+        <p className="mt-5 text-lg leading-8 text-white/70">This approval link is not valid.</p>
       ) : null}
       {signup && signup.status === "pending" ? (
         <div className="mt-8 card p-6 shadow-sm sm:p-8">
@@ -84,11 +85,11 @@ async function Review({
         </div>
       ) : null}
       {signup && signup.status === "approved" && done !== "approved" ? (
-        <p className="mt-5 text-lg leading-8 text-muted">{signup.player} is already approved.</p>
+        <p className="mt-5 text-lg leading-8 text-white/70">{signup.player} is already approved.</p>
       ) : null}
       {signup && signup.status === "declined" && done !== "declined" ? (
-        <p className="mt-5 text-lg leading-8 text-muted">{signup.player} was already declined.</p>
+        <p className="mt-5 text-lg leading-8 text-white/70">{signup.player} was already declined.</p>
       ) : null}
-    </section>
+    </PageBand>
   );
 }
