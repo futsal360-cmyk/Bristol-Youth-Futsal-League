@@ -11,6 +11,7 @@ const divisionNames: Record<string, AgeGroup> = {
   u10s: "U10s",
   "u9/10": "U9/10s",
   "u9/10s": "U9/10s",
+  u9: "U9/10s",
   u9s: "U9/10s",
   u11: "U11 Gold",
   "u11 gold": "U11 Gold",
@@ -53,15 +54,19 @@ export function fixturesFromSheet(text: string): Fixture[] {
   const divisionCol = column("division");
   const kickOffCol = header.findIndex((cell) => cell.includes("kick"));
   const durationCol = header.findIndex((cell) => cell.includes("duration"));
+  const breakCol = header.findIndex((cell) => cell.includes("break"));
   const teamCols = [1, 2, 3].map((number) => header.findIndex((cell) => cell.startsWith(`team ${number}`)));
   const occurrenceCol = header.findIndex((cell) => cell.includes("occur"));
   if (dateCol < 0 || kickOffCol < 0 || teamCols.some((index) => index < 0)) return [];
 
   const fixtures: Fixture[] = [];
+  let currentDate = "";
   for (const row of rows.slice(headerAt + 1)) {
+    const cellDate = row[dateCol]?.trim() ?? "";
+    if (cellDate) currentDate = parseDate(cellDate);
     const teams = teamCols.map((index) => row[index]?.trim() ?? "").filter(Boolean);
     const kickOff = clock(row[kickOffCol] ?? "");
-    if (teams.length < 3 || !kickOff) continue;
+    if (!currentDate || teams.length < 3 || !kickOff) continue;
     const sheetDivision = parseDivision(row[divisionCol] ?? "");
     const named = teams.map((team) => resolveTeam(team, sheetDivision));
     const homeDivision = teamDivision(named[0]);
@@ -69,6 +74,7 @@ export function fixturesFromSheet(text: string): Fixture[] {
     const ageGroup = sharedDivision ?? sheetDivision;
     if (!ageGroup) continue;
     const duration = positive(row[durationCol] ?? "", 24);
+    const changeover = breakCol < 0 ? 0 : positive(row[breakCol] ?? "", 0);
     const occurrence = Math.min(positive(row[occurrenceCol] ?? "", 1), 6);
     const pairings: [string, string][] = [
       [named[0], named[1]],
@@ -76,12 +82,11 @@ export function fixturesFromSheet(text: string): Fixture[] {
       [named[0], named[2]],
     ];
     const venue = parseVenue(row[venueCol] ?? "");
-    const date = parseDate(row[dateCol] ?? "");
     for (let round = 0; round < occurrence; round += 1) {
       pairings.forEach(([home, away], index) => {
         fixtures.push({
-          date,
-          kickOff: addMinutes(kickOff, (round * pairings.length + index) * duration),
+          date: currentDate,
+          kickOff: addMinutes(kickOff, (round * pairings.length + index) * (duration + changeover)),
           venue,
           ageGroup,
           home,
@@ -106,7 +111,7 @@ function matchName(query: string, teams: string[]) {
   const stem = wanted.endsWith("s") ? wanted.slice(0, -1) : wanted;
   const stemmed = teams.filter((team) => team.toLowerCase() === stem);
   if (stemmed.length === 1) return stemmed[0];
-  const prefixed = teams.filter((team) => team.toLowerCase().startsWith(`${wanted} `));
+  const prefixed = teams.filter((team) => team.toLowerCase().startsWith(`${wanted} `) || team.toLowerCase().startsWith(wanted));
   if (prefixed.length === 1) return prefixed[0];
   return undefined;
 }
