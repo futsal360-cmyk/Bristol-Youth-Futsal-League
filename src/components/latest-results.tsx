@@ -12,7 +12,7 @@ export async function LatestResults() {
   const member = await memberSignedIn();
 
   return (
-    <section className="band-a" aria-labelledby="results-heading">
+    <section className="band-b" aria-labelledby="results-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <SectionHeading
           id="results-heading"

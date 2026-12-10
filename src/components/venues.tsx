@@ -2,7 +2,7 @@ import { venues } from "@/data/site";
 
 export function Venues() {
   return (
-    <section className="band-a" aria-labelledby="venues-heading">
+    <section className="band-b" aria-labelledby="venues-heading">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
       <div className="max-w-2xl">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">

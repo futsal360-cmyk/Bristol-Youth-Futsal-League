@@ -8,7 +8,7 @@ const sponsor = {
 
 export function Sponsorship() {
   return (
-    <section className="band-b" aria-labelledby="partners-heading">
+    <section className="band-a" aria-labelledby="partners-heading">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
         <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#1a1224] shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
           <div className="h-1.5 bg-[#e89020]" />

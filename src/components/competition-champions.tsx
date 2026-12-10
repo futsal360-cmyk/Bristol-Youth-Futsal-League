@@ -13,7 +13,7 @@ const winners: Partial<Record<AgeGroup, Champion[]>> = {
 
 export function CompetitionChampions() {
   return (
-    <section className="band-b" aria-labelledby="champions-heading">
+    <section className="band-a" aria-labelledby="champions-heading">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)]">
         <div className="h-2 bg-warm" />

@@ -5,7 +5,6 @@ import { CompetitionChampions } from "@/components/competition-champions";
 import { Hero } from "@/components/hero";
 import { LeagueWordmark } from "@/components/league-wordmark";
 import { LatestResults } from "@/components/latest-results";
-import { LeagueStats } from "@/components/league-stats";
 import { LeagueTable } from "@/components/league-table";
 import { MembershipPromo } from "@/components/membership-promo";
 import { Sponsorship } from "@/components/sponsorship";
@@ -18,7 +17,6 @@ export default function Home() {
       <LeagueWordmark className="w-full" />
       <Hero />
       <ActionGallery />
-      <LeagueStats />
       <CompetitionChampions />
       <LeagueTable />
       <UpcomingFixtures />

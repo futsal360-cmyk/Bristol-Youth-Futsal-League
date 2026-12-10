@@ -34,7 +34,7 @@ export function LeagueTable() {
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
-    <section className="band-a" aria-labelledby="table-heading">
+    <section className="band-b" aria-labelledby="table-heading">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
         <SectionHeading
           id="table-heading"

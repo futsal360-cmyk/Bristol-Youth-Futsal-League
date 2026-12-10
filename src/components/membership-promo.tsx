@@ -15,7 +15,7 @@ const includes = [
 
 export function MembershipPromo({ showButton = true, lead = false }: { showButton?: boolean; lead?: boolean }) {
   return (
-    <section className={lead ? "" : "band-b"} aria-labelledby="membership-heading">
+    <section className={lead ? "" : "band-a"} aria-labelledby="membership-heading">
       <div className={lead ? "" : "mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20"}>
         <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#5c2d91] text-white shadow-[0_24px_60px_rgba(59,20,100,0.35)]">
           <div className="h-1.5 bg-[#e89020]" />
