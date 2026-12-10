@@ -9,6 +9,7 @@ export type SavedScore = {
   mvp: string;
   homeScorers: string;
   awayScorers: string;
+  awardedAt?: string;
 };
 
 export type SavedLineup = { home: string[]; away: string[]; score?: SavedScore };
@@ -90,7 +91,7 @@ export async function loadRemovedResults(): Promise<Set<string>> {
 
 function savedScore(value: unknown): SavedScore | undefined {
   if (!value || typeof value !== "object") return undefined;
-  const row = value as { home?: unknown; away?: unknown; mvp?: unknown; homeScorers?: unknown; awayScorers?: unknown };
+  const row = value as { home?: unknown; away?: unknown; mvp?: unknown; homeScorers?: unknown; awayScorers?: unknown; awardedAt?: unknown };
   const home = scoreNumber(row.home);
   const away = scoreNumber(row.away);
   if (home === null || away === null) return undefined;
@@ -100,7 +101,14 @@ function savedScore(value: unknown): SavedScore | undefined {
     mvp: clip(row.mvp, 40),
     homeScorers: clip(row.homeScorers, 200),
     awayScorers: clip(row.awayScorers, 200),
+    awardedAt: isoTime(row.awardedAt),
   };
+}
+
+function isoTime(value: unknown) {
+  if (typeof value !== "string") return undefined;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? new Date(time).toISOString() : undefined;
 }
 
 function scoreNumber(value: unknown) {
@@ -118,6 +126,12 @@ export async function saveLineup(key: string, lineup: SavedLineup) {
   if (!supabase || !(await ensureBucket())) return false;
   const file = await readMatchFile();
   const score = lineup.score ? savedScore(lineup.score) : undefined;
+  if (score?.mvp) {
+    const previous = file.matches[key]?.score;
+    score.awardedAt = previous?.mvp === score.mvp && previous.awardedAt ? previous.awardedAt : new Date().toISOString();
+  } else if (score) {
+    delete score.awardedAt;
+  }
   file.matches[key] = score
     ? { home: idList(lineup.home), away: idList(lineup.away), score }
     : { home: idList(lineup.home), away: idList(lineup.away) };

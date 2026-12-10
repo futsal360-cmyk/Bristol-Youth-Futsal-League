@@ -23,6 +23,7 @@ export type SheetResult = {
   awayScorers: Scorer[];
   mvp: string;
   at: Date;
+  awardedAt: Date | null;
   displayDate: string;
   key: string;
   homeSquad: string[];
@@ -95,6 +96,7 @@ export function resultsFromSheet(text: string): SheetResult[] {
     const stamp = (timeCol >= 0 ? row[timeCol] ?? "" : "").trim();
     const playedOn = dateCol >= 0 ? (row[dateCol] ?? "").trim() : "";
     const at = parseTimestamp(playedOn || stamp);
+    const awardedAt = stamp ? parseTimestamp(stamp) : at;
     const homeScorers = parseScorers(team1ScorersCol >= 0 ? row[team1ScorersCol] ?? "" : "");
     const awayScorers = parseScorers(team2ScorersCol >= 0 ? row[team2ScorersCol] ?? "" : "");
     const mvp = (mvpCol >= 0 ? row[mvpCol] ?? "" : "").trim().replace(/\s+/g, " ");
@@ -113,6 +115,7 @@ export function resultsFromSheet(text: string): SheetResult[] {
       lineup: null,
       mvp,
       at,
+      awardedAt,
       displayDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(at),
     });
   });
@@ -137,6 +140,7 @@ function applyScore(result: SheetResult, score: SavedScore | undefined): SheetRe
     homeScorers: parseScorers(score.homeScorers),
     awayScorers: parseScorers(score.awayScorers),
     mvp: score.mvp,
+    awardedAt: score.awardedAt ? new Date(score.awardedAt) : result.awardedAt,
   };
 }
 
@@ -148,6 +152,7 @@ function orientScore(score: SavedScore | undefined, swapped: boolean) {
     mvp: score.mvp,
     homeScorers: score.awayScorers,
     awayScorers: score.homeScorers,
+    awardedAt: score.awardedAt,
   };
 }
 
@@ -170,6 +175,7 @@ function resultFromFixture(fixture: Fixture, saved: SavedLineup): SheetResult {
     awayScorers: parseScorers(score.awayScorers),
     mvp: score.mvp,
     at: dateFromDisplay(fixture.date),
+    awardedAt: score.awardedAt ? new Date(score.awardedAt) : null,
     displayDate: fixture.date,
     homeSquad: [],
     awaySquad: [],
@@ -266,8 +272,8 @@ export function playersWithRecordedStats(players: PlayerProfile[], results: Shee
   const now = Date.now();
   const week = 7 * 24 * 60 * 60 * 1000;
   for (const result of results) {
-    const awarded = result.at.getTime();
-    if (!Number.isFinite(awarded) || awarded > now || now - awarded > week) continue;
+    const awarded = (result.awardedAt ?? result.at).getTime();
+    if (!Number.isFinite(awarded) || awarded > now + 60_000 || now - awarded > week) continue;
     const mvp = mvpPlayer(players, result);
     if (mvp) recentMvp.add(mvp.id);
   }
