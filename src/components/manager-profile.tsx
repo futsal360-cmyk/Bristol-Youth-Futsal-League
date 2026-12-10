@@ -54,7 +54,7 @@ export function ManagerProfile({
     <article className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
       <header className="seniors-hero relative overflow-hidden">
         <div className="h-1.5 bg-[#e8b84a]" />
-        <SeniorLogo className="absolute right-4 top-5 z-10 h-[4.5rem] w-[4.5rem] sm:right-6 sm:top-6 sm:h-28 sm:w-28" />
+        <SeniorLogo className="absolute right-2 top-5 z-10 h-[4.5rem] w-[4.5rem] sm:right-3 sm:top-6 sm:h-28 sm:w-28" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">
           {profile.image ? (
             <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
