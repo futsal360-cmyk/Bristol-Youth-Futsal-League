@@ -64,7 +64,7 @@ export function ManagerProfile({
               <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-5 h-20 w-auto max-w-[16rem] object-contain sm:h-24" />
             ) : null}
             {season ? (
-              <dl className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
+              <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {season.map(([label, value]) => (
                   <div key={label} className="bg-black/25 px-3 py-2">
                     <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#f3d48a]">{label}</dt>
@@ -275,13 +275,12 @@ function AttributeRadar({ attributes, name }: { attributes: SeniorAttribute[]; n
 }
 
 function seasonTiles(record: FullTimeRecord | null) {
-  if (!record || [record.appearances, record.goals, record.assists, record.yellow, record.captain].every((value) => value === 0)) {
+  if (!record || [record.appearances, record.goals, record.yellow, record.captain].every((value) => value === 0)) {
     return null;
   }
   return [
     ["Apps", record.appearances],
     ["Goals", record.goals],
-    ["Assists", record.assists],
     ["Yellows", record.yellow],
     ["Captain", record.captain],
   ] as const;
