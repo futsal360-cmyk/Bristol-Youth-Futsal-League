@@ -79,8 +79,11 @@ export function SiteFooter({ showPlayers }: { showPlayers: boolean }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-5 py-6 text-sm text-white/60 sm:px-8">
-          © 2026 {site.name}. All rights reserved.
+        <p className="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-2 px-5 py-6 text-sm text-white/60 sm:px-8">
+          <span>© 2026 {site.name}. All rights reserved.</span>
+          <Link href="/privacy" className="underline-offset-4 hover:text-white hover:underline">
+            Privacy notice
+          </Link>
         </p>
       </div>
     </footer>

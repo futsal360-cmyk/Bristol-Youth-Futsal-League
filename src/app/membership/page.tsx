@@ -48,7 +48,11 @@ async function MembershipContent({
         <Link href="/login/signup" className="font-semibold text-[#f0b45a] underline">
           Club login
         </Link>
-        . The surname and parent contact details stay private, and the players page publishes the first name only. Card details are taken by Stripe and are not stored on this site.
+        . The surname and parent contact details stay private, and the players page publishes the first name only. Card details are taken by Stripe and are not stored on this site. The{" "}
+        <Link href="/privacy" className="font-semibold text-[#f0b45a] underline">
+          privacy notice
+        </Link>{" "}
+        explains what is stored.
       </p>
       {payment === "cancelled" ? (
         <p className="mt-6 max-w-2xl rounded-2xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">

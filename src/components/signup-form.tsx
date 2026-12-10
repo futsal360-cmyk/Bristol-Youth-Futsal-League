@@ -224,6 +224,11 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
           <FieldError message={state.errors.consent} />
         </span>
       </label>
+      <p className="mt-3 text-sm leading-6 text-muted">
+        <Link href="/privacy" className="font-semibold text-brand underline underline-offset-4">
+          Privacy notice
+        </Link>
+      </p>
 
       <input
         name="website"

@@ -91,7 +91,10 @@ export function ClubSignupForm() {
         {pending ? "Sending for confirmation…" : "Submit for confirmation"}
       </button>
       <p className="mt-4 text-sm text-muted">
-        Already registered?{" "}
+        <Link href="/privacy" className="font-semibold text-brand underline">
+          Privacy notice
+        </Link>
+        . Already registered?{" "}
         <Link href="/login/coach" className="font-semibold text-brand underline">
           Sign in
         </Link>
