@@ -143,6 +143,53 @@ function parseVenue(raw: string) {
   return raw.trim().replace(/\s+/g, " ");
 }
 
+export function fixtureScheduleWindow(displayDate: string, now = new Date()): "soon" | "later" | "past" {
+  const day = fixtureDay(displayDate);
+  if (!day) return "later";
+  const start = londonToday(now);
+  if (day < start) return "past";
+  const end = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate());
+  return day <= end ? "soon" : "later";
+}
+
+// The homepage shows the next month. If that window is empty, the next date stays visible.
+export function homepageFixtureVisibility(dates: string[], now = new Date()): Array<"show" | "more" | "hide"> {
+  const ranked = dates.map((date) => ({ window: fixtureScheduleWindow(date, now), day: fixtureDay(date) }));
+  const hasSoon = ranked.some((item) => item.window === "soon");
+  const nextDay = hasSoon
+    ? null
+    : ranked.reduce<number | null>((earliest, item) => {
+        if (item.window !== "later" || !item.day) return earliest;
+        const time = item.day.getTime();
+        return earliest === null || time < earliest ? time : earliest;
+      }, null);
+  return ranked.map((item) => {
+    if (item.window === "past") return "hide";
+    if (item.window === "soon") return "show";
+    if (nextDay !== null && item.day?.getTime() === nextDay) return "show";
+    return "more";
+  });
+}
+
+function fixtureDay(displayDate: string) {
+  const match = displayDate.trim().match(/^(\d{1,2}) ([A-Za-z]{3,}) (\d{4})$/);
+  if (!match) return null;
+  const month = months.findIndex((name) => match[2].toLowerCase().startsWith(name.toLowerCase()));
+  if (month < 0) return null;
+  return new Date(Number(match[3]), month, Number(match[1]));
+}
+
+function londonToday(now: Date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  }).formatToParts(now);
+  const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+  return new Date(value("year"), value("month") - 1, value("day"));
+}
+
 function parseDate(raw: string) {
   const text = raw.trim();
   const named = text.match(/^(\d{1,2})\s+([A-Za-z]+)\s*(\d{4})?$/);
