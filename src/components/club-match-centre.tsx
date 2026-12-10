@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DivisionName } from "@/components/division-name";
 import { FutsalShirt, teamCrest } from "@/components/futsal-shirt";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
+import { RevealResults } from "@/components/reveal-results";
 import {
   differenceClass,
   PointsMark,
@@ -250,7 +251,7 @@ export function ClubMatchCentre({
         {clubRecorded.length === 0 ? (
           <p className="mt-4 text-base text-white/70">No results have been recorded for your teams yet.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+          <RevealResults>
             {clubRecorded.map((result) => {
               const watch = veoUrlFor(result.id);
               return (
@@ -281,7 +282,7 @@ export function ClubMatchCentre({
                 />
               );
             })}
-          </ul>
+          </RevealResults>
         )}
         <h3 className="mt-8 text-lg font-semibold text-white">{previousSeason.name} results</h3>
         {pastResults.length === 0 ? (
@@ -289,7 +290,7 @@ export function ClubMatchCentre({
             None of your teams have {previousSeason.name} results linked yet.
           </p>
         ) : (
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+          <RevealResults>
             {pastResults.map((result) => {
               const watch = veoUrlFor(result.id);
               const played = result.note === "score";
@@ -321,7 +322,7 @@ export function ClubMatchCentre({
                 />
               );
             })}
-          </ul>
+          </RevealResults>
         )}
       </div>
 
