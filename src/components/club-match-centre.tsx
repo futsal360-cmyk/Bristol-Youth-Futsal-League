@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DivisionName } from "@/components/division-name";
+import { FutsalShirt, teamCrest } from "@/components/futsal-shirt";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import {
   differenceClass,
@@ -20,6 +21,7 @@ import { veoUrlFor } from "@/data/match-videos";
 import type { PreviousResult } from "@/data/previous-results";
 import { previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
 import { resultNote, standingsWithResults, type SheetResult } from "@/data/result-sheet";
+import { kitArtwork, teamKit } from "@/data/team-kits";
 import type { ClubPlayer } from "@/lib/clubs";
 
 export function ClubMatchCentre({
@@ -35,6 +37,8 @@ export function ClubMatchCentre({
   scorers,
   showContacts,
   canRecord,
+  logoUrl = null,
+  kitColours = "",
 }: {
   name: string;
   teams: string[];
@@ -48,13 +52,45 @@ export function ClubMatchCentre({
   scorers: { name: string; team: string; division: string; goals: number }[];
   showContacts: boolean;
   canRecord: boolean;
+  logoUrl?: string | null;
+  kitColours?: string;
 }) {
   const latest = clubRecorded[0];
   const latestWatch = latest ? veoUrlFor(latest.id) : null;
   const nextFixture = fixtures[0];
 
+  const kits = kitCards(teams);
+
   return (
     <>
+      {kits.length > 0 && kits.length <= 8 ? (
+        <div className="mt-8">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Kit</h2>
+          <ul className="mt-4 flex flex-wrap gap-4">
+            {logoUrl ? (
+              <li className="flex w-44 flex-col items-center justify-center rounded-[1.5rem] border border-white/10 bg-white px-4 py-5">
+                <img src={logoUrl} alt="" className="h-28 w-28 object-contain" />
+                <p className="mt-3 text-center text-sm font-semibold text-brand">{name}</p>
+              </li>
+            ) : null}
+            {kits.map((kit) => (
+              <li key={kit.artwork} className="flex w-44 flex-col items-center rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-5">
+                {kit.crest ? <img src={kit.crest} alt="" className="mb-3 h-16 w-16 object-contain" /> : null}
+                <FutsalShirt team={kit.team} color={kit.color} className="w-32" />
+                <p className="mt-3 text-center text-sm font-semibold leading-5 text-white">
+                  {kit.names.map((team) => (
+                    <span key={team} className="block">
+                      {team}
+                    </span>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {kitColours ? <p className="mt-3 text-sm font-semibold text-[#f0b45a]">Kit colours: {kitColours}</p> : null}
+        </div>
+      ) : null}
+
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-white">Match centre</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
@@ -361,6 +397,27 @@ export function ClubMatchCentre({
       </div>
     </>
   );
+}
+
+function kitCards(teams: string[]) {
+  const groups = new Map<string, { artwork: string; team: string; color: string; crest: string | null; names: string[] }>();
+  for (const team of teams) {
+    const artwork = kitArtwork(team);
+    const current = groups.get(artwork);
+    if (current) {
+      current.names.push(team);
+      if (!current.crest) current.crest = teamCrest(team);
+      continue;
+    }
+    groups.set(artwork, {
+      artwork,
+      team,
+      color: teamKit(team)?.shirt ?? "#1a1a1a",
+      crest: teamCrest(team),
+      names: [team],
+    });
+  }
+  return [...groups.values()];
 }
 
 function formatDifference(value: number) {

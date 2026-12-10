@@ -80,11 +80,11 @@ async function ClubHome({
                 ? `Signed in for ${club.teams.join(", ")}.`
                 : "This account is not linked to a team yet."}
           </p>
-          {club.kitColours ? (
+          {club.kitColours && club.teams.length > 8 ? (
             <p className="mt-3 text-sm font-semibold text-[#f0b45a]">Kit colours: {club.kitColours}</p>
           ) : null}
         </div>
-        {club.logoUrl ? (
+        {club.logoUrl && club.teams.length > 8 ? (
           <img src={club.logoUrl} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1" />
         ) : null}
         <form action={signOutClub}>
@@ -143,6 +143,8 @@ async function ClubHome({
         scorers={scorers}
         showContacts={club.approved}
         canRecord={isSiteAdmin(club)}
+        logoUrl={club.logoUrl}
+        kitColours={club.kitColours}
       />
     </PageBand>
   );
