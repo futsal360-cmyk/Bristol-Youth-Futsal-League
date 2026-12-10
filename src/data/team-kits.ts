@@ -63,8 +63,15 @@ function kitKey(team: string) {
   return team.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+const futsal360Kit: TeamKit = { shirt: "#4f02a1", trim: "#f3c305", pattern: "cuffs" };
+const developKit: TeamKit = { shirt: black, trim: white, pattern: "cuffs" };
+
 export function teamKit(team: string): TeamKit | null {
-  return kits[kitKey(team)] ?? null;
+  const key = kitKey(team);
+  if (kits[key]) return kits[key];
+  if (/futsal\s*360|\bf360\b/.test(key)) return futsal360Kit;
+  if (/\bdevelop\b/.test(key)) return developKit;
+  return null;
 }
 
 function brightness(hex: string) {
@@ -79,18 +86,69 @@ export function accentInk(hex: string) {
   return brightness(hex) > 150 ? "#1a1204" : "#ffffff";
 }
 
+const colourWords: [string, string][] = [
+  ["purple", "#4f02a1"],
+  ["violet", "#4f02a1"],
+  ["maroon", maroon],
+  ["burgundy", maroon],
+  ["claret", maroon],
+  ["navy", blue],
+  ["royal", blue],
+  ["sky", sky],
+  ["blue", blue],
+  ["green", green],
+  ["gold", gold],
+  ["yellow", yellow],
+  ["amber", "#e89020"],
+  ["orange", orange],
+  ["red", red],
+  ["pink", "#e35d8c"],
+  ["grey", "#8d9096"],
+  ["gray", "#8d9096"],
+  ["silver", "#c5c7ca"],
+  ["black", black],
+  ["white", white],
+];
+
 export function kitAccent(team: string) {
   const kit = teamKit(team);
   if (!kit) return null;
-  const shirt = brightness(kit.shirt);
-  if (kit.trim && (shirt < 55 || shirt > 190)) return kit.trim;
-  return kit.shirt;
+  return accentFromColours(kit.shirt, kit.trim);
+}
+
+function accentFromColours(shirt: string, trim?: string) {
+  const tone = brightness(shirt);
+  if (trim && (tone < 36 || tone > 190)) return trim;
+  if (tone < 36) return white;
+  return shirt;
+}
+
+export function colourFromKitText(text: string | null | undefined) {
+  if (!text) return null;
+  const lower = text.toLowerCase();
+  const found: { index: number; hex: string }[] = [];
+  for (const [word, hex] of colourWords) {
+    const index = lower.search(new RegExp(`\\b${word}\\b`));
+    if (index >= 0) found.push({ index, hex });
+  }
+  found.sort((a, b) => a.index - b.index);
+  const colours: string[] = [];
+  for (const hit of found) {
+    if (!colours.includes(hit.hex)) colours.push(hit.hex);
+  }
+  if (colours.length === 0) return null;
+  return accentFromColours(colours[0], colours[1]);
 }
 
 export function sharedKitAccent(teams: string[]) {
   if (teams.length === 0 || teams.length > 8) return null;
   const colors = new Set(teams.map(kitAccent).filter((color): color is string => Boolean(color)));
   return colors.size === 1 ? [...colors][0] : null;
+}
+
+export function clubPageAccent(teams: string[], kitColours?: string | null) {
+  if (teams.length > 8) return null;
+  return sharedKitAccent(teams) ?? colourFromKitText(kitColours);
 }
 
 export function kitArtwork(team: string, fallback = "#0b1016") {

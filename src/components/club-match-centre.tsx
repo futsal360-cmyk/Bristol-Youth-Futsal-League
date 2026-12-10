@@ -38,6 +38,7 @@ export function ClubMatchCentre({
   scorers,
   showContacts,
   canRecord,
+  accent = null,
 }: {
   name: string;
   teams: string[];
@@ -51,8 +52,9 @@ export function ClubMatchCentre({
   scorers: { name: string; team: string; division: string; goals: number }[];
   showContacts: boolean;
   canRecord: boolean;
+  accent?: string | null;
 }) {
-  const accentFor = matchAccent(teams);
+  const accentFor = matchAccent(teams, accent);
   const latest = clubRecorded[0];
   const latestWatch = latest ? veoUrlFor(latest.id) : null;
   const nextFixture = fixtures[0];
@@ -134,7 +136,7 @@ export function ClubMatchCentre({
               <li
                 key={player.id}
                 className="flex flex-wrap items-center justify-between gap-3 bg-white/5 px-5 py-4"
-                style={kitAccent(player.team) ? { boxShadow: `inset 3px 0 0 ${kitAccent(player.team)}` } : undefined}
+                style={teamAccent(player.team, accent) ? { boxShadow: `inset 3px 0 0 ${teamAccent(player.team, accent)}` } : undefined}
               >
                 <div className="min-w-0">
                   <p className="font-semibold text-white">
@@ -295,7 +297,13 @@ export function ClubMatchCentre({
         ) : (
           <div className="mt-4 space-y-8">
             {divisions.map((division) => (
-              <DivisionTable key={division} division={division} teams={teams} rows={sortedStandings(standingsWithResults(division, recorded))} />
+              <DivisionTable
+                key={division}
+                division={division}
+                teams={teams}
+                rows={sortedStandings(standingsWithResults(division, recorded))}
+                accent={accent}
+              />
             ))}
           </div>
         )}
@@ -395,15 +403,28 @@ export function ClubIdentity({ teams, logoUrl = null }: { teams: string[]; logoU
   );
 }
 
-function matchAccent(teams: string[]) {
+function teamAccent(team: string, fallback: string | null) {
+  return kitAccent(team) ?? fallback;
+}
+
+function matchAccent(teams: string[], fallback: string | null) {
   const accents = new Map<string, string>();
+  const names = new Set<string>();
   if (teams.length > 8) return (_home: string, _away: string) => null as string | null;
   for (const team of teams) {
+    const aliases = [team, ...teamNamesForLookup([team])];
+    for (const alias of aliases) names.add(alias.toLowerCase());
     const color = kitAccent(team);
     if (!color) continue;
-    for (const alias of [team, ...teamNamesForLookup([team])]) accents.set(alias.toLowerCase(), color);
+    for (const alias of aliases) accents.set(alias.toLowerCase(), color);
   }
-  return (home: string, away: string) => accents.get(home.toLowerCase()) ?? accents.get(away.toLowerCase()) ?? null;
+  return (home: string, away: string) => {
+    const known = accents.get(home.toLowerCase()) ?? accents.get(away.toLowerCase());
+    if (known) return known;
+    if (!fallback) return null;
+    if (names.has(home.toLowerCase()) || names.has(away.toLowerCase())) return fallback;
+    return null;
+  };
 }
 
 function kitCards(teams: string[]) {
@@ -441,7 +462,17 @@ function formatDifference(value: number) {
   return String(value);
 }
 
-function DivisionTable({ division, teams, rows }: { division: AgeGroup; teams: string[]; rows: ReturnType<typeof sortedStandings> }) {
+function DivisionTable({
+  division,
+  teams,
+  rows,
+  accent,
+}: {
+  division: AgeGroup;
+  teams: string[];
+  rows: ReturnType<typeof sortedStandings>;
+  accent: string | null;
+}) {
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
@@ -463,7 +494,7 @@ function DivisionTable({ division, teams, rows }: { division: AgeGroup; teams: s
               <tr
                 key={row.team}
                 className={standingRowClass(hasResults ? index + 1 : "–", division)}
-                style={mine && kitAccent(row.team) ? { boxShadow: `inset 3px 0 0 ${kitAccent(row.team)}` } : undefined}
+                style={mine && teamAccent(row.team, accent) ? { boxShadow: `inset 3px 0 0 ${teamAccent(row.team, accent)}` } : undefined}
               >
                 <th scope="row" className="px-4 py-3 text-center">
                   <PositionBadge position={hasResults ? index + 1 : "–"} />

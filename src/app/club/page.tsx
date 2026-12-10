@@ -17,7 +17,7 @@ import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
 import { listPendingClubPages, listPendingClubSignups } from "@/lib/club-signups";
 import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PageBand } from "@/components/page-band";
-import { sharedKitAccent } from "@/data/team-kits";
+import { clubPageAccent } from "@/data/team-kits";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -100,9 +100,10 @@ async function ClubHome({
     ...recordedScorers(recorded).filter((scorer) => clubNames.has(scorer.team.toLowerCase())),
     ...previousScorersForTeams(shown.teams),
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
+  const accent = clubPageAccent(shown.teams, shown.kitColours);
 
   return (
-    <PageBand accent={sharedKitAccent(shown.teams)}>
+    <PageBand accent={accent}>
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Club</p>
@@ -215,6 +216,7 @@ async function ClubHome({
         scorers={scorers}
         showContacts={shown.approved}
         canRecord={isSiteAdmin(club)}
+        accent={accent}
       />
     </PageBand>
   );
