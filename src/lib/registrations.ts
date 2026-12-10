@@ -1,4 +1,4 @@
-import { ageGroups, teamDivision, type AgeGroup } from "@/data/demo";
+import { currentTeamName, teamDivision, type AgeGroup } from "@/data/demo";
 import { teamKit } from "@/data/team-kits";
 import {
   leagueShirtColor,
@@ -114,10 +114,6 @@ function text(formData: FormData, name: string) {
 
 function isPosition(value: string): value is FutsalPosition {
   return positions.some((position) => position === value);
-}
-
-function isAgeGroup(value: string): value is AgeGroup {
-  return ageGroups.some((group) => group === value);
 }
 
 export function prepareRegistration(
@@ -273,18 +269,20 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
 }
 
 function publicPlayer(row: RegistrationRow): PlayerProfile | null {
-  if (!isAgeGroup(row.division) || !isPosition(row.position)) return null;
+  if (!isPosition(row.position)) return null;
   if (!Number.isInteger(row.shirt_number) || row.shirt_number < 1 || row.shirt_number > 99) return null;
   const firstName = row.child_first_name.trim().split(/\s+/)[0];
-  if (!firstName || !row.id || !row.team) return null;
+  const team = currentTeamName(row.team);
+  const division = teamDivision(team);
+  if (!firstName || !row.id || !row.team || !division) return null;
   return {
     id: row.id,
     name: firstName,
-    team: row.team,
-    division: row.division,
+    team,
+    division,
     position: row.position,
     number: row.shirt_number,
-    shirtColor: teamKit(row.team)?.shirt ?? leagueShirtColor,
+    shirtColor: teamKit(team)?.shirt ?? leagueShirtColor,
     games: 0,
     goals: 0,
     assists: 0,

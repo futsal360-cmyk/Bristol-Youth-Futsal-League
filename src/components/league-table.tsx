@@ -29,7 +29,7 @@ function formatDifference(value: number) {
 }
 
 export function LeagueTable() {
-  const [ageGroup, setAgeGroup] = useState<AgeGroup>("U9");
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>("U9/10s");
   const rows = sortedStandings(leagueTables[ageGroup]);
   const hasResults = rows.some((row) => row.played > 0);
 

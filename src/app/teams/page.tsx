@@ -18,7 +18,7 @@ export default function TeamsPage() {
       </p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Teams</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
-        Forty-two sides across seven divisions, listed alphabetically.
+        Thirty-eight sides across six divisions, listed alphabetically.
       </p>
       <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
         {ageGroups.map((group) => (

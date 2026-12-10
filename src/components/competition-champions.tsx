@@ -1,15 +1,17 @@
 import { teamCrest } from "@/components/futsal-shirt";
-import { ageGroups, type AgeGroup } from "@/data/demo";
+import { ageGroups } from "@/data/demo";
 
 type Champion = {
   season: string;
   team: string;
 };
 
-const winners: Partial<Record<AgeGroup, Champion[]>> = {
-  U9: [{ season: "Autumn", team: "Bristol Manor Farm U10s" }],
+const winners: Record<string, Champion[]> = {
+  "U9/10s": [{ season: "Autumn", team: "Bristol Manor Farm U10s" }],
   U12: [{ season: "Autumn", team: "Futsal 360 U11s" }],
 };
+
+const honourDivisions = [...ageGroups, "U12"];
 
 export function CompetitionChampions() {
   return (
@@ -23,7 +25,7 @@ export function CompetitionChampions() {
             Hall of Champions
           </h2>
           <ul className="mt-8 overflow-hidden rounded-2xl border-2 border-warm">
-            {ageGroups.map((division) => {
+            {honourDivisions.map((division) => {
               const honours = winners[division] ?? [];
               return (
                 <li

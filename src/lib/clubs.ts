@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { promisify } from "node:util";
-import { leagueTables } from "@/data/demo";
+import { currentTeamName, leagueTables, teamDivision, teamNamesForLookup } from "@/data/demo";
 
 const scrypt = promisify(scryptCallback);
 const cookieName = "byfl_club";
@@ -192,7 +192,9 @@ async function clubById(id: string): Promise<ClubAccount | null> {
     id: club.id,
     name: club.name,
     email: club.email,
-    teams: teams.ok ? (teams.rows as TeamRow[]).map((row) => row.team).filter(Boolean) : [],
+    teams: teams.ok
+      ? [...new Set((teams.rows as TeamRow[]).map((row) => currentTeamName(row.team)).filter(Boolean))]
+      : [],
     approved: club.approved === true,
     kitColours: club.kit_colours?.trim() ?? "",
     logoUrl: safeLogoUrl(club.logo_url),
@@ -370,7 +372,7 @@ export async function logoutClub() {
 
 export async function playersForTeams(teams: string[], includeContacts = false): Promise<ClubPlayer[] | null> {
   if (teams.length === 0) return [];
-  const list = teams.map((team) => `"${team.replaceAll('"', "")}"`).join(",");
+  const list = teamNamesForLookup(teams).map((team) => `"${team.replaceAll('"', "")}"`).join(",");
   const columns = includeContacts
     ? "id,child_full_name,team,division,position,shirt_number,parent_name,parent_email,parent_phone"
     : "id,child_full_name,team,division,position,shirt_number";
@@ -386,8 +388,8 @@ export async function playersForTeams(teams: string[], includeContacts = false):
       {
         id: row.id,
         fullName: row.child_full_name,
-        team: row.team,
-        division: row.division,
+        team: currentTeamName(row.team),
+        division: teamDivision(currentTeamName(row.team)) ?? row.division,
         position: row.position,
         number: row.shirt_number,
         parentName: includeContacts ? row.parent_name : "",

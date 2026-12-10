@@ -52,7 +52,7 @@ export const standingsTableClass = "min-w-[720px] w-full border-collapse text-le
 export const standingsHeadClass = "text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]";
 export const standingsRowClass = "border-t border-white/10";
 
-const topTwoDivisions = new Set(["u12", "under 12s", "u13 green", "under 13 green", "u15 green"]);
+const topTwoDivisions = new Set(["u12", "under 12s", "u13 green", "under 13 green", "u12/13s 1", "u15 green", "u15.16s"]);
 
 export function playoffPlaces(division: string) {
   return topTwoDivisions.has(division.trim().toLowerCase()) ? 2 : 4;

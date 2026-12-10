@@ -1,11 +1,10 @@
 export const ageGroups = [
-  "U9",
-  "U11 Gold",
-  "U11 Green",
-  "U12",
-  "U13 Gold",
-  "U13 Green",
-  "U15 Green",
+  "U9/10s",
+  "U11s 2",
+  "U11s 1",
+  "U12/13s 2",
+  "U12/13s 1",
+  "U15.16s",
 ] as const;
 
 export type AgeGroup = (typeof ageGroups)[number];
@@ -51,63 +50,99 @@ function entered(team: string): Standing {
 }
 
 export const leagueTables: Record<AgeGroup, Standing[]> = {
-  U9: [
-    entered("Futsal 360 u9 Purples"),
-    entered("Manor Farm u9"),
+  "U9/10s": [
+    entered("Futsal 360 U9s"),
+    entered("Bristol Manor Farm U9s"),
     entered("Bristol Futsal u10"),
-    entered("Manor Farm girls u10"),
-    entered("Manor Farm 10s B"),
+    entered("Manor Farm Girls u10"),
+    entered("Bristol Manor Farm U10s"),
     entered("G4A Elite"),
     entered("Develop U9s"),
   ],
-  "U11 Gold": [
+  "U11s 2": [
     entered("Clevedon U10s"),
     entered("F360 u10s"),
     entered("Downend u10"),
-    entered("F360 u11B"),
-    entered("Manor Farm u10"),
+    entered("Bristol Futsal U10s"),
+    entered("Bristol Manor Farm u10"),
     entered("Develop fc u10"),
-    entered("Bristol Futsal"),
   ],
-  "U11 Green": [
-    entered("Futsal 360 u11 A"),
+  "U11s 1": [
+    entered("Futsal 360 u11"),
     entered("Kings Weston u11"),
     entered("Clevedon U11s"),
-    entered("Tidenham"),
-    entered("Winterborne U11"),
-    entered("Manor Farm U11"),
-    entered("Cheltenham girls u12s"),
+    entered("Tidenham U11/12s"),
+    entered("F360 Winterborne U11"),
+    entered("Bristol Manor Farm U11"),
+    entered("Cheltenham Girls U12s"),
   ],
-  U12: [
-    entered("Futsal 360 u12 B"),
-    entered("Tidenham U12"),
-    entered("Bristol Futsal u12"),
-    entered("Futsal 360 u11 A"),
-  ],
-  "U13 Gold": [
-    entered("Futsal 360 u13 B"),
+  "U12/13s 2": [
+    entered("Futsal 360 u13 Blacks"),
     entered("Bromley Heath u12"),
     entered("Valley Futsal u12"),
     entered("Futsal Foxes u13"),
-    entered("Futsal 360 u12 A"),
+    entered("Futsal 360 u12"),
     entered("Bristol Manor Farm u12"),
     entered("Bristol Futsal U12s"),
     entered("Chilcompton U13s"),
+    entered("Futsal 360 U11"),
   ],
-  "U13 Green": [
-    entered("Futsal 360 u13 A"),
-    entered("Globetrotters u12"),
-    entered("Valley Futsal u13"),
-    entered("Boco u13"),
+  "U12/13s 1": [
+    entered("Futsal 360 U13"),
+    entered("Bristol Globetrotters U12"),
+    entered("Valley Futsal U13"),
+    entered("Boco U13"),
   ],
-  "U15 Green": [
-    entered("Futsal 360 u15 Purple"),
-    entered("Mangotsfield"),
-    entered("Longwell u15"),
-    entered("Yate u16"),
-    entered("Banwell u15s"),
+  "U15.16s": [
+    entered("Futsal 360 U15s"),
+    entered("Mangotsfield United U15s"),
+    entered("Longwell Green U15s"),
+    entered("Yate Futsal U16"),
+    entered("Banwell U15s"),
   ],
 };
+
+const renamedTeams: Record<string, string> = {
+  "Futsal 360 u9 Purples": "Futsal 360 U9s",
+  "Manor Farm u9": "Bristol Manor Farm U9s",
+  "Manor Farm girls u10": "Manor Farm Girls u10",
+  "Manor Farm 10s B": "Bristol Manor Farm U10s",
+  "Bristol Futsal": "Bristol Futsal U10s",
+  "Manor Farm u10": "Bristol Manor Farm u10",
+  "Futsal 360 u11 A": "Futsal 360 u11",
+  Tidenham: "Tidenham U11/12s",
+  "Tidenham U12": "Tidenham U11/12s",
+  "Winterborne U11": "F360 Winterborne U11",
+  "Manor Farm U11": "Bristol Manor Farm U11",
+  "Cheltenham girls u12s": "Cheltenham Girls U12s",
+  "Futsal 360 u13 B": "Futsal 360 u13 Blacks",
+  "Futsal 360 u12 A": "Futsal 360 u12",
+  "Futsal 360 u13 A": "Futsal 360 U13",
+  "Globetrotters u12": "Bristol Globetrotters U12",
+  "Valley Futsal u13": "Valley Futsal U13",
+  "Boco u13": "Boco U13",
+  "Futsal 360 u15 Purple": "Futsal 360 U15s",
+  Mangotsfield: "Mangotsfield United U15s",
+  "Longwell u15": "Longwell Green U15s",
+  "Yate u16": "Yate Futsal U16",
+  "Banwell u15s": "Banwell U15s",
+};
+
+export function currentTeamName(team: string) {
+  return renamedTeams[team] ?? team;
+}
+
+export function teamNamesForLookup(teams: string[]) {
+  const names = new Set<string>();
+  for (const team of teams) {
+    const current = currentTeamName(team);
+    names.add(current);
+    for (const [previous, next] of Object.entries(renamedTeams)) {
+      if (next === current) names.add(previous);
+    }
+  }
+  return [...names];
+}
 
 export const upcomingFixtures: Fixture[] = [];
 

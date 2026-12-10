@@ -7,7 +7,7 @@ const showcase: PlayerProfile = {
   id: "showcase-player",
   name: "Alex",
   team: "",
-  division: "U9",
+  division: "U9/10s",
   position: "Ala",
   number: 10,
   shirtColor: "#2b2b2b",
