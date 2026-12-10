@@ -272,10 +272,29 @@ export function PlayerCard({
       <svg viewBox="0 0 300 430" className="block h-auto w-full drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]" aria-hidden="true">
         <defs>
           <linearGradient id={`${rawId}-border`} x1="0" y1="0" x2="1" y2="1">
-            {shown.border.map((color, index) => (
-              <stop key={index} offset={`${[0, 28, 62, 100][index]}%`} stopColor={color} />
-            ))}
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="7%" stopColor={shown.border[0]} />
+            <stop offset="16%" stopColor={shown.border[2]} />
+            <stop offset="28%" stopColor="#ffffff" />
+            <stop offset="41%" stopColor={shown.border[1]} />
+            <stop offset="55%" stopColor={shown.border[2]} />
+            <stop offset="68%" stopColor="#ffffff" />
+            <stop offset="80%" stopColor={shown.border[1]} />
+            <stop offset="92%" stopColor={shown.border[3]} />
+            <stop offset="100%" stopColor="#ffffff" />
           </linearGradient>
+          <pattern id={`${rawId}-rim`} width="4" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+            <path d="M0 0.6 H4 M0 2.1 H4" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="0.45" />
+            <path d="M0 1.35 H4" stroke="#0b1016" strokeOpacity="0.35" strokeWidth="0.35" />
+          </pattern>
+          <filter id={`${rawId}-rim-grain`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="turbulence" baseFrequency="0.08 1.1" numOctaves="2" seed="4" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.9 0" />
+          </filter>
+          <mask id={`${rawId}-rim-mask`}>
+            <path d={outer} fill="white" />
+            <path d={inner} fill="black" />
+          </mask>
           <linearGradient id={`${rawId}-face`} x1="0.15" y1="0" x2="0.85" y2="1">
             <stop offset="0%" stopColor={shown.face[0]} />
             <stop offset="48%" stopColor={shown.face[1]} />
@@ -319,7 +338,12 @@ export function PlayerCard({
         </defs>
         {shown.glow ? <path d={outer} fill={shown.glow} opacity="0.55" filter={`url(#${rawId}-glow)`} /> : null}
         <path d={outer} fill={`url(#${rawId}-border)`} />
-        <path d={inner} fill={`url(#${rawId}-face)`} stroke={shown.stroke} strokeOpacity="0.55" strokeWidth="1.5" />
+        <g mask={`url(#${rawId}-rim-mask)`}>
+          <rect x="0" y="0" width="300" height="430" fill={`url(#${rawId}-rim)`} />
+          <rect x="0" y="0" width="300" height="430" filter={`url(#${rawId}-rim-grain)`} opacity="0.62" style={{ mixBlendMode: "overlay" }} />
+        </g>
+        <path d={outer} fill="none" stroke="#ffffff" strokeOpacity="0.82" strokeWidth="1.6" />
+        <path d={inner} fill={`url(#${rawId}-face)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.15" />
         <g clipPath={`url(#${rawId}-clip)`}>
           <rect x="0" y="0" width="300" height="430" fill={`url(#${rawId}-tex)`} />
           <rect
