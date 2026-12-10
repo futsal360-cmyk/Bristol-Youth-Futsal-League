@@ -60,10 +60,10 @@ async function SeniorPlayer({
 
   const { slug } = await params;
   const { view: requested } = await searchParams;
-  const view = requested === "manager" ? "manager" : requested === "games" ? "games" : "profile";
   const player = seniorBySlug(slug);
   if (!player) notFound();
   const profile = seniorProfile(slug);
+  const view = requested === "games" ? "games" : requested === "profile" ? "profile" : profile ? "manager" : "profile";
   const [squad, leagueSquad, clips, games] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),

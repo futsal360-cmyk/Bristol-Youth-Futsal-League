@@ -49,18 +49,18 @@ export function SeniorProfileTabs({
     `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
   return (
     <nav className="mt-8 flex flex-wrap gap-2" aria-label="Player sections">
-      <Link href={`/seniors/${slug}`} aria-current={view === "profile" ? "page" : undefined} className={item(view === "profile")}>
-        Current profile
-      </Link>
       {manager ? (
-        <Link
-          href={`/seniors/${slug}?view=manager`}
-          aria-current={view === "manager" ? "page" : undefined}
-          className={item(view === "manager")}
-        >
+        <Link href={`/seniors/${slug}`} aria-current={view === "manager" ? "page" : undefined} className={item(view === "manager")}>
           Manager style
         </Link>
       ) : null}
+      <Link
+        href={manager ? `/seniors/${slug}?view=profile` : `/seniors/${slug}`}
+        aria-current={view === "profile" ? "page" : undefined}
+        className={item(view === "profile")}
+      >
+        Current profile
+      </Link>
       <Link
         href={`/seniors/${slug}?view=games`}
         aria-current={view === "games" ? "page" : undefined}
