@@ -4,7 +4,7 @@ import { fixtureRecordKey, loadUpcomingFixtures, parseCsv, parseDivision, resolv
 import type { SavedLineup, SavedScore } from "@/lib/lineups";
 import type { FormResult, PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
-import { loadLineups } from "@/lib/lineups";
+import { loadLineups, loadRemovedResults } from "@/lib/lineups";
 import { weekOf } from "@/lib/team-of-the-week";
 
 const sheetCsvUrl =
@@ -32,7 +32,7 @@ export type SheetResult = {
 
 export async function loadRecordedResults(): Promise<SheetResult[]> {
   await connection();
-  const [lineups, upcoming] = await Promise.all([loadLineups(), loadUpcomingFixtures()]);
+  const [lineups, removed, upcoming] = await Promise.all([loadLineups(), loadRemovedResults(), loadUpcomingFixtures()]);
   let sheetResults: SheetResult[] = [];
   try {
     const response = await fetch(sheetCsvUrl, { cache: "no-store" });
@@ -43,12 +43,12 @@ export async function loadRecordedResults(): Promise<SheetResult[]> {
   } catch {
     sheetResults = [];
   }
-  return withAdminEdits(sheetResults, lineups, upcoming.fixtures);
+  return withAdminEdits(sheetResults, lineups, upcoming.fixtures, removed);
 }
 
-function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, SavedLineup>, fixtures: Fixture[]) {
+function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, SavedLineup>, fixtures: Fixture[], removed: Set<string>) {
   const used = new Set<string>();
-  const results = sheetResults.map((result) => {
+  const results = sheetResults.filter((result) => !removed.has(result.key)).map((result) => {
     const pair = pairedFixture(fixtures, result);
     const fixtureSaved = pair ? lineups[fixtureRecordKey(pair.fixture)] : undefined;
     if (pair) used.add(fixtureRecordKey(pair.fixture));
@@ -60,7 +60,7 @@ function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, Sav
   for (const fixture of fixtures) {
     const key = fixtureRecordKey(fixture);
     const saved = lineups[key];
-    if (used.has(key) || !saved?.score) continue;
+    if (used.has(key) || removed.has(key) || !saved?.score) continue;
     results.push(resultFromFixture(fixture, saved));
   }
   return results.sort((a, b) => b.at.getTime() - a.at.getTime());

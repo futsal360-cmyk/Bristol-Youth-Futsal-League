@@ -46,31 +46,46 @@ function idList(value: unknown) {
   return value.filter((item): item is string => typeof item === "string" && item.length > 0 && item.length < 80).slice(0, 12);
 }
 
-export async function loadLineups(): Promise<Record<string, SavedLineup>> {
-  await connection();
+type MatchFile = { matches: Record<string, SavedLineup>; removed: string[] };
+
+async function readMatchFile(): Promise<MatchFile> {
   const supabase = database();
-  if (!supabase) return {};
+  if (!supabase) return { matches: {}, removed: [] };
   try {
     const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
       headers: serviceHeaders(supabase.key),
       cache: "no-store",
     });
-    if (!response.ok) return {};
-    const parsed = (await response.json()) as { matches?: unknown };
-    if (!parsed.matches || typeof parsed.matches !== "object") return {};
+    if (!response.ok) return { matches: {}, removed: [] };
+    const parsed = (await response.json()) as { matches?: unknown; removed?: unknown };
     const matches: Record<string, SavedLineup> = {};
-    for (const [key, value] of Object.entries(parsed.matches)) {
-      if (!value || typeof value !== "object") continue;
-      const row = value as { home?: unknown; away?: unknown; score?: unknown };
-      const score = savedScore(row.score);
-      matches[key] = score
-        ? { home: idList(row.home), away: idList(row.away), score }
-        : { home: idList(row.home), away: idList(row.away) };
+    if (parsed.matches && typeof parsed.matches === "object") {
+      for (const [key, value] of Object.entries(parsed.matches)) {
+        if (!value || typeof value !== "object") continue;
+        const row = value as { home?: unknown; away?: unknown; score?: unknown };
+        const score = savedScore(row.score);
+        matches[key] = score
+          ? { home: idList(row.home), away: idList(row.away), score }
+          : { home: idList(row.home), away: idList(row.away) };
+      }
     }
-    return matches;
+    const removed = Array.isArray(parsed.removed)
+      ? parsed.removed.filter((key): key is string => typeof key === "string" && key.length > 0 && key.length < 240)
+      : [];
+    return { matches, removed };
   } catch {
-    return {};
+    return { matches: {}, removed: [] };
   }
+}
+
+export async function loadLineups(): Promise<Record<string, SavedLineup>> {
+  await connection();
+  return (await readMatchFile()).matches;
+}
+
+export async function loadRemovedResults(): Promise<Set<string>> {
+  await connection();
+  return new Set((await readMatchFile()).removed);
 }
 
 function savedScore(value: unknown): SavedScore | undefined {
@@ -101,9 +116,9 @@ function clip(value: unknown, max: number) {
 export async function saveLineup(key: string, lineup: SavedLineup) {
   const supabase = database();
   if (!supabase || !(await ensureBucket())) return false;
-  const matches = await loadLineups();
+  const file = await readMatchFile();
   const score = lineup.score ? savedScore(lineup.score) : undefined;
-  matches[key] = score
+  file.matches[key] = score
     ? { home: idList(lineup.home), away: idList(lineup.away), score }
     : { home: idList(lineup.home), away: idList(lineup.away) };
   const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
@@ -112,7 +127,7 @@ export async function saveLineup(key: string, lineup: SavedLineup) {
       "Content-Type": "application/json",
       "x-upsert": "true",
     }),
-    body: JSON.stringify({ matches }),
+    body: JSON.stringify({ matches: file.matches, removed: file.removed }),
     cache: "no-store",
   });
   return response.ok;
