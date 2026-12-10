@@ -28,6 +28,12 @@ export default function ResultsPage({
       <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
         Results entered on the match form for the division you select. {previousSeason.name} results for these teams are listed below.
       </p>
+      <p className="mt-3 max-w-3xl text-base leading-7 text-white/70">
+        <a href="/record" className="font-semibold text-[#ffe08a]">
+          Choose who played
+        </a>{" "}
+        to add the game to each player profile.
+      </p>
       <Suspense fallback={<PageSkeleton label="Loading results…" />}>
         <SelectedResults searchParams={searchParams} />
       </Suspense>

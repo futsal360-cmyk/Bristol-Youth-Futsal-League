@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { leagueTables, teamNamesForLookup, type AgeGroup, type Standing } from "@/data/demo";
 import { parseCsv, parseDivision, resolveTeam } from "@/data/fixture-sheet";
-import type { PlayerProfile } from "@/data/players";
+import type { FormResult, PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
+import { loadLineups } from "@/lib/lineups";
 import { weekOf } from "@/lib/team-of-the-week";
 
 const sheetCsvUrl =
@@ -22,6 +23,10 @@ export type SheetResult = {
   mvp: string;
   at: Date;
   displayDate: string;
+  key: string;
+  homeSquad: string[];
+  awaySquad: string[];
+  lineup: { home: string[]; away: string[] } | null;
 };
 
 export async function loadRecordedResults(): Promise<SheetResult[]> {
@@ -31,7 +36,9 @@ export async function loadRecordedResults(): Promise<SheetResult[]> {
     if (!response.ok) return [];
     const text = await response.text();
     if (!text.toLowerCase().includes("team 1")) return [];
-    return resultsFromSheet(text);
+    const results = resultsFromSheet(text);
+    const lineups = await loadLineups();
+    return results.map((result) => ({ ...result, lineup: lineups[result.key] ?? null }));
   } catch {
     return [];
   }
@@ -43,12 +50,15 @@ export function resultsFromSheet(text: string): SheetResult[] {
   const divisionCol = headers.findIndex((header) => header.includes("division"));
   const team1ScorersCol = headers.findIndex((header) => header.includes("team 1") && header.includes("scorer"));
   const team1ScoreCol = headers.findIndex((header) => header.includes("team 1") && header.includes("score"));
-  const team1Col = headers.findIndex((header, index) => header.includes("team 1") && index !== team1ScorersCol && index !== team1ScoreCol);
+  const team1Col = headers.findIndex((header) => header.includes("team 1") && !header.includes("score") && !header.includes("player"));
   const team2ScorersCol = headers.findIndex((header) => header.includes("team 2") && header.includes("scorer"));
   const team2ScoreCol = headers.findIndex((header) => header.includes("team 2") && header.includes("score"));
-  const team2Col = headers.findIndex((header, index) => header.includes("team 2") && index !== team2ScorersCol && index !== team2ScoreCol);
+  const team2Col = headers.findIndex((header) => header.includes("team 2") && !header.includes("score") && !header.includes("player"));
   const mvpCol = headers.findIndex((header) => header.includes("mvp"));
   const timeCol = headers.findIndex((header) => header.includes("timestamp") || header === "time");
+  const dateCol = headers.findIndex((header) => header === "date" || header === "match date");
+  const team1PlayersCol = headers.findIndex((header) => header.includes("team 1") && header.includes("player"));
+  const team2PlayersCol = headers.findIndex((header) => header.includes("team 2") && header.includes("player"));
   if (divisionCol < 0 || team1Col < 0 || team2Col < 0 || team1ScoreCol < 0 || team2ScoreCol < 0) return [];
 
   const results: SheetResult[] = [];
@@ -60,17 +70,26 @@ export function resultsFromSheet(text: string): SheetResult[] {
     const home = resolveTeam(row[team1Col] ?? "", division);
     const away = resolveTeam(row[team2Col] ?? "", division);
     if (!home || !away) return;
-    const at = parseTimestamp(timeCol >= 0 ? row[timeCol] ?? "" : "");
+    const stamp = (timeCol >= 0 ? row[timeCol] ?? "" : "").trim();
+    const playedOn = dateCol >= 0 ? (row[dateCol] ?? "").trim() : "";
+    const at = parseTimestamp(playedOn || stamp);
+    const homeScorers = parseScorers(team1ScorersCol >= 0 ? row[team1ScorersCol] ?? "" : "");
+    const awayScorers = parseScorers(team2ScorersCol >= 0 ? row[team2ScorersCol] ?? "" : "");
+    const mvp = (mvpCol >= 0 ? row[mvpCol] ?? "" : "").trim().replace(/\s+/g, " ");
     results.push({
       id: `form-${index}-${home}-${away}`,
+      key: `${stamp}|${home}|${away}|${homeScore}-${awayScore}`,
       division,
       home,
       away,
       homeScore,
       awayScore,
-      homeScorers: parseScorers(team1ScorersCol >= 0 ? row[team1ScorersCol] ?? "" : ""),
-      awayScorers: parseScorers(team2ScorersCol >= 0 ? row[team2ScorersCol] ?? "" : ""),
-      mvp: (mvpCol >= 0 ? row[mvpCol] ?? "" : "").trim().replace(/\s+/g, " "),
+      homeScorers,
+      awayScorers,
+      homeSquad: parseNames(team1PlayersCol >= 0 ? row[team1PlayersCol] ?? "" : ""),
+      awaySquad: parseNames(team2PlayersCol >= 0 ? row[team2PlayersCol] ?? "" : ""),
+      lineup: null,
+      mvp,
       at,
       displayDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(at),
     });
@@ -114,19 +133,50 @@ export function standingsWithResults(division: AgeGroup, results: SheetResult[])
   return rows;
 }
 
+export function playersOnTeam(players: PlayerProfile[], team: string) {
+  const names = new Set(teamNamesForLookup([team]).map((name) => name.toLowerCase()));
+  return players.filter((player) => names.has(player.team.toLowerCase()));
+}
+
 export function playersWithRecordedStats(players: PlayerProfile[], results: SheetResult[]): PlayerProfile[] {
   const goals = new Map<string, number>();
   const mvps = new Map<string, number>();
+  const games = new Map<string, number>();
+  const wins = new Map<string, number>();
+  const cleanSheets = new Map<string, number>();
+  const form = new Map<string, FormResult[]>();
   for (const result of results) {
     addScorers(players, result.home, result.homeScorers, goals);
     addScorers(players, result.away, result.awayScorers, goals);
     const mvp = mvpPlayer(players, result);
     if (mvp) mvps.set(mvp.id, (mvps.get(mvp.id) ?? 0) + 1);
+    recordAppearances(
+      playersInMatch(players, result.home, result.homeScorers, result.homeSquad, result.lineup?.home, result.mvp),
+      result.homeScore,
+      result.awayScore,
+      games,
+      wins,
+      cleanSheets,
+      form,
+    );
+    recordAppearances(
+      playersInMatch(players, result.away, result.awayScorers, result.awaySquad, result.lineup?.away, result.mvp),
+      result.awayScore,
+      result.homeScore,
+      games,
+      wins,
+      cleanSheets,
+      form,
+    );
   }
   return players.map((player) => ({
     ...player,
     goals: player.goals + (goals.get(player.id) ?? 0),
     mvp: player.mvp + (mvps.get(player.id) ?? 0),
+    games: player.games + (games.get(player.id) ?? 0),
+    wins: player.wins + (wins.get(player.id) ?? 0),
+    cleanSheets: player.cleanSheets + (cleanSheets.get(player.id) ?? 0),
+    form: form.get(player.id) ?? player.form,
   }));
 }
 
@@ -156,6 +206,47 @@ function addNamed(totals: Map<string, { name: string; team: string; division: st
   }
 }
 
+export function namedPlayerIds(players: PlayerProfile[], team: string, names: string[]) {
+  const squad = playersOnTeam(players, team);
+  return names.flatMap((name) => {
+    const player = matchedPlayer(squad, team, name);
+    return player ? [player.id] : [];
+  });
+}
+
+function playersInMatch(players: PlayerProfile[], team: string, scorers: Scorer[], named: string[], picked: string[] | undefined, mvp: string) {
+  const squad = playersOnTeam(players, team);
+  const ids = new Set<string>();
+  for (const id of picked ?? []) {
+    if (squad.some((player) => player.id === id)) ids.add(id);
+  }
+  for (const name of [...named, ...scorers.map((scorer) => scorer.name), mvp]) {
+    const player = matchedPlayer(squad, team, name);
+    if (player) ids.add(player.id);
+  }
+  return squad.filter((player) => ids.has(player.id));
+}
+
+function recordAppearances(
+  players: PlayerProfile[],
+  scored: number,
+  conceded: number,
+  games: Map<string, number>,
+  wins: Map<string, number>,
+  cleanSheets: Map<string, number>,
+  form: Map<string, FormResult[]>,
+) {
+  const outcome: FormResult = scored > conceded ? "W" : scored < conceded ? "L" : "D";
+  for (const player of players) {
+    games.set(player.id, (games.get(player.id) ?? 0) + 1);
+    if (outcome === "W") wins.set(player.id, (wins.get(player.id) ?? 0) + 1);
+    if (player.position === "Goalkeeper" && conceded === 0) cleanSheets.set(player.id, (cleanSheets.get(player.id) ?? 0) + 1);
+    const recent = form.get(player.id) ?? [];
+    if (recent.length < 5) recent.push(outcome);
+    form.set(player.id, recent);
+  }
+}
+
 function addScorers(players: PlayerProfile[], team: string, scorers: Scorer[], goals: Map<string, number>) {
   for (const scorer of scorers) {
     const player = matchedPlayer(players, team, scorer.name);
@@ -178,6 +269,13 @@ function matchedPlayer(players: PlayerProfile[], team: string, raw: string) {
   const names = new Set(teamNamesForLookup([team]).map((name) => name.toLowerCase()));
   const hits = players.filter((player) => names.has(player.team.toLowerCase()) && player.name.trim().split(/\s+/)[0]?.toLowerCase() === first);
   return hits.length === 1 ? hits[0] : null;
+}
+
+function parseNames(raw: string) {
+  return raw
+    .split(/[,;/]|\band\b/i)
+    .map((name) => name.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
 }
 
 function formatScorers(scorers: Scorer[]) {
