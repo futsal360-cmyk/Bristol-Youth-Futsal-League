@@ -1,9 +1,9 @@
 export const ageGroups = [
   "U9/10s",
-  "U11s 2",
-  "U11s 1",
-  "U12/13s 2",
-  "U12/13s 1",
+  "U11 Gold",
+  "U11 Silver",
+  "U12/13s Gold",
+  "U12/13s Silver",
   "U15.16s",
 ] as const;
 
@@ -59,7 +59,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("G4A Elite"),
     entered("Develop U9s"),
   ],
-  "U11s 2": [
+  "U11 Gold": [
     entered("Clevedon U10s"),
     entered("F360 u10s"),
     entered("Downend u10"),
@@ -67,7 +67,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm u10"),
     entered("Develop fc u10"),
   ],
-  "U11s 1": [
+  "U11 Silver": [
     entered("Futsal 360 u11"),
     entered("Kings Weston u11"),
     entered("Clevedon U11s"),
@@ -76,7 +76,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm U11"),
     entered("Cheltenham Girls U12s"),
   ],
-  "U12/13s 2": [
+  "U12/13s Gold": [
     entered("Futsal 360 u13 Blacks"),
     entered("Bromley Heath u12"),
     entered("Valley Futsal u12"),
@@ -87,7 +87,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Chilcompton U13s"),
     entered("Futsal 360 U11"),
   ],
-  "U12/13s 1": [
+  "U12/13s Silver": [
     entered("Futsal 360 U13"),
     entered("Bristol Globetrotters U12"),
     entered("Valley Futsal U13"),
