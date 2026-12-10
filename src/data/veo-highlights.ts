@@ -1,4 +1,5 @@
-import { veoMatchPages } from "@/data/match-videos";
+import { veoMatchPages, veoMatchUrl } from "@/data/match-videos";
+import { loadLineups } from "@/lib/lineups";
 
 export type HighlightClip = {
   id: string;
@@ -80,8 +81,14 @@ export function clipsForPlayer(clips: HighlightClip[], fullName: string) {
 }
 
 export async function loadVeoHighlights(): Promise<HighlightClip[]> {
+  const pages = new Set(veoMatchPages());
+  const lineups = await loadLineups();
+  for (const lineup of Object.values(lineups)) {
+    const page = veoMatchUrl(lineup.veo);
+    if (page) pages.add(page);
+  }
   const clips: HighlightClip[] = [];
-  for (const pageUrl of veoMatchPages()) {
+  for (const pageUrl of pages) {
     const slug = matchSlug(pageUrl);
     if (!slug) continue;
     let rows: unknown;

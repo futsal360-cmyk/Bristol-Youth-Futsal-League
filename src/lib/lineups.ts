@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { veoMatchUrl } from "@/data/match-videos";
 
 const bucket = "match-lineups";
 const fileName = "lineups.json";
@@ -12,7 +13,7 @@ export type SavedScore = {
   awardedAt?: string;
 };
 
-export type SavedLineup = { home: string[]; away: string[]; score?: SavedScore };
+export type SavedLineup = { home: string[]; away: string[]; score?: SavedScore; veo?: string };
 
 function cleanEnv(value: string | undefined) {
   return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
@@ -63,11 +64,15 @@ async function readMatchFile(): Promise<MatchFile> {
     if (parsed.matches && typeof parsed.matches === "object") {
       for (const [key, value] of Object.entries(parsed.matches)) {
         if (!value || typeof value !== "object") continue;
-        const row = value as { home?: unknown; away?: unknown; score?: unknown };
+        const row = value as { home?: unknown; away?: unknown; score?: unknown; veo?: unknown };
         const score = savedScore(row.score);
-        matches[key] = score
-          ? { home: idList(row.home), away: idList(row.away), score }
-          : { home: idList(row.home), away: idList(row.away) };
+        const veo = veoMatchUrl(row.veo);
+        matches[key] = {
+          home: idList(row.home),
+          away: idList(row.away),
+          ...(score ? { score } : {}),
+          ...(veo ? { veo } : {}),
+        };
       }
     }
     const removed = Array.isArray(parsed.removed)
@@ -132,9 +137,13 @@ export async function saveLineup(key: string, lineup: SavedLineup) {
   } else if (score) {
     delete score.awardedAt;
   }
-  file.matches[key] = score
-    ? { home: idList(lineup.home), away: idList(lineup.away), score }
-    : { home: idList(lineup.home), away: idList(lineup.away) };
+  const veo = veoMatchUrl(lineup.veo);
+  file.matches[key] = {
+    home: idList(lineup.home),
+    away: idList(lineup.away),
+    ...(score ? { score } : {}),
+    ...(veo ? { veo } : {}),
+  };
   const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
     method: "POST",
     headers: serviceHeaders(supabase.key, {

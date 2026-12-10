@@ -29,6 +29,7 @@ export type SheetResult = {
   homeSquad: string[];
   awaySquad: string[];
   lineup: { home: string[]; away: string[] } | null;
+  veo?: string;
 };
 
 export async function loadRecordedResults(): Promise<SheetResult[]> {
@@ -56,7 +57,8 @@ function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, Sav
     const own = lineups[result.key];
     const score = own?.score ?? orientScore(fixtureSaved?.score, pair?.swapped ?? false);
     const lineup = own ? { home: own.home, away: own.away } : lineupPlayers(fixtureSaved, pair?.swapped ?? false);
-    return { ...applyScore(result, score), lineup };
+    const veo = own?.veo ?? fixtureSaved?.veo;
+    return { ...applyScore(result, score), lineup, ...(veo ? { veo } : {}) };
   });
   for (const fixture of fixtures) {
     const key = fixtureRecordKey(fixture);
@@ -180,6 +182,7 @@ function resultFromFixture(fixture: Fixture, saved: SavedLineup): SheetResult {
     homeSquad: [],
     awaySquad: [],
     lineup: { home: saved.home, away: saved.away },
+    ...(saved.veo ? { veo: saved.veo } : {}),
   };
 }
 

@@ -60,7 +60,7 @@ export function ClubMatchCentre({
 }) {
   const accentFor = matchAccent(teams, accent);
   const latest = clubRecorded[0];
-  const latestWatch = latest ? veoUrlFor(latest.id) : null;
+  const latestWatch = latest ? (latest.veo ?? veoUrlFor(latest.id)) : null;
   const nextFixture = fixtures[0];
 
   return (
@@ -217,7 +217,7 @@ export function ClubMatchCentre({
         ) : (
           <RevealResults>
             {clubRecorded.map((result) => {
-              const watch = veoUrlFor(result.id);
+              const watch = result.veo ?? veoUrlFor(result.id);
               return (
                 <ResultTicket
                   key={result.id}

@@ -58,6 +58,10 @@ async function SquadPicker({
     <p className="rounded-2xl bg-[#e89020] px-4 py-3 text-sm font-semibold text-[#1a1204]">
       Saved. The score, scorers, MVP, and who played are updated.
     </p>
+  ) : savedFlag === "veo" ? (
+    <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      Paste the Veo match link, starting with https://app.veo.co/matches/
+    </p>
   ) : savedFlag === "0" ? (
     <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
       That squad could not be saved. Try again in a moment.
@@ -108,6 +112,7 @@ async function SquadPicker({
           awayPlayers={playersOnTeam(players, fixture.away)}
           homeTicked={new Set(saved?.home ?? [])}
           awayTicked={new Set(saved?.away ?? [])}
+          veo={saved?.veo ?? ""}
           score={
             saved?.score
               ? {
@@ -215,6 +220,7 @@ function squadProps(result: SheetResult, players: PlayerProfile[]) {
       awayScorers: scorerText(result.awayScorers),
       mvp: result.mvp,
     } satisfies GameScore,
+    veo: result.veo ?? "",
   };
 }
 
@@ -229,6 +235,7 @@ function MatchSquad({
   homeTicked,
   awayTicked,
   score,
+  veo,
 }: {
   matchKey: string;
   title: string;
@@ -240,6 +247,7 @@ function MatchSquad({
   homeTicked: Set<string>;
   awayTicked: Set<string>;
   score: GameScore;
+  veo: string;
 }) {
   const names = [...homePlayers, ...awayPlayers];
   return (
@@ -253,6 +261,19 @@ function MatchSquad({
         <ScoreField label={`${home} scorers`} name="homeScorers" value={score.homeScorers} placeholder="Ayda 2, Sam 1" />
         <ScoreField label={`${away} scorers`} name="awayScorers" value={score.awayScorers} placeholder="Ayda 2, Sam 1" />
       </div>
+      <label className="mt-4 block text-sm font-semibold text-white/80">
+        Veo link
+        <input
+          name="veo"
+          type="url"
+          defaultValue={veo}
+          placeholder="https://app.veo.co/matches/…"
+          className={fieldClass}
+        />
+      </label>
+      <p className="mt-2 text-sm leading-6 text-white/55">
+        Goal and save clips on that recording are added when the clip is named after a registered player.
+      </p>
       <label className="mt-4 block text-sm font-semibold text-white/80">
         MVP
         <input name="mvp" list="mvp-names" defaultValue={score.mvp} className={fieldClass} />

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, playersOnTeam } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
+import { veoMatchUrl } from "@/data/match-videos";
 import { saveLineup, type SavedScore } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
@@ -22,7 +23,15 @@ export async function saveMatchSquad(formData: FormData) {
   const away = formData.getAll("away").map(String).filter((id) => awayIds.has(id));
   const score = readScore(formData);
   if (score === "invalid") redirect(`/record?game=${encodeURIComponent(key)}&saved=0`);
-  const saved = await saveLineup(key, score ? { home, away, score } : { home, away });
+  const veoText = String(formData.get("veo") ?? "").trim();
+  const veo = veoText ? veoMatchUrl(veoText) : null;
+  if (veoText && !veo) redirect(`/record?game=${encodeURIComponent(key)}&saved=veo`);
+  const saved = await saveLineup(key, {
+    home,
+    away,
+    ...(score ? { score } : {}),
+    ...(veo ? { veo } : {}),
+  });
   if (!saved) redirect(`/record?game=${encodeURIComponent(key)}&saved=0`);
 
   revalidatePath("/");
