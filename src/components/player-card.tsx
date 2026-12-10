@@ -24,9 +24,9 @@ const standardOuter =
 const standardInner =
   "M30 22h240c8 0 12 6 12 14v280c0 24-22 40-74 62l-44 22c-6 4-16 4-22 0l-44-22c-52-22-74-38-74-62V36c0-8 4-14 12-14z";
 const obsidianOuter =
-  "M48 20H252c28 0 36 24 28 52l-12 58c-10 45 24 68 12 118l-12 82c-6 28-48 50-120 92-72-42-114-64-120-92l-12-82c-12-50 22-73 12-118L20 72C12 44 20 20 48 20z";
+  "M92 14H208Q254 14 268 38Q286 58 286 78V286Q286 332 228 362Q190 392 150 418Q110 392 72 362Q14 332 14 286V78Q14 58 32 38Q46 14 92 14Z";
 const obsidianInner =
-  "M60 32H240c20 0 26 18 20 40l-10 54c-8 38 18 56 8 100l-10 76c-5 24-40 42-88 78-48-36-83-54-88-78l-10-76c-10-44 16-62 8-100L40 72c-6-22 0-40 20-40z";
+  "M100 26H200Q238 26 250 46Q270 64 270 82V278Q270 318 220 344Q186 370 150 396Q114 370 80 344Q30 318 30 278V82Q30 64 50 46Q62 26 100 26Z";
 
 type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember";
 type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames";
@@ -225,19 +225,11 @@ export function PlayerCard({
   const crest = crestImage ?? teamCrest(player.team) ?? "/logo.png";
   const earned = levelForXp(playerXp(player));
   const shown = themeFor(level ?? earned.level, featured);
-  const outer = shown.shape === "obsidian" ? obsidianOuter : standardOuter;
+  const obsidian = shown.shape === "obsidian";
+  const outer = obsidian ? obsidianOuter : standardOuter;
   const inner = shown.shape === "obsidian" ? obsidianInner : standardInner;
   const [spot, setSpot] = useState({ x: 150, y: 140 });
-  const obsidian = shown.shape === "obsidian";
-  const shirtClass = obsidian
-    ? mini
-      ? "w-12"
-      : compact
-        ? "w-[4.6rem]"
-        : featured
-          ? "w-36"
-          : "w-32"
-    : shown.largerFigure
+  const shirtClass = shown.largerFigure
       ? mini
         ? "w-16"
         : compact
@@ -375,7 +367,7 @@ export function PlayerCard({
         </g>
         {shown.crown ? <Crown /> : null}
       </svg>
-      <div className={`absolute flex flex-col ${obsidian ? "inset-x-[18%] top-[7%] bottom-[16%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
+      <div className={`absolute flex flex-col ${obsidian ? "inset-x-[12%] top-[9%] bottom-[22%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
         <p className="sr-only">
           {player.name}. Level {level ?? earned.level}, {shown.name}.
         </p>
@@ -386,7 +378,7 @@ export function PlayerCard({
               alt=""
               className={`rounded-full bg-white object-contain p-0.5 ${
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
-              } ${obsidian ? (mini ? "h-5 w-5" : compact ? "h-6 w-6" : "h-9 w-9") : mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
+              } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
             />
             <p className={`mt-1 font-black tracking-[0.18em] ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.ink }}>
               {positionCode[player.position]}
@@ -400,7 +392,7 @@ export function PlayerCard({
             {player.division}
           </span>
         </div>
-        <div className={`relative flex justify-center ${obsidian ? "mt-0 min-h-0 flex-1 items-center" : "mt-1"}`}>
+        <div className="relative mt-1 flex justify-center">
           {shown.motion === "flames" ? <Flames /> : null}
           <div className="relative" style={shown.pictureGlow ? { filter: `drop-shadow(0 0 14px ${shown.pictureGlow})` } : undefined}>
             {shown.diamondFrame ? (
@@ -424,10 +416,10 @@ export function PlayerCard({
             {player.team}
           </p>
         ) : null}
-        <dl className={`grid grid-cols-4 ${obsidian ? "mt-auto pt-1" : tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
+        <dl className={`grid grid-cols-4 ${tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">
-              <dd className={`font-black leading-none tabular-nums ${obsidian ? (mini ? "text-[0.65rem]" : compact ? "text-sm" : "text-xl") : mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`} style={{ color: shown.ink }}>
+              <dd className={`font-black leading-none tabular-nums ${mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`} style={{ color: shown.ink }}>
                 {player[stat.key]}
               </dd>
               <dt className={`font-bold uppercase tracking-wide ${mini ? "text-[0.4rem]" : compact ? "mt-0.5 text-[0.5rem]" : "mt-1 text-[0.65rem]"}`} style={{ color: shown.accent }}>
