@@ -57,10 +57,9 @@ export function officialTeam(team: string) {
   return names.has(team.trim()) ? team.trim() : null;
 }
 
-// Futsal 360's own teams play without the match fee. Winterborne stays a separate club.
+// Futsal 360's own teams, including Winterbourne 360, play without the match fee.
 export function teamPaysMatchFee(team: string) {
   const name = currentTeamName(team).trim().toLowerCase().replace(/\s+/g, " ");
-  if (/winterbou?rne/.test(name)) return true;
   if (/\bf360\b/.test(name) || /futsal\s*360/.test(name)) return false;
   const own = leagueClubs.find((club) => club.name === "Futsal 360");
   const names = new Set(own ? teamNamesForLookup([...own.teams]).map((item) => item.toLowerCase()) : []);

@@ -19,7 +19,7 @@ export function MatchFees({
       <h2 className="text-2xl font-semibold tracking-tight text-white">Match fees</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
         {waived
-          ? "Futsal 360 teams do not pay the match fee."
+          ? "Futsal 360 teams, including Winterbourne 360, do not pay the match fee."
           : `${site.matchFee} for each team on a match date, paid before the games. One payment covers every game that team plays on that date.`}
       </p>
       {notice ? <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
