@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExamplePlayerCard } from "@/components/example-player-card";
 import { site } from "@/data/site";
 
 const includes = [
@@ -16,46 +17,66 @@ export function MembershipPromo({ showButton = true, lead = false }: { showButto
   return (
     <section className={lead ? "" : "band-b"} aria-labelledby="membership-heading">
       <div className={lead ? "" : "mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20"}>
-      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#5c2d91] text-white shadow-[0_16px_40px_rgba(59,20,100,0.28)]">
-        <div className="flex flex-col gap-6 px-6 py-10 sm:px-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between">
-          <h2 id="membership-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Futsoul Registration
-          </h2>
-          <p className="text-5xl font-semibold tracking-tight">{site.membershipPrice}</p>
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#5c2d91] text-white shadow-[0_24px_60px_rgba(59,20,100,0.35)]">
+          <div className="h-1.5 bg-[#e89020]" />
+          <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-[#e89020]/25 blur-2xl" />
+          <div className="relative grid gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(16rem,22rem)] lg:grid-rows-[auto_auto_auto] lg:items-center">
+            <div className="lg:col-start-1 lg:row-start-1">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
+                {site.season}
+              </p>
+              <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+                <h2 id="membership-heading" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                  Futsoul Registration
+                </h2>
+                <p className="rounded-full bg-[#f0b45a] px-4 py-2 text-3xl font-semibold tracking-tight text-[#1a1204]">
+                  {site.membershipPrice}
+                </p>
+              </div>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-white/80">
+                A personalised player card, season stats, footage and photos for each player.
+              </p>
+            </div>
+            <div className="mx-auto w-full max-w-[22rem] lg:col-start-2 lg:row-span-3 lg:row-start-1">
+              <ExamplePlayerCard />
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-2">
+                {includes.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm font-semibold leading-6"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 shrink-0">
+                      <circle cx="10" cy="10" r="10" className="fill-[#e89020]" />
+                      <path
+                        d="M5.8 10.3 8.5 13 14.2 7.2"
+                        fill="none"
+                        stroke="#1a1204"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
+            </ul>
+            <div className="lg:col-start-1 lg:row-start-3">
+              {showButton ? (
+                <Link
+                  href="/membership"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#3b1464] transition duration-200 hover:-translate-y-0.5 hover:bg-[#f6efff] hover:shadow-lg sm:w-auto"
+                >
+                  New Membership
+                </Link>
+              ) : (
+                <p className="max-w-md text-sm leading-6 text-white/75">
+                  The {site.membershipPrice} is paid by card at the end of the form. The player is added after the payment succeeds.
+                </p>
+              )}
+            </div>
+          </div>
         </div>
-        <ul className="grid gap-3 border-t border-white/10 px-6 py-8 sm:grid-cols-2 sm:px-10 lg:grid-cols-4">
-          {includes.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm leading-6 text-white/85">
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0">
-                <circle cx="10" cy="10" r="10" className="fill-warm" />
-                <path
-                  d="M5.8 10.3 8.5 13 14.2 7.2"
-                  fill="none"
-                  stroke="#0b1016"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="px-6 pb-10 sm:px-10">
-          {showButton ? (
-            <Link
-              href="/membership"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#3b1464] transition duration-200 hover:-translate-y-0.5 hover:bg-[#f6efff] hover:shadow-lg"
-            >
-              New Membership
-            </Link>
-          ) : (
-            <p className="max-w-md text-sm leading-6 text-white/75">
-              The {site.membershipPrice} is paid by card at the end of the form. The player is added after the payment succeeds.
-            </p>
-          )}
-        </div>
-      </div>
       </div>
     </section>
   );
