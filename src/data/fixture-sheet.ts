@@ -98,7 +98,7 @@ export function fixturesFromSheet(text: string): Fixture[] {
   return fixtures;
 }
 
-function resolveTeam(raw: string, division: AgeGroup | null) {
+export function resolveTeam(raw: string, division: AgeGroup | null) {
   const cleaned = raw.trim().replace(/\s+/g, " ");
   const inDivision = division ? leagueTables[division].map((row) => row.team) : [];
   return matchName(cleaned, inDivision) ?? matchName(cleaned, ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team))) ?? cleaned;
@@ -116,7 +116,7 @@ function matchName(query: string, teams: string[]) {
   return undefined;
 }
 
-function parseDivision(raw: string): AgeGroup | null {
+export function parseDivision(raw: string): AgeGroup | null {
   const key = raw.trim().toLowerCase().replace(/\s+/g, " ");
   if (!key) return null;
   if (divisionNames[key]) return divisionNames[key];
@@ -168,7 +168,7 @@ function addMinutes(kickOff: string, minutes: number) {
   return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
-function parseCsv(text: string) {
+export function parseCsv(text: string) {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";

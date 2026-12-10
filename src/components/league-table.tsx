@@ -1,11 +1,11 @@
 import {
   divisionLabel,
   goalDifference,
-  leagueTables,
   points,
   sortedStandings,
   type AgeGroup,
 } from "@/data/demo";
+import { loadRecordedResults, standingsWithResults } from "@/data/result-sheet";
 import { DivisionChips } from "@/components/division-chips";
 import { DivisionName } from "@/components/division-name";
 import { SectionHeading } from "@/components/section-heading";
@@ -28,7 +28,7 @@ function formatDifference(value: number) {
   return String(value);
 }
 
-export function LeagueTable({
+export async function LeagueTable({
   division,
   path = "/",
   framed = true,
@@ -37,7 +37,8 @@ export function LeagueTable({
   path?: string;
   framed?: boolean;
 }) {
-  const rows = sortedStandings(leagueTables[division]);
+  const recorded = await loadRecordedResults();
+  const rows = sortedStandings(standingsWithResults(division, recorded));
   const hasResults = rows.some((row) => row.played > 0);
   const body = (
     <>

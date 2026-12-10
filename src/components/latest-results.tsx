@@ -3,6 +3,7 @@ import { latestResults, leagueTables, type AgeGroup } from "@/data/demo";
 import { veoUrlFor } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
 import { previousResultsForTeams } from "@/data/previous-season";
+import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { ResultTicket } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 import { WatchCamera } from "@/components/watch-camera";
@@ -10,6 +11,7 @@ import { memberSignedIn } from "@/lib/parents";
 
 export async function LatestResults({ division }: { division: AgeGroup }) {
   const member = await memberSignedIn();
+  const recorded = (await loadRecordedResults()).filter((result) => result.division === division).slice(0, 6);
   const divisionResults = previousResultsForTeams(leagueTables[division].map((row) => row.team)).slice(0, 6);
 
   return (
@@ -21,7 +23,33 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
           title="Latest results"
           onDark
         />
-        {latestResults.length === 0 ? (
+        {recorded.length > 0 ? (
+          <>
+          <ul className="mt-8 grid gap-4 lg:grid-cols-3">
+            {recorded.map((result) => (
+              <ResultTicket
+                key={result.id}
+                division={result.division}
+                status="Full time"
+                home={result.home}
+                away={result.away}
+                score={
+                  <>
+                    {result.homeScore}
+                    <span className="px-1">–</span>
+                    {result.awayScore}
+                  </>
+                }
+                meta={result.displayDate}
+                note={resultNote(result)}
+              />
+            ))}
+          </ul>
+          <Link href={`/results?division=${encodeURIComponent(division)}`} className="btn mt-6">
+            View all results
+          </Link>
+          </>
+        ) : latestResults.length === 0 ? (
           <div className="mt-8">
             {divisionResults.length === 0 ? (
               <p className="text-base text-white/70">No results for this division yet.</p>

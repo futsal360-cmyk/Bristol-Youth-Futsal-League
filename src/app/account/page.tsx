@@ -11,6 +11,7 @@ import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { registeredPlayerProfile } from "@/data/players";
+import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
 import { playersForParent, readParentSession } from "@/lib/parents";
@@ -34,6 +35,7 @@ async function AccountHome() {
   if (!parent) redirect("/login/player");
 
   const players = await playersForParent(parent.email);
+  const recorded = await loadRecordedResults();
   const teams = players ? [...new Set(players.map((player) => player.team))] : [];
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
   const fixtures = fixturesForTeams(teams, sheetFixtures);
@@ -77,19 +79,20 @@ async function AccountHome() {
           </p>
         ) : (
           <div className="grid gap-10">
-            {players.map((player) => (
-              <PlayerProfilePanel
-                key={player.id}
-                player={registeredPlayerProfile({
+            {playersWithRecordedStats(
+              players.map((player) =>
+                registeredPlayerProfile({
                   id: player.id,
                   name: player.firstName.trim().split(/\s+/)[0] || player.fullName,
                   team: player.team,
                   division: player.division,
                   position: player.position,
                   number: player.number,
-                })}
-                registered
-              />
+                }),
+              ),
+              recorded,
+            ).map((player) => (
+              <PlayerProfilePanel key={player.id} player={player} registered />
             ))}
           </div>
         )}

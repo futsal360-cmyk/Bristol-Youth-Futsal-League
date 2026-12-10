@@ -20,9 +20,11 @@ import {
   points,
   resultsForTeams,
   sortedStandings,
+  teamNamesForLookup,
   type AgeGroup,
 } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason, wonPlayoffFinal } from "@/data/previous-season";
+import { loadRecordedResults, playersWithRecordedStats, recordedScorers, standingsWithResults } from "@/data/result-sheet";
 import { veoUrlFor } from "@/data/match-videos";
 import { listPendingClubSignups } from "@/lib/club-signups";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
@@ -89,7 +91,12 @@ async function ClubHome({
     leagueTables[division].some((row) => club.teams.includes(row.team)),
   );
   const pastPositions = previousPositionsForTeams(club.teams);
-  const scorers = previousScorersForTeams(club.teams);
+  const recorded = await loadRecordedResults();
+  const clubNames = new Set(teamNamesForLookup(club.teams).map((name) => name.toLowerCase()));
+  const scorers = [
+    ...recordedScorers(recorded).filter((scorer) => clubNames.has(scorer.team.toLowerCase())),
+    ...previousScorersForTeams(club.teams),
+  ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
 
   return (
     <PageBand>
@@ -170,14 +177,19 @@ async function ClubHome({
             {players.map((player) => (
               <div key={player.id}>
                 <PlayerProfilePanel
-                  player={registeredPlayerProfile({
-                    id: player.id,
-                    name: player.fullName,
-                    team: player.team,
-                    division: player.division,
-                    position: player.position,
-                    number: player.number,
-                  })}
+                  player={playersWithRecordedStats(
+                    [
+                      registeredPlayerProfile({
+                        id: player.id,
+                        name: player.fullName,
+                        team: player.team,
+                        division: player.division,
+                        position: player.position,
+                        number: player.number,
+                      }),
+                    ],
+                    recorded,
+                  )[0]}
                   registered
                 />
                 {club.approved ? (
@@ -322,7 +334,7 @@ async function ClubHome({
         ) : (
           <div className="mt-4 space-y-8">
             {divisions.map((division) => (
-              <DivisionTable key={division} division={division} teams={club.teams} />
+              <DivisionTable key={division} division={division} teams={club.teams} rows={sortedStandings(standingsWithResults(division, recorded))} />
             ))}
           </div>
         )}
@@ -405,8 +417,7 @@ async function ClubHome({
   );
 }
 
-function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[] }) {
-  const rows = sortedStandings(leagueTables[division]);
+function DivisionTable({ division, teams, rows }: { division: AgeGroup; teams: string[]; rows: ReturnType<typeof sortedStandings> }) {
   const hasResults = rows.some((row) => row.played > 0);
 
   return (

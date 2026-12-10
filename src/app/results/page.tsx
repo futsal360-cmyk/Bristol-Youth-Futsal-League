@@ -9,6 +9,7 @@ import { WatchCamera } from "@/components/watch-camera";
 import { leagueTables, selectedDivision } from "@/data/demo";
 import { veoUrlFor, veoUrlsForMember } from "@/data/match-videos";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { memberSignedIn } from "@/lib/parents";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default function ResultsPage({
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Results</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Results</h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-        Recorded matches for the division you select. Winter League games have not been played yet, so these are the {previousSeason.name} results for the teams in that division.
+        Results entered on the match form for the division you select. {previousSeason.name} results for these teams are listed below.
       </p>
       <Suspense fallback={<PageSkeleton label="Loading results…" />}>
         <SelectedResults searchParams={searchParams} />
@@ -52,6 +53,7 @@ async function SelectedResults({
 }) {
   const division = selectedDivision((await searchParams).division);
   const member = await memberSignedIn();
+  const recorded = (await loadRecordedResults()).filter((result) => result.division === division);
   const results = previousResultsForTeams(leagueTables[division].map((row) => row.team));
 
   return (
@@ -60,9 +62,31 @@ async function SelectedResults({
         <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
         <DivisionChips selected={division} path="/results" />
       </div>
-      {results.length === 0 ? (
+      {recorded.length > 0 ? (
+        <ul className="mt-8 grid gap-4 lg:grid-cols-2">
+          {recorded.map((result) => (
+            <ResultTicket
+              key={result.id}
+              division={result.division}
+              status="Full time"
+              home={result.home}
+              away={result.away}
+              score={
+                <>
+                  {result.homeScore}
+                  <span className="px-1">–</span>
+                  {result.awayScore}
+                </>
+              }
+              meta={result.displayDate}
+              note={resultNote(result)}
+            />
+          ))}
+        </ul>
+      ) : null}
+      {results.length === 0 && recorded.length === 0 ? (
         <p className="mt-8 text-base text-white/70">No results for this division yet.</p>
-      ) : (
+      ) : results.length > 0 ? (
         <ul className="mt-8 grid gap-4 lg:grid-cols-2">
           {results.map((result) => {
             const played = result.note === "score";
@@ -96,7 +120,7 @@ async function SelectedResults({
             );
           })}
         </ul>
-      )}
+      ) : null}
     </>
   );
 }

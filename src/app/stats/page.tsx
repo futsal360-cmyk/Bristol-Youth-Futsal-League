@@ -5,6 +5,7 @@ import { PageBand } from "@/components/page-band";
 import { StatsDashboard } from "@/components/stats-dashboard";
 import { TeamOfTheWeek } from "@/components/team-of-the-week";
 import { previousSeason } from "@/data/previous-season";
+import { loadRecordedResults, mvpAwardsFromResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { weeklyMvpAwards } from "@/data/weekly-mvps";
 import { autumnTeamTotals } from "@/lib/autumn-team-stats";
 import { listPublicPlayers } from "@/lib/registrations";
@@ -31,9 +32,12 @@ export default function StatsPage() {
 
 async function Dashboard() {
   const directory = await listPublicPlayers();
-  const players = directory.source === "registered" ? directory.players : [];
+  const registered = directory.source === "registered" ? directory.players : [];
+  const recorded = await loadRecordedResults();
+  const players = playersWithRecordedStats(registered, recorded);
   const week = weekOf();
-  const team = <TeamOfTheWeek places={teamOfTheWeek(players, weeklyMvpAwards, week.id)} />;
+  const awards = [...weeklyMvpAwards, ...mvpAwardsFromResults(registered, recorded)];
+  const team = <TeamOfTheWeek places={teamOfTheWeek(players, awards, week.id)} />;
   if (directory.source === "error") {
     return (
       <>

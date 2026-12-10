@@ -70,6 +70,7 @@ export function ResultTicket({
   score,
   quiet = false,
   meta,
+  note,
   camera,
   highlight = false,
 }: {
@@ -80,6 +81,7 @@ export function ResultTicket({
   score: ReactNode;
   quiet?: boolean;
   meta: string;
+  note?: string;
   camera?: ReactNode;
   highlight?: boolean;
 }) {
@@ -111,6 +113,7 @@ export function ResultTicket({
           <TeamName name={away} />
         </p>
       </div>
+      {note ? <p className="px-5 pb-4 text-center text-sm leading-6 text-white/75">{note}</p> : null}
       <div className={`mt-auto flex items-center justify-between gap-3 border-t px-5 py-3 ${highlight ? "border-[#f0c14a]/40" : "border-white/10"}`}>
         <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${highlight ? "text-[#ffe7a3]" : "text-white/55"}`}>{meta}</p>
         {camera}
