@@ -106,12 +106,19 @@ export function resolveTeam(raw: string, division: AgeGroup | null) {
 
 function matchName(query: string, teams: string[]) {
   const wanted = query.toLowerCase();
+  return matchSpelling(wanted, teams) ?? matchSpelling(wanted.replace(/\bf360\b/g, "futsal 360"), teams) ?? matchSpelling(wanted.replace(/\bfutsal\s*360\b/g, "f360"), teams);
+}
+
+function matchSpelling(wanted: string, teams: string[]) {
   const exact = teams.filter((team) => team.toLowerCase() === wanted);
   if (exact.length === 1) return exact[0];
-  const stem = wanted.endsWith("s") ? wanted.slice(0, -1) : wanted;
+  const stem = wanted.endsWith("s") ? wanted.slice(0, -1) : `${wanted}s`;
   const stemmed = teams.filter((team) => team.toLowerCase() === stem);
   if (stemmed.length === 1) return stemmed[0];
-  const prefixed = teams.filter((team) => team.toLowerCase().startsWith(`${wanted} `) || team.toLowerCase().startsWith(wanted));
+  const prefixed = teams.filter((team) => {
+    const name = team.toLowerCase();
+    return name.startsWith(`${wanted} `) || name.startsWith(wanted);
+  });
   if (prefixed.length === 1) return prefixed[0];
   return undefined;
 }

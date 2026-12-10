@@ -205,8 +205,8 @@ function parseScore(raw: string) {
 function parseTimestamp(raw: string) {
   const match = raw.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
   if (!match) return new Date();
-  let day = Number(match[1]);
-  let month = Number(match[2]);
+  let month = Number(match[1]);
+  let day = Number(match[2]);
   let year = Number(match[3]);
   if (year < 100) year += 2000;
   if (month > 12) {
