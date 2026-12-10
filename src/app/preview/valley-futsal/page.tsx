@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ClubMatchCentre } from "@/components/club-match-centre";
 import { PageBand } from "@/components/page-band";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { leagueClubs } from "@/data/league-clubs";
@@ -14,7 +16,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ValleyFutsalPreviewPage() {
+export default function ValleyFutsalPreviewPage() {
+  return (
+    <Suspense fallback={<PageSkeleton label="Loading the Valley Futsal preview…" />}>
+      <ValleyPreview />
+    </Suspense>
+  );
+}
+
+async function ValleyPreview() {
   const club = leagueClubs.find((entry) => entry.name === "Valley Futsal");
   const teams: string[] = club ? [...club.teams] : [];
   const loadedPlayers = await playersForTeams(teams, false);
