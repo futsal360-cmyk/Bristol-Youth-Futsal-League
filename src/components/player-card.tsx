@@ -19,11 +19,13 @@ const positionCode: Record<FutsalPosition, string> = {
 export function PlayerCard({
   player,
   featured = false,
+  compact = false,
   kitImage,
   crestImage,
 }: {
   player: PlayerProfile;
   featured?: boolean;
+  compact?: boolean;
   kitImage?: string;
   crestImage?: string;
 }) {
@@ -34,7 +36,7 @@ export function PlayerCard({
   const shine = `${rawId}-shine`;
 
   return (
-    <article className={`relative mx-auto w-full ${featured ? "max-w-[22rem]" : "max-w-[19rem]"}`}>
+    <article className={`relative mx-auto w-full ${compact ? "max-w-[12.5rem]" : featured ? "max-w-[22rem]" : "max-w-[19rem]"}`}>
       <svg viewBox="0 0 300 430" className="block h-auto w-full drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]" aria-hidden="true">
         <defs>
           <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
@@ -72,11 +74,11 @@ export function PlayerCard({
       <div className="absolute inset-x-[11%] top-[7%] bottom-[20%] flex flex-col text-white">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <img src={crest} alt="" className="h-12 w-12 rounded-full bg-white object-contain p-0.5" />
-            <p className="mt-1 text-sm font-black tracking-[0.18em] text-white">{positionCode[player.position]}</p>
+            <img src={crest} alt="" className={`rounded-full bg-white object-contain p-0.5 ${compact ? "h-8 w-8" : "h-12 w-12"}`} />
+            <p className={`mt-1 font-black tracking-[0.18em] text-white ${compact ? "text-[0.65rem]" : "text-sm"}`}>{positionCode[player.position]}</p>
             <p className="sr-only">{player.position}. Shirt number {player.number}.</p>
           </div>
-          <span className="rounded-full bg-black/35 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#ffe08a]">
+          <span className={`rounded-full bg-black/35 font-bold uppercase tracking-wide text-[#ffe08a] ${compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}>
             {player.division}
           </span>
         </div>
@@ -87,20 +89,20 @@ export function PlayerCard({
             name={player.name}
             team={kitImage ? undefined : player.team}
             kitImage={kitImage}
-            className={featured ? "w-44" : "w-40"}
+            className={compact ? "w-24" : featured ? "w-44" : "w-40"}
           />
         </div>
         <p className="sr-only">{player.name}</p>
         {player.team ? (
-          <p className="mt-1 truncate text-center text-[0.7rem] font-semibold uppercase tracking-wide text-white/80">{player.team}</p>
+          <p className={`mt-1 truncate text-center font-semibold uppercase tracking-wide text-white/80 ${compact ? "text-[0.55rem]" : "text-[0.7rem]"}`}>{player.team}</p>
         ) : null}
-        <dl className="mt-3 grid grid-cols-4 border-t border-[#ffe08a]/70 pt-2">
+        <dl className={`grid grid-cols-4 border-t border-[#ffe08a]/70 ${compact ? "mt-1.5 pt-1" : "mt-3 pt-2"}`}>
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">
-              <dd className={`font-black leading-none tabular-nums text-white ${featured ? "text-3xl" : "text-2xl"}`}>
+              <dd className={`font-black leading-none tabular-nums text-white ${compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`}>
                 {player[stat.key]}
               </dd>
-              <dt className="mt-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#ffe08a]">{stat.label}</dt>
+              <dt className={`font-bold uppercase tracking-wide text-[#ffe08a] ${compact ? "mt-0.5 text-[0.5rem]" : "mt-1 text-[0.65rem]"}`}>{stat.label}</dt>
             </div>
           ))}
         </dl>
