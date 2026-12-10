@@ -53,7 +53,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
   "U9/10s": [
     entered("Futsal 360 U9s"),
     entered("Bristol Manor Farm U9s"),
-    entered("Bristol Futsal u10"),
     entered("Manor Farm Girls u10"),
     entered("Bristol Manor Farm U10s"),
     entered("G4A Elite"),
@@ -91,7 +90,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm u12"),
     entered("Bristol Futsal U12s"),
     entered("Chilcompton U13s"),
-    entered("Futsal 360 U11"),
   ],
   "U15.16s": [
     entered("Futsal 360 U15s"),
@@ -108,8 +106,10 @@ const renamedTeams: Record<string, string> = {
   "Manor Farm girls u10": "Manor Farm Girls u10",
   "Manor Farm 10s B": "Bristol Manor Farm U10s",
   "Bristol Futsal": "Bristol Futsal U10s",
+  "Bristol Futsal u10": "Bristol Futsal U10s",
   "Manor Farm u10": "Bristol Manor Farm u10",
   "Futsal 360 u11 A": "Futsal 360 u11",
+  "Futsal 360 U11": "Futsal 360 u11",
   Tidenham: "Tidenham U11/12s",
   "Tidenham U12": "Tidenham U11/12s",
   "Winterborne U11": "F360 Winterborne U11",
@@ -149,12 +149,12 @@ export const upcomingFixtures: Fixture[] = [];
 export const latestResults: Result[] = [];
 
 export function fixturesForTeams(teams: string[]) {
-  const names = new Set(teams);
+  const names = new Set(teamNamesForLookup(teams));
   return upcomingFixtures.filter((fixture) => names.has(fixture.home) || names.has(fixture.away));
 }
 
 export function resultsForTeams(teams: string[]) {
-  const names = new Set(teams);
+  const names = new Set(teamNamesForLookup(teams));
   return latestResults.filter((result) => names.has(result.home) || names.has(result.away));
 }
 
@@ -179,8 +179,9 @@ export function divisionTone(division: string) {
 }
 
 export function teamDivision(team: string): AgeGroup | undefined {
+  const name = currentTeamName(team);
   for (const division of ageGroups) {
-    if (leagueTables[division].some((row) => row.team === team)) return division;
+    if (leagueTables[division].some((row) => row.team === name)) return division;
   }
   return undefined;
 }

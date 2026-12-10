@@ -1,3 +1,4 @@
+import { currentTeamName } from "@/data/demo";
 import { previousResults } from "@/data/previous-results";
 
 export type PreviousStanding = {
@@ -158,7 +159,7 @@ const previousNamesByTeam: Record<string, readonly string[]> = {
   "F360 u10s": ["F360 u10s Purple"],
   "Bristol Manor Farm u10": ["Bristol Manor Farm u10s A", "Bristol Manor Farm"],
   "Develop fc u10": ["Develop u10s", "Develop FC"],
-  "Bristol Futsal U10s": ["Bristol Futsal u10.", "Bristol futsal u10"],
+  "Bristol Futsal U10s": ["Bristol Futsal u10.", "Bristol futsal u10", "Bristol Futsal u10s"],
   "Futsal 360 u11": ["Futsal 360 u11s", "F360 u11"],
   "Tidenham U11/12s": ["Tidenham FC"],
   "F360 Winterborne U11": ["Futsal360 Winterbourne"],
@@ -179,7 +180,7 @@ const previousNamesByTeam: Record<string, readonly string[]> = {
 };
 
 const previousTableTeamsByTeam: Record<string, readonly string[]> = {
-  "Futsal 360 U11": ["Futsal 360"],
+  "Futsal 360 u11": ["Futsal 360"],
 };
 
 function teamKey(name: string) {
@@ -224,13 +225,22 @@ for (const result of previousResults) {
           : "";
   if (winner) playoffChampionNames.add(winner.trim().replace(/\s+/g, " "));
 }
+for (const [team, tables] of Object.entries(previousTableTeamsByTeam)) {
+  if (!playoffChampionNames.has(team)) continue;
+  for (const name of tables) playoffChampionNames.add(name.trim().replace(/\s+/g, " "));
+}
 
 export function wonPlayoffFinal(name: string) {
-  return playoffChampionNames.has(name.trim().replace(/\s+/g, " "));
+  const cleaned = name.trim().replace(/\s+/g, " ");
+  return playoffChampionNames.has(cleaned) || playoffChampionNames.has(currentTeamName(cleaned));
+}
+
+function canonicalTeams(teams: string[]) {
+  return [...new Set(teams.map((team) => currentTeamName(team)))];
 }
 
 function namesForTeams(teams: string[]) {
-  return teams.flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
+  return canonicalTeams(teams).flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
 }
 
 function keysForTeams(teams: string[]) {
@@ -238,7 +248,7 @@ function keysForTeams(teams: string[]) {
 }
 
 function tableTeamsFor(teams: string[]) {
-  return new Set(teams.flatMap((team) => previousTableTeamsByTeam[team] ?? []));
+  return new Set(canonicalTeams(teams).flatMap((team) => previousTableTeamsByTeam[team] ?? []));
 }
 
 export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {
@@ -268,8 +278,15 @@ export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {
 
 export function previousResultsForTeams(teams: string[]) {
   const wanted = keysForTeams(teams);
+  const exact = tableTeamsFor(teams);
   return previousResults
-    .filter((result) => wanted.has(teamKey(result.home)) || wanted.has(teamKey(result.away)))
+    .filter(
+      (result) =>
+        wanted.has(teamKey(result.home)) ||
+        wanted.has(teamKey(result.away)) ||
+        exact.has(result.home) ||
+        exact.has(result.away),
+    )
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
 }
