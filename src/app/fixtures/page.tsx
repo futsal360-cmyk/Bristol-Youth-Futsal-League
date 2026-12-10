@@ -10,12 +10,11 @@ export const metadata: Metadata = {
   title: "Fixtures",
 };
 
-export default async function FixturesPage({
+export default function FixturesPage({
   searchParams,
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
-  const division = selectedDivision((await searchParams).division);
   return (
     <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Schedule</p>
@@ -24,14 +23,27 @@ export default async function FixturesPage({
         This list is read from the fixture sheet each time the page is opened. Only the selected division is shown.
       </p>
       <div className="mt-8">
-        <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
-        <DivisionChips selected={division} path="/fixtures" />
-      </div>
-      <div className="mt-8">
         <Suspense fallback={<PageSkeleton label="Loading fixtures…" />}>
-          <FixtureList division={division} />
+          <SelectedFixtures searchParams={searchParams} />
         </Suspense>
       </div>
     </LeaguePage>
+  );
+}
+
+async function SelectedFixtures({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
+  const division = selectedDivision((await searchParams).division);
+  return (
+    <>
+      <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
+      <DivisionChips selected={division} path="/fixtures" />
+      <div className="mt-8">
+        <FixtureList division={division} />
+      </div>
+    </>
   );
 }

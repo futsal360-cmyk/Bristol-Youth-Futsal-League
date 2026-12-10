@@ -15,12 +15,37 @@ export const metadata: Metadata = {
   title: "Results",
 };
 
-async function MemberResults() {
-  const member = await memberSignedIn();
-  return <PreviousSeasonTables videos={veoUrlsForMember(member)} />;
+export default function ResultsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
+  return (
+    <LeaguePage>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Results</p>
+      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Results</h1>
+      <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
+        Recorded matches for the division you select. Winter League games have not been played yet, so these are the {previousSeason.name} results for the teams in that division.
+      </p>
+      <Suspense fallback={<PageSkeleton label="Loading results…" />}>
+        <SelectedResults searchParams={searchParams} />
+      </Suspense>
+      <div className="mt-16">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{previousSeason.name} tables</h2>
+        <p className="mt-3 max-w-3xl text-base leading-7 text-white/70">
+          The published tables, one autumn division at a time.
+        </p>
+        <div className="mt-8">
+          <Suspense fallback={<PageSkeleton label="Loading the autumn tables…" />}>
+            <MemberResults />
+          </Suspense>
+        </div>
+      </div>
+    </LeaguePage>
+  );
 }
 
-export default async function ResultsPage({
+async function SelectedResults({
   searchParams,
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
@@ -30,12 +55,7 @@ export default async function ResultsPage({
   const results = previousResultsForTeams(leagueTables[division].map((row) => row.team));
 
   return (
-    <LeaguePage>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Results</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Results</h1>
-      <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-        Recorded matches for the division you select. Winter League games have not been played yet, so these are the {previousSeason.name} results for the teams in that division.
-      </p>
+    <>
       <div className="mt-8">
         <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
         <DivisionChips selected={division} path="/results" />
@@ -77,17 +97,11 @@ export default async function ResultsPage({
           })}
         </ul>
       )}
-      <div className="mt-16">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{previousSeason.name} tables</h2>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-white/70">
-          The published tables, one autumn division at a time.
-        </p>
-        <div className="mt-8">
-          <Suspense fallback={<PageSkeleton label="Loading results…" />}>
-            <MemberResults />
-          </Suspense>
-        </div>
-      </div>
-    </LeaguePage>
+    </>
   );
+}
+
+async function MemberResults() {
+  const member = await memberSignedIn();
+  return <PreviousSeasonTables videos={veoUrlsForMember(member)} />;
 }

@@ -10,7 +10,26 @@ import { UpcomingFixtures } from "@/components/upcoming-fixtures";
 import { Venues } from "@/components/venues";
 import { selectedDivision } from "@/data/demo";
 
-export default async function Home({
+export default function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
+  return (
+    <>
+      <Hero />
+      <ActionGallery />
+      <CompetitionChampions />
+      <Suspense fallback={<PageSkeleton label="Loading the division…" />}>
+        <HomeDivision searchParams={searchParams} />
+      </Suspense>
+      <Venues />
+      <Sponsorship />
+    </>
+  );
+}
+
+async function HomeDivision({
   searchParams,
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
@@ -18,18 +37,9 @@ export default async function Home({
   const division = selectedDivision((await searchParams).division);
   return (
     <>
-      <Hero />
-      <ActionGallery />
-      <CompetitionChampions />
       <LeagueTable division={division} path="/" />
-      <Suspense fallback={<PageSkeleton label="Loading fixtures…" />}>
-        <UpcomingFixtures division={division} />
-      </Suspense>
-      <Suspense fallback={<PageSkeleton label="Loading results…" />}>
-        <LatestResults division={division} />
-      </Suspense>
-      <Venues />
-      <Sponsorship />
+      <UpcomingFixtures division={division} />
+      <LatestResults division={division} />
     </>
   );
 }

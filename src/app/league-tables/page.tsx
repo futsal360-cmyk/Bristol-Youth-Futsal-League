@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
 import { LeagueTable } from "@/components/league-table";
 import { selectedDivision } from "@/data/demo";
@@ -7,13 +9,11 @@ export const metadata: Metadata = {
   title: "League Tables",
 };
 
-export default async function LeagueTablesPage({
+export default function LeagueTablesPage({
   searchParams,
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
-  const division = selectedDivision((await searchParams).division);
-
   return (
     <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Tables</p>
@@ -22,8 +22,19 @@ export default async function LeagueTablesPage({
         The table for the division you select. Winter League matches have not been played yet, so these places are not ranked.
       </p>
       <div className="mt-8">
-        <LeagueTable division={division} path="/league-tables" framed={false} />
+        <Suspense fallback={<PageSkeleton label="Loading the table…" />}>
+          <SelectedTable searchParams={searchParams} />
+        </Suspense>
       </div>
     </LeaguePage>
   );
+}
+
+async function SelectedTable({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
+  const division = selectedDivision((await searchParams).division);
+  return <LeagueTable division={division} path="/league-tables" framed={false} />;
 }
