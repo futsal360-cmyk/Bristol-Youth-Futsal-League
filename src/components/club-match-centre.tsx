@@ -25,6 +25,7 @@ import { resultNote, standingsWithResults, type SheetResult } from "@/data/resul
 import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { HighlightReel } from "@/components/highlight-reel";
+import { SquadDirectory } from "@/components/squad-directory";
 import type { ClubPlayer } from "@/lib/clubs";
 
 export function ClubMatchCentre({
@@ -137,52 +138,7 @@ export function ClubMatchCentre({
         ) : players.length === 0 ? (
           <p className="mt-4 text-base text-white/70">No players are registered for your teams yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-white/10 overflow-hidden rounded-[1.5rem] border border-white/10">
-            {players.map((player) => (
-              <li
-                key={player.id}
-                className="flex flex-wrap items-center justify-between gap-3 bg-white/5 px-5 py-4"
-                style={teamAccent(player.team, accent) ? { boxShadow: `inset 3px 0 0 ${teamAccent(player.team, accent)}` } : undefined}
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold text-white">
-                    {player.fullName}
-                    <span className="ml-2 text-sm font-medium text-white/55">#{player.number}</span>
-                  </p>
-                  <p className="mt-1 text-sm text-white/70">
-                    <TeamName name={player.team} />
-                    <span> · {player.division}</span>
-                  </p>
-                  {showContacts ? (
-                    <p className="mt-1 text-sm leading-6 text-white/70">
-                      {player.parentName}
-                      {player.parentEmail ? (
-                        <>
-                          {" "}
-                          ·{" "}
-                          <a href={`mailto:${player.parentEmail}`} className="font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
-                            {player.parentEmail}
-                          </a>
-                        </>
-                      ) : null}
-                      {player.parentPhone ? (
-                        <>
-                          {" "}
-                          ·{" "}
-                          <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
-                            {player.parentPhone}
-                          </a>
-                        </>
-                      ) : null}
-                    </p>
-                  ) : null}
-                </div>
-                <Link href={`/players?player=${encodeURIComponent(player.id)}`} className="text-sm font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
-                  Profile
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SquadDirectory players={players} showContacts={showContacts} accent={accent} filterByTeam={false} />
         )}
       </div>
 

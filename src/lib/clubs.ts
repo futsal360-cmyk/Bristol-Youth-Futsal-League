@@ -2,11 +2,17 @@ import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } fr
 import { cookies } from "next/headers";
 import { promisify } from "node:util";
 import { ageGroups, currentTeamName, leagueTables, squadTeams, teamDivision, teamNamesForLookup } from "@/data/demo";
+import { site } from "@/data/site";
 
 export const adminEmail = "admin@futsoul.info";
 
 export function isSiteAdmin(club: { email: string } | null | undefined) {
   return club?.email.trim().toLowerCase() === adminEmail;
+}
+
+export function isLeagueAdmin(club: { email: string } | null | undefined) {
+  const email = club?.email.trim().toLowerCase();
+  return email === adminEmail || email === site.contact.email;
 }
 
 const scrypt = promisify(scryptCallback);
@@ -434,26 +440,22 @@ export async function logoutClub() {
   jar.delete(cookieName);
 }
 
-export async function playersForTeams(teams: string[], includeContacts = false): Promise<ClubPlayer[] | null> {
-  if (teams.length === 0) return [];
-  const list = teamNamesForLookup(teams).map((team) => `"${team.replaceAll('"', "")}"`).join(",");
-  const columns = includeContacts
+function registrationColumns(includeContacts: boolean) {
+  return includeContacts
     ? "id,child_full_name,team,division,position,shirt_number,parent_name,parent_email,parent_phone"
     : "id,child_full_name,team,division,position,shirt_number";
-  const result = await rest(
-    encodeURI(
-      `registrations?select=${columns}&team=in.(${list})&order=team.asc,shirt_number.asc`,
-    ),
-  );
-  if (!result.ok) return null;
-  return (result.rows as PlayerRow[]).flatMap((row) => {
+}
+
+function clubPlayers(rows: PlayerRow[], includeContacts: boolean): ClubPlayer[] {
+  return rows.flatMap((row) => {
     if (!row.id || !row.child_full_name || !row.team) return [];
+    const team = currentTeamName(row.team);
     return [
       {
         id: row.id,
         fullName: row.child_full_name,
-        team: currentTeamName(row.team),
-        division: teamDivision(currentTeamName(row.team)) ?? row.division,
+        team,
+        division: teamDivision(team) ?? row.division,
         position: row.position,
         number: row.shirt_number,
         parentName: includeContacts ? row.parent_name : "",
@@ -462,4 +464,26 @@ export async function playersForTeams(teams: string[], includeContacts = false):
       },
     ];
   });
+}
+
+export async function playersForTeams(teams: string[], includeContacts = false): Promise<ClubPlayer[] | null> {
+  if (teams.length === 0) return [];
+  const list = teamNamesForLookup(teams).map((team) => `"${team.replaceAll('"', "")}"`).join(",");
+  const result = await rest(
+    encodeURI(
+      `registrations?select=${registrationColumns(includeContacts)}&team=in.(${list})&order=team.asc,shirt_number.asc`,
+    ),
+  );
+  if (!result.ok) return null;
+  return clubPlayers(result.rows as PlayerRow[], includeContacts);
+}
+
+export async function allRegisteredPlayers(includeContacts = false): Promise<ClubPlayer[] | null> {
+  const result = await rest(
+    encodeURI(
+      `registrations?select=${registrationColumns(includeContacts)}&order=team.asc,shirt_number.asc`,
+    ),
+  );
+  if (!result.ok) return null;
+  return clubPlayers(result.rows as PlayerRow[], includeContacts);
 }

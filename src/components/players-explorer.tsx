@@ -22,10 +22,14 @@ export function PlayersExplorer({
 }) {
   const groups = ageGroups.filter((group) => players.some((player) => player.division === group));
   const [division, setDivision] = useState<AgeGroup | "All">("All");
+  const [team, setTeam] = useState("All");
   const [selectedId, setSelectedId] = useState(
     players.some((player) => player.id === initialPlayerId) ? initialPlayerId : (players[0]?.id ?? ""),
   );
-  const visible = players.filter((player) => division === "All" || player.division === division);
+  const inDivision = players.filter((player) => division === "All" || player.division === division);
+  const teams = [...new Set(inDivision.map((player) => player.team))].sort((a, b) => a.localeCompare(b, "en"));
+  const teamFilter = teams.includes(team) ? team : "All";
+  const visible = teamFilter === "All" ? inDivision : inDivision.filter((player) => player.team === teamFilter);
   const selected = visible.find((player) => player.id === selectedId) ?? visible[0];
 
   if (registered && players.length === 0) {
@@ -61,7 +65,10 @@ export function PlayersExplorer({
                 key={group}
                 type="button"
                 aria-pressed={selectedGroup}
-                onClick={() => setDivision(group)}
+                onClick={() => {
+                  setDivision(group);
+                  setTeam("All");
+                }}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                   selectedGroup
                     ? "bg-[#5c2d91] text-white"
@@ -73,6 +80,23 @@ export function PlayersExplorer({
             );
           })}
         </div>
+        {teams.length > 1 ? (
+          <label className="mt-6 block max-w-sm">
+            <span className="text-sm font-semibold text-[#f0b45a]">Team</span>
+            <select
+              value={teamFilter}
+              onChange={(event) => setTeam(event.target.value)}
+              className="mt-3 block w-full rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand"
+            >
+              <option value="All">All teams</option>
+              {teams.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
 
       {selected ? (

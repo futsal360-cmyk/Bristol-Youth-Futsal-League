@@ -6,7 +6,7 @@ import { PageBand } from "@/components/page-band";
 import { PlayersExplorer } from "@/components/players-explorer";
 import { teamNamesForLookup } from "@/data/demo";
 import { players } from "@/data/players";
-import { isSiteAdmin, readClubSession } from "@/lib/clubs";
+import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn, readParentSession } from "@/lib/parents";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { listPublicPlayers } from "@/lib/registrations";
@@ -44,7 +44,7 @@ async function PlayerDirectory({
     readClubSession(),
     readParentSession(),
   ]);
-  const clubOnly = Boolean(club && !parent && !isSiteAdmin(club));
+  const clubOnly = Boolean(club && !parent && !isLeagueAdmin(club));
   const clubTeams = new Set((club ? teamNamesForLookup(club.teams) : []).map((team) => team.toLowerCase()));
   const content =
     directory.source === "error" ? (

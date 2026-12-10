@@ -6,17 +6,17 @@ import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
 import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
+import { SquadDirectory } from "@/components/squad-directory";
 import { MatchFeeLedger, MatchFees } from "@/components/match-fees";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
-import { site } from "@/data/site";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { listPendingSeniors } from "@/lib/seniors";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams } from "@/data/previous-season";
 import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
 import { listPendingClubPages, listPendingClubSignups } from "@/lib/club-signups";
-import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
+import { allRegisteredPlayers, isLeagueAdmin as leagueAdminAccount, isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PageBand } from "@/components/page-band";
 import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
@@ -68,7 +68,7 @@ async function ClubHome({
   const feeFlag = Array.isArray(params.fee) ? params.fee[0] : params.fee;
   const sessionId = Array.isArray(params.session_id) ? params.session_id[0] : params.session_id;
   const feeResult = sessionId ? await completeMatchFeePayment(sessionId) : null;
-  const isLeagueAdmin = isSiteAdmin(club) || club.email.trim().toLowerCase() === site.contact.email;
+  const isLeagueAdmin = leagueAdminAccount(club);
   const pendingSeniors = isLeagueAdmin ? await listPendingSeniors() : null;
   const pendingClubs = isLeagueAdmin ? await listPendingClubSignups() : null;
   const directory = isLeagueAdmin ? await listClubAccounts() : null;
@@ -122,6 +122,27 @@ async function ClubHome({
         <AdminHeading name="Match fees" detail="Outstanding balances, and the dates each club has already paid." signOut />
         <AdminTabs current="fees" />
         <MatchFeeLedger clubs={ledger.clubs} unassigned={ledger.unassigned} />
+      </PageBand>
+    );
+  }
+
+  if (isLeagueAdmin && tab === "players") {
+    const everyone = await allRegisteredPlayers(true);
+    return (
+      <PageBand>
+        <AdminHeading name="Players" detail="Every player registered in the league. Choose a team to see just that squad." />
+        <AdminTabs current="players" />
+        <div className="mt-8">
+          {everyone === null ? (
+            <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              The player list could not be loaded. Try again in a moment.
+            </p>
+          ) : everyone.length === 0 ? (
+            <p className="text-base text-white/70">No players are registered yet.</p>
+          ) : (
+            <SquadDirectory players={everyone} showContacts accent={null} filterByTeam />
+          )}
+        </div>
       </PageBand>
     );
   }
@@ -295,13 +316,16 @@ async function ClubHome({
   );
 }
 
-function AdminTabs({ current }: { current: "club" | "fees" }) {
+function AdminTabs({ current }: { current: "club" | "players" | "fees" }) {
   const item = (on: boolean) =>
     `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
   return (
     <nav className="mt-8 flex flex-wrap gap-2" aria-label="Admin">
       <Link href="/club" aria-current={current === "club" ? "page" : undefined} className={item(current === "club")}>
         Club page
+      </Link>
+      <Link href="/club?tab=players" aria-current={current === "players" ? "page" : undefined} className={item(current === "players")}>
+        Players
       </Link>
       <Link href="/club?tab=fees" aria-current={current === "fees" ? "page" : undefined} className={item(current === "fees")}>
         Match fees
