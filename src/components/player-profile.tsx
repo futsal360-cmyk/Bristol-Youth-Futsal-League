@@ -5,6 +5,7 @@ import {
   type FutsalPosition,
   type PlayerProfile,
 } from "@/data/players";
+import { levelProgress, playerXp, xpRates } from "@/data/player-xp";
 import { PlayerCard } from "@/components/player-card";
 
 const positionNotes: Record<FutsalPosition, string> = {
@@ -75,6 +76,8 @@ export function PlayerProfilePanel({
   player: PlayerProfile;
   registered?: boolean;
 }) {
+  const progress = levelProgress(playerXp(player));
+
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       <PlayerCard player={player} featured />
@@ -86,6 +89,26 @@ export function PlayerProfilePanel({
         <p className="mt-3 text-base leading-7 text-muted">
           {player.position}. {positionNotes[player.position]}
         </p>
+        <div className="mt-6 rounded-2xl bg-soft px-4 py-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold text-brand">
+              Level {progress.level} · {progress.name}
+            </p>
+            <p className="text-sm font-semibold tabular-nums text-foreground">{progress.xp} XP</p>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand/10">
+            <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            {progress.next
+              ? `${progress.remaining} XP to ${progress.next.name}`
+              : "Top level"}
+          </p>
+          <p className="mt-1 text-xs leading-5 text-muted">
+            Appearance {xpRates.appearance} · Goal {xpRates.goal} · MVP {xpRates.mvp} · Win {xpRates.win}
+            {player.position === "Goalkeeper" ? ` · Clean sheet ${xpRates.cleanSheet}` : ""}
+          </p>
+        </div>
         <div className="mt-6 grid gap-5 sm:grid-cols-[1fr_180px] sm:items-center">
           <div className="space-y-4">
             <StatBar label="Games played" value={player.games} max={10} detail={String(player.games)} />

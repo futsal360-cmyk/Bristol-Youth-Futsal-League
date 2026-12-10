@@ -63,7 +63,7 @@ export function Hero() {
             </div>
             <div className="relative mx-auto mt-2 aspect-[300/430] w-[14rem] lg:w-[12.15rem] xl:w-[16.4rem]">
               <div className="absolute left-0 top-0 w-[22rem] origin-top-left scale-[0.6364] lg:scale-[0.5523] xl:scale-[0.7455]">
-                <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" />
+                <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" level={1} />
               </div>
             </div>
             <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1.5">

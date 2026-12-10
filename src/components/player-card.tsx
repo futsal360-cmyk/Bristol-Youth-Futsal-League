@@ -1,5 +1,8 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useState } from "react";
 import type { FutsalPosition, PlayerProfile } from "@/data/players";
+import { levelForXp, playerXp } from "@/data/player-xp";
 import { FutsalShirt, teamCrest } from "@/components/futsal-shirt";
 
 const headlineStats = [
@@ -16,6 +19,177 @@ const positionCode: Record<FutsalPosition, string> = {
   Pivot: "PIV",
 };
 
+const standardOuter =
+  "M20 12h260c12 0 16 8 16 20v286c0 30-26 50-86 74l-48 26c-8 6-20 6-28 0l-48-26c-60-24-86-44-86-74V32c0-12 4-20 16-20z";
+const standardInner =
+  "M30 22h240c8 0 12 6 12 14v280c0 24-22 40-74 62l-44 22c-6 4-16 4-22 0l-44-22c-52-22-74-38-74-62V36c0-8 4-14 12-14z";
+const obsidianOuter =
+  "M150 8c16 0 24 16 24 16l78 28c28 12 36 34 30 58l-18 108c-8 52-32 96-70 140l-32 48c-6 10-18 10-24 0l-32-48c-38-44-62-88-70-140L18 110c-6-24 2-46 30-58l78-28s8-16 24-16z";
+const obsidianInner =
+  "M150 20c12 0 18 12 18 12l70 26c22 10 28 26 24 46l-16 104c-7 44-28 82-60 120l-26 40c-4 8-14 8-18 0l-26-40c-32-38-53-76-60-120L38 104c-4-20 2-36 24-46l70-26s6-12 18-12z";
+
+type Pattern = "none" | "crystal" | "geo" | "cracks" | "neon" | "hex";
+type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames";
+
+type CardTheme = {
+  name: string;
+  border: [string, string, string, string];
+  face: [string, string, string];
+  accent: string;
+  ink: string;
+  stroke: string;
+  glow?: string;
+  pattern: Pattern;
+  shape: "standard" | "obsidian";
+  motion: Motion;
+  star?: boolean;
+  crown?: boolean;
+  beams?: boolean;
+  corners?: boolean;
+  badgeRing?: boolean;
+  diamondFrame?: boolean;
+  largerFigure?: boolean;
+  pictureGlow?: string;
+  foil?: boolean;
+};
+
+const themes: Record<number, CardTheme> = {
+  1: {
+    name: "Registration",
+    border: ["#fff1c2", "#e89020", "#8a5a12", "#ffe08a"],
+    face: ["#2b2b2b", "#1f1f1f", "#141414"],
+    accent: "#ffe08a",
+    ink: "#ffffff",
+    stroke: "#ffe08a",
+    pattern: "none",
+    shape: "standard",
+    motion: "none",
+  },
+  2: {
+    name: "Silver",
+    border: ["#ffffff", "#d5dbe3", "#7b8490", "#f8fafc"],
+    face: ["#323844", "#222833", "#141820"],
+    accent: "#e7edf5",
+    ink: "#ffffff",
+    stroke: "#f8fafc",
+    glow: "#d5dbe3",
+    pattern: "none",
+    shape: "standard",
+    motion: "none",
+    star: true,
+  },
+  3: {
+    name: "Sapphire",
+    border: ["#e0f2fe", "#3b82f6", "#1e3a8a", "#93c5fd"],
+    face: ["#16325c", "#0c1e3d", "#071226"],
+    accent: "#dbeafe",
+    ink: "#ffffff",
+    stroke: "#bfdbfe",
+    glow: "#60a5fa",
+    pattern: "crystal",
+    shape: "standard",
+    motion: "sweep",
+    badgeRing: true,
+  },
+  4: {
+    name: "Elite",
+    border: ["#f5f3ff", "#c4b5fd", "#6d28d9", "#ddd6fe"],
+    face: ["#3b0764", "#2e1065", "#1e1b4b"],
+    accent: "#e9d5ff",
+    ink: "#ffffff",
+    stroke: "#e5e7eb",
+    pattern: "geo",
+    shape: "standard",
+    motion: "none",
+    foil: true,
+  },
+  5: {
+    name: "Ruby Star",
+    border: ["#fecaca", "#b91c1c", "#7f1d1d", "#fbbf24"],
+    face: ["#4c0519", "#3f0714", "#1a0508"],
+    accent: "#fde68a",
+    ink: "#ffffff",
+    stroke: "#fbbf24",
+    pattern: "none",
+    shape: "standard",
+    motion: "none",
+    corners: true,
+    largerFigure: true,
+  },
+  6: {
+    name: "Diamond Elite",
+    border: ["#ffffff", "#e0f2fe", "#7dd3fc", "#ffffff"],
+    face: ["#f8fafc", "#e0f2fe", "#cffafe"],
+    accent: "#0369a1",
+    ink: "#0f172a",
+    stroke: "#ffffff",
+    glow: "#e0f2fe",
+    pattern: "cracks",
+    shape: "standard",
+    motion: "sparkle",
+    beams: true,
+    diamondFrame: true,
+  },
+  7: {
+    name: "Electric",
+    border: ["#22d3ee", "#a855f7", "#020617", "#67e8f9"],
+    face: ["#020617", "#0b1026", "#111827"],
+    accent: "#67e8f9",
+    ink: "#ffffff",
+    stroke: "#22d3ee",
+    glow: "#22d3ee",
+    pattern: "neon",
+    shape: "standard",
+    motion: "sweep",
+    pictureGlow: "#22d3ee",
+  },
+  8: {
+    name: "Gold",
+    border: ["#fff7d6", "#f59e0b", "#92400e", "#fde68a"],
+    face: ["#0b1b3a", "#102a56", "#071225"],
+    accent: "#fde68a",
+    ink: "#ffffff",
+    stroke: "#fde68a",
+    glow: "#fbbf24",
+    pattern: "none",
+    shape: "standard",
+    motion: "sweep",
+    crown: true,
+    foil: true,
+  },
+  9: {
+    name: "Holographic",
+    border: ["#ffffff", "#e2e8f0", "#94a3b8", "#f8fafc"],
+    face: ["#0a0a0a", "#141414", "#050505"],
+    accent: "#f8fafc",
+    ink: "#ffffff",
+    stroke: "#e5e7eb",
+    pattern: "hex",
+    shape: "standard",
+    motion: "holo",
+    foil: true,
+  },
+  10: {
+    name: "Obsidian",
+    border: ["#fb923c", "#14532d", "#fbbf24", "#052e16"],
+    face: ["#050505", "#0c0c0c", "#111111"],
+    accent: "#fb923c",
+    ink: "#ffffff",
+    stroke: "#fbbf24",
+    glow: "#f97316",
+    pattern: "none",
+    shape: "obsidian",
+    motion: "flames",
+    pictureGlow: "#fb923c",
+  },
+};
+
+function themeFor(level: number, featured: boolean): CardTheme {
+  const theme = themes[Math.min(10, Math.max(1, level))] ?? themes[1];
+  if (level !== 1 || !featured) return theme;
+  return { ...theme, face: ["#3a3a3a", "#1f1f1f", "#141414"] };
+}
+
 export function PlayerCard({
   player,
   featured = false,
@@ -23,6 +197,7 @@ export function PlayerCard({
   mini = false,
   kitImage,
   crestImage,
+  level,
 }: {
   player: PlayerProfile;
   featured?: boolean;
@@ -30,86 +205,286 @@ export function PlayerCard({
   mini?: boolean;
   kitImage?: string;
   crestImage?: string;
+  level?: number;
 }) {
   const tight = mini || compact;
   const rawId = useId().replace(/:/g, "");
   const crest = crestImage ?? teamCrest(player.team) ?? "/logo.png";
-  const gold = `${rawId}-gold`;
-  const face = `${rawId}-face`;
-  const shine = `${rawId}-shine`;
+  const earned = levelForXp(playerXp(player));
+  const shown = themeFor(level ?? earned.level, featured);
+  const outer = shown.shape === "obsidian" ? obsidianOuter : standardOuter;
+  const inner = shown.shape === "obsidian" ? obsidianInner : standardInner;
+  const [spot, setSpot] = useState({ x: 150, y: 140 });
+  const shirtClass = shown.largerFigure
+    ? mini
+      ? "w-16"
+      : compact
+        ? "w-28"
+        : featured
+          ? "w-52"
+          : "w-48"
+    : mini
+      ? "w-14"
+      : compact
+        ? "w-24"
+        : featured
+          ? "w-44"
+          : "w-40";
 
   return (
-    <article className={`relative mx-auto w-full ${mini ? "max-w-[8.75rem]" : compact ? "max-w-[12.5rem]" : featured ? "max-w-[22rem]" : "max-w-[19rem]"}`}>
+    <article
+      className={`relative mx-auto w-full ${mini ? "max-w-[8.75rem]" : compact ? "max-w-[12.5rem]" : featured ? "max-w-[22rem]" : "max-w-[19rem]"}`}
+      onPointerMove={
+        shown.motion === "holo"
+          ? (event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              if (!rect.width || !rect.height) return;
+              setSpot({
+                x: ((event.clientX - rect.left) / rect.width) * 300,
+                y: ((event.clientY - rect.top) / rect.height) * 430,
+              });
+            }
+          : undefined
+      }
+    >
       <svg viewBox="0 0 300 430" className="block h-auto w-full drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]" aria-hidden="true">
         <defs>
-          <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fff1c2" />
-            <stop offset="28%" stopColor="#e89020" />
-            <stop offset="62%" stopColor="#8a5a12" />
-            <stop offset="100%" stopColor="#ffe08a" />
+          <linearGradient id={`${rawId}-border`} x1="0" y1="0" x2="1" y2="1">
+            {shown.border.map((color, index) => (
+              <stop key={index} offset={`${[0, 28, 62, 100][index]}%`} stopColor={color} />
+            ))}
           </linearGradient>
-          <linearGradient id={face} x1="0.15" y1="0" x2="0.85" y2="1">
-            <stop offset="0%" stopColor={featured ? "#3a3a3a" : "#2b2b2b"} />
-            <stop offset="48%" stopColor="#1f1f1f" />
-            <stop offset="100%" stopColor="#141414" />
+          <linearGradient id={`${rawId}-face`} x1="0.15" y1="0" x2="0.85" y2="1">
+            <stop offset="0%" stopColor={shown.face[0]} />
+            <stop offset="48%" stopColor={shown.face[1]} />
+            <stop offset="100%" stopColor={shown.face[2]} />
           </linearGradient>
-          <linearGradient id={shine} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+          <linearGradient id={`${rawId}-shine`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity={shown.foil ? "0.42" : "0.28"} />
             <stop offset="42%" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id={`${rawId}-rainbow`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ff4d6d" />
+            <stop offset="20%" stopColor="#ffd60a" />
+            <stop offset="40%" stopColor="#4ade80" />
+            <stop offset="60%" stopColor="#22d3ee" />
+            <stop offset="80%" stopColor="#818cf8" />
+            <stop offset="100%" stopColor="#f472b6" />
+          </linearGradient>
+          <radialGradient id={`${rawId}-spot`} cx={spot.x} cy={spot.y} r="130" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
+            <stop offset="32%" stopColor="#67e8f9" stopOpacity="0.45" />
+            <stop offset="68%" stopColor="#f472b6" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
+          <pattern id={`${rawId}-hex`} width="18" height="16" patternUnits="userSpaceOnUse">
+            <path d="M9 1 L16 5 V12 L9 16 L2 12 V5 Z" fill="none" stroke="#e5e7eb" strokeOpacity="0.45" strokeWidth="0.6" />
+          </pattern>
+          <filter id={`${rawId}-glow`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+          <clipPath id={`${rawId}-clip`}>
+            <path d={inner} />
+          </clipPath>
         </defs>
-        <path
-          d="M20 12h260c12 0 16 8 16 20v286c0 30-26 50-86 74l-48 26c-8 6-20 6-28 0l-48-26c-60-24-86-44-86-74V32c0-12 4-20 16-20z"
-          fill={`url(#${gold})`}
-        />
-        <path
-          d="M30 22h240c8 0 12 6 12 14v280c0 24-22 40-74 62l-44 22c-6 4-16 4-22 0l-44-22c-52-22-74-38-74-62V36c0-8 4-14 12-14z"
-          fill={`url(#${face})`}
-          stroke="#ffe08a"
-          strokeOpacity="0.45"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z"
-          fill={`url(#${shine})`}
-        />
+        {shown.glow ? <path d={outer} fill={shown.glow} opacity="0.55" filter={`url(#${rawId}-glow)`} /> : null}
+        <path d={outer} fill={`url(#${rawId}-border)`} />
+        <path d={inner} fill={`url(#${rawId}-face)`} stroke={shown.stroke} strokeOpacity="0.55" strokeWidth="1.5" />
+        <g clipPath={`url(#${rawId}-clip)`}>
+          {shown.pattern === "crystal" ? <CrystalPattern /> : null}
+          {shown.pattern === "geo" ? <GeoPattern /> : null}
+          {shown.pattern === "cracks" ? <CrackPattern /> : null}
+          {shown.pattern === "neon" ? <NeonPattern /> : null}
+          {shown.pattern === "hex" ? <rect x="20" y="12" width="260" height="400" fill={`url(#${rawId}-hex)`} /> : null}
+          {shown.beams ? <Beams /> : null}
+          {shown.corners ? <GoldCorners /> : null}
+          {shown.motion === "holo" ? (
+            <>
+              <path d={inner} fill={`url(#${rawId}-rainbow)`} opacity="0.34" />
+              <path d={inner} fill={`url(#${rawId}-spot)`} />
+            </>
+          ) : null}
+          {shown.motion === "sweep" || shown.motion === "sparkle" ? (
+            <rect className="card-shine-bar" x="-90" y="0" width="54" height="430" fill="#ffffff" opacity="0.34" />
+          ) : null}
+          {shown.motion === "sparkle" ? <Sparkles /> : null}
+        </g>
+        <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
+        {shown.crown ? <Crown /> : null}
       </svg>
-      <div className="absolute inset-x-[11%] top-[7%] bottom-[20%] flex flex-col text-white">
+      <div className={`absolute inset-x-[11%] flex flex-col ${shown.shape === "obsidian" ? "top-[12%] bottom-[18%]" : "top-[7%] bottom-[20%]"}`}>
+        <p className="sr-only">
+          {player.name}. Level {level ?? earned.level}, {shown.name}.
+        </p>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <img src={crest} alt="" className={`rounded-full bg-white object-contain p-0.5 ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`} />
-            <p className={`mt-1 font-black tracking-[0.18em] text-white ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`}>{positionCode[player.position]}</p>
+            <img
+              src={crest}
+              alt=""
+              className={`rounded-full bg-white object-contain p-0.5 ${
+                shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
+              } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
+            />
+            <p className={`mt-1 font-black tracking-[0.18em] ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.ink }}>
+              {positionCode[player.position]}
+            </p>
             <p className="sr-only">{player.position}. Shirt number {player.number}.</p>
           </div>
-          <span className={`rounded-full bg-black/35 font-bold uppercase tracking-wide text-[#ffe08a] ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}>
+          <span
+            className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}
+            style={{ color: shown.accent }}
+          >
             {player.division}
           </span>
         </div>
-        <div className="mt-1 flex justify-center">
-          <FutsalShirt
-            number={player.number}
-            color={player.shirtColor}
-            name={player.name}
-            team={kitImage ? undefined : player.team}
-            kitImage={kitImage}
-            className={mini ? "w-14" : compact ? "w-24" : featured ? "w-44" : "w-40"}
-          />
+        <div className="relative mt-1 flex justify-center">
+          {shown.motion === "flames" ? <Flames /> : null}
+          <div className="relative" style={shown.pictureGlow ? { filter: `drop-shadow(0 0 14px ${shown.pictureGlow})` } : undefined}>
+            {shown.diamondFrame ? (
+              <span className="pointer-events-none absolute left-1/2 top-1/2 h-[86%] w-[72%] -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-white shadow-[0_0_14px_rgba(255,255,255,0.85)]" />
+            ) : null}
+            <FutsalShirt
+              number={player.number}
+              color={player.shirtColor}
+              name={player.name}
+              team={kitImage ? undefined : player.team}
+              kitImage={kitImage}
+              className={shirtClass}
+            />
+          </div>
         </div>
-        <p className="sr-only">{player.name}</p>
         {player.team ? (
-          <p className={`mt-1 truncate text-center font-semibold uppercase tracking-wide text-white/80 ${mini ? "text-[0.45rem]" : compact ? "text-[0.55rem]" : "text-[0.7rem]"}`}>{player.team}</p>
+          <p
+            className={`mt-1 truncate text-center font-semibold uppercase tracking-wide ${mini ? "text-[0.45rem]" : compact ? "text-[0.55rem]" : "text-[0.7rem]"}`}
+            style={{ color: shown.ink, opacity: 0.82 }}
+          >
+            {player.team}
+          </p>
         ) : null}
-        <dl className={`grid grid-cols-4 border-t border-[#ffe08a]/70 ${tight ? "mt-1 pt-1" : "mt-3 pt-2"}`}>
+        <dl className={`grid grid-cols-4 ${tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">
-              <dd className={`font-black leading-none tabular-nums text-white ${mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`}>
+              <dd className={`font-black leading-none tabular-nums ${mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`} style={{ color: shown.ink }}>
                 {player[stat.key]}
               </dd>
-              <dt className={`font-bold uppercase tracking-wide text-[#ffe08a] ${mini ? "text-[0.4rem]" : compact ? "mt-0.5 text-[0.5rem]" : "mt-1 text-[0.65rem]"}`}>{stat.label}</dt>
+              <dt className={`font-bold uppercase tracking-wide ${mini ? "text-[0.4rem]" : compact ? "mt-0.5 text-[0.5rem]" : "mt-1 text-[0.65rem]"}`} style={{ color: shown.accent }}>
+                {stat.label}
+              </dt>
             </div>
           ))}
         </dl>
+        {shown.star ? (
+          <p className={`text-center leading-none ${mini ? "mt-0.5 text-[0.55rem]" : "mt-1 text-sm"}`} style={{ color: shown.accent }} aria-hidden="true">
+            ★
+          </p>
+        ) : null}
       </div>
     </article>
+  );
+}
+
+function CrystalPattern() {
+  return (
+    <g fill="#7dd3fc" opacity="0.28">
+      <polygon points="70,70 110,48 150,92 96,120" />
+      <polygon points="180,60 230,80 214,130 160,108" />
+      <polygon points="48,180 90,160 120,210 62,230" />
+      <polygon points="200,190 250,170 262,230 198,236" />
+      <polygon points="120,250 168,236 176,290 118,286" />
+    </g>
+  );
+}
+
+function GeoPattern() {
+  return (
+    <g fill="none" stroke="#e5e7eb" strokeOpacity="0.35" strokeWidth="1">
+      <path d="M40 40 L260 390 M260 40 L40 390 M150 30 V400 M40 215 H260" />
+      <path d="M150 90 l28 16 v32 l-28 16 l-28-16 v-32 z" />
+      <path d="M150 250 l22 13 v26 l-22 13 l-22-13 v-26 z" />
+    </g>
+  );
+}
+
+function CrackPattern() {
+  return (
+    <g fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.1">
+      <path d="M78 54 l18 36 l-12 8 l22 40" />
+      <path d="M210 70 l-16 28 l20 12 l-8 34" />
+      <path d="M60 240 l24 -10 l8 28 l18 -6" />
+      <path d="M230 250 l-20 8 l6 22" />
+      <path d="M140 300 l10 28 l-16 10" />
+    </g>
+  );
+}
+
+function NeonPattern() {
+  return (
+    <g fill="none" strokeWidth="1.4">
+      <path d="M48 48 H250 M48 382 H250" stroke="#22d3ee" strokeOpacity="0.8" />
+      <path d="M48 64 H232 M64 366 H250" stroke="#a855f7" strokeOpacity="0.7" />
+      <path d="M54 90 V330" stroke="#22d3ee" strokeOpacity="0.45" />
+      <path d="M246 90 V330" stroke="#a855f7" strokeOpacity="0.45" />
+    </g>
+  );
+}
+
+function Beams() {
+  return (
+    <g fill="#ffffff" opacity="0.28">
+      <polygon points="36,36 150,200 70,36" />
+      <polygon points="264,36 150,200 230,36" />
+      <polygon points="48,360 150,210 90,372" />
+      <polygon points="252,360 150,210 214,372" />
+    </g>
+  );
+}
+
+function GoldCorners() {
+  return (
+    <g fill="#fbbf24">
+      <path d="M42 48 h26 l-26 26 z" />
+      <path d="M258 48 h-26 l26 26 z" />
+      <path d="M42 340 h26 l-26 -26 z" />
+      <path d="M258 340 h-26 l26 -26 z" />
+    </g>
+  );
+}
+
+function Sparkles() {
+  const dots = [
+    [70, 80],
+    [220, 96],
+    [54, 210],
+    [240, 230],
+    [150, 300],
+    [188, 168],
+  ];
+  return (
+    <g fill="#ffffff">
+      {dots.map(([x, y], index) => (
+        <circle key={`${x}-${y}`} className="card-sparkle" cx={x} cy={y} r={index % 2 ? 2.2 : 1.5} style={{ animationDelay: `${index * 180}ms` }} />
+      ))}
+    </g>
+  );
+}
+
+function Crown() {
+  return (
+    <g transform="translate(236 28)" fill="#fde68a" stroke="#92400e" strokeWidth="0.6">
+      <path d="M2 16 L6 6 L12 12 L16 2 L20 12 L26 6 L30 16 Z" />
+      <rect x="2" y="16" width="28" height="4" rx="1" />
+    </g>
+  );
+}
+
+function Flames() {
+  return (
+    <div className="pointer-events-none absolute bottom-[8%] left-1/2 h-24 w-28 -translate-x-1/2" aria-hidden="true">
+      <span className="card-flame absolute bottom-0 left-3 h-16 w-6 rounded-full bg-gradient-to-t from-orange-600 via-amber-300 to-transparent" />
+      <span className="absolute bottom-0 left-1/2 w-8 -translate-x-1/2">
+        <span className="card-flame block h-20 w-8 rounded-full bg-gradient-to-t from-orange-500 via-yellow-200 to-transparent" style={{ animationDelay: "140ms" }} />
+      </span>
+      <span className="card-flame absolute bottom-0 right-3 h-14 w-5 rounded-full bg-gradient-to-t from-emerald-600 via-lime-300 to-transparent" style={{ animationDelay: "260ms" }} />
+    </div>
   );
 }

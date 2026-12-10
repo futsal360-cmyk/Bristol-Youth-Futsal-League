@@ -81,6 +81,42 @@ body {
   background: #1c1428;
 }
 
+@keyframes card-shine {
+  from { transform: translateX(0); }
+  to { transform: translateX(380px); }
+}
+
+@keyframes card-sparkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+
+@keyframes card-flame {
+  0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.72; }
+  50% { transform: scaleY(1.16) translateY(-8%); opacity: 1; }
+}
+
+.card-shine-bar {
+  animation: card-shine 2.8s ease-in-out infinite;
+}
+
+.card-sparkle {
+  animation: card-sparkle 1.8s ease-in-out infinite;
+}
+
+.card-flame {
+  transform-origin: bottom center;
+  animation: card-flame 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-shine-bar,
+  .card-sparkle,
+  .card-flame {
+    animation: none;
+  }
+}
+
 .f360 {
   --brand: #a848c0;
   --brand-deep: #7c008b;

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageBand } from "@/components/page-band";
 import { StatsDashboard } from "@/components/stats-dashboard";
+import { CardLevels } from "@/components/card-levels";
 import { TeamOfTheWeek } from "@/components/team-of-the-week";
 import { previousSeason } from "@/data/previous-season";
 import { loadRecordedResults, mvpAwardsFromResults, playersWithRecordedStats } from "@/data/result-sheet";
@@ -42,6 +43,7 @@ async function Dashboard() {
     return (
       <>
         {team}
+        <CardLevels />
         <p className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
           Stats could not be loaded. Refresh the page to try again.
         </p>
@@ -52,6 +54,7 @@ async function Dashboard() {
   return (
     <>
       {team}
+      <CardLevels />
       <div className="mt-16">
         <StatsDashboard
           matches={totals.matches}
