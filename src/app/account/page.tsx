@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import { PageBand } from "@/components/page-band";
+import { CardLevels } from "@/components/card-levels";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
@@ -99,6 +100,8 @@ async function AccountHome() {
           </div>
         )}
       </div>
+
+      <CardLevels />
 
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-white">Fixtures</h2>
