@@ -67,13 +67,13 @@ function Header({
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="h-1 bg-warm" />
       <div className="relative mx-auto flex max-w-7xl items-center py-1.5 pl-2 pr-4 sm:pl-3 sm:pr-8">
-        <Link href="/" className="mr-6 flex shrink-0 items-center gap-2 text-brand sm:mr-12">
-          <BrandMark className="h-9 w-9" />
-          <span className="leading-none">
-            <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">
+        <Link href="/" className="mr-2 flex min-w-0 flex-1 items-center gap-2 text-brand sm:mr-12 sm:flex-none">
+          <BrandMark className="h-9 w-9 shrink-0" />
+          <span className="min-w-0 leading-none">
+            <span className="block truncate text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">
               {site.shortName}
             </span>
-            <span className="mt-0.5 block text-[0.65rem] font-semibold leading-tight sm:text-xs">
+            <span className="mt-0.5 block truncate text-[0.65rem] font-semibold leading-tight sm:text-xs">
               {site.name}
             </span>
           </span>
@@ -162,7 +162,7 @@ function Header({
               Login
             </Link>
           ) : null}
-          <Link href="/membership" className="btn h-9 px-3 text-sm">
+          <Link href="/membership" className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#5c2d91] px-3 text-sm font-semibold text-white">
             <span className="sm:hidden">Join</span>
             <span className="hidden sm:inline">New Membership</span>
           </Link>
@@ -173,7 +173,7 @@ function Header({
                 key={link.href}
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className="btn h-9 px-3 text-sm"
+                className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#5c2d91] px-3 text-sm font-semibold text-white"
               >
                 <span className="sm:hidden">{link.shortLabel}</span>
                 <span className="hidden sm:inline">{link.label}</span>

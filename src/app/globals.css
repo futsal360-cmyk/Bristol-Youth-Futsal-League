@@ -27,6 +27,12 @@
   --font-sans: var(--font-geist-sans);
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   background: #141218;
   color: var(--foreground);

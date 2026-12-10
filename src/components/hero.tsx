@@ -44,7 +44,7 @@ export function Hero() {
       <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-8 sm:px-8 lg:absolute lg:inset-0 lg:grid-cols-[minmax(0,1fr)_14.75rem] lg:px-10 lg:py-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:py-8">
         <div className="max-w-2xl [text-shadow:0_2px_0_rgba(0,0,0,0.9),0_6px_18px_rgba(0,0,0,0.85)]">
-          <p className="whitespace-nowrap text-[0.72rem] font-black uppercase tracking-[0.08em] text-[#f0b45a] sm:text-base sm:tracking-[0.14em]">
+          <p className="text-[0.72rem] font-black uppercase leading-snug tracking-[0.08em] text-[#f0b45a] sm:text-base sm:tracking-[0.14em]">
             {site.season} · Starts {site.seasonStart}
           </p>
           <h1 className="mt-2 text-5xl font-black leading-[0.9] tracking-tight text-white sm:text-6xl xl:text-7xl">
@@ -61,7 +61,7 @@ export function Hero() {
               <p className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">Player membership</p>
               <p className="shrink-0 rounded-full bg-[#f0b45a] px-2.5 py-1 text-base font-semibold leading-none text-[#1a1204]">{site.membershipPrice}</p>
             </div>
-            <div className="relative mx-auto mt-2 aspect-[300/430] w-[14rem] lg:w-[12.15rem] xl:w-[16.4rem]">
+            <div className="relative mx-auto mt-2 aspect-[300/430] w-[14rem] overflow-hidden lg:w-[12.15rem] xl:w-[16.4rem]">
               <div className="absolute left-0 top-0 w-[22rem] origin-top-left scale-[0.6364] lg:scale-[0.5523] xl:scale-[0.7455]">
                 <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" level={1} />
               </div>

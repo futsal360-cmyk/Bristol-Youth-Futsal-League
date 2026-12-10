@@ -552,7 +552,7 @@ export function PlayerCard({
 
   if (!interactive || reduced || shown.motion === "holo") return card;
   return (
-    <Tilt className="w-full" tiltMaxAngleX={7} tiltMaxAngleY={7} scale={1.02} transitionSpeed={1400} perspective={900} gyroscope glareEnable={false}>
+    <Tilt className="w-full max-w-full" tiltMaxAngleX={7} tiltMaxAngleY={7} scale={1.02} transitionSpeed={1400} perspective={900} gyroscope glareEnable={false}>
       {card}
     </Tilt>
   );
