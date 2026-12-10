@@ -379,7 +379,6 @@ export function PlayerCard({
         {shown.crown ? <Crown /> : null}
       </svg>
       <div className={`absolute flex flex-col ${obsidian ? "inset-x-[12%] top-[9%] bottom-[22%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
-        {!honour && player.mvp > 0 ? <MvpStars count={player.mvp} mini={mini} compact={compact} featured={featured} /> : null}
         <p className="sr-only">
           {player.name}. {honour ? "Team Of The Week." : `Level ${level ?? earned.level}, ${shown.name}.`}
         </p>
@@ -397,13 +396,14 @@ export function PlayerCard({
             </p>
             <p className="sr-only">Shirt number {player.number}.</p>
           </div>
-          <div className="flex flex-col items-end">
+          <div className="relative flex flex-col items-end">
             <span
-              className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"} ${!honour && player.mvp > 0 ? (mini ? "mr-5" : compact ? "mr-7" : "mr-9") : ""}`}
+              className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}
               style={{ color: shown.accent }}
             >
               {player.division}
             </span>
+            {!honour && player.mvp > 0 ? <MvpStars count={player.mvp} mini={mini} compact={compact} featured={featured} /> : null}
           </div>
         </div>
         <div className="relative mt-1 flex justify-center">
@@ -551,7 +551,7 @@ function MvpStars({ count, mini, compact, featured }: { count: number; mini: boo
   const shown = Math.min(count, 8);
   const size = mini ? "h-3.5 w-3.5" : compact ? "h-5 w-5" : featured ? "h-8 w-8" : "h-7 w-7";
   return (
-    <ul className={`absolute right-0 top-0 z-10 flex flex-col items-center ${mini ? "gap-0.5" : "gap-1"}`} aria-label={`${count} MVP ${count === 1 ? "award" : "awards"}`}>
+    <ul className={`absolute left-1/2 top-full z-10 flex -translate-x-1/2 flex-col items-center ${mini ? "mt-0.5 gap-0.5" : "mt-1 gap-1"}`} aria-label={`${count} MVP ${count === 1 ? "award" : "awards"}`}>
       {Array.from({ length: shown }, (_, index) => (
         <li key={index}>
           <svg viewBox="0 0 20 20" className={`${size} drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]`} aria-hidden="true">
