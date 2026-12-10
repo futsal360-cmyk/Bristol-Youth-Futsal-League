@@ -77,7 +77,7 @@ export const players: PlayerProfile[] = [
     id: "noah-ellis",
     name: "Noah Ellis",
     team: "Kings Weston u11",
-    division: "U11 Silver",
+    division: "U11 Gold",
     position: "Fixo",
     number: 4,
     shirtColor: "#dc2626",

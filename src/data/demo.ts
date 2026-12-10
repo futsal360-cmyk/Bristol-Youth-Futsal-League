@@ -1,7 +1,7 @@
 export const ageGroups = [
   "U9/10s",
+  "U10s",
   "U11 Gold",
-  "U11 Silver",
   "U12/13s Gold",
   "U12/13s Silver",
   "U15.16s",
@@ -59,6 +59,14 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("G4A Elite"),
     entered("Develop U9s"),
   ],
+  U10s: [
+    entered("Clevedon U10s"),
+    entered("F360 u10s"),
+    entered("Downend u10"),
+    entered("Bristol Futsal U10s"),
+    entered("Bristol Manor Farm u10"),
+    entered("Develop fc u10"),
+  ],
   "U11 Gold": [
     entered("Futsal 360 u11"),
     entered("Kings Weston u11"),
@@ -67,14 +75,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("F360 Winterborne U11"),
     entered("Bristol Manor Farm U11"),
     entered("Cheltenham Girls U12s"),
-  ],
-  "U11 Silver": [
-    entered("Clevedon U10s"),
-    entered("F360 u10s"),
-    entered("Downend u10"),
-    entered("Bristol Futsal U10s"),
-    entered("Bristol Manor Farm u10"),
-    entered("Develop fc u10"),
   ],
   "U12/13s Gold": [
     entered("Futsal 360 U13"),
@@ -184,7 +184,7 @@ export function points(row: Standing) {
 }
 
 export function divisionLabel(division: string) {
-  if (division === "U11 Gold" || division === "U11 Silver") return "U11";
+  if (division === "U11 Gold") return "U11";
   if (division === "U12/13s Gold" || division === "U12/13s Silver") return "U12/13s";
   return division;
 }
