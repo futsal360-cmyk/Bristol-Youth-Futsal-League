@@ -18,9 +18,6 @@ export default function LeagueTablesPage({
     <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Tables</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">League tables</h1>
-      <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-        The table for the division you select. Results entered on the match form are included.
-      </p>
       <div className="mt-8">
         <Suspense fallback={<PageSkeleton label="Loading the table…" />}>
           <SelectedTable searchParams={searchParams} />

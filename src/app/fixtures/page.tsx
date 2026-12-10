@@ -19,9 +19,6 @@ export default function FixturesPage({
     <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Schedule</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Fixtures</h1>
-      <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-        This list is read from the fixture sheet each time the page is opened. Only the selected division is shown.
-      </p>
       <div className="mt-8">
         <Suspense fallback={<PageSkeleton label="Loading fixtures…" />}>
           <SelectedFixtures searchParams={searchParams} />

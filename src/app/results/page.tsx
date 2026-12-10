@@ -26,9 +26,6 @@ export default function ResultsPage({
     <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Results</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Results</h1>
-      <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-        Results entered on the match form for the division you select. {previousSeason.name} results for these teams are listed below.
-      </p>
       <Suspense fallback={<PageSkeleton label="Loading results…" />}>
         <SelectedResults searchParams={searchParams} />
       </Suspense>
