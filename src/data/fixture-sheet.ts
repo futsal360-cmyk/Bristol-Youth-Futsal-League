@@ -1,0 +1,198 @@
+import { connection } from "next/server";
+import { ageGroups, divisionLabel, leagueTables, teamDivision, type AgeGroup, type Fixture } from "@/data/demo";
+
+const sheetCsvUrl =
+  "https://docs.google.com/spreadsheets/d/1kCEzsXU43tMnNXOcr-ooLEoPzBV2ouRk054nkPWVH_A/export?format=csv&gid=363230717";
+
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const divisionNames: Record<string, AgeGroup> = {
+  u10: "U10s",
+  u10s: "U10s",
+  "u9/10": "U9/10s",
+  "u9/10s": "U9/10s",
+  u9s: "U9/10s",
+  u11: "U11 Gold",
+  "u11 gold": "U11 Gold",
+  "u12/13s gold": "U12/13s Gold",
+  "u12/13 gold": "U12/13s Gold",
+  "u13 a": "U12/13s Gold",
+  "u13 gold": "U12/13s Gold",
+  "u12/13s silver": "U12/13s Silver",
+  "u12/13 silver": "U12/13s Silver",
+  "u13 b": "U12/13s Silver",
+  "u13 silver": "U12/13s Silver",
+  u15: "U15.16s",
+  "u15.16s": "U15.16s",
+  "u15/16s": "U15.16s",
+};
+
+export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loaded: boolean }> {
+  await connection();
+  try {
+    const response = await fetch(sheetCsvUrl, { cache: "no-store" });
+    if (!response.ok) return { fixtures: [], loaded: false };
+    const text = await response.text();
+    if (!text.toLowerCase().includes("team 1")) return { fixtures: [], loaded: false };
+    return { fixtures: fixturesFromSheet(text), loaded: true };
+  } catch {
+    return { fixtures: [], loaded: false };
+  }
+}
+
+export function fixturesFromSheet(text: string): Fixture[] {
+  const rows = parseCsv(text);
+  const headerAt = rows.findIndex(
+    (row) => row.some((cell) => cell.trim().toLowerCase() === "date") && row.some((cell) => cell.trim().toLowerCase().startsWith("team 1")),
+  );
+  if (headerAt < 0) return [];
+  const header = rows[headerAt].map((cell) => cell.trim().toLowerCase());
+  const column = (name: string) => header.findIndex((cell) => cell.includes(name));
+  const dateCol = column("date");
+  const venueCol = column("venue");
+  const divisionCol = column("division");
+  const kickOffCol = header.findIndex((cell) => cell.includes("kick"));
+  const durationCol = header.findIndex((cell) => cell.includes("duration"));
+  const teamCols = [1, 2, 3].map((number) => header.findIndex((cell) => cell.startsWith(`team ${number}`)));
+  const occurrenceCol = header.findIndex((cell) => cell.includes("occur"));
+  if (dateCol < 0 || kickOffCol < 0 || teamCols.some((index) => index < 0)) return [];
+
+  const fixtures: Fixture[] = [];
+  for (const row of rows.slice(headerAt + 1)) {
+    const teams = teamCols.map((index) => row[index]?.trim() ?? "").filter(Boolean);
+    const kickOff = clock(row[kickOffCol] ?? "");
+    if (teams.length < 3 || !kickOff) continue;
+    const sheetDivision = parseDivision(row[divisionCol] ?? "");
+    const named = teams.map((team) => resolveTeam(team, sheetDivision));
+    const homeDivision = teamDivision(named[0]);
+    const sharedDivision = named.every((team) => teamDivision(team) === homeDivision) ? homeDivision : undefined;
+    const ageGroup = sharedDivision ?? sheetDivision;
+    if (!ageGroup) continue;
+    const duration = positive(row[durationCol] ?? "", 24);
+    const occurrence = Math.min(positive(row[occurrenceCol] ?? "", 1), 6);
+    const pairings: [string, string][] = [
+      [named[0], named[1]],
+      [named[1], named[2]],
+      [named[0], named[2]],
+    ];
+    const venue = parseVenue(row[venueCol] ?? "");
+    const date = parseDate(row[dateCol] ?? "");
+    for (let round = 0; round < occurrence; round += 1) {
+      pairings.forEach(([home, away], index) => {
+        fixtures.push({
+          date,
+          kickOff: addMinutes(kickOff, (round * pairings.length + index) * duration),
+          venue,
+          ageGroup,
+          home,
+          away,
+        });
+      });
+    }
+  }
+  return fixtures;
+}
+
+function resolveTeam(raw: string, division: AgeGroup | null) {
+  const cleaned = raw.trim().replace(/\s+/g, " ");
+  const inDivision = division ? leagueTables[division].map((row) => row.team) : [];
+  return matchName(cleaned, inDivision) ?? matchName(cleaned, ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team))) ?? cleaned;
+}
+
+function matchName(query: string, teams: string[]) {
+  const wanted = query.toLowerCase();
+  const exact = teams.filter((team) => team.toLowerCase() === wanted);
+  if (exact.length === 1) return exact[0];
+  const stem = wanted.endsWith("s") ? wanted.slice(0, -1) : wanted;
+  const stemmed = teams.filter((team) => team.toLowerCase() === stem);
+  if (stemmed.length === 1) return stemmed[0];
+  const prefixed = teams.filter((team) => team.toLowerCase().startsWith(`${wanted} `));
+  if (prefixed.length === 1) return prefixed[0];
+  return undefined;
+}
+
+function parseDivision(raw: string): AgeGroup | null {
+  const key = raw.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!key) return null;
+  if (divisionNames[key]) return divisionNames[key];
+  return ageGroups.find((group) => group.toLowerCase() === key || divisionLabel(group).toLowerCase() === key) ?? null;
+}
+
+function parseVenue(raw: string) {
+  const key = raw.trim().toLowerCase();
+  if (!key) return "";
+  if (key === "met" || key.startsWith("met academy")) return "Met Academy School";
+  if (key.startsWith("lyde")) return "Lyde Green Community School";
+  if (key.startsWith("winterbourne")) return "Winterbourne Sports Village";
+  return raw.trim().replace(/\s+/g, " ");
+}
+
+function parseDate(raw: string) {
+  const text = raw.trim();
+  const named = text.match(/^(\d{1,2})\s+([A-Za-z]+)\s*(\d{4})?$/);
+  if (named) {
+    const month = months.findIndex((name) => named[2].toLowerCase().startsWith(name.toLowerCase()));
+    if (month >= 0) return `${Number(named[1])} ${months[month]} ${named[3] ? Number(named[3]) : 2027}`;
+  }
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return `${Number(iso[3])} ${months[Number(iso[2]) - 1]} ${iso[1]}`;
+  const dmy = text.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/);
+  if (dmy) {
+    const month = Number(dmy[2]);
+    let year = dmy[3] ? Number(dmy[3]) : 2027;
+    if (year < 100) year += 2000;
+    if (month >= 1 && month <= 12) return `${Number(dmy[1])} ${months[month - 1]} ${year}`;
+  }
+  return text;
+}
+
+function clock(raw: string) {
+  const match = raw.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return "";
+  return `${match[1].padStart(2, "0")}:${match[2]}`;
+}
+
+function positive(raw: string, fallback: number) {
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+function addMinutes(kickOff: string, minutes: number) {
+  const [hour, minute] = kickOff.split(":").map(Number);
+  const total = hour * 60 + minute + minutes;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function parseCsv(text: string) {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"') {
+        if (text[index + 1] === '"') {
+          cell += '"';
+          index += 1;
+        } else quoted = false;
+      } else cell += char;
+      continue;
+    }
+    if (char === '"') quoted = true;
+    else if (char === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else if (char !== "\r") cell += char;
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}

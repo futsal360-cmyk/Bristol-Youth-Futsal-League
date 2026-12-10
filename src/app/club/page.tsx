@@ -9,6 +9,7 @@ import { DivisionName } from "@/components/division-name";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
+import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { listPendingSeniors } from "@/lib/seniors";
 import {
   ageGroups,
@@ -80,7 +81,8 @@ async function ClubHome({
   const pendingClubs = isLeagueAdmin ? await listPendingClubSignups() : null;
 
   const players = await playersForTeams(club.teams, club.approved);
-  const fixtures = fixturesForTeams(club.teams);
+  const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
+  const fixtures = fixturesForTeams(club.teams, sheetFixtures);
   const results = resultsForTeams(club.teams);
   const pastResults = previousResultsForTeams(club.teams);
   const divisions = ageGroups.filter((division) =>

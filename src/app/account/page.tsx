@@ -9,6 +9,7 @@ import { PlayerProfilePanel } from "@/components/player-profile";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
+import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { registeredPlayerProfile } from "@/data/players";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
@@ -34,7 +35,8 @@ async function AccountHome() {
 
   const players = await playersForParent(parent.email);
   const teams = players ? [...new Set(players.map((player) => player.team))] : [];
-  const fixtures = fixturesForTeams(teams);
+  const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
+  const fixtures = fixturesForTeams(teams, sheetFixtures);
   const results = resultsForTeams(teams);
   const pastResults = previousResultsForTeams(teams);
 

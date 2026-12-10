@@ -16,7 +16,9 @@ export default function Home() {
       <ActionGallery />
       <CompetitionChampions />
       <LeagueTable />
-      <UpcomingFixtures />
+      <Suspense fallback={<PageSkeleton label="Loading fixtures…" />}>
+        <UpcomingFixtures />
+      </Suspense>
       <Suspense fallback={<PageSkeleton label="Loading results…" />}>
         <LatestResults />
       </Suspense>
