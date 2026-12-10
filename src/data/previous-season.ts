@@ -271,6 +271,13 @@ export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {
   return positions;
 }
 
+export function playoffFinals() {
+  return previousResults
+    .filter((result) => result.stage === "final")
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
+}
+
 export function previousResultsForTeams(teams: string[]) {
   const wanted = keysForTeams(teams);
   const exact = tableTeamsFor(teams);

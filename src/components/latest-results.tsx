@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { latestResults, leagueTables, type AgeGroup } from "@/data/demo";
 import { veoUrlFor } from "@/data/match-videos";
-import { previousSeason } from "@/data/previous-season";
-import { previousResultsForTeams } from "@/data/previous-season";
+import { playoffFinals, previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { ResultTicket } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
@@ -14,7 +13,11 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
   const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
   const canRecord = isSiteAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division).slice(0, 6);
-  const divisionResults = previousResultsForTeams(leagueTables[division].map((row) => row.team)).slice(0, 6);
+  const finals = playoffFinals();
+  const finalIds = new Set(finals.map((result) => result.id));
+  const divisionResults = previousResultsForTeams(leagueTables[division].map((row) => row.team))
+    .filter((result) => !finalIds.has(result.id))
+    .slice(0, 6);
 
   return (
     <section className="band-b" aria-labelledby="results-heading">
@@ -26,7 +29,6 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
           onDark
         />
         {recorded.length > 0 ? (
-          <>
           <ul className="mt-8 grid gap-4 lg:grid-cols-3">
             {recorded.map((result) => (
               <ResultTicket
@@ -48,17 +50,14 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
               />
             ))}
           </ul>
-          <Link href={`/results?division=${encodeURIComponent(division)}`} className="btn mt-6">
-            View all results
-          </Link>
-          </>
-        ) : latestResults.length === 0 ? (
+        ) : null}
+        {latestResults.length === 0 ? (
           <div className="mt-8">
-            {divisionResults.length === 0 ? (
+            {finals.length === 0 && divisionResults.length === 0 ? (
               <p className="text-base text-white/70">No results for this division yet.</p>
             ) : null}
             <ul className="grid gap-4 lg:grid-cols-3">
-              {divisionResults.map((result) => {
+              {[...finals, ...divisionResults].map((result) => {
                 const isFinal = result.stage === "final";
                 const video = veoUrlFor(result.id);
                 const watch = member && video ? video : null;
