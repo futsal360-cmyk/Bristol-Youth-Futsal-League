@@ -1,0 +1,160 @@
+import { connection } from "next/server";
+import { ageGroups, leagueTables, teamNamesForLookup, type Fixture } from "@/data/demo";
+
+const bucket = "match-fees";
+const fileName = "fees.json";
+
+export type MatchFee = {
+  team: string;
+  date: string;
+  sessionId: string;
+  paidAt: string;
+};
+
+export type MatchBill = {
+  team: string;
+  date: string;
+  games: { kickOff: string; opponent: string; venue?: string }[];
+  paid: boolean;
+};
+
+function cleanEnv(value: string | undefined) {
+  return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
+}
+
+function database() {
+  const url = cleanEnv(process.env.SUPABASE_URL).replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+  const key = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (!url || !key) return null;
+  try {
+    if (!new URL(url).hostname.endsWith(".supabase.co")) return null;
+  } catch {
+    return null;
+  }
+  return { url, key };
+}
+
+function headers(key: string, extra?: Record<string, string>) {
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: "application/json",
+    "User-Agent": "bristol-youth-futsal-league",
+    ...extra,
+  };
+}
+
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function matchFeeKey(team: string, date: string) {
+  return `${team.trim()}\n${date.trim()}`;
+}
+
+export function officialTeam(team: string) {
+  const names = new Set(ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team)));
+  return names.has(team.trim()) ? team.trim() : null;
+}
+
+export function matchDateValue(date: string) {
+  const match = date.trim().match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/);
+  if (!match) return null;
+  const month = months.findIndex((name) => name.toLowerCase() === match[2].toLowerCase());
+  const day = Number(match[1]);
+  const year = Number(match[3]);
+  if (month < 0 || day < 1 || day > 31) return null;
+  return Date.UTC(year, month, day);
+}
+
+function todayValue() {
+  const now = new Date();
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+export function matchBills(teams: string[], fixtures: Fixture[], paid: Set<string>): MatchBill[] {
+  const names = new Set(teamNamesForLookup(teams));
+  const groups = new Map<string, MatchBill>();
+  const today = todayValue();
+  for (const fixture of fixtures) {
+    const when = matchDateValue(fixture.date);
+    if (when === null || when < today) continue;
+    for (const team of [fixture.home, fixture.away]) {
+      if (!names.has(team)) continue;
+      const key = matchFeeKey(team, fixture.date);
+      const bill = groups.get(key) ?? { team, date: fixture.date, games: [], paid: paid.has(key) };
+      const opponent = team === fixture.home ? fixture.away : fixture.home;
+      bill.games.push({ kickOff: fixture.kickOff, opponent, venue: fixture.venue });
+      groups.set(key, bill);
+    }
+  }
+  return [...groups.values()]
+    .map((bill) => ({
+      ...bill,
+      games: bill.games.sort((a, b) => a.kickOff.localeCompare(b.kickOff)),
+    }))
+    .sort((a, b) => (matchDateValue(a.date) ?? 0) - (matchDateValue(b.date) ?? 0) || a.team.localeCompare(b.team));
+}
+
+async function readFees(): Promise<Record<string, MatchFee>> {
+  const supabase = database();
+  if (!supabase) return {};
+  try {
+    const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
+      headers: headers(supabase.key),
+      cache: "no-store",
+    });
+    if (!response.ok) return {};
+    const parsed = (await response.json()) as { paid?: unknown };
+    if (!parsed.paid || typeof parsed.paid !== "object") return {};
+    const paid: Record<string, MatchFee> = {};
+    for (const [key, value] of Object.entries(parsed.paid)) {
+      if (!value || typeof value !== "object") continue;
+      const row = value as Partial<MatchFee>;
+      if (!row.team || !row.date || !row.sessionId || !row.paidAt) continue;
+      paid[key] = { team: row.team, date: row.date, sessionId: row.sessionId, paidAt: row.paidAt };
+    }
+    return paid;
+  } catch {
+    return {};
+  }
+}
+
+export async function loadPaidMatchFees() {
+  await connection();
+  const paid = await readFees();
+  return new Set(Object.keys(paid));
+}
+
+export async function recordMatchFee(fee: MatchFee) {
+  const supabase = database();
+  if (!supabase || !(await ensureBucket())) return false;
+  const team = officialTeam(fee.team);
+  const date = matchDateValue(fee.date) === null ? null : fee.date.trim();
+  if (!team || !date || !fee.sessionId.startsWith("cs_")) return false;
+  const paid = await readFees();
+  const key = matchFeeKey(team, date);
+  if (!paid[key]) {
+    paid[key] = { team, date, sessionId: fee.sessionId, paidAt: fee.paidAt };
+    const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
+      method: "POST",
+      headers: headers(supabase.key, { "Content-Type": "application/json", "x-upsert": "true" }),
+      body: JSON.stringify({ paid }),
+      cache: "no-store",
+    });
+    return response.ok;
+  }
+  return true;
+}
+
+async function ensureBucket() {
+  const supabase = database();
+  if (!supabase) return false;
+  const response = await fetch(`${supabase.url}/storage/v1/bucket`, {
+    method: "POST",
+    headers: headers(supabase.key, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ id: bucket, name: bucket, public: false }),
+    cache: "no-store",
+  });
+  if (response.ok || response.status === 409) return true;
+  const text = await response.text();
+  return text.includes("already exists") || text.includes("BucketAlreadyExists");
+}

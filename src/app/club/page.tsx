@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
 import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
+import { MatchFees } from "@/components/match-fees";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
@@ -19,6 +20,8 @@ import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from 
 import { PageBand } from "@/components/page-band";
 import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
+import { loadPaidMatchFees, matchBills } from "@/lib/match-fees";
+import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -28,7 +31,13 @@ export const metadata: Metadata = {
 export default function ClubPage({
   searchParams,
 }: {
-  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[]; view?: string | string[] }>;
+  searchParams: Promise<{
+    seniors?: string | string[];
+    club?: string | string[];
+    view?: string | string[];
+    fee?: string | string[];
+    session_id?: string | string[];
+  }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading your club…" />}>
@@ -40,7 +49,13 @@ export default function ClubPage({
 async function ClubHome({
   searchParams,
 }: {
-  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[]; view?: string | string[] }>;
+  searchParams: Promise<{
+    seniors?: string | string[];
+    club?: string | string[];
+    view?: string | string[];
+    fee?: string | string[];
+    session_id?: string | string[];
+  }>;
 }) {
   const club = await readClubSession();
   if (!club) redirect("/login");
@@ -48,6 +63,9 @@ async function ClubHome({
   const seniorsDecision = Array.isArray(params.seniors) ? params.seniors[0] : params.seniors;
   const clubDecision = Array.isArray(params.club) ? params.club[0] : params.club;
   const viewId = Array.isArray(params.view) ? params.view[0] : params.view;
+  const feeFlag = Array.isArray(params.fee) ? params.fee[0] : params.fee;
+  const sessionId = Array.isArray(params.session_id) ? params.session_id[0] : params.session_id;
+  const feeResult = sessionId ? await completeMatchFeePayment(sessionId) : null;
   const isLeagueAdmin = isSiteAdmin(club) || club.email.trim().toLowerCase() === site.contact.email;
   const pendingSeniors = isLeagueAdmin ? await listPendingSeniors() : null;
   const pendingClubs = isLeagueAdmin ? await listPendingClubSignups() : null;
@@ -91,6 +109,8 @@ async function ClubHome({
   );
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
   const fixtures = fixturesForTeams(shown.teams, sheetFixtures);
+  const paidFees = await loadPaidMatchFees();
+  const bills = matchBills(shown.teams, fixtures, paidFees);
   const pastResults = previousResultsForTeams(shown.teams);
   const divisions = ageGroups.filter((division) =>
     leagueTables[division].some((row) => shown.teams.includes(row.team)),
@@ -207,6 +227,24 @@ async function ClubHome({
       ) : null}
       {isLeagueAdmin ? <ClubApprovals pending={pendingClubs} failed={pendingClubs === null} /> : null}
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
+
+      <MatchFees
+        bills={bills}
+        paymentsReady={paymentConfigured()}
+        notice={
+          feeResult?.status === "paid"
+            ? `${feeResult.team} is paid for ${feeResult.date}. That covers every game that team plays on the date.`
+            : feeFlag === "cancelled"
+              ? "The payment was cancelled. The match fee is still due."
+              : feeFlag === "unavailable"
+                ? "Card payment is not available yet. Nothing has been charged."
+                : feeFlag === "paid"
+                  ? "That match date is already paid."
+                  : feeFlag === "invalid" || feeFlag === "error" || feeResult?.status === "error" || feeResult?.status === "invalid"
+                    ? "The match fee could not be taken. Nothing has been marked as paid."
+                    : undefined
+        }
+      />
 
       <ClubMatchCentre
         name={shown.name}

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { site } from "@/data/site";
+import { recordMatchFee } from "@/lib/match-fees";
 import {
   insertRegistration,
   prepareRegistration,
@@ -111,6 +112,48 @@ export async function startMembershipPayment(registration: PreparedRegistration,
   return { ok: true as const, url: payload.url };
 }
 
+export async function startMatchFeePayment(input: { team: string; date: string; email: string; origin: string }) {
+  const stripe = stripeConfig();
+  if (!stripe) return { ok: false as const, reason: "unavailable" as const };
+  const body = new URLSearchParams();
+  body.set("mode", "payment");
+  body.set("allowed_payment_method_types[0]", "card");
+  body.set("customer_email", input.email);
+  body.set("success_url", `${input.origin}/club?session_id={CHECKOUT_SESSION_ID}`);
+  body.set("cancel_url", `${input.origin}/club?fee=cancelled`);
+  body.set("line_items[0][quantity]", "1");
+  body.set("line_items[0][price_data][currency]", "gbp");
+  body.set("line_items[0][price_data][unit_amount]", String(site.matchFeePence));
+  body.set(
+    "line_items[0][price_data][product_data][name]",
+    `${input.team} match fee, ${input.date}`,
+  );
+  body.set("line_items[0][price_data][product_data][description]", "One payment covers every game this team plays on this date.");
+  body.set("metadata[purpose]", "match_fee");
+  body.set("metadata[team]", input.team);
+  body.set("metadata[date]", input.date);
+  let response: Response;
+  try {
+    response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${stripe.secretKey}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": crypto.randomUUID(),
+      },
+      body,
+      cache: "no-store",
+    });
+  } catch {
+    return { ok: false as const, reason: "offline" as const };
+  }
+  const payload = (await response.json()) as { url?: string };
+  if (!response.ok || !payload.url?.startsWith("https://checkout.stripe.com/")) {
+    return { ok: false as const, reason: "offline" as const };
+  }
+  return { ok: true as const, url: payload.url };
+}
+
 type CheckoutSession = {
   id?: string;
   mode?: string;
@@ -179,6 +222,41 @@ export async function completeMembershipPayment(sessionId: string) {
     return { status: "number" as const, firstName: prepared.registration.child_first_name, email };
   }
   return { status: "error" as const };
+}
+
+export async function completeMatchFeePayment(sessionId: string) {
+  const stripe = stripeConfig();
+  if (!stripe || !sessionId.startsWith("cs_")) return { status: "invalid" as const };
+  let response: Response;
+  try {
+    response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+      headers: { Authorization: `Bearer ${stripe.secretKey}` },
+      cache: "no-store",
+    });
+  } catch {
+    return { status: "error" as const };
+  }
+  if (!response.ok) return { status: "invalid" as const };
+  const session = (await response.json()) as CheckoutSession;
+  if (session.metadata?.purpose !== "match_fee") return { status: "invalid" as const };
+  if (
+    session.mode !== "payment" ||
+    session.payment_status !== "paid" ||
+    session.amount_total !== site.matchFeePence ||
+    session.currency !== "gbp"
+  ) {
+    return { status: "unpaid" as const };
+  }
+  const team = session.metadata.team?.trim() ?? "";
+  const date = session.metadata.date?.trim() ?? "";
+  if (!team || !date || !session.id) return { status: "invalid" as const };
+  const saved = await recordMatchFee({
+    team,
+    date,
+    sessionId: session.id,
+    paidAt: new Date().toISOString(),
+  });
+  return saved ? { status: "paid" as const, team, date } : { status: "error" as const };
 }
 
 export function verifyStripeWebhook(payload: string, signatureHeader: string | null) {

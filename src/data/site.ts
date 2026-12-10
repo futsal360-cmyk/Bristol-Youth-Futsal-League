@@ -6,6 +6,8 @@ export const site = {
   seasonStart: "January 2027",
   membershipPrice: "£8.50 per season",
   membershipPricePence: 850,
+  matchFee: "£37",
+  matchFeePence: 3700,
   shopUrl: "https://futsoul.store",
   contact: {
     email: "futsal360@futsoul.info",

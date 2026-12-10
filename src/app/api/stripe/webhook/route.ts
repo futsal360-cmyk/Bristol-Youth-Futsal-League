@@ -1,4 +1,4 @@
-import { completeMembershipPayment, verifyStripeWebhook } from "@/lib/payments";
+import { completeMatchFeePayment, completeMembershipPayment, verifyStripeWebhook } from "@/lib/payments";
 
 export async function POST(request: Request) {
   const payload = await request.text();
@@ -6,9 +6,9 @@ export async function POST(request: Request) {
     return Response.json({ received: false }, { status: 400 });
   }
 
-  let event: { type?: string; data?: { object?: { id?: string } } };
+  let event: { type?: string; data?: { object?: { id?: string; metadata?: { purpose?: string } } } };
   try {
-    event = JSON.parse(payload) as { type?: string; data?: { object?: { id?: string } } };
+    event = JSON.parse(payload) as { type?: string; data?: { object?: { id?: string; metadata?: { purpose?: string } } } };
   } catch {
     return Response.json({ received: false }, { status: 400 });
   }
@@ -18,7 +18,10 @@ export async function POST(request: Request) {
   }
 
   const sessionId = event.data?.object?.id ?? "";
-  const result = await completeMembershipPayment(sessionId);
+  const result =
+    event.data?.object?.metadata?.purpose === "match_fee"
+      ? await completeMatchFeePayment(sessionId)
+      : await completeMembershipPayment(sessionId);
   if (result.status === "error") {
     return Response.json({ received: false }, { status: 500 });
   }
