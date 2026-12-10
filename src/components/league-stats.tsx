@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { leagueStats } from "@/data/demo";
 
 export function LeagueStats() {
@@ -26,6 +27,9 @@ export function LeagueStats() {
           </li>
         ))}
       </ul>
+      <Link href="/stats" className="mt-8 inline-flex text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+        Autumn League statistics
+      </Link>
       </div>
     </section>
   );
