@@ -28,12 +28,12 @@ export function TeamOfTheWeek({
   const picked = places.filter((place) => place.player).length;
   const preview = picked === 0;
   const lineup = (
-    <ul className={`mx-auto grid grid-cols-6 ${panel ? "mt-5 w-full gap-x-2 gap-y-3" : "mt-8 max-w-3xl gap-x-4 gap-y-6"}`}>
+    <ul className={`mx-auto grid grid-cols-6 ${panel ? "mt-3 min-h-0 w-full flex-1 grid-rows-4 gap-x-2 gap-y-1" : "mt-8 max-w-3xl gap-x-4 gap-y-6"}`}>
       {places.map((place, index) => {
         const player = place.player ?? (preview ? examples[index].player : null);
         return (
-          <li key={`${place.position}-${index}`} className={`min-w-0 ${placeClass[index]}`}>
-            {player ? <ShirtPlace player={player} /> : <OpenPlace position={place.position} />}
+          <li key={`${place.position}-${index}`} className={`min-h-0 min-w-0 ${placeClass[index]}`}>
+            {player ? <ShirtPlace player={player} fit={panel} /> : <OpenPlace position={place.position} />}
           </li>
         );
       })}
@@ -42,10 +42,10 @@ export function TeamOfTheWeek({
 
   if (panel) {
     return (
-      <div className="h-full overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)]" aria-labelledby="team-of-the-week-heading">
-        <div className="h-2 bg-warm" />
-        <div className="px-4 py-6 sm:px-6 sm:py-8">
-          <h2 id="team-of-the-week-heading" className="text-center text-3xl font-black tracking-tight text-[#ffe08a] sm:text-4xl">
+      <div className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)] lg:absolute lg:inset-0" aria-labelledby="team-of-the-week-heading">
+        <div className="h-2 shrink-0 bg-warm" />
+        <div className="flex min-h-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
+          <h2 id="team-of-the-week-heading" className="shrink-0 text-center text-3xl font-black tracking-tight text-[#ffe08a] sm:text-4xl">
             Team of the Week
           </h2>
           {lineup}
@@ -64,12 +64,18 @@ export function TeamOfTheWeek({
   );
 }
 
-function ShirtPlace({ player }: { player: PlayerProfile }) {
+function ShirtPlace({ player, fit = false }: { player: PlayerProfile; fit?: boolean }) {
   const name = player.name.trim().split(/\s+/)[0] ?? player.name;
   return (
-    <div className="mx-auto w-full max-w-[7.5rem]">
-      <FutsalShirt number={player.number} color={player.shirtColor} name={name} team={player.team} className="w-full" />
-      <p className="mt-1 text-center text-[0.65rem] font-semibold uppercase leading-4 tracking-wide text-white/80">{player.team}</p>
+    <div className={`mx-auto flex h-full min-h-0 w-full flex-col items-center ${fit ? "" : "max-w-[7.5rem]"}`}>
+      <FutsalShirt
+        number={player.number}
+        color={player.shirtColor}
+        name={name}
+        team={player.team}
+        className={fit ? "h-full max-h-full w-auto max-w-full" : "w-full"}
+      />
+      <p className="mt-0.5 shrink-0 text-center text-[0.6rem] font-semibold uppercase leading-tight tracking-wide text-white/80">{player.team}</p>
     </div>
   );
 }

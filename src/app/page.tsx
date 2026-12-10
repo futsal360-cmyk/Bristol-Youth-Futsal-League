@@ -24,11 +24,13 @@ export default function Home({
       <Hero />
       <ActionGallery />
       <section className="band-a" aria-label="Honours and Team of the Week">
-        <div className="mx-auto grid max-w-7xl items-start gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl items-stretch gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-2">
           <CompetitionChampions />
-          <Suspense fallback={<div className="min-h-64 rounded-[2rem] bg-brand" aria-busy="true" aria-label="Loading Team of the Week" />}>
-            <HomeTeamOfTheWeek />
-          </Suspense>
+          <div className="relative h-full min-h-64">
+            <Suspense fallback={<div className="min-h-64 rounded-[2rem] bg-brand lg:absolute lg:inset-0" aria-busy="true" aria-label="Loading Team of the Week" />}>
+              <HomeTeamOfTheWeek />
+            </Suspense>
+          </div>
         </div>
       </section>
       <Suspense fallback={<PageSkeleton label="Loading the division…" />}>
