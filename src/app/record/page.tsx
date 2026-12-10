@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
@@ -8,6 +9,7 @@ import { fixtureWhen, selectedDivision } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import type { PlayerProfile } from "@/data/players";
 import { loadRecordedResults, namedPlayerIds, playersOnTeam } from "@/data/result-sheet";
+import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { loadLineups } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
@@ -44,6 +46,7 @@ async function SquadPicker({
   searchParams: Promise<{ saved?: string | string[]; game?: string | string[]; division?: string | string[] }>;
 }) {
   const params = await searchParams;
+  if (!isSiteAdmin(await readClubSession())) redirect("/login/coach");
   const savedFlag = one(params.saved);
   const game = one(params.game) ?? "";
   const division = selectedDivision(params.division);

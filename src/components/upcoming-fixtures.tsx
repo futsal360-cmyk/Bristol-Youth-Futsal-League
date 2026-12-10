@@ -1,10 +1,12 @@
 import { fixtureWhen, type AgeGroup } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 
 export async function FixtureList({ division }: { division?: AgeGroup } = {}) {
-  const loadedFixtures = await loadUpcomingFixtures();
+  const [loadedFixtures, club] = await Promise.all([loadUpcomingFixtures(), readClubSession()]);
+  const canRecord = isSiteAdmin(club);
   const fixtures = division ? loadedFixtures.fixtures.filter((fixture) => fixture.ageGroup === division) : loadedFixtures.fixtures;
   const loaded = loadedFixtures.loaded;
   if (!loaded) {
@@ -41,7 +43,7 @@ export async function FixtureList({ division }: { division?: AgeGroup } = {}) {
           home={fixture.home}
           away={fixture.away}
           when={fixtureWhen(fixture)}
-          recordHref={`/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}`}
+          recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
         />
       ))}
     </ul>

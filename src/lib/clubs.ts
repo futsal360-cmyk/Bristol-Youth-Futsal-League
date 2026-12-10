@@ -1,7 +1,13 @@
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { promisify } from "node:util";
-import { currentTeamName, leagueTables, squadTeams, teamDivision, teamNamesForLookup } from "@/data/demo";
+import { ageGroups, currentTeamName, leagueTables, squadTeams, teamDivision, teamNamesForLookup } from "@/data/demo";
+
+export const adminEmail = "admin@futsoul.info";
+
+export function isSiteAdmin(club: { email: string } | null | undefined) {
+  return club?.email.trim().toLowerCase() === adminEmail;
+}
 
 const scrypt = promisify(scryptCallback);
 const cookieName = "byfl_club";
@@ -192,10 +198,12 @@ async function clubById(id: string): Promise<ClubAccount | null> {
     id: club.id,
     name: club.name,
     email: club.email,
-    teams: teams.ok
-      ? squadTeams((teams.rows as TeamRow[]).map((row) => row.team))
-      : [],
-    approved: club.approved === true,
+    teams: isSiteAdmin(club)
+      ? ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team))
+      : teams.ok
+        ? squadTeams((teams.rows as TeamRow[]).map((row) => row.team))
+        : [],
+    approved: isSiteAdmin(club) || club.approved === true,
     kitColours: club.kit_colours?.trim() ?? "",
     logoUrl: safeLogoUrl(club.logo_url),
   };
@@ -211,6 +219,7 @@ export async function clubEmailExists(email: string) {
 export async function loginClub(email: string, password: string) {
   const normalised = email.trim().toLowerCase();
   if (!normalised || !password) return { ok: false as const, reason: "invalid" as const };
+  if (normalised === "admin") return loginClub(adminEmail, password);
   const found = await rest(
     `clubs?email=eq.${encodeURIComponent(normalised)}&select=id,name,email,password_hash&limit=1`,
   );

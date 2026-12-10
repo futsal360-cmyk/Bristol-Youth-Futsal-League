@@ -43,7 +43,7 @@ async function LoginContent() {
           href="/login/coach"
           className="card p-6 shadow-sm transition hover:border-brand"
         >
-          <h2 className="text-2xl font-semibold tracking-tight text-brand">Coach login</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-brand">Club login</h2>
         </Link>
         <Link
           href="/login/player"

@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, playersOnTeam } from "@/data/result-sheet";
+import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { saveLineup } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
 export async function saveMatchSquad(formData: FormData) {
+  if (!isSiteAdmin(await readClubSession())) redirect("/login/coach");
   const key = String(formData.get("key") ?? "");
   const sides = await squadSides(key);
   if (!sides) redirect("/record?saved=0");

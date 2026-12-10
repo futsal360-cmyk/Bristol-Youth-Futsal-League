@@ -10,6 +10,7 @@ import { leagueTables, selectedDivision } from "@/data/demo";
 import { veoUrlFor, veoUrlsForMember } from "@/data/match-videos";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
+import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn } from "@/lib/parents";
 
 export const metadata: Metadata = {
@@ -52,7 +53,8 @@ async function SelectedResults({
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
   const division = selectedDivision((await searchParams).division);
-  const member = await memberSignedIn();
+  const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
+  const canRecord = isSiteAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division);
   const results = previousResultsForTeams(leagueTables[division].map((row) => row.team));
 
@@ -80,7 +82,7 @@ async function SelectedResults({
               }
               meta={result.displayDate}
               note={resultNote(result)}
-              recordHref={`/record?game=${encodeURIComponent(result.key)}`}
+              recordHref={canRecord ? `/record?game=${encodeURIComponent(result.key)}` : undefined}
             />
           ))}
         </ul>

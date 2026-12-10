@@ -27,7 +27,7 @@ import { previousPositionsForTeams, previousResultsForTeams, previousScorersForT
 import { loadRecordedResults, playersWithRecordedStats, recordedScorers, standingsWithResults } from "@/data/result-sheet";
 import { veoUrlFor } from "@/data/match-videos";
 import { listPendingClubSignups } from "@/lib/club-signups";
-import { playersForTeams, readClubSession } from "@/lib/clubs";
+import { isSiteAdmin, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import {
   differenceClass,
@@ -78,7 +78,7 @@ async function ClubHome({
   const params = await searchParams;
   const seniorsDecision = Array.isArray(params.seniors) ? params.seniors[0] : params.seniors;
   const clubDecision = Array.isArray(params.club) ? params.club[0] : params.club;
-  const isLeagueAdmin = club.email.trim().toLowerCase() === site.contact.email;
+  const isLeagueAdmin = isSiteAdmin(club) || club.email.trim().toLowerCase() === site.contact.email;
   const pendingSeniors = isLeagueAdmin ? await listPendingSeniors() : null;
   const pendingClubs = isLeagueAdmin ? await listPendingClubSignups() : null;
 
@@ -105,9 +105,11 @@ async function ClubHome({
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Club</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{club.name}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-            {club.teams.length > 0
-              ? `Signed in for ${club.teams.join(", ")}.`
-              : "This account is not linked to a team yet."}
+            {isSiteAdmin(club)
+              ? "League admin. Every team is included, and Who played is on each fixture and result."
+              : club.teams.length > 0
+                ? `Signed in for ${club.teams.join(", ")}.`
+                : "This account is not linked to a team yet."}
           </p>
           {club.kitColours ? (
             <p className="mt-3 text-sm font-semibold text-[#f0b45a]">Kit colours: {club.kitColours}</p>
@@ -234,7 +236,7 @@ async function ClubHome({
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
-                recordHref={`/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}`}
+                recordHref={isSiteAdmin(club) ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
               />
             ))}
           </ul>

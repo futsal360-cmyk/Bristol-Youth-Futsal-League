@@ -7,10 +7,12 @@ import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { ResultTicket } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 import { WatchCamera } from "@/components/watch-camera";
+import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn } from "@/lib/parents";
 
 export async function LatestResults({ division }: { division: AgeGroup }) {
-  const member = await memberSignedIn();
+  const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
+  const canRecord = isSiteAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division).slice(0, 6);
   const divisionResults = previousResultsForTeams(leagueTables[division].map((row) => row.team)).slice(0, 6);
 
@@ -42,7 +44,7 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
                 }
                 meta={result.displayDate}
                 note={resultNote(result)}
-                recordHref={`/record?game=${encodeURIComponent(result.key)}`}
+                recordHref={canRecord ? `/record?game=${encodeURIComponent(result.key)}` : undefined}
               />
             ))}
           </ul>

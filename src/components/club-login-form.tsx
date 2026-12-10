@@ -17,9 +17,9 @@ export function ClubLoginForm() {
 
   return (
     <form action={formAction} className="mt-8 max-w-xl card p-6 shadow-sm sm:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-brand">Coach login</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-brand">Club login</h2>
       <p className="mt-3 text-base leading-7 text-muted">
-        Sign in with the email and password from your club account. You can then see your teams’ players, fixtures, league tables, and Veo links.
+        Clubs sign in with their email. The league admin signs in with the login Admin.
       </p>
       {state.message ? (
         <p
@@ -33,8 +33,8 @@ export function ClubLoginForm() {
         </p>
       ) : null}
       <label className="mt-6 block text-sm font-semibold text-brand">
-        Email
-        <input name="email" type="email" autoComplete="username" required className={fieldClass} />
+        Email or login
+        <input name="email" type="text" autoComplete="username" required className={fieldClass} />
       </label>
       <label className="mt-4 block text-sm font-semibold text-brand">
         Password

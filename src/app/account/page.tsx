@@ -10,6 +10,7 @@ import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { registeredPlayerProfile } from "@/data/players";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
@@ -31,8 +32,9 @@ export default function AccountPage() {
 }
 
 async function AccountHome() {
-  const parent = await readParentSession();
+  const [parent, club] = await Promise.all([readParentSession(), readClubSession()]);
   if (!parent) redirect("/login/player");
+  const canRecord = isSiteAdmin(club);
 
   const players = await playersForParent(parent.email);
   const recorded = await loadRecordedResults();
@@ -111,7 +113,7 @@ async function AccountHome() {
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
-                recordHref={`/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}`}
+                recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
               />
             ))}
           </ul>
