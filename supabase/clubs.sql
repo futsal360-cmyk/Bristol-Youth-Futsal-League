@@ -33,5 +33,5 @@ alter table public.club_teams enable row level security;
 revoke all on table public.clubs from anon, authenticated;
 revoke all on table public.club_teams from anon, authenticated;
 
-grant select, insert, delete on table public.clubs to service_role;
-grant select, insert, delete on table public.club_teams to service_role;
+grant select, insert, update, delete on table public.clubs to service_role;
+grant select, insert, update, delete on table public.club_teams to service_role;

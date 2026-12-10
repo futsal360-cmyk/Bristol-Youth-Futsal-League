@@ -5,6 +5,7 @@ import { sendClubApprovalEmail } from "@/lib/club-mail";
 import {
   checkStoredPassword,
   clubEmailExists,
+  confirmClubAccount,
   createClubAccount,
   hashClubPassword,
   removeClubLogo,
@@ -341,6 +342,10 @@ export async function decideClubSignup(token: string, status: "approved" | "decl
     approved: true,
   });
   if (!created.ok && created.reason !== "duplicate") return "offline" as const;
+  if (!created.ok) {
+    const confirmed = await confirmClubAccount(signup.email);
+    if (!confirmed.ok) return "offline" as const;
+  }
   const saved = await writeStored({ ...signup, status: "approved" });
   return saved ? status : ("offline" as const);
 }

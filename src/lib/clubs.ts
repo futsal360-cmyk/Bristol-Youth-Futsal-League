@@ -252,6 +252,18 @@ export async function listClubAccounts(): Promise<ClubAccount[] | null> {
     }));
 }
 
+export async function confirmClubAccount(email: string) {
+  const normalised = email.trim().toLowerCase();
+  if (!normalised) return { ok: false as const, reason: "invalid" as const };
+  const updated = await rest(`clubs?email=eq.${encodeURIComponent(normalised)}`, {
+    method: "PATCH",
+    body: { approved: true },
+  });
+  if (updated.ok) return { ok: true as const };
+  if (updated.status === 401 || updated.status === 403) return { ok: false as const, reason: "forbidden" as const };
+  return { ok: false as const, reason: "offline" as const };
+}
+
 export async function clubEmailExists(email: string) {
   const normalised = email.trim().toLowerCase();
   if (!normalised) return false;
