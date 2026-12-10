@@ -92,6 +92,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm u12"),
     entered("Bristol Futsal U12s"),
     entered("Chilcompton U13s"),
+    entered("Bradley Stoke U13s"),
     entered("Futsal 360 U11"),
   ],
   "U15.16s": [

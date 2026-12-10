@@ -1,6 +1,7 @@
 export const leagueClubs = [
   { name: "Banwell", teams: ["Banwell U15s"] },
   { name: "Boco", teams: ["Boco U13"] },
+  { name: "Bradley Stoke", teams: ["Bradley Stoke U13s"] },
   { name: "Bristol Futsal", teams: ["Bristol Futsal u10", "Bristol Futsal U10s", "Bristol Futsal U12s"] },
   { name: "Bromley Heath", teams: ["Bromley Heath u12"] },
   { name: "Cheltenham", teams: ["Cheltenham Girls U12s"] },
