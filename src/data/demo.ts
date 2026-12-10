@@ -25,6 +25,7 @@ export type Fixture = {
   ageGroup: AgeGroup;
   date: string;
   kickOff: string;
+  venue?: string;
 };
 
 export type Result = {
@@ -161,7 +162,35 @@ export function squadTeams(teams: string[]) {
   return teamNamesForLookup(teams).filter((name) => official.has(name));
 }
 
-export const upcomingFixtures: Fixture[] = [];
+export const upcomingFixtures: Fixture[] = [
+  fixture("8 Jan 2027", "18:00", "Met Academy School", "U10s", "Clevedon U10s", "Downend u10"),
+  fixture("8 Jan 2027", "18:13", "Met Academy School", "U10s", "Downend u10", "Develop fc u10"),
+  fixture("8 Jan 2027", "18:26", "Met Academy School", "U10s", "Clevedon U10s", "Develop fc u10"),
+  fixture("8 Jan 2027", "18:39", "Met Academy School", "U10s", "Clevedon U10s", "Downend u10"),
+  fixture("8 Jan 2027", "18:52", "Met Academy School", "U10s", "Downend u10", "Develop fc u10"),
+  fixture("8 Jan 2027", "19:05", "Met Academy School", "U10s", "Clevedon U10s", "Develop fc u10"),
+  fixture("8 Jan 2027", "18:00", "Lyde Green Community School", "U12/13s Silver", "Valley Futsal u12", "Chilcompton U13s"),
+  fixture("8 Jan 2027", "18:24", "Lyde Green Community School", "U12/13s Silver", "Chilcompton U13s", "Bristol Futsal U12s"),
+  fixture("8 Jan 2027", "18:48", "Lyde Green Community School", "U12/13s Silver", "Valley Futsal u12", "Bristol Futsal U12s"),
+  fixture("8 Jan 2027", "19:30", "Lyde Green Community School", "U12/13s Gold", "Futsal 360 U13", "Bristol Globetrotters U12"),
+  fixture("8 Jan 2027", "19:54", "Lyde Green Community School", "U12/13s Gold", "Bristol Globetrotters U12", "Valley Futsal U13"),
+  fixture("8 Jan 2027", "20:18", "Lyde Green Community School", "U12/13s Gold", "Futsal 360 U13", "Valley Futsal U13"),
+];
+
+function fixture(
+  date: string,
+  kickOff: string,
+  venue: string,
+  ageGroup: AgeGroup,
+  home: string,
+  away: string,
+): Fixture {
+  return { date, kickOff, venue, ageGroup, home, away };
+}
+
+export function fixtureWhen(fixture: Fixture) {
+  return [fixture.date, fixture.kickOff, fixture.venue].filter(Boolean).join(" · ");
+}
 
 export const latestResults: Result[] = [];
 

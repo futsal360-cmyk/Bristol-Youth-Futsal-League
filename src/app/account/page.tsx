@@ -8,7 +8,7 @@ import { PageBand } from "@/components/page-band";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
-import { fixturesForTeams, resultsForTeams } from "@/data/demo";
+import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
 import { registeredPlayerProfile } from "@/data/players";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
@@ -101,11 +101,11 @@ async function AccountHome() {
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
               <FixtureTicket
-                key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
+                key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
                 ageGroup={fixture.ageGroup}
                 home={fixture.home}
                 away={fixture.away}
-                when={`${fixture.date} · ${fixture.kickOff}`}
+                when={fixtureWhen(fixture)}
               />
             ))}
           </ul>

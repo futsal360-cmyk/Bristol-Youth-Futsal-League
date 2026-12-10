@@ -12,6 +12,7 @@ import { site } from "@/data/site";
 import { listPendingSeniors } from "@/lib/seniors";
 import {
   ageGroups,
+  fixtureWhen,
   fixturesForTeams,
   goalDifference,
   leagueTables,
@@ -214,11 +215,11 @@ async function ClubHome({
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
               <FixtureTicket
-                key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
+                key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
                 ageGroup={fixture.ageGroup}
                 home={fixture.home}
                 away={fixture.away}
-                when={`${fixture.date} · ${fixture.kickOff}`}
+                when={fixtureWhen(fixture)}
               />
             ))}
           </ul>

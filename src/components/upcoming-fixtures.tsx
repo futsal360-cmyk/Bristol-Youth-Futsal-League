@@ -1,4 +1,4 @@
-import { upcomingFixtures } from "@/data/demo";
+import { fixtureWhen, upcomingFixtures } from "@/data/demo";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 
@@ -19,11 +19,11 @@ export function FixtureList() {
     <ul className="grid gap-4 lg:grid-cols-3">
       {upcomingFixtures.map((fixture) => (
         <FixtureTicket
-          key={`${fixture.home}-${fixture.away}-${fixture.kickOff}`}
+          key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
           ageGroup={fixture.ageGroup}
           home={fixture.home}
           away={fixture.away}
-          when={`${fixture.date} · ${fixture.kickOff}`}
+          when={fixtureWhen(fixture)}
         />
       ))}
     </ul>
@@ -38,7 +38,7 @@ export function UpcomingFixtures() {
         id="fixtures-heading"
         eyebrow="Schedule"
         title="Upcoming fixtures"
-        description="Match dates and kick-off times will appear here once they are added."
+        description="Kick-off times for the matches added so far."
         onDark
       />
       <div className="mt-8">
