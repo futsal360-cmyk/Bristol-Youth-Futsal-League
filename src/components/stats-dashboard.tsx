@@ -223,25 +223,66 @@ function TeamDetail({ line, matches }: { line: TeamSeasonLine; matches: TeamMatc
   );
 }
 
+const playerBoards: {
+  title: string;
+  unit: string;
+  accent: string;
+  empty: string;
+  value: (player: PlayerProfile) => number;
+}[] = [
+  { title: "Appearances", unit: "Apps", accent: "#7dd3fc", empty: "No appearances recorded yet.", value: (player) => player.games },
+  { title: "Goals", unit: "Goals", accent: "#e89020", empty: "No goals recorded yet.", value: (player) => player.goals },
+  { title: "MVPs", unit: "MVPs", accent: "#c4b5fd", empty: "No MVPs recorded yet.", value: (player) => player.mvp },
+  { title: "Most XP", unit: "XP", accent: "#f0b45a", empty: "No XP recorded yet.", value: (player) => playerXp(player) },
+];
+
 function PlayerBoard({ players }: { players: PlayerProfile[] }) {
   const ranked = [...players].sort((a, b) => playerXp(b) - playerXp(a) || a.name.localeCompare(b.name, "en"));
-  const mostXp = ranked.filter((player) => playerXp(player) > 0).slice(0, 8);
   const divisions = ageGroups.filter((group) => ranked.some((player) => player.division === group));
 
   return (
     <div id="stats-panel-players" role="tabpanel" aria-labelledby="stats-tab-players" className="mt-8">
-      <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Most XP</h2>
-        {mostXp.length === 0 ? (
-          <p className="mt-5 text-base leading-7 text-white/60">No XP recorded yet.</p>
-        ) : (
-          <ol className="mt-5 divide-y divide-white/10">
-            {mostXp.map((player, index) => (
-              <PlayerRow key={player.id} player={player} rank={index + 1} />
-            ))}
-          </ol>
-        )}
-      </section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {playerBoards.map((board) => {
+          const rows = [...players]
+            .filter((player) => board.value(player) > 0)
+            .sort((a, b) => board.value(b) - board.value(a) || a.name.localeCompare(b.name, "en"))
+            .slice(0, 5);
+          return (
+            <section key={board.title} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#1c1428]">
+              <div className="h-1.5" style={{ background: board.accent }} />
+              <div className="p-5 sm:p-6">
+                <h2 className="text-2xl font-semibold tracking-tight text-white">{board.title}</h2>
+                {rows.length === 0 ? (
+                  <p className="mt-5 text-base leading-7 text-white/60">{board.empty}</p>
+                ) : (
+                  <ol className="mt-4 divide-y divide-white/10">
+                    {rows.map((player, index) => (
+                      <li key={player.id} className="flex items-center justify-between gap-4 py-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Rank n={index + 1} />
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-white">{player.name}</p>
+                            <p className="mt-1 truncate text-sm text-white/55">
+                              <TeamName name={player.team} />
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-right">
+                          <span className="block text-2xl font-semibold tabular-nums" style={{ color: board.accent }}>
+                            {board.value(player)}
+                          </span>
+                          <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{board.unit}</span>
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
 
       {ranked.length === 0 ? (
         <p className="mt-8 text-base leading-7 text-white/60">No players are registered yet.</p>
@@ -255,20 +296,30 @@ function PlayerBoard({ players }: { players: PlayerProfile[] }) {
               <ul className="card mt-4 divide-y divide-line overflow-hidden">
                 {ranked
                   .filter((player) => player.division === group)
-                  .map((player) => (
-                    <li key={player.id} className="flex items-center justify-between gap-4 px-5 py-4">
-                      <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-foreground">{player.name}</p>
-                        <p className="mt-1 truncate text-sm text-muted">
-                          <TeamName name={player.team} crestClassName="h-5 w-5" />
-                        </p>
-                      </div>
-                      <p className="text-right">
-                        <span className="block text-lg font-semibold tabular-nums text-brand">{playerXp(player)}</span>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-muted">XP</span>
-                      </p>
-                    </li>
-                  ))}
+                  .map((player) => {
+                    const level = levelForXp(playerXp(player));
+                    return (
+                      <li key={player.id} className="px-5 py-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-base font-semibold text-foreground">{player.name}</p>
+                            <p className="mt-1 truncate text-sm text-muted">
+                              <TeamName name={player.team} crestClassName="h-5 w-5" />
+                            </p>
+                          </div>
+                          <p className="text-right">
+                            <span className="block text-lg font-semibold tabular-nums text-brand">{playerXp(player)}</span>
+                            <span className="text-xs font-semibold uppercase tracking-wide text-muted">Level {level.level}</span>
+                          </p>
+                        </div>
+                        <dl className="mt-3 grid grid-cols-3 gap-2">
+                          <PlayerStat value={player.games} label="Apps" />
+                          <PlayerStat value={player.goals} label="Goals" />
+                          <PlayerStat value={player.mvp} label="MVPs" />
+                        </dl>
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           ))}
@@ -278,26 +329,12 @@ function PlayerBoard({ players }: { players: PlayerProfile[] }) {
   );
 }
 
-function PlayerRow({ player, rank }: { player: PlayerProfile; rank: number }) {
-  const xp = playerXp(player);
-  const level = levelForXp(xp);
+function PlayerStat({ value, label }: { value: number; label: string }) {
   return (
-    <li className="flex items-center justify-between gap-4 py-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <Rank n={rank} />
-        <div className="min-w-0">
-          <p className="font-semibold text-white">{player.name}</p>
-          <p className="mt-1 truncate text-sm text-white/55">
-            <TeamName name={player.team} />
-            <span className="text-white/35"> · Level {level.level}</span>
-          </p>
-        </div>
-      </div>
-      <p className="text-right">
-        <span className="block text-2xl font-semibold tabular-nums text-[#e89020]">{xp}</span>
-        <span className="text-xs font-semibold uppercase tracking-wide text-white/45">XP</span>
-      </p>
-    </li>
+    <div className="rounded-xl bg-soft px-2 py-2 text-center">
+      <dt className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted">{label}</dt>
+      <dd className="mt-0.5 text-lg font-semibold tabular-nums text-brand">{value}</dd>
+    </div>
   );
 }
 

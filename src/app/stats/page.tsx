@@ -13,7 +13,7 @@ import { teamOfTheWeek, weekOf } from "@/lib/team-of-the-week";
 
 export const metadata: Metadata = {
   title: "Stats",
-  description: "Autumn League team records, and registered players ranked by XP.",
+  description: "Autumn League team records, and player appearances, goals, MVPs, and XP.",
 };
 
 export default function StatsPage() {
