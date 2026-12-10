@@ -45,7 +45,7 @@ async function SeniorsHome({
   const players = [...seniorPlayers].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
   return (
-    <PageBand>
+    <PageBand className="seniors-stage">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
@@ -77,7 +77,7 @@ async function SeniorsHome({
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
         </p>
-        <div className="mt-4 overflow-x-auto card">
+        <div className="seniors-panel mt-4 overflow-x-auto card">
           <table className="min-w-[760px] w-full border-collapse text-left text-sm">
             <thead className="bg-[#5c2d91] text-white">
               <tr>
@@ -105,7 +105,7 @@ async function SeniorsHome({
                 return (
                   <tr
                     key={player}
-                    className={`border-t border-line ${player === senior.player ? "bg-accent/10" : "odd:bg-white even:bg-soft"}`}
+                    className={`border-t border-[#5c2d91]/15 ${player === senior.player ? "bg-[#5c2d91]/10" : "even:bg-white/35"}`}
                   >
                     <th scope="row" className="px-4 py-3 font-semibold text-foreground">
                       <Link

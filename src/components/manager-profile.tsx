@@ -51,8 +51,8 @@ export function ManagerProfile({
     ) ?? [];
 
   return (
-    <article className="mt-8 overflow-hidden rounded-lg border border-[#2a3344] bg-[#10151d] text-[#e7edf4]">
-      <header className="relative overflow-hidden bg-[#3b1464]">
+    <article className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
+      <header className="seniors-hero relative overflow-hidden">
         <div className="h-1.5 bg-[#e8b84a]" />
         <SeniorLogo className="absolute right-3 top-4 z-10 h-16 w-16 sm:right-5 sm:h-24 sm:w-24" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">

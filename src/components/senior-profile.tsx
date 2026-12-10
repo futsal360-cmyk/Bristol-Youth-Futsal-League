@@ -174,7 +174,7 @@ export function SeasonRecord({
   ];
 
   return (
-    <section className="mt-8 card p-6 shadow-sm sm:p-8">
+    <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">National Futsal Series</h2>
         <a href={shown.sourceUrl} className="text-sm font-semibold text-brand underline-offset-4 hover:underline">
@@ -183,7 +183,7 @@ export function SeasonRecord({
       </div>
       <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map(([label, value]) => (
-          <div key={label} className="rounded-2xl bg-soft px-4 py-4">
+          <div key={label} className="seniors-tile rounded-2xl px-4 py-4">
             <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">{label}</dt>
             <dd className="mt-2 text-3xl font-semibold tabular-nums text-brand">{value}</dd>
           </div>
@@ -217,7 +217,7 @@ export function LeagueRecord({
   if (!record || lines.length === 0) return null;
 
   return (
-    <section className="mt-8 card p-6 shadow-sm sm:p-8">
+    <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">National Futsal League</h2>
         <a
@@ -279,7 +279,7 @@ export function SeniorProfileView({
 }) {
   return (
     <article className="mt-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-[#3b1464] text-white">
+      <div className="seniors-hero relative overflow-hidden rounded-[2rem] text-white">
         <div className="h-1.5 bg-[#e8b84a]" />
         <SeniorLogo className="absolute right-4 top-4 z-10 h-16 w-16 sm:right-6 sm:h-24 sm:w-24" />
         <div className={`grid items-end ${profile.image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
@@ -298,7 +298,7 @@ export function SeniorProfileView({
       <SeasonRecord record={record} unavailable={recordUnavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
 
-      <section className="mt-8 card p-6 shadow-sm sm:p-8">
+      <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">{profile.shortName} against the average outfield player</h2>
         <div className="mt-6">
           <CompareChart attributes={profile.attributes} shortName={profile.shortName} />
@@ -329,7 +329,7 @@ export function SeniorProfileView({
       </section>
 
       {profile.development ? (
-        <section className="mt-8 card p-6 shadow-sm sm:p-8">
+        <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
           <h2 className="text-2xl font-semibold tracking-tight text-brand">Performance development</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
             {profile.development.firstLabel}: {profile.development.firstMatches}. {profile.development.latestLabel}:{" "}
@@ -342,14 +342,14 @@ export function SeniorProfileView({
         </section>
       ) : null}
 
-      <section className="mt-8 card p-6 shadow-sm sm:p-8">
+      <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Above or below average</h2>
         <div className="mt-6">
           <DifferenceChart rows={profile.differences} />
         </div>
       </section>
 
-      <section className="mt-8 card p-6 shadow-sm sm:p-8">
+      <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           Green is better than the other outfield players in that match. Red is below them.

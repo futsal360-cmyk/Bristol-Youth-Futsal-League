@@ -75,7 +75,7 @@ async function SeniorPlayer({
   const league = nationalLeagueRecord(leagueSquad, player);
 
   return (
-    <section className="band-a">
+    <section className="band-a seniors-stage">
       <div className="f360 mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/seniors" className="text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">

@@ -13,7 +13,7 @@ export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
       ) : (
         <ul className="mt-4 grid gap-4">
           {games.map((game) => (
-            <li key={game.pageUrl} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/5">
+            <li key={game.pageUrl} className="seniors-game overflow-hidden rounded-[1.5rem] border border-white/10">
               <video
                 controls
                 playsInline
@@ -22,7 +22,7 @@ export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
                 src={game.videoUrl}
                 className="aspect-video w-full bg-black"
               />
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <div className="relative z-[1] flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <p className="text-base font-semibold text-white">{game.title}</p>
                 <a href={game.pageUrl} className="text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
                   Open on Veo
