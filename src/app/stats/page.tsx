@@ -17,9 +17,6 @@ export default function StatsPage() {
     <PageBand>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{previousSeason.name}</p>
       <h1 id="stats-heading" className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Statistics</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
-        Team goals and defensive records come from {previousSeason.name} matches with a score. Walkovers and the playoff finals are left out. Player lists fill in when match stats are added.
-      </p>
       <div className="mt-10">
         <Suspense fallback={<PageSkeleton label="Loading stats…" />}>
           <Dashboard />
@@ -47,6 +44,7 @@ async function Dashboard() {
       teams={totals.teams}
       divisions={totals.divisions}
       lines={totals.lines}
+      matchesByTeam={totals.matchesByTeam}
       players={players}
     />
   );

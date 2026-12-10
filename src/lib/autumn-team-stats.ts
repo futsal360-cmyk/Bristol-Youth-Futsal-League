@@ -11,20 +11,31 @@ export type TeamSeasonLine = {
   goalsAgainst: number;
 };
 
+export type TeamMatch = {
+  id: string;
+  displayDate: string;
+  date: string;
+  opponent: string;
+  goalsFor: number;
+  goalsAgainst: number;
+};
+
 export type AutumnTeamTotals = {
   matches: number;
   goals: number;
   teams: number;
   divisions: string[];
   lines: TeamSeasonLine[];
+  matchesByTeam: Record<string, TeamMatch[]>;
 };
 
-function key(division: string, team: string) {
+export function teamKey(division: string, team: string) {
   return `${division}\u0000${team}`;
 }
 
 export function autumnTeamTotals(): AutumnTeamTotals {
   const lines = new Map<string, TeamSeasonLine>();
+  const matchesByTeam: Record<string, TeamMatch[]> = {};
   let matches = 0;
   let goals = 0;
 
@@ -35,6 +46,22 @@ export function autumnTeamTotals(): AutumnTeamTotals {
     goals += result.homeScore + result.awayScore;
     addSide(lines, result.division, result.home, result.homeScore, result.awayScore);
     addSide(lines, result.division, result.away, result.awayScore, result.homeScore);
+    addMatch(matchesByTeam, result.division, result.home, {
+      id: `${result.id}-home`,
+      displayDate: result.displayDate,
+      date: result.date,
+      opponent: result.away,
+      goalsFor: result.homeScore,
+      goalsAgainst: result.awayScore,
+    });
+    addMatch(matchesByTeam, result.division, result.away, {
+      id: `${result.id}-away`,
+      displayDate: result.displayDate,
+      date: result.date,
+      opponent: result.home,
+      goalsFor: result.awayScore,
+      goalsAgainst: result.homeScore,
+    });
   }
 
   const rows = [...lines.values()].sort((a, b) => a.team.localeCompare(b.team, "en"));
@@ -44,7 +71,18 @@ export function autumnTeamTotals(): AutumnTeamTotals {
     ...[...new Set(rows.map((row) => row.division))].filter((name) => !known.includes(name)),
   ];
 
-  return { matches, goals, teams: rows.length, divisions, lines: rows };
+  for (const list of Object.values(matchesByTeam)) {
+    list.sort((a, b) => b.date.localeCompare(a.date) || a.opponent.localeCompare(b.opponent, "en"));
+  }
+
+  return { matches, goals, teams: rows.length, divisions, lines: rows, matchesByTeam };
+}
+
+function addMatch(matchesByTeam: Record<string, TeamMatch[]>, division: string, team: string, match: TeamMatch) {
+  const id = teamKey(division, team);
+  const list = matchesByTeam[id] ?? [];
+  list.push(match);
+  matchesByTeam[id] = list;
 }
 
 function addSide(
@@ -54,7 +92,7 @@ function addSide(
   goalsFor: number,
   goalsAgainst: number,
 ) {
-  const id = key(division, team);
+  const id = teamKey(division, team);
   const current = lines.get(id) ?? {
     division,
     team,

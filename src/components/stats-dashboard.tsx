@@ -1,17 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TeamName } from "@/components/team-name";
 import type { PlayerProfile } from "@/data/players";
-import { defenceRanking, goalsRanking, type TeamSeasonLine } from "@/lib/autumn-team-stats";
+import {
+  defenceRanking,
+  goalsRanking,
+  teamKey,
+  type TeamMatch,
+  type TeamSeasonLine,
+} from "@/lib/autumn-team-stats";
 
-const playerBoards = [
-  { key: "games", title: "Most appearances", detail: "Appearances" },
-  { key: "wins", title: "Most wins", detail: "Wins" },
-  { key: "mvp", title: "Most Player of the Match awards", detail: "Awards" },
+const tabs = [
+  { id: "teams", label: "Teams" },
+  { id: "scorers", label: "Top scorers" },
+  { id: "mvps", label: "Most MVPs" },
+  { id: "appearances", label: "Most appearances" },
 ] as const;
 
-type BoardKey = (typeof playerBoards)[number]["key"];
+type TabId = (typeof tabs)[number]["id"];
 
 export function StatsDashboard({
   matches,
@@ -19,6 +26,7 @@ export function StatsDashboard({
   teams,
   divisions,
   lines,
+  matchesByTeam,
   players,
 }: {
   matches: number;
@@ -26,119 +34,322 @@ export function StatsDashboard({
   teams: number;
   divisions: string[];
   lines: TeamSeasonLine[];
+  matchesByTeam: Record<string, TeamMatch[]>;
   players: PlayerProfile[];
 }) {
+  const [tab, setTab] = useState<TabId>("teams");
   const [division, setDivision] = useState("All");
+  const [selected, setSelected] = useState<string | null>(null);
   const visible = division === "All" ? lines : lines.filter((line) => line.division === division);
-  const attack = goalsRanking(visible).slice(0, division === "All" ? 6 : 8);
+  const attack = goalsRanking(visible);
   const defencePool = division === "All" ? visible.filter((line) => line.played >= 3) : visible;
-  const defence = defenceRanking(defencePool).slice(0, division === "All" ? 6 : 8);
-  const scorerGroups = scorersByDivision(players);
+  const defence = defenceRanking(defencePool);
+  const chosen = lines.find((line) => teamKey(line.division, line.team) === selected) ?? null;
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selected) detailRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [selected]);
 
   return (
     <div>
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Headline value={String(matches)} label="Scored matches" bar="bg-[#f0b45a]" />
-        <Headline value={String(goals)} label="Goals scored" bar="bg-[#e89020]" />
-        <Headline value={String(teams)} label="Teams" bar="bg-[#c4b5fd]" />
-        <Headline value={String(divisions.length)} label="Divisions" bar="bg-white" />
-      </ul>
-
-      <div className="mt-8 flex flex-wrap gap-2">
-        <Chip active={division === "All"} onClick={() => setDivision("All")}>
-          All divisions
-        </Chip>
-        {divisions.map((name) => (
-          <Chip key={name} active={division === name} onClick={() => setDivision(name)}>
-            {name}
-          </Chip>
+      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Statistics">
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`stats-tab-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`stats-panel-${item.id}`}
+            onClick={() => setTab(item.id)}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              tab === item.id ? "bg-[#5c2d91] text-white" : "bg-white/10 text-white hover:bg-white/15"
+            }`}
+          >
+            {item.label}
+          </button>
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Ranking
-          title="Team goals scored"
-          note="Goals from Autumn League matches with a score."
-          rows={attack.map((line) => ({
-            id: `${line.division}-${line.team}`,
-            name: line.team,
-            meta: line.division,
-            value: String(line.goalsFor),
-            detail: `${line.played} matches`,
-          }))}
-        />
-        <Ranking
-          title="Best defensive records"
-          note={
-            division === "All"
-              ? "Fewest goals against per match. Teams with fewer than 3 scored matches are left out of this list."
-              : "Fewest goals against per match in this division."
-          }
-          rows={defence.map((line) => ({
-            id: `${line.division}-${line.team}-def`,
-            name: line.team,
-            meta: line.division,
-            value: rate(line.goalsAgainst, line.played),
-            detail: `${line.goalsAgainst} conceded · ${line.played} matches`,
-          }))}
-        />
-      </div>
+      {tab === "teams" ? (
+        <div id="stats-panel-teams" role="tabpanel" aria-labelledby="stats-tab-teams" className="mt-8">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Headline value={String(matches)} label="Scored matches" bar="bg-[#f0b45a]" />
+            <Headline value={String(goals)} label="Goals scored" bar="bg-[#e89020]" />
+            <Headline value={String(teams)} label="Teams" bar="bg-[#c4b5fd]" />
+            <Headline value={String(divisions.length)} label="Divisions" bar="bg-white" />
+          </ul>
 
-      <div className="mt-10">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Players</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white">Awards and scorers</h2>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-          These lists use recorded match stats. None have been added yet, so the Winter League boards are waiting.
-        </p>
-      </div>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <Chip
+              active={division === "All"}
+              onClick={() => {
+                setDivision("All");
+                setSelected(null);
+              }}
+            >
+              All divisions
+            </Chip>
+            {divisions.map((name) => (
+              <Chip
+                key={name}
+                active={division === name}
+                onClick={() => {
+                  setDivision(name);
+                  setSelected(null);
+                }}
+              >
+                {name}
+              </Chip>
+            ))}
+          </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6 lg:col-span-2">
-          <h2 className="text-2xl font-semibold tracking-tight text-white">Top goal scorers by division</h2>
-          {scorerGroups.length === 0 ? (
-            <p className="mt-5 text-base leading-7 text-white/60">No goals have been recorded yet.</p>
-          ) : (
-            <div className="mt-5 grid gap-6 md:grid-cols-2">
-              {scorerGroups.map((group) => (
-                <div key={group.division}>
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#f0b45a]">{group.division}</h3>
-                  <ol className="mt-2 divide-y divide-white/10">
-                    {group.rows.map((row, index) => (
-                      <li key={row.id} className="flex items-center justify-between gap-4 py-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <Rank n={index + 1} />
-                          <div className="min-w-0">
-                            <p className="font-semibold text-white">{row.name}</p>
-                            <p className="mt-1 truncate text-sm text-white/55">
-                              <TeamName name={row.team} />
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-right">
-                          <span className="block text-2xl font-semibold tabular-nums text-[#e89020]">{row.value}</span>
-                          <span className="text-xs font-semibold uppercase tracking-wide text-white/45">Goals</span>
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <TeamRanking
+              title="Team goals scored"
+              rows={attack.slice(0, division === "All" ? 6 : attack.length)}
+              selected={selected}
+              onSelect={setSelected}
+              value={(line) => String(line.goalsFor)}
+              detail={(line) => `${line.played} matches`}
+            />
+            <TeamRanking
+              title="Best defensive records"
+              rows={defence.slice(0, division === "All" ? 6 : defence.length)}
+              selected={selected}
+              onSelect={setSelected}
+              value={(line) => (line.goalsAgainst / line.played).toFixed(2)}
+              detail={(line) => `${line.goalsAgainst} conceded · ${line.played} matches`}
+            />
+          </div>
+
+          <section className="mt-6 rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
+            <h2 className="text-2xl font-semibold tracking-tight text-white">Every team</h2>
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {[...visible]
+                .sort((a, b) => a.team.localeCompare(b.team, "en"))
+                .map((line) => {
+                  const id = teamKey(line.division, line.team);
+                  const active = selected === id;
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(id)}
+                        aria-pressed={active}
+                        className={`flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition ${
+                          active ? "bg-[#5c2d91] text-white" : "bg-white/5 text-white hover:bg-white/10"
+                        }`}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">
+                            <TeamName name={line.team} />
+                          </span>
+                          <span className={`mt-1 block text-sm ${active ? "text-white/75" : "text-white/50"}`}>{line.division}</span>
+                        </span>
+                        <span className="text-lg font-semibold tabular-nums text-[#e89020]">{line.goalsFor}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          </section>
+
+          {chosen ? (
+            <div ref={detailRef} className="scroll-mt-28">
+              <TeamDetail line={chosen} matches={matchesByTeam[teamKey(chosen.division, chosen.team)] ?? []} />
             </div>
-          )}
-        </section>
-        {playerBoards.map((board) => (
-          <PlayerBoard key={board.key} title={board.title} detail={board.detail} rows={leaders(players, board.key)} />
-        ))}
-      </div>
-
-      <article className="mt-4 rounded-[1.5rem] border border-[#f0b45a]/40 bg-[#241c12] p-6 sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Player of the month</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white">Not named yet</h2>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-          The award is named when the month’s votes are recorded.
-        </p>
-      </article>
+          ) : null}
+        </div>
+      ) : (
+        <PlayerTab
+          id={tab}
+          players={players}
+          stat={tab === "scorers" ? "goals" : tab === "mvps" ? "mvp" : "games"}
+          detail={tab === "scorers" ? "Goals" : tab === "mvps" ? "MVPs" : "Appearances"}
+          empty={tab === "scorers" ? "No goals recorded yet." : tab === "mvps" ? "No MVPs recorded yet." : "No appearances recorded yet."}
+        />
+      )}
     </div>
+  );
+}
+
+function TeamDetail({ line, matches }: { line: TeamSeasonLine; matches: TeamMatch[] }) {
+  const lost = line.played - line.won - line.drawn;
+  const difference = line.goalsFor - line.goalsAgainst;
+  const stats = [
+    ["Played", line.played],
+    ["Won", line.won],
+    ["Drawn", line.drawn],
+    ["Lost", lost],
+    ["Goals", line.goalsFor],
+    ["Conceded", line.goalsAgainst],
+    ["Difference", difference > 0 ? `+${difference}` : String(difference)],
+  ] as const;
+
+  return (
+    <article className="mt-6 rounded-[1.5rem] border border-[#f0b45a]/40 bg-[#241c12] p-6">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{line.division}</p>
+      <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+        <TeamName name={line.team} crestClassName="h-8 w-8" />
+      </h2>
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {stats.map(([label, value]) => (
+          <li key={label} className="rounded-2xl bg-black/20 px-3 py-4">
+            <p className="text-2xl font-semibold tabular-nums text-white">{value}</p>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-white/55">{label}</p>
+          </li>
+        ))}
+      </ul>
+      <ol className="mt-6 divide-y divide-white/10">
+        {matches.map((match) => {
+          const outcome = match.goalsFor > match.goalsAgainst ? "W" : match.goalsFor === match.goalsAgainst ? "D" : "L";
+          const tone = outcome === "W" ? "bg-[#f0b45a] text-[#1a1204]" : outcome === "D" ? "bg-white/15 text-white" : "bg-white/10 text-white/70";
+          return (
+            <li key={match.id} className="flex items-center justify-between gap-4 py-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-white">
+                  <TeamName name={match.opponent} />
+                </p>
+                <p className="mt-1 text-sm text-white/55">{match.displayDate}</p>
+              </div>
+              <p className="flex items-center gap-3">
+                <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${tone}`}>{outcome}</span>
+                <span className="text-lg font-semibold tabular-nums text-white">
+                  {match.goalsFor}–{match.goalsAgainst}
+                </span>
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </article>
+  );
+}
+
+function PlayerTab({
+  id,
+  players,
+  stat,
+  detail,
+  empty,
+}: {
+  id: TabId;
+  players: PlayerProfile[];
+  stat: "goals" | "mvp" | "games";
+  detail: string;
+  empty: string;
+}) {
+  const rows = players
+    .filter((player) => player[stat] > 0)
+    .sort((a, b) => b[stat] - a[stat] || a.name.localeCompare(b.name, "en"))
+    .slice(0, 20);
+  const grouped = stat === "goals" ? groupByDivision(rows) : [{ division: "", rows }];
+
+  return (
+    <div id={`stats-panel-${id}`} role="tabpanel" aria-labelledby={`stats-tab-${id}`} className="mt-8">
+      <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{tabs.find((item) => item.id === id)?.label}</h2>
+        {rows.length === 0 ? (
+          <p className="mt-5 text-base leading-7 text-white/60">{empty}</p>
+        ) : (
+          <div className={`mt-5 grid gap-6 ${stat === "goals" ? "md:grid-cols-2" : ""}`}>
+            {grouped.map((group) => (
+              <div key={group.division || "all"}>
+                {group.division ? (
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#f0b45a]">{group.division}</h3>
+                ) : null}
+                <ol className="divide-y divide-white/10">
+                  {group.rows.map((player, index) => (
+                    <li key={player.id} className="flex items-center justify-between gap-4 py-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Rank n={index + 1} />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-white">{player.name}</p>
+                          <p className="mt-1 truncate text-sm text-white/55">
+                            <TeamName name={player.team} />
+                            {stat === "goals" ? null : <span className="text-white/35"> · {player.division}</span>}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-right">
+                        <span className="block text-2xl font-semibold tabular-nums text-[#e89020]">{player[stat]}</span>
+                        <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{detail}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function groupByDivision(players: PlayerProfile[]) {
+  const byDivision = new Map<string, PlayerProfile[]>();
+  for (const player of players) {
+    const group = byDivision.get(player.division) ?? [];
+    group.push(player);
+    byDivision.set(player.division, group);
+  }
+  return [...byDivision.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0], "en"))
+    .map(([division, rows]) => ({ division, rows }));
+}
+
+function TeamRanking({
+  title,
+  rows,
+  selected,
+  onSelect,
+  value,
+  detail,
+}: {
+  title: string;
+  rows: TeamSeasonLine[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+  value: (line: TeamSeasonLine) => string;
+  detail: (line: TeamSeasonLine) => string;
+}) {
+  return (
+    <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
+      <h2 className="text-2xl font-semibold tracking-tight text-white">{title}</h2>
+      <ol className="mt-5 divide-y divide-white/10">
+        {rows.map((line, index) => {
+          const id = teamKey(line.division, line.team);
+          const active = selected === id;
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => onSelect(id)}
+                aria-pressed={active}
+                className={`flex w-full items-center justify-between gap-4 py-3 text-left ${active ? "text-[#f0b45a]" : ""}`}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <Rank n={index + 1} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-white">
+                      <TeamName name={line.team} />
+                    </span>
+                    <span className="mt-1 block text-sm text-white/55">{line.division}</span>
+                  </span>
+                </span>
+                <span className="text-right">
+                  <span className="block text-2xl font-semibold tabular-nums text-[#e89020]">{value(line)}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{detail(line)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -167,82 +378,6 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-function Ranking({
-  title,
-  note,
-  rows,
-}: {
-  title: string;
-  note: string;
-  rows: { id: string; name: string; meta: string; value: string; detail: string }[];
-}) {
-  return (
-    <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">{title}</h2>
-      <p className="mt-2 text-sm leading-6 text-white/60">{note}</p>
-      <ol className="mt-5 divide-y divide-white/10">
-        {rows.map((row, index) => (
-          <li key={row.id} className="flex items-center justify-between gap-4 py-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <Rank n={index + 1} />
-              <div className="min-w-0">
-                <p className="truncate font-semibold text-white">
-                  <TeamName name={row.name} />
-                </p>
-                <p className="mt-1 text-sm text-white/55">{row.meta}</p>
-              </div>
-            </div>
-            <p className="text-right">
-              <span className="block text-2xl font-semibold tabular-nums text-[#e89020]">{row.value}</span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{row.detail}</span>
-            </p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function PlayerBoard({
-  title,
-  detail,
-  rows,
-}: {
-  title: string;
-  detail: string;
-  rows: { id: string; name: string; team: string; division: string; value: number }[];
-}) {
-  return (
-    <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">{title}</h2>
-      {rows.length === 0 ? (
-        <p className="mt-5 text-base leading-7 text-white/60">No {detail.toLowerCase()} have been recorded yet.</p>
-      ) : (
-        <ol className="mt-5 divide-y divide-white/10">
-          {rows.map((row, index) => (
-            <li key={row.id} className="flex items-center justify-between gap-4 py-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <Rank n={index + 1} />
-                <div className="min-w-0">
-                  <p className="font-semibold text-white">{row.name}</p>
-                  <p className="mt-1 truncate text-sm text-white/55">
-                    <TeamName name={row.team} />
-                    <span className="text-white/35"> · {row.division}</span>
-                  </p>
-                </div>
-              </div>
-              <p className="text-right">
-                <span className="block text-2xl font-semibold tabular-nums text-[#e89020]">{row.value}</span>
-                <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{detail}</span>
-              </p>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
-}
-
 function Rank({ n }: { n: number }) {
   const tone =
     n === 1 ? "bg-[#f0b45a] text-[#1a1204]" : n === 2 ? "bg-[#d9dde3] text-[#1a1204]" : n === 3 ? "bg-[#c4844a] text-[#1a1204]" : "bg-white/10 text-white";
@@ -251,46 +386,4 @@ function Rank({ n }: { n: number }) {
       {n}
     </span>
   );
-}
-
-function rate(conceded: number, played: number) {
-  return (conceded / played).toFixed(2);
-}
-
-function leaders(players: PlayerProfile[], key: BoardKey) {
-  return players
-    .filter((player) => player[key] > 0)
-    .sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name, "en"))
-    .slice(0, 8)
-    .map((player) => ({
-      id: player.id,
-      name: player.name,
-      team: player.team,
-      division: player.division,
-      value: player[key],
-    }));
-}
-
-function scorersByDivision(players: PlayerProfile[]) {
-  const byDivision = new Map<string, PlayerProfile[]>();
-  for (const player of players) {
-    if (player.goals <= 0) continue;
-    const group = byDivision.get(player.division) ?? [];
-    group.push(player);
-    byDivision.set(player.division, group);
-  }
-  return [...byDivision.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0], "en"))
-    .map(([division, group]) => ({
-      division,
-      rows: group
-        .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"))
-        .slice(0, 5)
-        .map((player) => ({
-          id: player.id,
-          name: player.name,
-          team: player.team,
-          value: player.goals,
-        })),
-    }));
 }
