@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { promisify } from "node:util";
-import { currentTeamName, leagueTables, teamDivision, teamNamesForLookup } from "@/data/demo";
+import { currentTeamName, leagueTables, squadTeams, teamDivision, teamNamesForLookup } from "@/data/demo";
 
 const scrypt = promisify(scryptCallback);
 const cookieName = "byfl_club";
@@ -193,7 +193,7 @@ async function clubById(id: string): Promise<ClubAccount | null> {
     name: club.name,
     email: club.email,
     teams: teams.ok
-      ? [...new Set((teams.rows as TeamRow[]).map((row) => currentTeamName(row.team)).filter(Boolean))]
+      ? squadTeams((teams.rows as TeamRow[]).map((row) => row.team))
       : [],
     approved: club.approved === true,
     kitColours: club.kit_colours?.trim() ?? "",

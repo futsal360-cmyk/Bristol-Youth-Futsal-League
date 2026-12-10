@@ -1,4 +1,4 @@
-import { currentTeamName } from "@/data/demo";
+import { teamNamesForLookup } from "@/data/demo";
 import { previousResults } from "@/data/previous-results";
 
 export type PreviousStanding = {
@@ -231,16 +231,11 @@ for (const [team, tables] of Object.entries(previousTableTeamsByTeam)) {
 }
 
 export function wonPlayoffFinal(name: string) {
-  const cleaned = name.trim().replace(/\s+/g, " ");
-  return playoffChampionNames.has(cleaned) || playoffChampionNames.has(currentTeamName(cleaned));
-}
-
-function canonicalTeams(teams: string[]) {
-  return [...new Set(teams.map((team) => currentTeamName(team)))];
+  return teamNamesForLookup([name]).some((candidate) => playoffChampionNames.has(candidate));
 }
 
 function namesForTeams(teams: string[]) {
-  return canonicalTeams(teams).flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
+  return teamNamesForLookup(teams).flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
 }
 
 function keysForTeams(teams: string[]) {
@@ -248,7 +243,7 @@ function keysForTeams(teams: string[]) {
 }
 
 function tableTeamsFor(teams: string[]) {
-  return new Set(canonicalTeams(teams).flatMap((team) => previousTableTeamsByTeam[team] ?? []));
+  return new Set(teamNamesForLookup(teams).flatMap((team) => previousTableTeamsByTeam[team] ?? []));
 }
 
 export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {

@@ -53,6 +53,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
   "U9/10s": [
     entered("Futsal 360 U9s"),
     entered("Bristol Manor Farm U9s"),
+    entered("Bristol Futsal u10"),
     entered("Manor Farm Girls u10"),
     entered("Bristol Manor Farm U10s"),
     entered("G4A Elite"),
@@ -90,6 +91,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm u12"),
     entered("Bristol Futsal U12s"),
     entered("Chilcompton U13s"),
+    entered("Futsal 360 U11"),
   ],
   "U15.16s": [
     entered("Futsal 360 U15s"),
@@ -106,10 +108,8 @@ const renamedTeams: Record<string, string> = {
   "Manor Farm girls u10": "Manor Farm Girls u10",
   "Manor Farm 10s B": "Bristol Manor Farm U10s",
   "Bristol Futsal": "Bristol Futsal U10s",
-  "Bristol Futsal u10": "Bristol Futsal U10s",
   "Manor Farm u10": "Bristol Manor Farm u10",
   "Futsal 360 u11 A": "Futsal 360 u11",
-  "Futsal 360 U11": "Futsal 360 u11",
   Tidenham: "Tidenham U11/12s",
   "Tidenham U12": "Tidenham U11/12s",
   "Winterborne U11": "F360 Winterborne U11",
@@ -132,16 +132,33 @@ export function currentTeamName(team: string) {
   return renamedTeams[team] ?? team;
 }
 
+// One squad entered in two divisions. Both names stay on the tables.
+const linkedTeams: readonly (readonly string[])[] = [
+  ["Futsal 360 u11", "Futsal 360 U11"],
+  ["Bristol Futsal u10", "Bristol Futsal U10s"],
+];
+
 export function teamNamesForLookup(teams: string[]) {
+  const expanded = new Set(teams.map((team) => currentTeamName(team)));
+  for (const current of [...expanded]) {
+    for (const group of linkedTeams) {
+      if (!group.includes(current)) continue;
+      for (const name of group) expanded.add(name);
+    }
+  }
   const names = new Set<string>();
-  for (const team of teams) {
-    const current = currentTeamName(team);
+  for (const current of expanded) {
     names.add(current);
     for (const [previous, next] of Object.entries(renamedTeams)) {
       if (next === current) names.add(previous);
     }
   }
   return [...names];
+}
+
+export function squadTeams(teams: string[]) {
+  const official = new Set(ageGroups.flatMap((division) => leagueTables[division].map((row) => row.team)));
+  return teamNamesForLookup(teams).filter((name) => official.has(name));
 }
 
 export const upcomingFixtures: Fixture[] = [];
