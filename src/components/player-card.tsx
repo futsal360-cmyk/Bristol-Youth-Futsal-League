@@ -28,7 +28,7 @@ const obsidianOuter =
 const obsidianInner =
   "M60 32H240c20 0 26 18 20 40l-10 54c-8 38 18 56 8 100l-10 76c-5 24-40 42-88 78-48-36-83-54-88-78l-10-76c-10-44 16-62 8-100L40 72c-6-22 0-40 20-40z";
 
-type Pattern = "none" | "crystal" | "geo" | "cracks" | "neon" | "hex";
+type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember";
 type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames";
 
 type CardTheme = {
@@ -61,7 +61,7 @@ const themes: Record<number, CardTheme> = {
     accent: "#ffe08a",
     ink: "#ffffff",
     stroke: "#ffe08a",
-    pattern: "none",
+    pattern: "carbon",
     shape: "standard",
     motion: "none",
   },
@@ -73,7 +73,7 @@ const themes: Record<number, CardTheme> = {
     ink: "#ffffff",
     stroke: "#f8fafc",
     glow: "#d5dbe3",
-    pattern: "none",
+    pattern: "brush",
     shape: "standard",
     motion: "none",
     star: true,
@@ -110,7 +110,7 @@ const themes: Record<number, CardTheme> = {
     accent: "#fde68a",
     ink: "#ffffff",
     stroke: "#fbbf24",
-    pattern: "none",
+    pattern: "velvet",
     shape: "standard",
     motion: "none",
     corners: true,
@@ -151,7 +151,7 @@ const themes: Record<number, CardTheme> = {
     ink: "#ffffff",
     stroke: "#fde68a",
     glow: "#fbbf24",
-    pattern: "none",
+    pattern: "foil",
     shape: "standard",
     motion: "sweep",
     crown: true,
@@ -177,11 +177,24 @@ const themes: Record<number, CardTheme> = {
     ink: "#ffffff",
     stroke: "#fbbf24",
     glow: "#f97316",
-    pattern: "none",
+    pattern: "ember",
     shape: "obsidian",
     motion: "flames",
     pictureGlow: "#fb923c",
   },
+};
+
+const grains: Record<Pattern, { type: "fractalNoise" | "turbulence"; frequency: string; opacity: number; seed: number }> = {
+  carbon: { type: "fractalNoise", frequency: "0.9", opacity: 0.22, seed: 2 },
+  brush: { type: "turbulence", frequency: "0.05 0.85", opacity: 0.38, seed: 4 },
+  crystal: { type: "fractalNoise", frequency: "0.18", opacity: 0.34, seed: 6 },
+  geo: { type: "fractalNoise", frequency: "0.55", opacity: 0.28, seed: 8 },
+  velvet: { type: "fractalNoise", frequency: "0.72", opacity: 0.4, seed: 3 },
+  cracks: { type: "fractalNoise", frequency: "0.32", opacity: 0.42, seed: 9 },
+  neon: { type: "turbulence", frequency: "0.9 0.06", opacity: 0.34, seed: 5 },
+  foil: { type: "turbulence", frequency: "0.7 0.15", opacity: 0.36, seed: 7 },
+  hex: { type: "fractalNoise", frequency: "0.6", opacity: 0.3, seed: 11 },
+  ember: { type: "fractalNoise", frequency: "0.16", opacity: 0.48, seed: 13 },
 };
 
 function themeFor(level: number, featured: boolean): CardTheme {
@@ -286,12 +299,20 @@ export function PlayerCard({
             <stop offset="68%" stopColor="#f472b6" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </radialGradient>
-          <pattern id={`${rawId}-hex`} width="18" height="16" patternUnits="userSpaceOnUse">
-            <path d="M9 1 L16 5 V12 L9 16 L2 12 V5 Z" fill="none" stroke="#e5e7eb" strokeOpacity="0.45" strokeWidth="0.6" />
-          </pattern>
           <filter id={`${rawId}-glow`} x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="4" />
           </filter>
+          <filter id={`${rawId}-grain`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type={grains[shown.pattern].type}
+              baseFrequency={grains[shown.pattern].frequency}
+              numOctaves="3"
+              seed={grains[shown.pattern].seed}
+              result="noise"
+            />
+            <feColorMatrix in="noise" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.7 0" />
+          </filter>
+          <TexturePattern kind={shown.pattern} id={`${rawId}-tex`} />
           <clipPath id={`${rawId}-clip`}>
             <path d={inner} />
           </clipPath>
@@ -300,11 +321,20 @@ export function PlayerCard({
         <path d={outer} fill={`url(#${rawId}-border)`} />
         <path d={inner} fill={`url(#${rawId}-face)`} stroke={shown.stroke} strokeOpacity="0.55" strokeWidth="1.5" />
         <g clipPath={`url(#${rawId}-clip)`}>
+          <rect x="0" y="0" width="300" height="430" fill={`url(#${rawId}-tex)`} />
+          <rect
+            x="0"
+            y="0"
+            width="300"
+            height="430"
+            filter={`url(#${rawId}-grain)`}
+            opacity={grains[shown.pattern].opacity}
+            style={{ mixBlendMode: "overlay" }}
+          />
           {shown.pattern === "crystal" ? <CrystalPattern /> : null}
           {shown.pattern === "geo" ? <GeoPattern /> : null}
           {shown.pattern === "cracks" ? <CrackPattern /> : null}
           {shown.pattern === "neon" ? <NeonPattern /> : null}
-          {shown.pattern === "hex" ? <rect x="20" y="12" width="260" height="400" fill={`url(#${rawId}-hex)`} /> : null}
           {shown.beams ? <Beams /> : null}
           {shown.corners ? <GoldCorners /> : null}
           {shown.motion === "holo" ? (
@@ -392,9 +422,85 @@ export function PlayerCard({
   );
 }
 
+function TexturePattern({ kind, id }: { kind: Pattern; id: string }) {
+  if (kind === "carbon") {
+    return (
+      <pattern id={id} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M0 0 H7 M0 3.5 H7" stroke="#e89020" strokeOpacity="0.45" strokeWidth="0.8" />
+      </pattern>
+    );
+  }
+  if (kind === "brush") {
+    return (
+      <pattern id={id} width="6" height="4" patternUnits="userSpaceOnUse">
+        <path d="M0 1 H6 M0 3 H6" stroke="#f8fafc" strokeOpacity="0.5" strokeWidth="0.7" />
+      </pattern>
+    );
+  }
+  if (kind === "crystal") {
+    return (
+      <pattern id={id} width="22" height="20" patternUnits="userSpaceOnUse">
+        <path d="M11 1 L20 7 L16 18 L6 18 L2 7 Z" fill="#7dd3fc" fillOpacity="0.16" stroke="#dbeafe" strokeOpacity="0.35" strokeWidth="0.6" />
+      </pattern>
+    );
+  }
+  if (kind === "geo") {
+    return (
+      <pattern id={id} width="18" height="18" patternUnits="userSpaceOnUse">
+        <path d="M9 1 L17 9 L9 17 L1 9 Z" fill="none" stroke="#e9d5ff" strokeOpacity="0.45" strokeWidth="0.7" />
+      </pattern>
+    );
+  }
+  if (kind === "velvet") {
+    return (
+      <pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+        <path d="M0 2 H10 M0 7 H10" stroke="#fb7185" strokeOpacity="0.4" strokeWidth="1.5" />
+        <circle cx="3" cy="4" r="0.7" fill="#fde68a" fillOpacity="0.55" />
+      </pattern>
+    );
+  }
+  if (kind === "cracks") {
+    return (
+      <pattern id={id} width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="M4 2 L10 12 L7 14 L14 22" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+        <path d="M16 4 L20 10 L15 16" fill="none" stroke="#bae6fd" strokeOpacity="0.55" strokeWidth="0.6" />
+      </pattern>
+    );
+  }
+  if (kind === "neon") {
+    return (
+      <pattern id={id} width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M0 2 H8" stroke="#22d3ee" strokeOpacity="0.55" strokeWidth="0.8" />
+        <path d="M0 6 H8" stroke="#a855f7" strokeOpacity="0.4" strokeWidth="0.7" />
+      </pattern>
+    );
+  }
+  if (kind === "foil") {
+    return (
+      <pattern id={id} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+        <path d="M0 0 H8 M0 4 H8" stroke="#fde68a" strokeOpacity="0.5" strokeWidth="1.15" />
+      </pattern>
+    );
+  }
+  if (kind === "hex") {
+    return (
+      <pattern id={id} width="18" height="16" patternUnits="userSpaceOnUse">
+        <path d="M9 1 L16 5 V12 L9 16 L2 12 V5 Z" fill="#f472b6" fillOpacity="0.08" stroke="#e5e7eb" strokeOpacity="0.5" strokeWidth="0.7" />
+      </pattern>
+    );
+  }
+  return (
+    <pattern id={id} width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M2 12 L6 4 L9 10 L13 2" fill="none" stroke="#fb923c" strokeOpacity="0.45" strokeWidth="0.8" />
+      <path d="M8 14 L11 8 L15 13" fill="none" stroke="#4ade80" strokeOpacity="0.35" strokeWidth="0.7" />
+      <circle cx="12" cy="5" r="0.8" fill="#fde68a" fillOpacity="0.7" />
+    </pattern>
+  );
+}
+
 function CrystalPattern() {
   return (
-    <g fill="#7dd3fc" opacity="0.28">
+    <g fill="#7dd3fc" opacity="0.34">
       <polygon points="70,70 110,48 150,92 96,120" />
       <polygon points="180,60 230,80 214,130 160,108" />
       <polygon points="48,180 90,160 120,210 62,230" />
@@ -406,7 +512,7 @@ function CrystalPattern() {
 
 function GeoPattern() {
   return (
-    <g fill="none" stroke="#e5e7eb" strokeOpacity="0.35" strokeWidth="1">
+    <g fill="none" stroke="#e9d5ff" strokeOpacity="0.42" strokeWidth="1">
       <path d="M40 40 L260 390 M260 40 L40 390 M150 30 V400 M40 215 H260" />
       <path d="M150 90 l28 16 v32 l-28 16 l-28-16 v-32 z" />
       <path d="M150 250 l22 13 v26 l-22 13 l-22-13 v-26 z" />
@@ -416,7 +522,7 @@ function GeoPattern() {
 
 function CrackPattern() {
   return (
-    <g fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.1">
+    <g fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.2">
       <path d="M78 54 l18 36 l-12 8 l22 40" />
       <path d="M210 70 l-16 28 l20 12 l-8 34" />
       <path d="M60 240 l24 -10 l8 28 l18 -6" />
