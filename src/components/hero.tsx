@@ -41,14 +41,16 @@ export function Hero() {
         height={1299}
         className="absolute inset-0 h-full w-full object-cover object-center"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-8 sm:px-8 lg:absolute lg:inset-0 lg:grid-cols-[minmax(0,1fr)_14.75rem] lg:px-10 lg:py-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:py-8">
-        <div className="drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#f0b45a]">
+        <div className="max-w-2xl [text-shadow:0_2px_0_rgba(0,0,0,0.9),0_6px_18px_rgba(0,0,0,0.85)]">
+          <p className="whitespace-nowrap text-[0.72rem] font-black uppercase tracking-[0.08em] text-[#f0b45a] sm:text-base sm:tracking-[0.14em]">
             {site.season} · Starts {site.seasonStart}
           </p>
-          <h1 className="mt-3 max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">Bristol Youth Futsal League</h1>
-          <p className="mt-4 max-w-lg text-base leading-7 text-white/85 sm:text-lg">{site.tagline}</p>
+          <h1 className="mt-2 text-5xl font-black leading-[0.9] tracking-tight text-white sm:text-6xl xl:text-7xl">
+            Bristol Youth Futsal League
+          </h1>
+          <p className="mt-4 max-w-lg text-xl font-semibold leading-snug text-[#ffe3a3] sm:text-2xl">{site.tagline}</p>
         </div>
         <aside aria-label="Futsoul registration" className="relative mx-auto w-full max-w-[16.25rem] overflow-hidden rounded-[1.5rem] border border-white/30 bg-[linear-gradient(155deg,#8d4ec8_0%,#5c2d91_38%,#3d1768_100%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.45)] lg:max-w-none">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.12)_16%,transparent_34%,transparent_62%,rgba(255,255,255,0.08)_100%)]" />
