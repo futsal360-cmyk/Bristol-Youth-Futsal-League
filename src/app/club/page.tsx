@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
-import { ClubMatchCentre } from "@/components/club-match-centre";
+import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
@@ -70,11 +70,11 @@ async function ClubHome({
 
   return (
     <PageBand accent={sharedKitAccent(club.teams)}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="min-w-0 max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Club</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{club.name}</h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
+          <p className="mt-3 text-base leading-7 text-white/70">
             {isSiteAdmin(club)
               ? "League admin. Every team is included. Edit game on a fixture or result changes the score, scorers, MVP, and who played."
               : club.teams.length > 0
@@ -84,18 +84,16 @@ async function ClubHome({
           {club.kitColours && club.teams.length > 8 ? (
             <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {club.kitColours}</p>
           ) : null}
+          <form action={signOutClub} className="mt-4">
+            <button
+              type="submit"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
+            >
+              Sign out
+            </button>
+          </form>
         </div>
-        {club.logoUrl && club.teams.length > 8 ? (
-          <img src={club.logoUrl} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1" />
-        ) : null}
-        <form action={signOutClub}>
-          <button
-            type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
-          >
-            Sign out
-          </button>
-        </form>
+        <ClubIdentity teams={club.teams} logoUrl={club.logoUrl} />
       </div>
 
       {seniorsDecision === "approved" ? (
@@ -144,8 +142,6 @@ async function ClubHome({
         scorers={scorers}
         showContacts={club.approved}
         canRecord={isSiteAdmin(club)}
-        logoUrl={club.logoUrl}
-        kitColours={club.kitColours}
       />
     </PageBand>
   );

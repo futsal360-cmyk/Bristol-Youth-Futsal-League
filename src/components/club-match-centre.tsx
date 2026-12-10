@@ -38,8 +38,6 @@ export function ClubMatchCentre({
   scorers,
   showContacts,
   canRecord,
-  logoUrl = null,
-  kitColours = "",
 }: {
   name: string;
   teams: string[];
@@ -53,56 +51,14 @@ export function ClubMatchCentre({
   scorers: { name: string; team: string; division: string; goals: number }[];
   showContacts: boolean;
   canRecord: boolean;
-  logoUrl?: string | null;
-  kitColours?: string;
 }) {
   const accentFor = matchAccent(teams);
   const latest = clubRecorded[0];
   const latestWatch = latest ? veoUrlFor(latest.id) : null;
   const nextFixture = fixtures[0];
 
-  const kits = kitCards(teams);
-
   return (
     <>
-      {kits.length > 0 && kits.length <= 8 ? (
-        <div className="mt-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-white">Kit</h2>
-          <ul className="mt-4 flex flex-wrap gap-4">
-            {logoUrl ? (
-              <li className="flex w-44 flex-col items-center justify-center rounded-[1.5rem] border border-white/10 bg-white px-4 py-5">
-                <img src={logoUrl} alt="" className="h-28 w-28 object-contain" />
-                <p className="mt-3 text-center text-sm font-semibold text-brand">{name}</p>
-              </li>
-            ) : null}
-            {kits.map((kit) => (
-              <li
-                key={kit.artwork}
-                className={
-                  kit.crest
-                    ? "flex items-center gap-5 rounded-[1.5rem] border bg-white/5 px-5 py-5"
-                    : "flex w-44 flex-col items-center rounded-[1.5rem] border bg-white/5 px-4 py-5"
-                }
-                style={{ borderColor: kitAccent(kit.team) ?? "rgb(255 255 255 / 0.1)" }}
-              >
-                {kit.crest ? (
-                  <img src={kit.crest} alt={kit.crestAlt} className="h-32 w-32 shrink-0 object-contain" />
-                ) : null}
-                <FutsalShirt team={kit.team} color={kit.color} className="w-32 shrink-0" />
-                <p className={`text-sm font-semibold leading-5 text-white ${kit.crest ? "text-left" : "mt-3 text-center"}`}>
-                  {kit.names.map((team) => (
-                    <span key={team} className="block">
-                      {team}
-                    </span>
-                  ))}
-                </p>
-              </li>
-            ))}
-          </ul>
-          {kitColours ? <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {kitColours}</p> : null}
-        </div>
-      ) : null}
-
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-white">Match centre</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
@@ -417,6 +373,25 @@ export function ClubMatchCentre({
         )}
       </div>
     </>
+  );
+}
+
+export function ClubIdentity({ teams, logoUrl = null }: { teams: string[]; logoUrl?: string | null }) {
+  const kits = kitCards(teams);
+  const showShirts = kits.length > 0 && kits.length <= 8;
+  const crest = kits.find((kit) => kit.crest);
+  if (!showShirts && !logoUrl) return null;
+  return (
+    <div className="ml-auto flex shrink-0 items-center gap-3">
+      {logoUrl ? (
+        <img src={logoUrl} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1 sm:h-24 sm:w-24" />
+      ) : crest?.crest ? (
+        <img src={crest.crest} alt={crest.crestAlt} className="h-20 w-20 object-contain sm:h-24 sm:w-24" />
+      ) : null}
+      {showShirts
+        ? kits.map((kit) => <FutsalShirt key={kit.artwork} team={kit.team} color={kit.color} className="w-16 sm:w-24" />)
+        : null}
+    </div>
   );
 }
 
