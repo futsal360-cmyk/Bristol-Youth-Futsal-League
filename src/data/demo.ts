@@ -186,6 +186,11 @@ export function points(row: Standing) {
   return row.won * 3 + row.drawn;
 }
 
+export function selectedDivision(value: string | string[] | undefined): AgeGroup {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return ageGroups.find((group) => group === raw) ?? "U9/10s";
+}
+
 export function divisionLabel(division: string) {
   if (division === "U11 Gold") return "U11";
   if (division === "U12/13s Gold" || division === "U12/13s Silver") return "U12/13s";

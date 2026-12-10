@@ -1,8 +1,4 @@
-"use client";
-
-import { useState } from "react";
 import {
-  ageGroups,
   divisionLabel,
   goalDifference,
   leagueTables,
@@ -10,6 +6,7 @@ import {
   sortedStandings,
   type AgeGroup,
 } from "@/data/demo";
+import { DivisionChips } from "@/components/division-chips";
 import { DivisionName } from "@/components/division-name";
 import { SectionHeading } from "@/components/section-heading";
 import {
@@ -31,56 +28,39 @@ function formatDifference(value: number) {
   return String(value);
 }
 
-export function LeagueTable() {
-  const [ageGroup, setAgeGroup] = useState<AgeGroup>("U9/10s");
-  const rows = sortedStandings(leagueTables[ageGroup]);
+export function LeagueTable({
+  division,
+  path = "/",
+  framed = true,
+}: {
+  division: AgeGroup;
+  path?: string;
+  framed?: boolean;
+}) {
+  const rows = sortedStandings(leagueTables[division]);
   const hasResults = rows.some((row) => row.played > 0);
+  const body = (
+    <>
+      {framed ? (
+        <SectionHeading id="table-heading" eyebrow="Standings" title="League table" onDark />
+      ) : null}
 
-  return (
-    <section className="band-b" aria-labelledby="table-heading">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-        <SectionHeading
-          id="table-heading"
-          eyebrow="Standings"
-          title="League table"
-          onDark
-        />
-
-        <div className="mt-8">
-          <p id="age-group-label" className="text-sm font-semibold text-[#f0b45a]">
-            Division
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="age-group-label">
-            {ageGroups.map((group) => {
-              const selected = group === ageGroup;
-              return (
-                <button
-                  key={group}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setAgeGroup(group)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                    selected
-                      ? "bg-[#5c2d91] text-white"
-                      : "border border-line bg-white text-brand hover:border-[#e89020]"
-                  }`}
-                >
-                  <DivisionName division={group} surface={selected ? "dark" : "light"} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <div className={framed ? "mt-8" : ""}>
+        <p id="age-group-label" className="text-sm font-semibold text-[#f0b45a]">
+          Division
+        </p>
+        <DivisionChips selected={division} path={path} />
+      </div>
 
         <div className="mt-6">
           <StandingsBoard
-            title={<><DivisionName division={ageGroup} /> table</>}
+            title={<><DivisionName division={division} /> table</>}
             aside={<p className="text-sm text-white/55">Swipe sideways on small screens</p>}
-            note={`P played, W won, D drawn, L lost, GD goal difference, Pts points.${hasResults ? ` ${playoffNote(ageGroup)}` : ""}`}
+            note={`P played, W won, D drawn, L lost, GD goal difference, Pts points.${hasResults ? ` ${playoffNote(division)}` : ""}`}
           >
             <table className={standingsTableClass}>
               <caption className="sr-only">
-                {divisionLabel(ageGroup)} league table for the Bristol Youth Futsal League
+                {divisionLabel(division)} league table for the Bristol Youth Futsal League
               </caption>
               <thead>
                 <tr className={standingsHeadClass}>
@@ -116,7 +96,7 @@ export function LeagueTable() {
                 {rows.map((row, index) => {
                   const position = hasResults ? index + 1 : "–";
                   return (
-                    <tr key={row.team} className={standingRowClass(position, ageGroup)}>
+                    <tr key={row.team} className={standingRowClass(position, division)}>
                       <th scope="row" className="px-4 py-3 text-center">
                         <PositionBadge position={position} />
                       </th>
@@ -140,7 +120,14 @@ export function LeagueTable() {
             </table>
           </StandingsBoard>
         </div>
-      </div>
+    </>
+  );
+
+  if (!framed) return body;
+
+  return (
+    <section className="band-b" aria-labelledby="table-heading">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">{body}</div>
     </section>
   );
 }

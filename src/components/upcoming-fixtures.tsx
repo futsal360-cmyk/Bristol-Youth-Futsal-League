@@ -1,10 +1,12 @@
-import { fixtureWhen } from "@/data/demo";
+import { fixtureWhen, type AgeGroup } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 
-export async function FixtureList() {
-  const { fixtures, loaded } = await loadUpcomingFixtures();
+export async function FixtureList({ division }: { division?: AgeGroup } = {}) {
+  const loadedFixtures = await loadUpcomingFixtures();
+  const fixtures = division ? loadedFixtures.fixtures.filter((fixture) => fixture.ageGroup === division) : loadedFixtures.fixtures;
+  const loaded = loadedFixtures.loaded;
   if (!loaded) {
     return (
       <MatchBoard>
@@ -22,7 +24,9 @@ export async function FixtureList() {
         <div className="px-6 py-10 sm:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f0b45a]">Winter League</p>
           <p className="mt-3 text-3xl font-black uppercase tracking-tight">Fixtures to follow</p>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">No fixtures have been added on the sheet yet.</p>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">
+            {division ? "No fixtures for this division yet." : "No fixtures have been added on the sheet yet."}
+          </p>
         </div>
       </MatchBoard>
     );
@@ -43,7 +47,7 @@ export async function FixtureList() {
   );
 }
 
-export function UpcomingFixtures() {
+export function UpcomingFixtures({ division }: { division?: AgeGroup }) {
   return (
     <section className="band-a" aria-labelledby="fixtures-heading">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
@@ -55,7 +59,7 @@ export function UpcomingFixtures() {
         onDark
       />
       <div className="mt-8">
-        <FixtureList />
+        <FixtureList division={division} />
       </div>
       </div>
     </section>

@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { latestResults } from "@/data/demo";
+import { latestResults, leagueTables, type AgeGroup } from "@/data/demo";
 import { veoUrlFor } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
-import { latestPreviousResults } from "@/data/previous-results";
+import { previousResultsForTeams } from "@/data/previous-season";
 import { ResultTicket } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 import { WatchCamera } from "@/components/watch-camera";
 import { memberSignedIn } from "@/lib/parents";
 
-export async function LatestResults() {
+export async function LatestResults({ division }: { division: AgeGroup }) {
   const member = await memberSignedIn();
+  const divisionResults = previousResultsForTeams(leagueTables[division].map((row) => row.team)).slice(0, 6);
 
   return (
     <section className="band-b" aria-labelledby="results-heading">
@@ -22,8 +23,11 @@ export async function LatestResults() {
         />
         {latestResults.length === 0 ? (
           <div className="mt-8">
+            {divisionResults.length === 0 ? (
+              <p className="text-base text-white/70">No results for this division yet.</p>
+            ) : null}
             <ul className="grid gap-4 lg:grid-cols-3">
-              {latestPreviousResults(7).map((result) => {
+              {divisionResults.map((result) => {
                 const isFinal = result.stage === "final";
                 const video = veoUrlFor(result.id);
                 const watch = member && video ? video : null;
@@ -56,7 +60,7 @@ export async function LatestResults() {
               })}
             </ul>
             <Link
-              href="/results"
+              href={`/results?division=${encodeURIComponent(division)}`}
               className="btn mt-6"
             >
               View all {previousSeason.name} results

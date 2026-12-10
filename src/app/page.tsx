@@ -8,19 +8,25 @@ import { LeagueTable } from "@/components/league-table";
 import { Sponsorship } from "@/components/sponsorship";
 import { UpcomingFixtures } from "@/components/upcoming-fixtures";
 import { Venues } from "@/components/venues";
+import { selectedDivision } from "@/data/demo";
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
+  const division = selectedDivision((await searchParams).division);
   return (
     <>
       <Hero />
       <ActionGallery />
       <CompetitionChampions />
-      <LeagueTable />
+      <LeagueTable division={division} path="/" />
       <Suspense fallback={<PageSkeleton label="Loading fixtures…" />}>
-        <UpcomingFixtures />
+        <UpcomingFixtures division={division} />
       </Suspense>
       <Suspense fallback={<PageSkeleton label="Loading results…" />}>
-        <LatestResults />
+        <LatestResults division={division} />
       </Suspense>
       <Venues />
       <Sponsorship />
