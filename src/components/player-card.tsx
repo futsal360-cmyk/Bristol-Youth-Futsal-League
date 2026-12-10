@@ -24,9 +24,9 @@ const standardOuter =
 const standardInner =
   "M30 22h240c8 0 12 6 12 14v280c0 24-22 40-74 62l-44 22c-6 4-16 4-22 0l-44-22c-52-22-74-38-74-62V36c0-8 4-14 12-14z";
 const obsidianOuter =
-  "M150 8c16 0 24 16 24 16l78 28c28 12 36 34 30 58l-18 108c-8 52-32 96-70 140l-32 48c-6 10-18 10-24 0l-32-48c-38-44-62-88-70-140L18 110c-6-24 2-46 30-58l78-28s8-16 24-16z";
+  "M48 20H252c28 0 36 24 28 52l-12 58c-10 45 24 68 12 118l-12 82c-6 28-48 50-120 92-72-42-114-64-120-92l-12-82c-12-50 22-73 12-118L20 72C12 44 20 20 48 20z";
 const obsidianInner =
-  "M150 20c12 0 18 12 18 12l70 26c22 10 28 26 24 46l-16 104c-7 44-28 82-60 120l-26 40c-4 8-14 8-18 0l-26-40c-32-38-53-76-60-120L38 104c-4-20 2-36 24-46l70-26s6-12 18-12z";
+  "M60 32H240c20 0 26 18 20 40l-10 54c-8 38 18 56 8 100l-10 76c-5 24-40 42-88 78-48-36-83-54-88-78l-10-76c-10-44 16-62 8-100L40 72c-6-22 0-40 20-40z";
 
 type Pattern = "none" | "crystal" | "geo" | "cracks" | "neon" | "hex";
 type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames";
@@ -215,21 +215,30 @@ export function PlayerCard({
   const outer = shown.shape === "obsidian" ? obsidianOuter : standardOuter;
   const inner = shown.shape === "obsidian" ? obsidianInner : standardInner;
   const [spot, setSpot] = useState({ x: 150, y: 140 });
-  const shirtClass = shown.largerFigure
+  const obsidian = shown.shape === "obsidian";
+  const shirtClass = obsidian
     ? mini
-      ? "w-16"
+      ? "w-12"
       : compact
-        ? "w-28"
+        ? "w-[4.6rem]"
         : featured
-          ? "w-52"
-          : "w-48"
-    : mini
-      ? "w-14"
-      : compact
-        ? "w-24"
-        : featured
-          ? "w-44"
-          : "w-40";
+          ? "w-36"
+          : "w-32"
+    : shown.largerFigure
+      ? mini
+        ? "w-16"
+        : compact
+          ? "w-28"
+          : featured
+            ? "w-52"
+            : "w-48"
+      : mini
+        ? "w-14"
+        : compact
+          ? "w-24"
+          : featured
+            ? "w-44"
+            : "w-40";
 
   return (
     <article
@@ -308,11 +317,11 @@ export function PlayerCard({
             <rect className="card-shine-bar" x="-90" y="0" width="54" height="430" fill="#ffffff" opacity="0.34" />
           ) : null}
           {shown.motion === "sparkle" ? <Sparkles /> : null}
+          <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
         </g>
-        <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
         {shown.crown ? <Crown /> : null}
       </svg>
-      <div className={`absolute inset-x-[11%] flex flex-col ${shown.shape === "obsidian" ? "top-[12%] bottom-[18%]" : "top-[7%] bottom-[20%]"}`}>
+      <div className={`absolute flex flex-col ${obsidian ? "inset-x-[18%] top-[7%] bottom-[16%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
         <p className="sr-only">
           {player.name}. Level {level ?? earned.level}, {shown.name}.
         </p>
@@ -323,7 +332,7 @@ export function PlayerCard({
               alt=""
               className={`rounded-full bg-white object-contain p-0.5 ${
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
-              } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
+              } ${obsidian ? (mini ? "h-5 w-5" : compact ? "h-6 w-6" : "h-9 w-9") : mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
             />
             <p className={`mt-1 font-black tracking-[0.18em] ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.ink }}>
               {positionCode[player.position]}
@@ -337,7 +346,7 @@ export function PlayerCard({
             {player.division}
           </span>
         </div>
-        <div className="relative mt-1 flex justify-center">
+        <div className={`relative flex justify-center ${obsidian ? "mt-0 min-h-0 flex-1 items-center" : "mt-1"}`}>
           {shown.motion === "flames" ? <Flames /> : null}
           <div className="relative" style={shown.pictureGlow ? { filter: `drop-shadow(0 0 14px ${shown.pictureGlow})` } : undefined}>
             {shown.diamondFrame ? (
@@ -361,10 +370,10 @@ export function PlayerCard({
             {player.team}
           </p>
         ) : null}
-        <dl className={`grid grid-cols-4 ${tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
+        <dl className={`grid grid-cols-4 ${obsidian ? "mt-auto pt-1" : tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">
-              <dd className={`font-black leading-none tabular-nums ${mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`} style={{ color: shown.ink }}>
+              <dd className={`font-black leading-none tabular-nums ${obsidian ? (mini ? "text-[0.65rem]" : compact ? "text-sm" : "text-xl") : mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`} style={{ color: shown.ink }}>
                 {player[stat.key]}
               </dd>
               <dt className={`font-bold uppercase tracking-wide ${mini ? "text-[0.4rem]" : compact ? "mt-0.5 text-[0.5rem]" : "mt-1 text-[0.65rem]"}`} style={{ color: shown.accent }}>
