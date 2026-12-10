@@ -3,12 +3,14 @@
 import { useState } from "react";
 import {
   ageGroups,
+  divisionLabel,
   goalDifference,
   leagueTables,
   points,
   sortedStandings,
   type AgeGroup,
 } from "@/data/demo";
+import { DivisionName } from "@/components/division-name";
 import { SectionHeading } from "@/components/section-heading";
 import {
   differenceClass,
@@ -62,7 +64,7 @@ export function LeagueTable() {
                       : "border border-line bg-white text-brand hover:border-[#e89020]"
                   }`}
                 >
-                  {group}
+                  <DivisionName division={group} surface={selected ? "dark" : "light"} />
                 </button>
               );
             })}
@@ -71,13 +73,13 @@ export function LeagueTable() {
 
         <div className="mt-6">
           <StandingsBoard
-            title={`${ageGroup} table`}
+            title={<><DivisionName division={ageGroup} /> table</>}
             aside={<p className="text-sm text-white/55">Swipe sideways on small screens</p>}
             note={`P played, W won, D drawn, L lost, GD goal difference, Pts points.${hasResults ? ` ${playoffNote(ageGroup)}` : ""}`}
           >
             <table className={standingsTableClass}>
               <caption className="sr-only">
-                {ageGroup} league table for the Bristol Youth Futsal League
+                {divisionLabel(ageGroup)} league table for the Bristol Youth Futsal League
               </caption>
               <thead>
                 <tr className={standingsHeadClass}>

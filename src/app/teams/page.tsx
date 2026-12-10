@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FutsalShirt, isDevelopTeam, isFutsal360Team } from "@/components/futsal-shirt";
 import { TeamName } from "@/components/team-name";
+import { DivisionName } from "@/components/division-name";
 import { ageGroups, leagueTables } from "@/data/demo";
 import { LeaguePage } from "@/components/page-band";
 import { teamKit } from "@/data/team-kits";
@@ -23,7 +24,9 @@ export default function TeamsPage() {
       <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
         {ageGroups.map((group) => (
           <div key={group}>
-            <h2 className="text-2xl font-semibold text-white">{group}</h2>
+            <h2 className="text-2xl font-semibold text-white">
+              <DivisionName division={group} />
+            </h2>
             <ul className="mt-4 divide-y divide-line overflow-hidden card">
               {[...leagueTables[group]]
                 .sort((a, b) => a.team.localeCompare(b.team, "en", { sensitivity: "base" }))

@@ -60,14 +60,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Develop U9s"),
   ],
   "U11 Gold": [
-    entered("Clevedon U10s"),
-    entered("F360 u10s"),
-    entered("Downend u10"),
-    entered("Bristol Futsal U10s"),
-    entered("Bristol Manor Farm u10"),
-    entered("Develop fc u10"),
-  ],
-  "U11 Silver": [
     entered("Futsal 360 u11"),
     entered("Kings Weston u11"),
     entered("Clevedon U11s"),
@@ -76,7 +68,21 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm U11"),
     entered("Cheltenham Girls U12s"),
   ],
+  "U11 Silver": [
+    entered("Clevedon U10s"),
+    entered("F360 u10s"),
+    entered("Downend u10"),
+    entered("Bristol Futsal U10s"),
+    entered("Bristol Manor Farm u10"),
+    entered("Develop fc u10"),
+  ],
   "U12/13s Gold": [
+    entered("Futsal 360 U13"),
+    entered("Bristol Globetrotters U12"),
+    entered("Valley Futsal U13"),
+    entered("Boco U13"),
+  ],
+  "U12/13s Silver": [
     entered("Futsal 360 u13 Blacks"),
     entered("Bromley Heath u12"),
     entered("Valley Futsal u12"),
@@ -86,12 +92,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Futsal U12s"),
     entered("Chilcompton U13s"),
     entered("Futsal 360 U11"),
-  ],
-  "U12/13s Silver": [
-    entered("Futsal 360 U13"),
-    entered("Bristol Globetrotters U12"),
-    entered("Valley Futsal U13"),
-    entered("Boco U13"),
   ],
   "U15.16s": [
     entered("Futsal 360 U15s"),
@@ -164,6 +164,18 @@ export function goalDifference(row: Standing) {
 
 export function points(row: Standing) {
   return row.won * 3 + row.drawn;
+}
+
+export function divisionLabel(division: string) {
+  if (division === "U11 Gold" || division === "U11 Silver") return "U11";
+  if (division === "U12/13s Gold" || division === "U12/13s Silver") return "U12/13s";
+  return division;
+}
+
+export function divisionTone(division: string) {
+  if (division.endsWith(" Gold")) return "gold" as const;
+  if (division.endsWith(" Silver")) return "silver" as const;
+  return null;
 }
 
 export function teamDivision(team: string): AgeGroup | undefined {

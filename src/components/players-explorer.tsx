@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { DivisionName } from "@/components/division-name";
 import { ageGroups, type AgeGroup } from "@/data/demo";
 import type { PlayerProfile } from "@/data/players";
 import { DemoNotice } from "@/components/demo-notice";
@@ -61,7 +62,7 @@ export function PlayersExplorer({
                     : "border border-line bg-white text-brand hover:border-brand"
                 }`}
               >
-                {group}
+                {group === "All" ? "All" : <DivisionName division={group} surface={selectedGroup ? "dark" : "light"} />}
               </button>
             );
           })}

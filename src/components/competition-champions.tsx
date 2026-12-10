@@ -1,3 +1,4 @@
+import { DivisionName } from "@/components/division-name";
 import { teamCrest } from "@/components/futsal-shirt";
 import { ageGroups } from "@/data/demo";
 
@@ -32,7 +33,9 @@ export function CompetitionChampions() {
                   key={division}
                   className="grid gap-2 border-t border-warm/40 px-4 py-4 first:border-t-0 sm:grid-cols-[9rem_1fr] sm:items-center sm:gap-6 sm:px-6"
                 >
-                  <p className="text-sm font-bold uppercase tracking-[0.16em] text-warm">{division}</p>
+                  <p className="text-sm font-bold uppercase tracking-[0.16em] text-warm">
+                    <DivisionName division={division} />
+                  </p>
                   {honours.length > 0 ? (
                     <ul className="space-y-3">
                       {honours.map((honour) => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DivisionName } from "@/components/division-name";
 import { TeamName } from "@/components/team-name";
 
 export function MatchBoard({ children }: { children: ReactNode }) {
@@ -42,7 +43,9 @@ export function FixtureTicket({
     <li className="flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15">
       <div className="h-1.5 bg-[#e89020]" />
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]">{ageGroup}</p>
+        <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]">
+          <DivisionName division={ageGroup} />
+        </p>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">Fixture</p>
       </div>
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 py-5">
@@ -90,7 +93,9 @@ export function ResultTicket({
     >
       <div className={highlight ? "h-2 bg-[#f0c14a]" : "h-1.5 bg-[#e89020]"} />
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className={`text-[0.68rem] font-bold uppercase tracking-[0.16em] ${highlight ? "text-[#ffe7a3]" : "text-[#f0b45a]"}`}>{division}</p>
+        <p className={`text-[0.68rem] font-bold uppercase tracking-[0.16em] ${highlight ? "text-[#ffe7a3]" : "text-[#f0b45a]"}`}>
+          <DivisionName division={division} />
+        </p>
         {highlight ? (
           <p className="rounded-full bg-[#f0c14a] px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.18em] text-[#241804]">★ Playoff final</p>
         ) : (

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { registerPlayer } from "@/app/membership/actions";
-import { ageGroups, leagueTables } from "@/data/demo";
+import { ageGroups, divisionLabel, leagueTables } from "@/data/demo";
 import { site } from "@/data/site";
 
 const initialSignupState = {
@@ -160,7 +160,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
                 Choose a team
               </option>
               {ageGroups.map((group) => (
-                <optgroup key={group} label={group}>
+                <optgroup key={group} label={divisionLabel(group)}>
                   {leagueTables[group].map((row) => (
                     <option key={row.team} value={row.team}>
                       {row.team}

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
+import { DivisionName } from "@/components/division-name";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
@@ -406,7 +407,7 @@ function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[
   const hasResults = rows.some((row) => row.played > 0);
 
   return (
-    <StandingsBoard title={division} note={hasResults ? playoffNote(division) : undefined}>
+    <StandingsBoard title={<DivisionName division={division} />} note={hasResults ? playoffNote(division) : undefined}>
       <table className={standingsTableClass}>
         <thead>
           <tr className={standingsHeadClass}>
