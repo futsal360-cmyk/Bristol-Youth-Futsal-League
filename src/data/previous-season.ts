@@ -192,6 +192,43 @@ function teamKey(name: string) {
     .join(" ");
 }
 
+const playoffWinnerKeys = new Set(
+  previousResults.flatMap((result) => {
+    if (result.stage !== "final") return [];
+    if (result.note === "score" && result.homeScore !== null && result.awayScore !== null && result.homeScore !== result.awayScore) {
+      return [teamKey(result.homeScore > result.awayScore ? result.home : result.away)];
+    }
+    if (result.note === "home-walkover") return [teamKey(result.home)];
+    if (result.note === "away-walkover") return [teamKey(result.away)];
+    return [];
+  }),
+);
+
+const playoffChampionNames = new Set<string>();
+for (const [team, aliases] of Object.entries(previousNamesByTeam)) {
+  const names = [team, ...aliases];
+  if (!names.some((name) => playoffWinnerKeys.has(teamKey(name)))) continue;
+  for (const name of names) playoffChampionNames.add(name.trim().replace(/\s+/g, " "));
+}
+for (const result of previousResults) {
+  if (result.stage !== "final") continue;
+  const winner =
+    result.note === "score" && result.homeScore !== null && result.awayScore !== null && result.homeScore !== result.awayScore
+      ? result.homeScore > result.awayScore
+        ? result.home
+        : result.away
+      : result.note === "home-walkover"
+        ? result.home
+        : result.note === "away-walkover"
+          ? result.away
+          : "";
+  if (winner) playoffChampionNames.add(winner.trim().replace(/\s+/g, " "));
+}
+
+export function wonPlayoffFinal(name: string) {
+  return playoffChampionNames.has(name.trim().replace(/\s+/g, " "));
+}
+
 function namesForTeams(teams: string[]) {
   return teams.flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
 }

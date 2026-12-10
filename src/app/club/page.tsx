@@ -20,7 +20,7 @@ import {
   sortedStandings,
   type AgeGroup,
 } from "@/data/demo";
-import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason } from "@/data/previous-season";
+import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason, wonPlayoffFinal } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
 import { listPendingClubSignups } from "@/lib/club-signups";
 import { playersForTeams, readClubSession } from "@/lib/clubs";
@@ -354,7 +354,7 @@ async function ClubHome({
                         <PositionBadge position={place.position} />
                       </th>
                       <td className="px-4 py-3 font-semibold text-white">
-                        <TeamName name={place.team} />
+                        <TeamName name={place.team} champion={wonPlayoffFinal(place.team)} />
                       </td>
                       <td className="px-4 py-3 text-white/75">{place.division}</td>
                       <td className={standingsCellClass}>{place.played}</td>
@@ -427,7 +427,7 @@ function DivisionTable({ division, teams }: { division: AgeGroup; teams: string[
                   <PositionBadge position={hasResults ? index + 1 : "–"} />
                 </th>
                 <td className="px-4 py-3 font-semibold text-white">
-                  <TeamName name={row.team} />
+                  <TeamName name={row.team} champion={wonPlayoffFinal(row.team)} />
                 </td>
                 <td className={standingsCellClass}>{row.played}</td>
                 <td className={standingsCellClass}>{row.won}</td>

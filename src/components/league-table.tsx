@@ -24,6 +24,7 @@ import {
   standingsTableClass,
 } from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
+import { wonPlayoffFinal } from "@/data/previous-season";
 
 function formatDifference(value: number) {
   if (value > 0) return `+${value}`;
@@ -120,7 +121,7 @@ export function LeagueTable() {
                         <PositionBadge position={position} />
                       </th>
                       <td className="px-4 py-3 font-semibold text-white">
-                        <TeamName name={row.team} />
+                        <TeamName name={row.team} champion={wonPlayoffFinal(row.team)} />
                       </td>
                       <td className={standingsCellClass}>{row.played}</td>
                       <td className={standingsCellClass}>{row.won}</td>

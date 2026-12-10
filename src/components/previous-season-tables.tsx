@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { previousDivisions, previousSeason } from "@/data/previous-season";
+import { previousDivisions, previousSeason, wonPlayoffFinal } from "@/data/previous-season";
 import { resultsForDivision, type PreviousResult } from "@/data/previous-results";
 import {
   differenceClass,
@@ -122,7 +122,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
                     <PositionBadge position={index + 1} />
                   </th>
                   <td className="px-4 py-3 font-semibold text-white">
-                    <TeamName name={row.team} />
+                    <TeamName name={row.team} champion={wonPlayoffFinal(row.team)} />
                   </td>
                   <td className={standingsCellClass}>{row.played}</td>
                   <td className={standingsCellClass}>{row.won}</td>
