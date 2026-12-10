@@ -74,10 +74,19 @@ export function ClubMatchCentre({
               </li>
             ) : null}
             {kits.map((kit) => (
-              <li key={kit.artwork} className="flex w-44 flex-col items-center rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-5">
-                {kit.crest ? <img src={kit.crest} alt="" className="mb-3 h-16 w-16 object-contain" /> : null}
-                <FutsalShirt team={kit.team} color={kit.color} className="w-32" />
-                <p className="mt-3 text-center text-sm font-semibold leading-5 text-white">
+              <li
+                key={kit.artwork}
+                className={
+                  kit.crest
+                    ? "flex items-center gap-5 rounded-[1.5rem] border border-white/10 bg-white/5 px-5 py-5"
+                    : "flex w-44 flex-col items-center rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-5"
+                }
+              >
+                {kit.crest ? (
+                  <img src={kit.crest} alt={kit.crestAlt} className="h-32 w-32 shrink-0 object-contain" />
+                ) : null}
+                <FutsalShirt team={kit.team} color={kit.color} className="w-32 shrink-0" />
+                <p className={`text-sm font-semibold leading-5 text-white ${kit.crest ? "text-left" : "mt-3 text-center"}`}>
                   {kit.names.map((team) => (
                     <span key={team} className="block">
                       {team}
@@ -400,13 +409,16 @@ export function ClubMatchCentre({
 }
 
 function kitCards(teams: string[]) {
-  const groups = new Map<string, { artwork: string; team: string; color: string; crest: string | null; names: string[] }>();
+  const groups = new Map<string, { artwork: string; team: string; color: string; crest: string | null; crestAlt: string; names: string[] }>();
   for (const team of teams) {
     const artwork = kitArtwork(team);
     const current = groups.get(artwork);
     if (current) {
       current.names.push(team);
-      if (!current.crest) current.crest = teamCrest(team);
+      if (!current.crest) {
+        current.crest = teamCrest(team);
+        current.crestAlt = crestAlt(team);
+      }
       continue;
     }
     groups.set(artwork, {
@@ -414,10 +426,16 @@ function kitCards(teams: string[]) {
       team,
       color: teamKit(team)?.shirt ?? "#1a1a1a",
       crest: teamCrest(team),
+      crestAlt: crestAlt(team),
       names: [team],
     });
   }
   return [...groups.values()];
+}
+
+function crestAlt(team: string) {
+  if (/valley\s*futsal|futsal\s*valley/i.test(team)) return "Futsal Valley Wales Academy crest";
+  return "";
 }
 
 function formatDifference(value: number) {

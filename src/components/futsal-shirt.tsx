@@ -41,12 +41,17 @@ export function isBristolFutsalTeam(team: string) {
   return /bristol\s+futsal/i.test(team);
 }
 
+export function isValleyFutsalTeam(team: string) {
+  return /valley\s*futsal|futsal\s*valley/i.test(team);
+}
+
 export function teamCrest(team: string) {
   if (isFutsal360Team(team)) return "/f360-logo.png";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
   if (isDownendTeam(team)) return "/downend-logo.png";
   if (isDevelopTeam(team)) return "/develop-logo.png";
   if (isBristolFutsalTeam(team)) return "/bristol-futsal-logo.png";
+  if (isValleyFutsalTeam(team)) return "/valley-futsal-logo.png";
   return null;
 }
 
