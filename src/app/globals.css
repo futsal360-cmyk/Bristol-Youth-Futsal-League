@@ -109,10 +109,24 @@ body {
   animation: card-flame 1.15s ease-in-out infinite;
 }
 
+@keyframes card-rim-chase {
+  to { stroke-dashoffset: -100; }
+}
+
+.card-rim-chase {
+  animation: card-rim-chase 4.4s linear infinite;
+}
+
+.card-rim-chase-trail {
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-shine-bar,
   .card-sparkle,
-  .card-flame {
+  .card-flame,
+  .card-rim-chase {
     animation: none;
   }
 }

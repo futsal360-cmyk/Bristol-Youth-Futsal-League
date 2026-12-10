@@ -22,7 +22,7 @@ const obsidianInner =
   "M100 26H200Q238 26 250 46Q270 64 270 82V278Q270 318 220 344Q186 370 150 396Q114 370 80 344Q30 318 30 278V82Q30 64 50 46Q62 26 100 26Z";
 
 type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember" | "bolt";
-type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames";
+type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames" | "glint";
 
 type CardTheme = {
   name: string;
@@ -201,7 +201,7 @@ const teamOfTheWeekTheme: CardTheme = {
   glow: "#38bdf8",
   pattern: "bolt",
   shape: "standard",
-  motion: "sweep",
+  motion: "glint",
   foil: true,
 };
 
@@ -376,6 +376,12 @@ export function PlayerCard({
           {shown.motion === "sparkle" ? <Sparkles /> : null}
           <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
         </g>
+        {shown.motion === "glint" ? (
+          <>
+            <path d={inner} fill="none" stroke="#f5c518" strokeWidth="9" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="24 76" />
+            <path d={inner} fill="none" stroke="#fff7d6" strokeWidth="3.5" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="8 92" />
+          </>
+        ) : null}
         {shown.crown ? <Crown /> : null}
       </svg>
       <div className={`absolute flex flex-col ${obsidian ? "inset-x-[12%] top-[9%] bottom-[22%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
