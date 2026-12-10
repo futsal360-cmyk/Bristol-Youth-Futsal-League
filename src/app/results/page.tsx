@@ -1,7 +1,7 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageBand } from "@/components/page-band";
+import { LeaguePage } from "@/components/page-band";
 import { PreviousSeasonTables } from "@/components/previous-season-tables";
 import { veoUrlsForMember } from "@/data/match-videos";
 import { previousSeason } from "@/data/previous-season";
@@ -18,7 +18,7 @@ async function MemberResults() {
 
 export default function ResultsPage() {
   return (
-    <PageBand>
+    <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Autumn League</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">
         {previousSeason.name} tables
@@ -39,6 +39,6 @@ export default function ResultsPage() {
           <MemberResults />
         </Suspense>
       </div>
-    </PageBand>
+    </LeaguePage>
   );
 }

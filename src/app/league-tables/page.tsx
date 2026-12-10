@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageBand } from "@/components/page-band";
+import { LeaguePage } from "@/components/page-band";
 
 export const metadata: Metadata = {
   title: "League Tables",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function LeagueTablesPage() {
   return (
-    <PageBand width="max-w-3xl">
+    <LeaguePage width="max-w-3xl">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Tables</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">League tables</h1>
       <p className="mt-5 text-lg leading-8 text-white/70">
@@ -28,6 +28,6 @@ export default function LeagueTablesPage() {
           Autumn League tables
         </Link>
       </div>
-    </PageBand>
+    </LeaguePage>
   );
 }

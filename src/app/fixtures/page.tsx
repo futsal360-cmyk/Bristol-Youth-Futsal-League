@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageBand } from "@/components/page-band";
+import { LeaguePage } from "@/components/page-band";
 import { FixtureList } from "@/components/upcoming-fixtures";
 
 export const metadata: Metadata = {
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function FixturesPage() {
   return (
-    <PageBand>
+    <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Schedule</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Fixtures</h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
@@ -17,6 +17,6 @@ export default function FixturesPage() {
       <div className="mt-8">
         <FixtureList />
       </div>
-    </PageBand>
+    </LeaguePage>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FutsalShirt, isDevelopTeam, isFutsal360Team } from "@/components/futsal-shirt";
 import { TeamName } from "@/components/team-name";
 import { ageGroups, leagueTables } from "@/data/demo";
-import { PageBand } from "@/components/page-band";
+import { LeaguePage } from "@/components/page-band";
 import { teamKit } from "@/data/team-kits";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function TeamsPage() {
   return (
-    <PageBand>
+    <LeaguePage>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
         Winter League
       </p>
@@ -43,6 +43,6 @@ export default function TeamsPage() {
           </div>
         ))}
       </div>
-    </PageBand>
+    </LeaguePage>
   );
 }
