@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { squadTeams } from "@/data/demo";
 import { leagueClubs, teamsForClubs } from "@/data/league-clubs";
 import { sendClubApprovalEmail } from "@/lib/club-mail";
 import {
@@ -7,6 +8,7 @@ import {
   createClubAccount,
   hashClubPassword,
   removeClubLogo,
+  safeLogoUrl,
   saveClubLogo,
 } from "@/lib/clubs";
 
@@ -279,6 +281,23 @@ export async function listPendingClubSignups(): Promise<PendingClubSignup[] | nu
       token: signup.token,
       createdAt: signup.createdAt,
       status: signup.status,
+    }));
+}
+
+export async function listPendingClubPages(): Promise<
+  { id: string; name: string; teams: string[]; kitColours: string; logoUrl: string | null }[] | null
+> {
+  const signups = await listStored();
+  if (!signups) return null;
+  return signups
+    .filter((signup) => signup.status === "pending")
+    .sort((a, b) => a.name.localeCompare(b.name, "en"))
+    .map((signup) => ({
+      id: signup.id,
+      name: signup.name,
+      teams: squadTeams(signup.teams),
+      kitColours: signup.kitColours,
+      logoUrl: safeLogoUrl(signup.logoUrl),
     }));
 }
 

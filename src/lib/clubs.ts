@@ -159,7 +159,7 @@ export async function readClubSession(): Promise<ClubAccount | null> {
   return clubById(parsed.id);
 }
 
-function safeLogoUrl(value: string | null | undefined) {
+export function safeLogoUrl(value: string | null | undefined) {
   if (!value) return null;
   try {
     const url = new URL(value);
@@ -207,6 +207,49 @@ async function clubById(id: string): Promise<ClubAccount | null> {
     kitColours: club.kit_colours?.trim() ?? "",
     logoUrl: safeLogoUrl(club.logo_url),
   };
+}
+
+export async function listClubAccounts(): Promise<ClubAccount[] | null> {
+  const selects = ["id,name,email,approved,kit_colours,logo_url", "id,name,email,approved", "id,name,email"];
+  let clubs: { ok: true; rows: unknown[] } | null = null;
+  for (const select of selects) {
+    const result = await rest(`clubs?select=${select}&order=name.asc`);
+    if (result.ok) {
+      clubs = result;
+      break;
+    }
+  }
+  if (!clubs) return null;
+  const teamRows = await rest("club_teams?select=club_id,team&order=team.asc");
+  const teamsByClub = new Map<string, string[]>();
+  if (teamRows.ok) {
+    for (const row of teamRows.rows as { club_id?: string; team?: string }[]) {
+      if (!row.club_id || !row.team) continue;
+      const list = teamsByClub.get(row.club_id) ?? [];
+      list.push(row.team);
+      teamsByClub.set(row.club_id, list);
+    }
+  }
+  return (clubs.rows as {
+    id?: string;
+    name?: string;
+    email?: string;
+    approved?: boolean;
+    kit_colours?: string | null;
+    logo_url?: string | null;
+  }[])
+    .filter((club): club is typeof club & { id: string; name: string; email: string } =>
+      Boolean(club.id && club.name && club.email && !isSiteAdmin({ email: club.email })),
+    )
+    .map((club) => ({
+      id: club.id!,
+      name: club.name!,
+      email: club.email!,
+      teams: squadTeams(teamsByClub.get(club.id!) ?? []),
+      approved: club.approved === true,
+      kitColours: club.kit_colours?.trim() ?? "",
+      logoUrl: safeLogoUrl(club.logo_url),
+    }));
 }
 
 export async function clubEmailExists(email: string) {

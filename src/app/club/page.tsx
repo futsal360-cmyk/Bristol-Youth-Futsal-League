@@ -14,8 +14,8 @@ import { listPendingSeniors } from "@/lib/seniors";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams } from "@/data/previous-season";
 import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
-import { listPendingClubSignups } from "@/lib/club-signups";
-import { isSiteAdmin, playersForTeams, readClubSession } from "@/lib/clubs";
+import { listPendingClubPages, listPendingClubSignups } from "@/lib/club-signups";
+import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PageBand } from "@/components/page-band";
 import { sharedKitAccent } from "@/data/team-kits";
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default function ClubPage({
   searchParams,
 }: {
-  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[] }>;
+  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[]; view?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading your club…" />}>
@@ -39,50 +39,92 @@ export default function ClubPage({
 async function ClubHome({
   searchParams,
 }: {
-  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[] }>;
+  searchParams: Promise<{ seniors?: string | string[]; club?: string | string[]; view?: string | string[] }>;
 }) {
   const club = await readClubSession();
   if (!club) redirect("/login");
   const params = await searchParams;
   const seniorsDecision = Array.isArray(params.seniors) ? params.seniors[0] : params.seniors;
   const clubDecision = Array.isArray(params.club) ? params.club[0] : params.club;
+  const viewId = Array.isArray(params.view) ? params.view[0] : params.view;
   const isLeagueAdmin = isSiteAdmin(club) || club.email.trim().toLowerCase() === site.contact.email;
   const pendingSeniors = isLeagueAdmin ? await listPendingSeniors() : null;
   const pendingClubs = isLeagueAdmin ? await listPendingClubSignups() : null;
+  const directory = isLeagueAdmin ? await listClubAccounts() : null;
+  const waitingPages = isLeagueAdmin ? await listPendingClubPages() : null;
+  const clubLinks = [
+    ...(directory ?? []).map((entry) => ({
+      key: entry.id,
+      name: entry.name,
+      waiting: !entry.approved,
+      shown: {
+        name: entry.name,
+        teams: entry.teams,
+        approved: entry.approved,
+        kitColours: entry.kitColours,
+        logoUrl: entry.logoUrl,
+      },
+    })),
+    ...(waitingPages ?? [])
+      .filter((page) => !(directory ?? []).some((entry) => entry.name.toLowerCase() === page.name.toLowerCase()))
+      .map((page) => ({
+        key: `signup:${page.id}`,
+        name: page.name,
+        waiting: true,
+        shown: {
+          name: page.name,
+          teams: page.teams,
+          approved: false,
+          kitColours: page.kitColours,
+          logoUrl: page.logoUrl,
+        },
+      })),
+  ];
+  const viewed = clubLinks.find((entry) => entry.key === viewId) ?? null;
+  const shown = viewed?.shown ?? club;
 
-  const players = await playersForTeams(club.teams, club.approved);
+  const players = await playersForTeams(shown.teams, shown.approved);
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
-  const fixtures = fixturesForTeams(club.teams, sheetFixtures);
-  const pastResults = previousResultsForTeams(club.teams);
+  const fixtures = fixturesForTeams(shown.teams, sheetFixtures);
+  const pastResults = previousResultsForTeams(shown.teams);
   const divisions = ageGroups.filter((division) =>
-    leagueTables[division].some((row) => club.teams.includes(row.team)),
+    leagueTables[division].some((row) => shown.teams.includes(row.team)),
   );
-  const pastPositions = previousPositionsForTeams(club.teams);
+  const pastPositions = previousPositionsForTeams(shown.teams);
   const recorded = await loadRecordedResults();
-  const clubNames = new Set(teamNamesForLookup(club.teams).map((name) => name.toLowerCase()));
+  const clubNames = new Set(teamNamesForLookup(shown.teams).map((name) => name.toLowerCase()));
   const clubRecorded = recorded.filter(
     (result) => clubNames.has(result.home.toLowerCase()) || clubNames.has(result.away.toLowerCase()),
   );
   const scorers = [
     ...recordedScorers(recorded).filter((scorer) => clubNames.has(scorer.team.toLowerCase())),
-    ...previousScorersForTeams(club.teams),
+    ...previousScorersForTeams(shown.teams),
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
 
   return (
-    <PageBand accent={sharedKitAccent(club.teams)}>
+    <PageBand accent={sharedKitAccent(shown.teams)}>
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Club</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{club.name}</h1>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{shown.name}</h1>
           <p className="mt-3 text-base leading-7 text-white/70">
-            {isSiteAdmin(club)
-              ? "League admin. Every team is included. Edit game on a fixture or result changes the score, scorers, MVP, and who played."
-              : club.teams.length > 0
-                ? `Signed in for ${club.teams.join(", ")}.`
-                : "This account is not linked to a team yet."}
+            {viewed
+              ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played.`
+              : isSiteAdmin(club)
+                ? "League admin. Every team is included until you open a club. Edit game on a fixture or result changes the score, scorers, MVP, and who played."
+                : club.teams.length > 0
+                  ? `Signed in for ${club.teams.join(", ")}.`
+                  : "This account is not linked to a team yet."}
           </p>
-          {club.kitColours && club.teams.length > 8 ? (
-            <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {club.kitColours}</p>
+          {viewed ? (
+            <p className="mt-3">
+              <Link href="/club" className="text-sm font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
+                Back to all clubs
+              </Link>
+            </p>
+          ) : null}
+          {shown.kitColours && shown.teams.length > 8 ? (
+            <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {shown.kitColours}</p>
           ) : null}
           <form action={signOutClub} className="mt-4">
             <button
@@ -93,8 +135,39 @@ async function ClubHome({
             </button>
           </form>
         </div>
-        <ClubIdentity teams={club.teams} logoUrl={club.logoUrl} />
+        <ClubIdentity teams={shown.teams} logoUrl={shown.logoUrl} />
       </div>
+
+      {isLeagueAdmin ? (
+        <div className="mt-8">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Clubs</h2>
+          {directory === null && waitingPages === null ? (
+            <p className="mt-3 text-base text-white/70">The club list could not be loaded. Refresh the page to try again.</p>
+          ) : clubLinks.length === 0 ? (
+            <p className="mt-3 text-base text-white/70">No clubs have signed up yet.</p>
+          ) : (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {clubLinks.map((entry) => {
+                const open = viewed?.key === entry.key;
+                return (
+                  <li key={entry.key}>
+                    <Link
+                      href={`/club?view=${encodeURIComponent(entry.key)}`}
+                      aria-current={open ? "page" : undefined}
+                      className={`inline-flex rounded-full px-4 py-2 text-sm font-semibold ${
+                        open ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"
+                      }`}
+                    >
+                      {entry.name}
+                      {entry.waiting ? " · waiting" : ""}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      ) : null}
 
       {seniorsDecision === "approved" ? (
         <p className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
@@ -130,8 +203,8 @@ async function ClubHome({
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
 
       <ClubMatchCentre
-        name={club.name}
-        teams={club.teams}
+        name={shown.name}
+        teams={shown.teams}
         players={players}
         fixtures={fixtures}
         recorded={recorded}
@@ -140,7 +213,7 @@ async function ClubHome({
         divisions={divisions}
         pastPositions={pastPositions}
         scorers={scorers}
-        showContacts={club.approved}
+        showContacts={shown.approved}
         canRecord={isSiteAdmin(club)}
       />
     </PageBand>
