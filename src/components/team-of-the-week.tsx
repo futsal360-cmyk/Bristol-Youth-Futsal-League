@@ -42,9 +42,9 @@ export function TeamOfTheWeek({
 
   if (panel) {
     return (
-      <div className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-brand text-white shadow-[0_18px_40px_rgba(5,8,12,0.28)] lg:absolute lg:inset-0" aria-labelledby="team-of-the-week-heading">
-        <div className="h-2 shrink-0 bg-warm" />
-        <div className="flex min-h-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
+      <div className="totw-panel relative flex h-full flex-col overflow-hidden rounded-[2rem] text-white lg:absolute lg:inset-0" aria-labelledby="team-of-the-week-heading">
+        <div className="relative z-10 h-2 shrink-0 bg-warm" />
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
           <h2 id="team-of-the-week-heading" className="shrink-0 text-center text-3xl font-black tracking-tight text-[#ffe08a] sm:text-4xl">
             Team of the Week
           </h2>
