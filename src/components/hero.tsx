@@ -8,7 +8,7 @@ const showcase: PlayerProfile = {
   name: "Alex",
   team: "",
   division: "U9/10s",
-  position: "Ala",
+  position: "Outfielder",
   number: 10,
   shirtColor: "#2b2b2b",
   games: 8,

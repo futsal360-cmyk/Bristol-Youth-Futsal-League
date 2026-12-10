@@ -2,11 +2,12 @@ import { currentTeamName, teamDivision, type AgeGroup } from "@/data/demo";
 import { teamKit } from "@/data/team-kits";
 import {
   leagueShirtColor,
+  asPosition,
   type FutsalPosition,
   type PlayerProfile,
 } from "@/data/players";
 
-const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
+const positions = ["Goalkeeper", "Outfielder"] as const;
 
 export type SignupField =
   | "parentName"
@@ -49,7 +50,7 @@ export type PreparedRegistration = {
   child_first_name: string;
   team: string;
   division: AgeGroup;
-  position: FutsalPosition;
+  position: string;
   shirt_number: number;
 };
 
@@ -240,6 +241,15 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
     };
   }
 
+  if (!response.ok && registration.position === "Outfielder") {
+    const denied = await response.text();
+    if (denied.toLowerCase().includes("position")) {
+      return insertRegistration({ ...registration, position: "Ala" }); // older databases still only allow the previous outfield names
+    }
+    console.error("Registration insert failed", response.status, denied.replace(/\s+/g, " ").slice(0, 180));
+    return duplicateMessage(denied);
+  }
+
   if (response.ok) {
     return {
       status: "success",
@@ -269,7 +279,7 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
 }
 
 function publicPlayer(row: RegistrationRow): PlayerProfile | null {
-  if (!isPosition(row.position)) return null;
+  if (!row.position?.trim()) return null;
   if (!Number.isInteger(row.shirt_number) || row.shirt_number < 1 || row.shirt_number > 99) return null;
   const firstName = row.child_first_name.trim().split(/\s+/)[0];
   const team = currentTeamName(row.team);
@@ -280,7 +290,7 @@ function publicPlayer(row: RegistrationRow): PlayerProfile | null {
     name: firstName,
     team,
     division,
-    position: row.position,
+    position: asPosition(row.position),
     number: row.shirt_number,
     shirtColor: teamKit(team)?.shirt ?? leagueShirtColor,
     games: 0,

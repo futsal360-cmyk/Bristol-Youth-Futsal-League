@@ -12,7 +12,7 @@ import { listPublicPlayers } from "@/lib/registrations";
 export const metadata: Metadata = {
   title: "Players",
   description:
-    "Player profiles for the Bristol Youth Futsal League. Public cards show a child’s first name, team, number, and position.",
+    "Player profiles for the Bristol Youth Futsal League. Public cards show a child’s first name, team, number, and XP.",
 };
 
 export default function PlayersPage() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { FutsalPosition, PlayerProfile } from "@/data/players";
+import type { PlayerProfile } from "@/data/players";
 import { levelForXp, playerXp } from "@/data/player-xp";
 import { FutsalShirt, teamCrest } from "@/components/futsal-shirt";
 
@@ -11,13 +11,6 @@ const headlineStats = [
   { key: "wins", label: "Wins" },
   { key: "mvp", label: "MVPs" },
 ] as const;
-
-const positionCode: Record<FutsalPosition, string> = {
-  Goalkeeper: "GK",
-  Fixo: "FIX",
-  Ala: "ALA",
-  Pivot: "PIV",
-};
 
 const standardOuter =
   "M20 12h260c12 0 16 8 16 20v286c0 30-26 50-86 74l-48 26c-8 6-20 6-28 0l-48-26c-60-24-86-44-86-74V32c0-12 4-20 16-20z";
@@ -380,10 +373,10 @@ export function PlayerCard({
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
               } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
             />
-            <p className={`mt-1 font-black tracking-[0.18em] ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.ink }}>
-              {positionCode[player.position]}
+            <p className={`mt-1 font-black tabular-nums tracking-wide ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.accent }}>
+              {playerXp(player)} XP
             </p>
-            <p className="sr-only">{player.position}. Shirt number {player.number}.</p>
+            <p className="sr-only">{playerXp(player)} XP. Shirt number {player.number}.</p>
           </div>
           <span
             className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}

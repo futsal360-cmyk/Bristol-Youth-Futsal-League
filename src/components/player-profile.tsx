@@ -2,25 +2,10 @@ import {
   goalsPerGame,
   winRate,
   type FormResult,
-  type FutsalPosition,
   type PlayerProfile,
 } from "@/data/players";
 import { levelProgress, playerXp, xpRates } from "@/data/player-xp";
 import { PlayerCard } from "@/components/player-card";
-
-const positionNotes: Record<FutsalPosition, string> = {
-  Goalkeeper: "Last line, and the player who starts the attack.",
-  Fixo: "The defender who holds the middle of the court.",
-  Ala: "A wide player who attacks and tracks back.",
-  Pivot: "The target player closest to the opposition goal.",
-};
-
-const positionMark: Record<FutsalPosition, { x: number; y: number }> = {
-  Goalkeeper: { x: 78, y: 90 },
-  Fixo: { x: 150, y: 90 },
-  Ala: { x: 230, y: 48 },
-  Pivot: { x: 300, y: 90 },
-};
 
 function formLabel(result: FormResult) {
   if (result === "W") return "Win";
@@ -54,21 +39,6 @@ function StatBar({
   );
 }
 
-function PositionMap({ position }: { position: FutsalPosition }) {
-  const mark = positionMark[position];
-
-  return (
-    <svg viewBox="0 0 360 180" role="img" aria-label={`${position} shown on a futsal court`} className="h-auto w-full">
-      <rect width="360" height="180" rx="18" fill="#0b1016" />
-      <rect x="16" y="16" width="328" height="148" rx="6" fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="2" />
-      <line x1="180" y1="16" x2="180" y2="164" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="2" />
-      <circle cx="180" cy="90" r="22" fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="2" />
-      <circle cx={mark.x} cy={mark.y} r="9" fill="#e89020" />
-      <circle cx={mark.x} cy={mark.y} r="14" fill="none" stroke="#e89020" strokeOpacity="0.7" />
-    </svg>
-  );
-}
-
 export function PlayerProfilePanel({
   player,
   registered = false,
@@ -86,9 +56,6 @@ export function PlayerProfilePanel({
           {registered ? "Season record" : "Sample season graphic"}
         </p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-brand">{player.name}</h3>
-        <p className="mt-3 text-base leading-7 text-muted">
-          {player.position}. {positionNotes[player.position]}
-        </p>
         <div className="mt-6 rounded-2xl bg-soft px-4 py-4">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold text-brand">
@@ -109,7 +76,7 @@ export function PlayerProfilePanel({
             {player.position === "Goalkeeper" ? ` · Clean sheet ${xpRates.cleanSheet}` : ""}
           </p>
         </div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-[1fr_180px] sm:items-center">
+        <div className="mt-6">
           <div className="space-y-4">
             <StatBar label="Games played" value={player.games} max={10} detail={String(player.games)} />
             <StatBar label="Goals scored" value={player.goals} max={10} detail={String(player.goals)} />
@@ -125,7 +92,6 @@ export function PlayerProfilePanel({
               />
             ) : null}
           </div>
-          <PositionMap position={player.position} />
         </div>
         <dl className="mt-6 grid grid-cols-3 gap-3">
           <div className="rounded-2xl bg-soft px-3 py-3">

@@ -12,7 +12,7 @@ const initialSignupState = {
   errors: {},
 };
 
-const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
+const positions = ["Goalkeeper", "Outfielder"] as const;
 
 const fieldClass =
   "mt-2 h-12 w-full rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -220,7 +220,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
           className="mt-1 h-4 w-4 accent-brand"
         />
         <span>
-          I understand the public players page will show my child’s first name, team, shirt number, and position. The surname and my contact details will not be published.
+          I understand the public players page will show my child’s first name, team, and shirt number. The surname and my contact details will not be published.
           <FieldError message={state.errors.consent} />
         </span>
       </label>

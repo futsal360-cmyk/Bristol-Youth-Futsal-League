@@ -1,13 +1,15 @@
-import type { FutsalPosition, PlayerProfile } from "@/data/players";
+import type { PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
 
+export type WeekRole = "Pivot" | "Ala" | "Fixo" | "Goalkeeper";
+
 export type WeekPlace = {
-  position: FutsalPosition;
+  position: WeekRole;
   player: PlayerProfile | null;
   awards: number;
 };
 
-const shape: { position: FutsalPosition; count: number }[] = [
+const shape: { position: WeekRole; count: number }[] = [
   { position: "Pivot", count: 1 },
   { position: "Ala", count: 2 },
   { position: "Fixo", count: 1 },
@@ -55,11 +57,14 @@ export function teamOfTheWeek(players: PlayerProfile[], awards: WeeklyMvpAward[]
     .filter((player) => (totals.get(player.id) ?? 0) > 0)
     .sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0) || a.name.localeCompare(b.name, "en"));
 
+  const keepers = ranked.filter((player) => player.position === "Goalkeeper");
+  const outfield = ranked.filter((player) => player.position !== "Goalkeeper");
+  let outfieldAt = 0;
+  let keeperAt = 0;
   const places: WeekPlace[] = [];
   for (const role of shape) {
-    const chosen = ranked.filter((player) => player.position === role.position).slice(0, role.count);
     for (let index = 0; index < role.count; index += 1) {
-      const player = chosen[index] ?? null;
+      const player = role.position === "Goalkeeper" ? (keepers[keeperAt++] ?? null) : (outfield[outfieldAt++] ?? null);
       places.push({
         position: role.position,
         player,

@@ -3,10 +3,10 @@ import type { PlayerProfile } from "@/data/players";
 import type { WeekPlace } from "@/lib/team-of-the-week";
 
 const examples: { awards: number; player: PlayerProfile }[] = [
-  { awards: 2, player: { id: "example-pivot", name: "Alex Example", team: "Futsal 360 U9s", division: "U9/10s", position: "Pivot", number: 9, shirtColor: "#6d28d9", games: 4, goals: 6, assists: 2, wins: 3, mvp: 2, cleanSheets: 0, form: [] } },
-  { awards: 3, player: { id: "example-ala-left", name: "Sam Example", team: "Bristol Manor Farm u10", division: "U9/10s", position: "Ala", number: 7, shirtColor: "#d0122d", games: 4, goals: 3, assists: 4, wins: 3, mvp: 3, cleanSheets: 0, form: [] } },
-  { awards: 2, player: { id: "example-ala-right", name: "Jordan Example", team: "Clevedon U10s", division: "U10s", position: "Ala", number: 11, shirtColor: "#e6c200", games: 4, goals: 2, assists: 3, wins: 2, mvp: 2, cleanSheets: 0, form: [] } },
-  { awards: 1, player: { id: "example-fixo", name: "Riley Example", team: "Downend u10", division: "U10s", position: "Fixo", number: 4, shirtColor: "#f97316", games: 4, goals: 1, assists: 2, wins: 2, mvp: 1, cleanSheets: 0, form: [] } },
+  { awards: 2, player: { id: "example-pivot", name: "Alex Example", team: "Futsal 360 U9s", division: "U9/10s", position: "Outfielder", number: 9, shirtColor: "#6d28d9", games: 4, goals: 6, assists: 2, wins: 3, mvp: 2, cleanSheets: 0, form: [] } },
+  { awards: 3, player: { id: "example-ala-left", name: "Sam Example", team: "Bristol Manor Farm u10", division: "U9/10s", position: "Outfielder", number: 7, shirtColor: "#d0122d", games: 4, goals: 3, assists: 4, wins: 3, mvp: 3, cleanSheets: 0, form: [] } },
+  { awards: 2, player: { id: "example-ala-right", name: "Jordan Example", team: "Clevedon U10s", division: "U10s", position: "Outfielder", number: 11, shirtColor: "#e6c200", games: 4, goals: 2, assists: 3, wins: 2, mvp: 2, cleanSheets: 0, form: [] } },
+  { awards: 1, player: { id: "example-fixo", name: "Riley Example", team: "Downend u10", division: "U10s", position: "Outfielder", number: 4, shirtColor: "#f97316", games: 4, goals: 1, assists: 2, wins: 2, mvp: 1, cleanSheets: 0, form: [] } },
   { awards: 2, player: { id: "example-gk", name: "Casey Example", team: "Kings Weston u11", division: "U11 Gold", position: "Goalkeeper", number: 1, shirtColor: "#1a1a1a", games: 4, goals: 0, assists: 0, wins: 3, mvp: 2, cleanSheets: 2, form: [] } },
 ];
 

@@ -7,7 +7,7 @@ const preview: PlayerProfile = {
   name: "Alex",
   team: "Futsoul",
   division: "U9/10s",
-  position: "Ala",
+  position: "Outfielder",
   number: 10,
   shirtColor: "#6d28d9",
   games: 0,

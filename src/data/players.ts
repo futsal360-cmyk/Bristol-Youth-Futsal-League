@@ -1,7 +1,11 @@
 import { ageGroups, currentTeamName, teamDivision, type AgeGroup } from "@/data/demo";
 import { teamKit } from "@/data/team-kits";
 
-export type FutsalPosition = "Goalkeeper" | "Fixo" | "Ala" | "Pivot";
+export type FutsalPosition = "Goalkeeper" | "Outfielder";
+
+export function asPosition(value: string): FutsalPosition {
+  return /goalkeeper|\bgk\b|keeper/i.test(value) ? "Goalkeeper" : "Outfielder";
+}
 
 export type FormResult = "W" | "D" | "L";
 
@@ -30,7 +34,7 @@ export const players: PlayerProfile[] = [
     name: "Jamie Cole",
     team: "Futsal 360 U9s",
     division: "U9/10s",
-    position: "Ala",
+    position: "Outfielder",
     number: 7,
     shirtColor: "#6d28d9",
     games: 8,
@@ -62,7 +66,7 @@ export const players: PlayerProfile[] = [
     name: "Sam Adeyemi",
     team: "Clevedon U10s",
     division: "U11 Gold",
-    position: "Pivot",
+    position: "Outfielder",
     number: 9,
     shirtColor: "#1d4ed8",
     games: 7,
@@ -78,7 +82,7 @@ export const players: PlayerProfile[] = [
     name: "Noah Ellis",
     team: "Kings Weston u11",
     division: "U11 Gold",
-    position: "Fixo",
+    position: "Outfielder",
     number: 4,
     shirtColor: "#dc2626",
     games: 8,
@@ -94,7 +98,7 @@ export const players: PlayerProfile[] = [
     name: "Priya Shah",
     team: "Futsal 360 u12",
     division: "U12/13s Gold",
-    position: "Ala",
+    position: "Outfielder",
     number: 11,
     shirtColor: "#6d28d9",
     games: 6,
@@ -110,7 +114,7 @@ export const players: PlayerProfile[] = [
     name: "Leo Bennett",
     team: "Chilcompton U13s",
     division: "U12/13s Gold",
-    position: "Pivot",
+    position: "Outfielder",
     number: 10,
     shirtColor: "#0f766e",
     games: 8,
@@ -123,8 +127,6 @@ export const players: PlayerProfile[] = [
   },
 ];
 
-const positions = ["Goalkeeper", "Fixo", "Ala", "Pivot"] as const;
-
 export function registeredPlayerProfile(player: {
   id: string;
   name: string;
@@ -135,7 +137,7 @@ export function registeredPlayerProfile(player: {
 }): PlayerProfile {
   const team = currentTeamName(player.team);
   const division = (teamDivision(team) ?? ageGroups.find((group) => group === player.division) ?? player.division) as AgeGroup;
-  const position = positions.find((value) => value === player.position) ?? "Ala";
+  const position = asPosition(player.position);
   return {
     id: player.id,
     name: player.name,
