@@ -5,7 +5,9 @@ import {
   type PlayerProfile,
 } from "@/data/players";
 import { levelProgress, playerXp, xpRates } from "@/data/player-xp";
+import { HighlightReel } from "@/components/highlight-reel";
 import { PlayerCard } from "@/components/player-card";
+import type { HighlightClip } from "@/data/veo-highlights";
 
 function formLabel(result: FormResult) {
   if (result === "W") return "Win";
@@ -42,9 +44,11 @@ function StatBar({
 export function PlayerProfilePanel({
   player,
   registered = false,
+  clips = [],
 }: {
   player: PlayerProfile;
   registered?: boolean;
+  clips?: HighlightClip[];
 }) {
   const progress = levelProgress(playerXp(player));
 
@@ -134,6 +138,7 @@ export function PlayerProfilePanel({
             </ol>
           )}
         </div>
+        <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} tone="light" />
       </div>
     </div>
   );

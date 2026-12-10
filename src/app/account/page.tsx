@@ -16,6 +16,7 @@ import { registeredPlayerProfile } from "@/data/players";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
+import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { playersForParent, readParentSession } from "@/lib/parents";
 import { site } from "@/data/site";
 
@@ -39,6 +40,7 @@ async function AccountHome() {
 
   const players = await playersForParent(parent.email);
   const recorded = await loadRecordedResults();
+  const highlights = await loadVeoHighlights();
   const teams = players ? [...new Set(players.map((player) => player.team))] : [];
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
   const fixtures = fixturesForTeams(teams, sheetFixtures);
@@ -95,7 +97,12 @@ async function AccountHome() {
               ),
               recorded,
             ).map((player) => (
-              <PlayerProfilePanel key={player.id} player={player} registered />
+              <PlayerProfilePanel
+                key={player.id}
+                player={player}
+                registered
+                clips={clipsForPlayer(highlights, players.find((entry) => entry.id === player.id)?.fullName ?? "")}
+              />
             ))}
           </div>
         )}

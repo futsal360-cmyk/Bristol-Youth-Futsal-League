@@ -23,6 +23,8 @@ import type { PreviousResult } from "@/data/previous-results";
 import { previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
 import { resultNote, standingsWithResults, type SheetResult } from "@/data/result-sheet";
 import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
+import type { HighlightClip } from "@/data/veo-highlights";
+import { HighlightReel } from "@/components/highlight-reel";
 import type { ClubPlayer } from "@/lib/clubs";
 
 export function ClubMatchCentre({
@@ -39,6 +41,7 @@ export function ClubMatchCentre({
   showContacts,
   canRecord,
   accent = null,
+  highlights = [],
 }: {
   name: string;
   teams: string[];
@@ -53,6 +56,7 @@ export function ClubMatchCentre({
   showContacts: boolean;
   canRecord: boolean;
   accent?: string | null;
+  highlights?: (HighlightClip & { label: string })[];
 }) {
   const accentFor = matchAccent(teams, accent);
   const latest = clubRecorded[0];
@@ -116,6 +120,8 @@ export function ClubMatchCentre({
           </div>
         </div>
       </div>
+
+      <HighlightReel clips={highlights} />
 
       <div className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-white">Squad</h2>

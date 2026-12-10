@@ -18,6 +18,7 @@ import { listPendingClubPages, listPendingClubSignups } from "@/lib/club-signups
 import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PageBand } from "@/components/page-band";
 import { clubPageAccent } from "@/data/team-kits";
+import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -84,6 +85,10 @@ async function ClubHome({
   const shown = viewed?.shown ?? club;
 
   const players = await playersForTeams(shown.teams, shown.approved);
+  const veoClips = await loadVeoHighlights();
+  const highlights = (players ?? []).flatMap((player) =>
+    clipsForPlayer(veoClips, player.fullName).map((clip) => ({ ...clip, label: `${clip.kind} · ${player.fullName}` })),
+  );
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
   const fixtures = fixturesForTeams(shown.teams, sheetFixtures);
   const pastResults = previousResultsForTeams(shown.teams);
@@ -217,6 +222,7 @@ async function ClubHome({
         showContacts={shown.approved}
         canRecord={isSiteAdmin(club)}
         accent={accent}
+        highlights={highlights}
       />
     </PageBand>
   );
