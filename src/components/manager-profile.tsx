@@ -1,4 +1,6 @@
+import { HighlightReel } from "@/components/highlight-reel";
 import { SeniorLogo } from "@/components/senior-logo";
+import type { HighlightClip } from "@/data/veo-highlights";
 import type { SeniorAttribute, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
@@ -31,12 +33,14 @@ export function ManagerProfile({
   recordUnavailable,
   league,
   leagueUnavailable,
+  clips = [],
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
   recordUnavailable: boolean;
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
+  clips?: HighlightClip[];
 }) {
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
@@ -203,6 +207,9 @@ export function ManagerProfile({
         ) : null}
         {leagueUnavailable ? <p className="mt-4 text-sm text-[#e6c15a]">The National Futsal League statistics could not be loaded.</p> : null}
       </section>
+      <div className="px-5 pb-6 sm:px-6">
+        <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
+      </div>
     </article>
   );
 }

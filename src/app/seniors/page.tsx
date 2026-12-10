@@ -7,6 +7,8 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
+import { SeniorSectionTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { loadSeniorFullGames } from "@/data/senior-veo";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
 import { leagueTotal, loadNationalLeague, nationalLeagueRecord } from "@/lib/national-league";
@@ -17,18 +19,28 @@ export const metadata: Metadata = {
   description: "Individual statistics for Futsal 360 men’s players.",
 };
 
-export default function SeniorsPage() {
+export default function SeniorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading seniors…" />}>
-      <SeniorsHome />
+      <SeniorsHome searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function SeniorsHome() {
+async function SeniorsHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
   const signedInHere = await readSeniorSession();
+  const tab = (await searchParams).tab;
+  const games = (Array.isArray(tab) ? tab[0] : tab) === "veo";
   const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
   const players = [...seniorPlayers].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 
@@ -55,7 +67,12 @@ async function SeniorsHome() {
         </form>
       </div>
 
-      <div className="mt-12">
+      <SeniorSectionTabs current={games ? "games" : "stats"} statsHref="/seniors" gamesHref="/seniors?tab=veo" />
+
+      {games ? (
+        <SeniorVeoGames games={await loadSeniorFullGames()} />
+      ) : (
+      <div className="mt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-white">Player statistics</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
@@ -109,6 +126,7 @@ async function SeniorsHome() {
           </table>
         </div>
       </div>
+      )}
     </PageBand>
   );
 }

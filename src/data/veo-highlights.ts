@@ -1,4 +1,5 @@
 import { veoMatchPages, veoMatchUrl } from "@/data/match-videos";
+import { seniorVeoPages } from "@/data/senior-veo";
 import { loadLineups } from "@/lib/lineups";
 
 export type HighlightClip = {
@@ -44,6 +45,7 @@ function kindOf(tags: unknown): "Goal" | "Save" | null {
 
 function normalName(value: string) {
   return value
+    .replace(/[\u200b-\u200d\ufeff]/g, "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z\s]/g, " ")
@@ -65,9 +67,10 @@ function editDistance(left: string, right: string) {
   return row[right.length];
 }
 
-export function clipsForPlayer(clips: HighlightClip[], fullName: string) {
+export function clipsForPlayer(clips: HighlightClip[], fullName: string, aliases: string[] = []) {
   const wanted = normalName(fullName);
-  const exact = clips.filter((clip) => normalName(clip.playerName) === wanted);
+  const names = [wanted, ...aliases.map(normalName)].filter(Boolean);
+  const exact = clips.filter((clip) => names.includes(normalName(clip.playerName)));
   if (exact.length > 0 || !wanted.includes(" ")) return exact;
   const wantedParts = wanted.split(" ");
   const surname = wantedParts.at(-1);
@@ -81,7 +84,7 @@ export function clipsForPlayer(clips: HighlightClip[], fullName: string) {
 }
 
 export async function loadVeoHighlights(): Promise<HighlightClip[]> {
-  const pages = new Set(veoMatchPages());
+  const pages = new Set([...veoMatchPages(), ...seniorVeoPages]);
   const lineups = await loadLineups();
   for (const lineup of Object.values(lineups)) {
     const page = veoMatchUrl(lineup.veo);
@@ -114,7 +117,7 @@ export async function loadVeoHighlights(): Promise<HighlightClip[]> {
         videos?: { mime_type?: string; url?: string; height?: number }[];
       };
       const kind = kindOf(item.tags);
-      const playerName = typeof item.comment === "string" ? item.comment.trim() : "";
+      const playerName = typeof item.comment === "string" ? item.comment.replace(/[\u200b-\u200d\ufeff]/g, "").trim() : "";
       if (item.privacy !== "public" || !kind || !playerName || typeof item.id !== "string") continue;
       const video = [...(item.videos ?? [])]
         .filter((entry) => entry.mime_type === "video/mp4")

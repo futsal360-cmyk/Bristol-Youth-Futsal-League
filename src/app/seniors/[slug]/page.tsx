@@ -6,12 +6,17 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
+import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
 import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
+import { SeniorProfileTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { seniorProfile } from "@/data/senior-profiles";
-import { seniorBySlug } from "@/data/seniors";
+import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
+import { loadSeniorFullGames } from "@/data/senior-veo";
+import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
 import { loadNationalLeague, nationalLeagueRecord, type NationalLeagueRecord } from "@/lib/national-league";
+import type { HighlightClip } from "@/data/veo-highlights";
 import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 type PageParams = { slug: string };
@@ -54,12 +59,18 @@ async function SeniorPlayer({
   const signedInHere = await readSeniorSession();
 
   const { slug } = await params;
-  const { view } = await searchParams;
-  const manager = view === "manager";
+  const { view: requested } = await searchParams;
+  const view = requested === "manager" ? "manager" : requested === "games" ? "games" : "profile";
   const player = seniorBySlug(slug);
   if (!player) notFound();
   const profile = seniorProfile(slug);
-  const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
+  const [squad, leagueSquad, clips, games] = await Promise.all([
+    loadFullTimeSquad(),
+    loadNationalLeague(),
+    loadVeoHighlights(),
+    view === "games" ? loadSeniorFullGames() : Promise.resolve([]),
+  ]);
+  const highlights = clipsForPlayer(clips, player, seniorAliases(player));
   const record = fullTimeRecord(squad, player);
   const league = nationalLeagueRecord(leagueSquad, player);
 
@@ -80,34 +91,27 @@ async function SeniorPlayer({
         </form>
       </div>
 
-      {profile ? (
-        <>
-          <p className="mt-6 text-sm font-semibold">
-            <Link
-              href={manager ? `/seniors/${slug}` : `/seniors/${slug}?view=manager`}
-              className="text-[#f0b45a] underline-offset-4 hover:underline"
-            >
-              {manager ? "Current profile" : "Manager style"}
-            </Link>
-          </p>
-          {manager ? (
-            <ManagerProfile
-              profile={profile}
-              record={record}
-              recordUnavailable={squad === null}
-              league={league}
-              leagueUnavailable={leagueSquad === null}
-            />
-          ) : (
-            <SeniorProfileView
-              profile={profile}
-              record={record}
-              recordUnavailable={squad === null}
-              league={league}
-              leagueUnavailable={leagueSquad === null}
-            />
-          )}
-        </>
+      <SeniorProfileTabs slug={slug} view={profile ? view : view === "manager" ? "profile" : view} manager={Boolean(profile)} />
+      {view === "games" ? (
+        <SeniorVeoGames games={games} />
+      ) : profile && view === "manager" ? (
+        <ManagerProfile
+          profile={profile}
+          record={record}
+          recordUnavailable={squad === null}
+          league={league}
+          leagueUnavailable={leagueSquad === null}
+          clips={highlights}
+        />
+      ) : profile ? (
+        <SeniorProfileView
+          profile={profile}
+          record={record}
+          recordUnavailable={squad === null}
+          league={league}
+          leagueUnavailable={leagueSquad === null}
+          clips={highlights}
+        />
       ) : (
         <BlankProfile
           name={player}
@@ -116,6 +120,7 @@ async function SeniorPlayer({
           unavailable={squad === null}
           league={league}
           leagueUnavailable={leagueSquad === null}
+          clips={highlights}
         />
       )}
       </div>
@@ -130,6 +135,7 @@ function BlankProfile({
   unavailable,
   league,
   leagueUnavailable,
+  clips,
 }: {
   name: string;
   yours: boolean;
@@ -137,6 +143,7 @@ function BlankProfile({
   unavailable: boolean;
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
+  clips: HighlightClip[];
 }) {
   return (
     <article className="mt-8">
@@ -150,6 +157,18 @@ function BlankProfile({
       <p className="mt-3 text-sm font-semibold text-white/70">{yours ? "Your profile" : "Men’s squad"}</p>
       <SeasonRecord record={record} unavailable={unavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
+      <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
     </article>
   );
+}
+
+function seniorAliases(player: string) {
+  const first = player.split(" ")[0] ?? "";
+  const sameFirst = seniorPlayers.filter((name) => name.split(" ")[0]?.toLowerCase() === first.toLowerCase());
+  const aliases = sameFirst.length === 1 ? [first] : [];
+  const short = seniorProfile(seniorSlug(player))?.shortName;
+  if (!short) return aliases;
+  const sameShort = seniorPlayers.filter((name) => seniorProfile(seniorSlug(name))?.shortName.toLowerCase() === short.toLowerCase());
+  if (sameShort.length === 1 && !aliases.some((alias) => alias.toLowerCase() === short.toLowerCase())) aliases.push(short);
+  return aliases;
 }

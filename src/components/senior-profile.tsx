@@ -1,4 +1,6 @@
+import { HighlightReel } from "@/components/highlight-reel";
 import { SeniorLogo } from "@/components/senior-logo";
+import type { HighlightClip } from "@/data/veo-highlights";
 import type { SeniorAttribute, SeniorDevelopment, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
@@ -266,12 +268,14 @@ export function SeniorProfileView({
   recordUnavailable,
   league,
   leagueUnavailable,
+  clips = [],
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
   recordUnavailable: boolean;
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
+  clips?: HighlightClip[];
 }) {
   return (
     <article className="mt-8">
@@ -382,6 +386,7 @@ export function SeniorProfileView({
           </table>
         </div>
       </section>
+      <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
     </article>
   );
 }
