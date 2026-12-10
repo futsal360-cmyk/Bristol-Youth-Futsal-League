@@ -373,10 +373,7 @@ export function PlayerCard({
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
               } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
             />
-            <p className={`mt-1 font-black tabular-nums tracking-wide ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.accent }}>
-              {playerXp(player)} XP
-            </p>
-            <p className="sr-only">{playerXp(player)} XP. Shirt number {player.number}.</p>
+            <p className="sr-only">Shirt number {player.number}.</p>
           </div>
           <span
             className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}
@@ -426,6 +423,12 @@ export function PlayerCard({
             ★
           </p>
         ) : null}
+        <p
+          className={`text-center font-black tabular-nums tracking-[0.16em] ${mini ? "mt-0.5 text-[0.5rem]" : tight ? "mt-1 text-[0.65rem]" : "mt-2 text-sm"}`}
+          style={{ color: shown.accent }}
+        >
+          {playerXp(player)} XP
+        </p>
       </div>
     </article>
   );
