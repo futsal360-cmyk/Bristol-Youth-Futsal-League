@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FutsalShirt, isDevelopTeam, isFutsal360Team } from "@/components/futsal-shirt";
+import { FutsalShirt, isDevelopTeam, isFutsal360Team, kitBadge } from "@/components/futsal-shirt";
 import { TeamName } from "@/components/team-name";
 import { DivisionName } from "@/components/division-name";
 import { ageGroups, leagueTables } from "@/data/demo";
@@ -38,7 +38,7 @@ export default function TeamsPage() {
                   <li key={row.team} className="flex items-center justify-between gap-4 px-5 py-4 text-base font-semibold text-foreground">
                     <TeamName name={row.team} crestClassName="h-8 w-8" champion={wonPlayoffFinal(row.team)} />
                     {showShirt ? (
-                      <FutsalShirt team={row.team} color={kit?.shirt ?? "#1a1a1a"} className="w-14 shrink-0" />
+                      <FutsalShirt team={row.team} color={kit?.shirt ?? "#1a1a1a"} badge={kitBadge(row.team)} className="w-16 shrink-0" />
                     ) : null}
                   </li>
                 );

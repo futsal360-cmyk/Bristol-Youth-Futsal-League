@@ -20,6 +20,14 @@ function kitNumberInk(kit: TeamKit) {
   return body;
 }
 
+function KitBadge({ src, wide }: { src: string; wide: boolean }) {
+  return (
+    <span className={`kit-badge${wide ? " kit-badge-wide" : ""}`} aria-hidden="true">
+      <img src={src} alt="" />
+    </span>
+  );
+}
+
 function shirtName(name?: string) {
   const last = name?.trim().split(/\s+/).at(-1);
   return last ? last.toUpperCase() : "";
@@ -55,6 +63,12 @@ export function teamCrest(team: string) {
   return null;
 }
 
+export function kitBadge(team: string) {
+  if (isDevelopTeam(team)) return "/badges/develop.png";
+  if (isDownendTeam(team)) return "/badges/downend.png";
+  return teamCrest(team);
+}
+
 export function isDevelopTeam(team: string) {
   return /\bdevelop\b/i.test(team);
 }
@@ -65,6 +79,7 @@ export function FutsalShirt({
   name,
   team,
   kitImage,
+  badge,
   className = "w-28",
 }: {
   number?: number;
@@ -72,13 +87,14 @@ export function FutsalShirt({
   name?: string;
   team?: string;
   kitImage?: string;
+  badge?: string | null;
   className?: string;
 }) {
   if (kitImage) {
-    return <PhotoShirt src={kitImage} number={number} name={name} className={className} label="Green and gold shirt" />;
+    return <PhotoShirt src={kitImage} number={number} name={name} className={className} label="Green and gold shirt" badge={badge} />;
   }
   if (team && isFutsal360Team(team)) {
-    return <Futsal360Shirt number={number} name={name} className={className} />;
+    return <Futsal360Shirt number={number} name={name} className={className} badge={badge} />;
   }
   const kit = team ? teamKit(team) : null;
   const src =
@@ -92,12 +108,23 @@ export function FutsalShirt({
       className={className}
       label="Club shirt"
       ink={ink}
+      badge={badge}
     />
   );
 }
 
-function Futsal360Shirt({ number, name, className }: { number?: number; name?: string; className: string }) {
-  return <PhotoShirt src="/f360-back.png" number={number} name={name} className={className} label="Futsal 360 shirt" />;
+function Futsal360Shirt({
+  number,
+  name,
+  className,
+  badge,
+}: {
+  number?: number;
+  name?: string;
+  className: string;
+  badge?: string | null;
+}) {
+  return <PhotoShirt src="/f360-back.png" number={number} name={name} className={className} label="Futsal 360 shirt" badge={badge} />;
 }
 
 function PhotoShirt({
@@ -107,6 +134,7 @@ function PhotoShirt({
   className,
   label,
   ink = "#ffffff",
+  badge,
 }: {
   src: string;
   number?: number;
@@ -114,6 +142,7 @@ function PhotoShirt({
   className: string;
   label: string;
   ink?: string;
+  badge?: string | null;
 }) {
   const digits = typeof number === "number" ? String(number) : "";
   const printed = shirtName(name);
@@ -127,6 +156,7 @@ function PhotoShirt({
       aria-label={printed ? `${label}, ${printed}, number ${digits}` : `${label}, number ${digits}`}
     >
       <img src={src} alt="" className="h-full w-full object-contain" />
+      {badge ? <KitBadge src={badge} wide={badge.includes("develop")} /> : null}
       {printed ? (
         <span
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none"

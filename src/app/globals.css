@@ -127,6 +127,38 @@ body {
   background-position: 0 0, 1px 2px;
 }
 
+.kit-badge {
+  position: absolute;
+  top: 24%;
+  left: 58%;
+  width: 16%;
+  transform: perspective(80px) rotateY(-12deg) rotateX(7deg);
+  transform-origin: center;
+  filter: drop-shadow(0 0.5px 0 rgb(0 0 0 / 0.4));
+  pointer-events: none;
+}
+
+.kit-badge-wide {
+  top: 26%;
+  left: 51%;
+  width: 29%;
+  transform: perspective(80px) rotateY(-8deg) rotateX(6deg);
+}
+
+.kit-badge img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kit-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, rgb(0 0 0 / 0.42), rgb(255 255 255 / 0.32) 58%, rgb(0 0 0 / 0.16));
+  mix-blend-mode: soft-light;
+}
+
 .champions-panel {
   background:
     radial-gradient(70% 42% at 50% -8%, rgba(255, 214, 120, 0.34), transparent 52%),
