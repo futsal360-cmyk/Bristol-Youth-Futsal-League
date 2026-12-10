@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { leagueLinks, site, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
@@ -51,17 +51,22 @@ function Header({
   );
   const leagueCurrent = leagueLinks.some((link) => isCurrent(pathname, link.href));
   const [leaguePath, setLeaguePath] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const leagueOpen = leaguePath === pathname;
   const allLinks = visibleNavLinks(showPlayers);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
   const itemClass = (current: boolean) =>
     `shrink-0 rounded-full px-3 py-2 text-sm font-semibold transition ${
       current ? "bg-[#5c2d91] text-white shadow-sm" : "text-brand hover:bg-[#5c2d91]/10"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 overflow-visible border-b border-line bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="h-1 bg-warm" />
-      <div className="mx-auto flex max-w-7xl items-center py-1.5 pl-2 pr-4 sm:pl-3 sm:pr-8">
+      <div className="relative mx-auto flex max-w-7xl items-center py-1.5 pl-2 pr-4 sm:pl-3 sm:pr-8">
         <Link href="/" className="mr-6 flex shrink-0 items-center gap-2 text-brand sm:mr-12">
           <BrandMark className="h-9 w-9" />
           <span className="leading-none">
@@ -74,18 +79,8 @@ function Header({
           </span>
         </Link>
 
-        <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-visible" aria-label="Primary">
-          <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] xl:hidden [&::-webkit-scrollbar]:hidden">
-            {allLinks.map((link) => {
-              const current = isCurrent(pathname, link.href);
-              return (
-                <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined} className={itemClass(current)}>
-                  {link.label}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="hidden items-center gap-1 xl:flex">
+        <nav className="hidden min-w-0 flex-1 items-center gap-1 xl:flex" aria-label="Primary">
+          <div className="flex items-center gap-1">
             {links.map((link) => {
               const current = isCurrent(pathname, link.href);
               const item = (
@@ -146,7 +141,19 @@ function Header({
           </div>
         </nav>
 
-        <div className="ml-2 flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            className={`inline-flex items-center gap-1 xl:hidden ${itemClass(menuOpen)}`}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            Menu
+            <span aria-hidden="true" className="text-[0.65rem]">
+              {menuOpen ? "▴" : "▾"}
+            </span>
+          </button>
           {accountLinks.length === 0 ? (
             <Link
               href="/login"
@@ -175,6 +182,29 @@ function Header({
           })}
         </div>
       </div>
+      {menuOpen ? (
+        <nav id="mobile-menu" aria-label="Menu" className="absolute left-0 right-0 top-full z-50 border-b border-line bg-white px-3 py-3 shadow-lg xl:hidden">
+          <ul className="grid gap-1">
+            {allLinks.map((link) => {
+              const current = isCurrent(pathname, link.href);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={current ? "page" : undefined}
+                    className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                      current ? "bg-[#5c2d91] text-white" : "text-brand hover:bg-[#5c2d91]/10"
+                    }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
     </header>
   );
 }
