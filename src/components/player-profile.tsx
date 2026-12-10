@@ -34,8 +34,8 @@ function StatBar({
         <p className="text-sm font-semibold text-brand">{label}</p>
         <p className="text-sm font-semibold tabular-nums text-foreground">{detail}</p>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand/10">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${width}%` }} />
+      <div className="player-meter mt-2">
+        <div className="player-meter-fill" style={{ width: `${width}%` }} />
       </div>
     </div>
   );
@@ -57,20 +57,20 @@ export function PlayerProfilePanel({
       <div className="min-w-0">
         <PlayerCard player={player} featured />
       </div>
-      <div className="card min-w-0 p-6 shadow-sm sm:p-8">
+      <div className="player-record min-w-0 p-6 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">
           {registered ? "Season record" : "Sample season graphic"}
         </p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-brand">{player.name}</h3>
-        <div className="mt-6 rounded-2xl bg-soft px-4 py-4">
+        <div className="player-level mt-6 px-4 py-4">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold text-brand">
               Level {progress.level} · {progress.name}
             </p>
             <p className="text-sm font-semibold tabular-nums text-foreground">{progress.xp} XP</p>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand/10">
-            <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
+          <div className="player-meter mt-2">
+            <div className="player-meter-fill" style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
           </div>
           <p className="mt-2 text-sm leading-6 text-muted">
             {progress.next
@@ -100,15 +100,15 @@ export function PlayerProfilePanel({
           </div>
         </div>
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-          <div className="min-w-0 rounded-2xl bg-soft px-3 py-3">
+          <div className="player-chip min-w-0 px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Goals / game</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{goalsPerGame(player)}</dd>
           </div>
-          <div className="min-w-0 rounded-2xl bg-soft px-3 py-3">
+          <div className="player-chip min-w-0 px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Win rate</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{winRate(player)}</dd>
           </div>
-          <div className="min-w-0 rounded-2xl bg-soft px-3 py-3">
+          <div className="player-chip min-w-0 px-3 py-3">
             <dt className="break-words text-xs font-semibold uppercase tracking-wide text-muted">Goal contributions</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{player.goals + player.assists}</dd>
           </div>
