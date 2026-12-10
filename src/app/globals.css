@@ -255,9 +255,27 @@ body {
   pointer-events: none;
 }
 
-.seniors-hero > * {
+.seniors-hero > *:not(.seniors-logo) {
   position: relative;
   z-index: 2;
+}
+
+.seniors-hero > .seniors-logo {
+  position: absolute;
+  z-index: 5;
+  top: 1rem;
+  right: 0.4rem;
+  width: 4.25rem;
+  height: 4.25rem;
+}
+
+@media (min-width: 640px) {
+  .seniors-hero > .seniors-logo {
+    top: 1.15rem;
+    right: 0.7rem;
+    width: 6.25rem;
+    height: 6.25rem;
+  }
 }
 
 .seniors-hero::before {
