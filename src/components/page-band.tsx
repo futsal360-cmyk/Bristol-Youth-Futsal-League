@@ -10,7 +10,7 @@ export function PageBand({
 }) {
   return (
     <section className="band-a">
-      <div className={`mx-auto w-full ${width} px-5 py-14 sm:px-8 sm:py-20`}>{children}</div>
+      <div className={`mx-auto w-full min-w-0 ${width} px-5 py-14 sm:px-8 sm:py-20`}>{children}</div>
     </section>
   );
 }

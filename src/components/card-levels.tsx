@@ -21,7 +21,7 @@ const preview: PlayerProfile = {
 
 export function CardLevels() {
   return (
-    <section className="mt-16" aria-labelledby="card-levels-heading">
+    <section className="mt-16 min-w-0 max-w-full" aria-labelledby="card-levels-heading">
       <h2 id="card-levels-heading" className="text-3xl font-semibold tracking-tight text-white">
         Player card levels
       </h2>
@@ -31,7 +31,8 @@ export function CardLevels() {
       <p className="mt-2 text-sm font-semibold text-[#f0b45a]">
         Appearance {xpRates.appearance} · Goal {xpRates.goal} · MVP {xpRates.mvp} · Win {xpRates.win} · Clean sheet {xpRates.cleanSheet} for goalkeepers
       </p>
-      <ul className="mt-6 flex gap-4 overflow-x-auto pb-4 [scrollbar-width:thin]">
+      <div className="mt-6 max-w-full overflow-x-auto pb-4 [scrollbar-width:thin]">
+      <ul className="flex w-max gap-4">
         {cardLevels.map((level) => (
           <li key={level.level} className="w-48 shrink-0">
             <PlayerCard
@@ -50,6 +51,7 @@ export function CardLevels() {
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }

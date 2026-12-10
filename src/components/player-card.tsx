@@ -298,7 +298,7 @@ export function PlayerCard({
 
   const card = (
     <article
-      className={`relative mx-auto w-full ${mini ? "max-w-[8.75rem]" : compact ? "max-w-[12.5rem]" : featured ? "max-w-[22rem]" : "max-w-[19rem]"}`}
+      className={`relative mx-auto w-full min-w-0 max-w-full ${mini ? "sm:max-w-[8.75rem]" : compact ? "sm:max-w-[12.5rem]" : featured ? "sm:max-w-[22rem]" : "sm:max-w-[19rem]"}`}
       onPointerMove={
         shown.motion === "holo"
           ? (event) => {

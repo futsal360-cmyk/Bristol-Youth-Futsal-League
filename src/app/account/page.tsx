@@ -81,7 +81,7 @@ async function AccountHome() {
             No player profile is on this account yet. A profile is added after the {site.membershipPrice} payment succeeds.
           </p>
         ) : (
-          <div className="grid gap-10">
+          <div className="grid min-w-0 gap-10">
             {playersWithRecordedStats(
               players.map((player) =>
                 registeredPlayerProfile({

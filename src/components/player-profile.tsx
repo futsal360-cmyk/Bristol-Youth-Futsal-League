@@ -49,9 +49,11 @@ export function PlayerProfilePanel({
   const progress = levelProgress(playerXp(player));
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <PlayerCard player={player} featured />
-      <div className="card p-6 shadow-sm sm:p-8">
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="min-w-0">
+        <PlayerCard player={player} featured />
+      </div>
+      <div className="card min-w-0 p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">
           {registered ? "Season record" : "Sample season graphic"}
         </p>
@@ -93,17 +95,17 @@ export function PlayerProfilePanel({
             ) : null}
           </div>
         </div>
-        <dl className="mt-6 grid grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-soft px-3 py-3">
+        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="min-w-0 rounded-2xl bg-soft px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Goals / game</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{goalsPerGame(player)}</dd>
           </div>
-          <div className="rounded-2xl bg-soft px-3 py-3">
+          <div className="min-w-0 rounded-2xl bg-soft px-3 py-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Win rate</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{winRate(player)}</dd>
           </div>
-          <div className="rounded-2xl bg-soft px-3 py-3">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Goal contributions</dt>
+          <div className="min-w-0 rounded-2xl bg-soft px-3 py-3">
+            <dt className="break-words text-xs font-semibold uppercase tracking-wide text-muted">Goal contributions</dt>
             <dd className="mt-1 text-lg font-semibold text-brand">{player.goals + player.assists}</dd>
           </div>
         </dl>
