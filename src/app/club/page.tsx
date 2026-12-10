@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
 import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
-import { MatchFees } from "@/components/match-fees";
+import { MatchFeeLedger, MatchFees } from "@/components/match-fees";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
@@ -20,7 +20,7 @@ import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from 
 import { PageBand } from "@/components/page-band";
 import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
-import { loadPaidMatchFees, matchBills } from "@/lib/match-fees";
+import { clubFeeLedgers, loadMatchFeeRecords, loadPaidMatchFees, matchBills } from "@/lib/match-fees";
 import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
 
 export const metadata: Metadata = {
@@ -37,6 +37,7 @@ export default function ClubPage({
     view?: string | string[];
     fee?: string | string[];
     session_id?: string | string[];
+    tab?: string | string[];
   }>;
 }) {
   return (
@@ -55,6 +56,7 @@ async function ClubHome({
     view?: string | string[];
     fee?: string | string[];
     session_id?: string | string[];
+    tab?: string | string[];
   }>;
 }) {
   const club = await readClubSession();
@@ -101,6 +103,28 @@ async function ClubHome({
   ];
   const viewed = clubLinks.find((entry) => entry.key === viewId) ?? null;
   const shown = viewed?.shown ?? club;
+  const tab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
+  if (isLeagueAdmin && tab === "fees") {
+    const { fixtures: allFixtures } = await loadUpcomingFixtures();
+    const payments = await loadMatchFeeRecords();
+    const ledger = clubFeeLedgers(
+      clubLinks.map((entry) => ({
+        name: entry.name,
+        href: `/club?view=${encodeURIComponent(entry.key)}`,
+        waiting: entry.waiting,
+        teams: entry.shown.teams,
+      })),
+      allFixtures,
+      payments,
+    );
+    return (
+      <PageBand>
+        <AdminHeading name="Match fees" detail="Outstanding balances, and the dates each club has already paid." signOut />
+        <AdminTabs current="fees" />
+        <MatchFeeLedger clubs={ledger.clubs} unassigned={ledger.unassigned} />
+      </PageBand>
+    );
+  }
 
   const players = await playersForTeams(shown.teams, shown.approved);
   const veoClips = await loadVeoHighlights();
@@ -163,6 +187,8 @@ async function ClubHome({
         </div>
         <ClubIdentity teams={shown.teams} logoUrl={shown.logoUrl} />
       </div>
+
+      {isLeagueAdmin ? <AdminTabs current="club" /> : null}
 
       {isLeagueAdmin ? (
         <div className="mt-8">
@@ -263,5 +289,40 @@ async function ClubHome({
         highlights={highlights}
       />
     </PageBand>
+  );
+}
+
+function AdminTabs({ current }: { current: "club" | "fees" }) {
+  const item = (on: boolean) =>
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+  return (
+    <nav className="mt-8 flex flex-wrap gap-2" aria-label="Admin">
+      <Link href="/club" aria-current={current === "club" ? "page" : undefined} className={item(current === "club")}>
+        Club page
+      </Link>
+      <Link href="/club?tab=fees" aria-current={current === "fees" ? "page" : undefined} className={item(current === "fees")}>
+        Match fees
+      </Link>
+    </nav>
+  );
+}
+
+function AdminHeading({ name, detail }: { name: string; detail: string; signOut?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">League admin</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{name}</h1>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">{detail}</p>
+      </div>
+      <form action={signOutClub}>
+        <button
+          type="submit"
+          className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
+        >
+          Sign out
+        </button>
+      </form>
+    </div>
   );
 }

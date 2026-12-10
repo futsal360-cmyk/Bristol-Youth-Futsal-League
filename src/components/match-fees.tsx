@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { payMatchFee } from "@/app/club/fees/actions";
 import { site } from "@/data/site";
-import type { MatchBill } from "@/lib/match-fees";
+import type { ClubFeeLedger, MatchBill, MatchFee } from "@/lib/match-fees";
 
 export function MatchFees({
   bills,
@@ -52,14 +53,98 @@ export function MatchFees({
                       Pay {site.matchFee}
                     </button>
                   </form>
-                ) : (
-                  <p className="text-sm font-semibold text-white/70">{site.matchFee} due</p>
-                )}
-              </div>
-            </li>
-          ))}
+        ) : (
+          <p className="text-sm font-semibold text-white/70">{site.matchFee} due</p>
+        )}
+      </div>
+    </li>
+  ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+function pounds(pence: number) {
+  return `£${pence / 100}`;
+}
+
+function paidWhen(value: string) {
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+  }).format(new Date(time));
+}
+
+export function MatchFeeLedger({
+  clubs,
+  unassigned,
+}: {
+  clubs: ClubFeeLedger[];
+  unassigned: ClubFeeLedger | null;
+}) {
+  const rows = unassigned ? [...clubs, unassigned] : clubs;
+  const owed = rows.reduce((sum, row) => sum + row.owedPence, 0);
+  const received = rows.reduce((sum, row) => sum + row.paidPence, 0);
+  return (
+    <div className="mt-8">
+      <p className="max-w-2xl text-sm leading-6 text-white/70">
+        {pounds(owed)} still due across the upcoming dates. {pounds(received)} has been paid. Each line is {site.matchFee} for one team on one date.
+      </p>
+      {rows.length === 0 ? <p className="mt-4 text-base text-white/70">No clubs have a match fee yet.</p> : null}
+      <ul className="mt-4 grid gap-4">
+        {rows.map((club) => (
+          <li key={club.name} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h3 className="text-xl font-semibold text-white">
+                {club.href ? (
+                  <Link href={club.href} className="underline-offset-4 hover:underline">
+                    {club.name}
+                  </Link>
+                ) : (
+                  club.name
+                )}
+                {club.waiting ? <span className="ml-2 text-sm font-medium text-white/55">waiting</span> : null}
+              </h3>
+              <p className="text-sm font-semibold text-white">
+                <span className="text-[#f0b45a]">{pounds(club.owedPence)} outstanding</span>
+                <span className="mx-2 text-white/30">·</span>
+                <span className="text-[#b7f7c8]">{pounds(club.paidPence)} paid</span>
+              </p>
+            </div>
+            <FeeLines title="Outstanding" bills={club.outstanding} paid={[]} />
+            <FeeLines title="Paid" bills={[]} paid={club.paid} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FeeLines({ title, bills, paid }: { title: string; bills: MatchBill[]; paid: MatchFee[] }) {
+  if (bills.length === 0 && paid.length === 0) return null;
+  return (
+    <div className="mt-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/45">{title}</p>
+      <ul className="mt-2 space-y-2 text-sm text-white/80">
+        {bills.map((bill) => (
+          <li key={`${bill.team}-${bill.date}`}>
+            {bill.team} · {bill.date} · {bill.games.length} {bill.games.length === 1 ? "game" : "games"} · {site.matchFee}
+          </li>
+        ))}
+        {paid.map((fee) => (
+          <li key={`${fee.team}-${fee.date}`}>
+            {fee.team} · {fee.date} · {site.matchFee}
+            {paidWhen(fee.paidAt) ? ` · ${paidWhen(fee.paidAt)}` : ""}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

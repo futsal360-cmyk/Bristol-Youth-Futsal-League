@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { ageGroups, leagueTables, teamNamesForLookup, type Fixture } from "@/data/demo";
+import { site } from "@/data/site";
 
 const bucket = "match-fees";
 const fileName = "fees.json";
@@ -119,9 +120,72 @@ async function readFees(): Promise<Record<string, MatchFee>> {
 }
 
 export async function loadPaidMatchFees() {
+  const paid = await loadMatchFeeRecords();
+  return new Set(paid.map((fee) => matchFeeKey(fee.team, fee.date)));
+}
+
+export async function loadMatchFeeRecords() {
   await connection();
-  const paid = await readFees();
-  return new Set(Object.keys(paid));
+  return Object.values(await readFees());
+}
+
+export type ClubFeeLedger = {
+  name: string;
+  href: string | null;
+  waiting: boolean;
+  outstanding: MatchBill[];
+  paid: MatchFee[];
+  owedPence: number;
+  paidPence: number;
+};
+
+export function clubFeeLedgers(
+  clubs: { name: string; href: string | null; waiting: boolean; teams: string[] }[],
+  fixtures: Fixture[],
+  payments: MatchFee[],
+) {
+  const paidKeys = new Set(payments.map((fee) => matchFeeKey(fee.team, fee.date)));
+  const rows = clubs
+    .map((club) => {
+      const names = new Set(teamNamesForLookup(club.teams));
+      const outstanding = matchBills(club.teams, fixtures, paidKeys).filter((bill) => !bill.paid);
+      const paid = payments
+        .filter((fee) => names.has(fee.team))
+        .sort((a, b) => (matchDateValue(b.date) ?? 0) - (matchDateValue(a.date) ?? 0) || a.team.localeCompare(b.team));
+      return {
+        name: club.name,
+        href: club.href,
+        waiting: club.waiting,
+        outstanding,
+        paid,
+        owedPence: outstanding.length * site.matchFeePence,
+        paidPence: paid.length * site.matchFeePence,
+      };
+    })
+    .filter((row) => row.outstanding.length > 0 || row.paid.length > 0)
+    .sort((a, b) => b.owedPence - a.owedPence || a.name.localeCompare(b.name, "en"));
+
+  const covered = new Set(clubs.flatMap((club) => teamNamesForLookup(club.teams)));
+  const looseTeams = [
+    ...new Set(fixtures.flatMap((fixture) => [fixture.home, fixture.away]).filter((team) => !covered.has(team))),
+  ];
+  const looseOutstanding = matchBills(looseTeams, fixtures, paidKeys).filter((bill) => !bill.paid);
+  const loosePaid = payments
+    .filter((fee) => !covered.has(fee.team))
+    .sort((a, b) => (matchDateValue(b.date) ?? 0) - (matchDateValue(a.date) ?? 0));
+  const unassigned =
+    looseOutstanding.length > 0 || loosePaid.length > 0
+      ? {
+          name: "No club account",
+          href: null,
+          waiting: false,
+          outstanding: looseOutstanding,
+          paid: loosePaid,
+          owedPence: looseOutstanding.length * site.matchFeePence,
+          paidPence: loosePaid.length * site.matchFeePence,
+        }
+      : null;
+  return { clubs: rows, unassigned };
 }
 
 export async function recordMatchFee(fee: MatchFee) {
