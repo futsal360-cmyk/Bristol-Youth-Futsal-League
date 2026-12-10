@@ -30,7 +30,7 @@ const sections = [
   },
   {
     heading: "Payment",
-    body: `The ${site.membershipPrice} registration is paid by card through Stripe. A club also pays ${site.matchFee} by card for each of its teams on a match date, before the games. One payment covers every game that team plays on that date. Stripe takes the card details. This site does not store the card number. Stripe receives the email address so the payment can be matched to the registration or the match date.`,
+    body: `The ${site.membershipPrice} registration is paid by card through Stripe. A club also pays ${site.matchFee} by card for each of its teams on a match date, before the games. Futsal 360 teams do not pay this fee. One payment covers every game that team plays on that date. Stripe takes the card details. This site does not store the card number. Stripe receives the email address so the payment can be matched to the registration or the match date.`,
   },
   {
     heading: "Club and seniors accounts",

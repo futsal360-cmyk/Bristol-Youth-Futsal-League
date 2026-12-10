@@ -20,7 +20,7 @@ import { isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from 
 import { PageBand } from "@/components/page-band";
 import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
-import { clubFeeLedgers, loadMatchFeeRecords, loadPaidMatchFees, matchBills } from "@/lib/match-fees";
+import { clubFeeLedgers, loadMatchFeeRecords, loadPaidMatchFees, matchBills, teamPaysMatchFee } from "@/lib/match-fees";
 import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
 
 export const metadata: Metadata = {
@@ -135,6 +135,8 @@ async function ClubHome({
   const fixtures = fixturesForTeams(shown.teams, sheetFixtures);
   const paidFees = await loadPaidMatchFees();
   const bills = matchBills(shown.teams, fixtures, paidFees);
+  const squadNames = teamNamesForLookup(shown.teams);
+  const feesWaived = squadNames.length > 0 && squadNames.every((team) => !teamPaysMatchFee(team));
   const pastResults = previousResultsForTeams(shown.teams);
   const divisions = ageGroups.filter((division) =>
     leagueTables[division].some((row) => shown.teams.includes(row.team)),
@@ -257,6 +259,7 @@ async function ClubHome({
       <MatchFees
         bills={bills}
         paymentsReady={paymentConfigured()}
+        waived={feesWaived}
         notice={
           feeResult?.status === "paid"
             ? `${feeResult.team} is paid for ${feeResult.date}. That covers every game that team plays on the date.`

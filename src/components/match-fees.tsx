@@ -7,22 +7,26 @@ export function MatchFees({
   bills,
   notice,
   paymentsReady,
+  waived,
 }: {
   bills: MatchBill[];
   notice?: string;
   paymentsReady: boolean;
+  waived?: boolean;
 }) {
   return (
     <div className="mt-10">
       <h2 className="text-2xl font-semibold tracking-tight text-white">Match fees</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-        {site.matchFee} for each team on a match date, paid before the games. One payment covers every game that team plays on that date.
+        {waived
+          ? "Futsal 360 teams do not pay the match fee."
+          : `${site.matchFee} for each team on a match date, paid before the games. One payment covers every game that team plays on that date.`}
       </p>
       {notice ? <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
-      {!paymentsReady ? (
+      {!paymentsReady && !waived ? (
         <p className="mt-4 text-base text-white/70">Card payment is not available on this copy of the site yet.</p>
       ) : null}
-      {bills.length === 0 ? (
+      {waived ? null : bills.length === 0 ? (
         <p className="mt-4 text-base text-white/70">No upcoming match dates for these teams.</p>
       ) : (
         <ul className="mt-4 grid gap-3">

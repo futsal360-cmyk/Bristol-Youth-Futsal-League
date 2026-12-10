@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { ageGroups, leagueTables, teamNamesForLookup, type Fixture } from "@/data/demo";
+import { ageGroups, currentTeamName, leagueTables, teamNamesForLookup, type Fixture } from "@/data/demo";
+import { leagueClubs } from "@/data/league-clubs";
 import { site } from "@/data/site";
 
 const bucket = "match-fees";
@@ -56,6 +57,16 @@ export function officialTeam(team: string) {
   return names.has(team.trim()) ? team.trim() : null;
 }
 
+// Futsal 360's own teams play without the match fee. Winterborne stays a separate club.
+export function teamPaysMatchFee(team: string) {
+  const name = currentTeamName(team).trim().toLowerCase().replace(/\s+/g, " ");
+  if (/winterbou?rne/.test(name)) return true;
+  if (/\bf360\b/.test(name) || /futsal\s*360/.test(name)) return false;
+  const own = leagueClubs.find((club) => club.name === "Futsal 360");
+  const names = new Set(own ? teamNamesForLookup([...own.teams]).map((item) => item.toLowerCase()) : []);
+  return !names.has(name);
+}
+
 export function matchDateValue(date: string) {
   const match = date.trim().match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/);
   if (!match) return null;
@@ -79,7 +90,7 @@ export function matchBills(teams: string[], fixtures: Fixture[], paid: Set<strin
     const when = matchDateValue(fixture.date);
     if (when === null || when < today) continue;
     for (const team of [fixture.home, fixture.away]) {
-      if (!names.has(team)) continue;
+      if (!names.has(team) || !teamPaysMatchFee(team)) continue;
       const key = matchFeeKey(team, fixture.date);
       const bill = groups.get(key) ?? { team, date: fixture.date, games: [], paid: paid.has(key) };
       const opponent = team === fixture.home ? fixture.away : fixture.home;
@@ -150,7 +161,7 @@ export function clubFeeLedgers(
       const names = new Set(teamNamesForLookup(club.teams));
       const outstanding = matchBills(club.teams, fixtures, paidKeys).filter((bill) => !bill.paid);
       const paid = payments
-        .filter((fee) => names.has(fee.team))
+        .filter((fee) => names.has(fee.team) && teamPaysMatchFee(fee.team))
         .sort((a, b) => (matchDateValue(b.date) ?? 0) - (matchDateValue(a.date) ?? 0) || a.team.localeCompare(b.team));
       return {
         name: club.name,
@@ -171,7 +182,7 @@ export function clubFeeLedgers(
   ];
   const looseOutstanding = matchBills(looseTeams, fixtures, paidKeys).filter((bill) => !bill.paid);
   const loosePaid = payments
-    .filter((fee) => !covered.has(fee.team))
+    .filter((fee) => !covered.has(fee.team) && teamPaysMatchFee(fee.team))
     .sort((a, b) => (matchDateValue(b.date) ?? 0) - (matchDateValue(a.date) ?? 0));
   const unassigned =
     looseOutstanding.length > 0 || loosePaid.length > 0
@@ -193,7 +204,7 @@ export async function recordMatchFee(fee: MatchFee) {
   if (!supabase || !(await ensureBucket())) return false;
   const team = officialTeam(fee.team);
   const date = matchDateValue(fee.date) === null ? null : fee.date.trim();
-  if (!team || !date || !fee.sessionId.startsWith("cs_")) return false;
+  if (!team || !teamPaysMatchFee(team) || !date || !fee.sessionId.startsWith("cs_")) return false;
   const paid = await readFees();
   const key = matchFeeKey(team, date);
   if (!paid[key]) {

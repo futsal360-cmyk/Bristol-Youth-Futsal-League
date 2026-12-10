@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { site } from "@/data/site";
-import { recordMatchFee } from "@/lib/match-fees";
+import { recordMatchFee, teamPaysMatchFee } from "@/lib/match-fees";
 import {
   insertRegistration,
   prepareRegistration,
@@ -113,6 +113,7 @@ export async function startMembershipPayment(registration: PreparedRegistration,
 }
 
 export async function startMatchFeePayment(input: { team: string; date: string; email: string; origin: string }) {
+  if (!teamPaysMatchFee(input.team)) return { ok: false as const, reason: "invalid" as const };
   const stripe = stripeConfig();
   if (!stripe) return { ok: false as const, reason: "unavailable" as const };
   const body = new URLSearchParams();

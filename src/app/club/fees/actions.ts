@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { fixturesForTeams, teamNamesForLookup } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
-import { loadPaidMatchFees, matchBills, matchDateValue, officialTeam } from "@/lib/match-fees";
+import { loadPaidMatchFees, matchBills, matchDateValue, officialTeam, teamPaysMatchFee } from "@/lib/match-fees";
 import { startMatchFeePayment } from "@/lib/payments";
 
 export async function payMatchFee(formData: FormData) {
@@ -13,7 +13,7 @@ export async function payMatchFee(formData: FormData) {
   if (!club) redirect("/login");
   const team = officialTeam(String(formData.get("team") ?? ""));
   const date = String(formData.get("date") ?? "").trim();
-  if (!team || matchDateValue(date) === null) redirect("/club?fee=invalid");
+  if (!team || !teamPaysMatchFee(team) || matchDateValue(date) === null) redirect("/club?fee=invalid");
   const allowed = new Set(teamNamesForLookup(club.teams));
   if (!allowed.has(team) && !isSiteAdmin(club)) redirect("/club?fee=invalid");
 
