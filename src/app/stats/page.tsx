@@ -40,29 +40,22 @@ async function Dashboard() {
   const team = <TeamOfTheWeek places={teamOfTheWeek(players, awards, week.id)} />;
   if (directory.source === "error") {
     return (
-      <>
-        {team}
-        <p className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
-          Stats could not be loaded. Refresh the page to try again.
-        </p>
-      </>
+      <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        Stats could not be loaded. Refresh the page to try again.
+      </p>
     );
   }
   const totals = autumnTeamTotals();
   return (
-    <>
-      {team}
-      <div className="mt-16">
-        <StatsDashboard
-          matches={totals.matches}
-          goals={totals.goals}
-          teams={totals.teams}
-          divisions={totals.divisions}
-          lines={totals.lines}
-          matchesByTeam={totals.matchesByTeam}
-          players={players}
-        />
-      </div>
-    </>
+    <StatsDashboard
+      matches={totals.matches}
+      goals={totals.goals}
+      teams={totals.teams}
+      divisions={totals.divisions}
+      lines={totals.lines}
+      matchesByTeam={totals.matchesByTeam}
+      players={players}
+      teamOfTheWeek={team}
+    />
   );
 }

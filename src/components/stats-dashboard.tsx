@@ -29,6 +29,7 @@ export function StatsDashboard({
   lines,
   matchesByTeam,
   players,
+  teamOfTheWeek,
 }: {
   matches: number;
   goals: number;
@@ -37,6 +38,7 @@ export function StatsDashboard({
   lines: TeamSeasonLine[];
   matchesByTeam: Record<string, TeamMatch[]>;
   players: PlayerProfile[];
+  teamOfTheWeek: ReactNode;
 }) {
   const [tab, setTab] = useState<TabId>("team");
   const [division, setDivision] = useState("All");
@@ -164,7 +166,7 @@ export function StatsDashboard({
           ) : null}
         </div>
       ) : (
-        <PlayerBoard players={players} />
+        <PlayerBoard players={players} teamOfTheWeek={teamOfTheWeek} />
       )}
     </div>
   );
@@ -240,14 +242,15 @@ function playerPanelId(group: AgeGroup | "All") {
   return `stats-players-${group === "All" ? "all" : group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 }
 
-function PlayerBoard({ players }: { players: PlayerProfile[] }) {
+function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; teamOfTheWeek: ReactNode }) {
   const [group, setGroup] = useState<AgeGroup | "All">("All");
   const visible = group === "All" ? players : players.filter((player) => player.division === group);
   const ranked = [...visible].sort((a, b) => playerXp(b) - playerXp(a) || a.name.localeCompare(b.name, "en"));
 
   return (
     <div id="stats-panel-players" role="tabpanel" aria-labelledby="stats-tab-players" className="mt-8">
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Player divisions">
+      {teamOfTheWeek}
+      <div className="mt-10 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Player divisions">
         <PlayerDivisionTab active={group === "All"} onClick={() => setGroup("All")} controls={playerPanelId("All")}>
           All Players
         </PlayerDivisionTab>
