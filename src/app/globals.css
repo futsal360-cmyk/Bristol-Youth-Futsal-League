@@ -122,11 +122,37 @@ body {
   animation-direction: reverse;
 }
 
+.card-energy,
+.card-energy-still {
+  filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)) drop-shadow(0 0 10px rgba(168, 85, 247, 0.45));
+}
+
+.card-energy {
+  animation: card-energy 3.4s ease-in-out infinite;
+}
+
+@keyframes card-energy {
+  0%, 100% { filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)) drop-shadow(0 0 8px rgba(168, 85, 247, 0.32)); }
+  50% { filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.72)); }
+}
+
+.card-level-up {
+  animation: card-level-up 1.15s ease;
+}
+
+@keyframes card-level-up {
+  0% { filter: brightness(1.45) drop-shadow(0 0 16px rgba(255, 224, 138, 0.9)); transform: scale(0.98); }
+  50% { transform: scale(1.03); }
+  100% { filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)); transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-shine-bar,
   .card-sparkle,
   .card-flame,
-  .card-rim-chase {
+  .card-rim-chase,
+  .card-energy,
+  .card-level-up {
     animation: none;
   }
 }

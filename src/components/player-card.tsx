@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import Tilt from "react-parallax-tilt";
 import type { PlayerProfile } from "@/data/players";
 import { levelForXp, playerXp } from "@/data/player-xp";
 import { FutsalShirt, teamCrest } from "@/components/futsal-shirt";
@@ -191,6 +192,20 @@ const grains: Record<Pattern, { type: "fractalNoise" | "turbulence"; frequency: 
   bolt: { type: "turbulence", frequency: "0.85 0.2", opacity: 0.28, seed: 15 },
 };
 
+const foilRest = { x: 78, y: 52 };
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduced(media.matches);
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
+  return reduced;
+}
+
 const teamOfTheWeekTheme: CardTheme = {
   name: "Team Of The Week",
   border: ["#fff7d6", "#f5c518", "#a16207", "#ffe08a"],
@@ -240,6 +255,31 @@ export function PlayerCard({
   const outer = obsidian ? obsidianOuter : standardOuter;
   const inner = shown.shape === "obsidian" ? obsidianInner : standardInner;
   const [spot, setSpot] = useState({ x: 150, y: 140 });
+  const [foil, setFoil] = useState(foilRest);
+  const [celebrate, setCelebrate] = useState(false);
+  const reduced = useReducedMotion();
+  const cardLevel = honour ? 0 : (level ?? earned.level);
+  const interactive = featured && !mini && !compact;
+  const foilMode = honour ? "honour" : cardLevel === 9 ? "none" : cardLevel >= 4 ? "foil" : cardLevel === 3 ? "blue" : "glare";
+  const trackFoil = interactive && !reduced && shown.motion !== "holo" && foilMode !== "none";
+  const energy = cardLevel >= 4;
+
+  useEffect(() => {
+    if (!interactive || level !== undefined || honour) return;
+    const key = `byfl-card-level:${player.id}`;
+    let seen: number | null = null;
+    try {
+      const raw = localStorage.getItem(key);
+      seen = raw === null ? null : Number(raw);
+      localStorage.setItem(key, String(earned.level));
+    } catch {
+      return;
+    }
+    if (reduced || seen === null || !Number.isFinite(seen) || earned.level <= seen) return;
+    setCelebrate(true);
+    const timer = window.setTimeout(() => setCelebrate(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [interactive, level, honour, reduced, player.id, earned.level]);
   const shirtClass = shown.largerFigure
       ? mini
         ? "w-16"
@@ -256,7 +296,7 @@ export function PlayerCard({
             ? "w-44"
             : "w-40";
 
-  return (
+  const card = (
     <article
       className={`relative mx-auto w-full ${mini ? "max-w-[8.75rem]" : compact ? "max-w-[12.5rem]" : featured ? "max-w-[22rem]" : "max-w-[19rem]"}`}
       onPointerMove={
@@ -269,10 +309,24 @@ export function PlayerCard({
                 y: ((event.clientY - rect.top) / rect.height) * 430,
               });
             }
-          : undefined
+          : trackFoil
+            ? (event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                setFoil({
+                  x: ((event.clientX - rect.left) / rect.width) * 300,
+                  y: ((event.clientY - rect.top) / rect.height) * 430,
+                });
+              }
+            : undefined
       }
+      onPointerLeave={trackFoil ? () => setFoil(foilRest) : undefined}
     >
-      <svg viewBox="0 0 300 430" className="block h-auto w-full drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]" aria-hidden="true">
+      <svg
+        viewBox="0 0 300 430"
+        className={`block h-auto w-full ${celebrate ? "card-level-up" : energy && interactive && !reduced ? "card-energy" : energy ? "card-energy-still" : "drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]"}`}
+        aria-hidden="true"
+      >
         <defs>
           <linearGradient id={`${rawId}-border`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" />
@@ -315,6 +369,18 @@ export function PlayerCard({
             <stop offset="80%" stopColor="#818cf8" />
             <stop offset="100%" stopColor="#f472b6" />
           </linearGradient>
+          <linearGradient id={`${rawId}-foil`} gradientUnits="userSpaceOnUse" x1={foil.x - 90} y1={foil.y - 30} x2={foil.x + 110} y2={foil.y + 150}>
+            <stop offset="0%" stopColor="#ff4d6d" stopOpacity="0.55" />
+            <stop offset="28%" stopColor="#ffd60a" stopOpacity="0.45" />
+            <stop offset="52%" stopColor="#4ade80" stopOpacity="0.4" />
+            <stop offset="74%" stopColor="#22d3ee" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#c084fc" stopOpacity="0.5" />
+          </linearGradient>
+          <radialGradient id={`${rawId}-glare`} cx={foil.x} cy={foil.y} r="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+            <stop offset="42%" stopColor={foilMode === "blue" ? "#93c5fd" : foilMode === "honour" ? "#ffe08a" : "#ffffff"} stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id={`${rawId}-spot`} cx={spot.x} cy={spot.y} r="130" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
             <stop offset="32%" stopColor="#67e8f9" stopOpacity="0.45" />
@@ -375,11 +441,28 @@ export function PlayerCard({
           ) : null}
           {shown.motion === "sparkle" ? <Sparkles /> : null}
           <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
+          {foilMode === "foil" ? <path d={inner} fill={`url(#${rawId}-foil)`} opacity={tight ? 0.2 : 0.32} style={{ mixBlendMode: "soft-light" }} /> : null}
+          {foilMode !== "none" ? <path d={inner} fill={`url(#${rawId}-glare)`} /> : null}
         </g>
         {shown.motion === "glint" ? (
           <>
             <path d={inner} fill="none" stroke="#f5c518" strokeWidth="9" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="24 76" />
             <path d={inner} fill="none" stroke="#fff7d6" strokeWidth="3.5" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="8 92" />
+          </>
+        ) : null}
+        {cardLevel === 8 ? (
+          <>
+            <path d={inner} fill="none" stroke="#f59e0b" strokeWidth="8" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="22 78" />
+            <path d={inner} fill="none" stroke="#fff7d6" strokeWidth="3" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="8 92" />
+          </>
+        ) : null}
+        {cardLevel === 9 ? (
+          <path d={inner} fill="none" stroke={`url(#${rawId}-rainbow)`} strokeWidth="7" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="16 84" />
+        ) : null}
+        {cardLevel === 10 ? (
+          <>
+            <path d={inner} fill="none" stroke="#4ade80" strokeWidth="8" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="20 80" />
+            <path d={inner} fill="none" stroke="#fb923c" strokeWidth="3.5" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="8 92" />
           </>
         ) : null}
         {shown.crown ? <Crown /> : null}
@@ -465,6 +548,13 @@ export function PlayerCard({
         ) : null}
       </div>
     </article>
+  );
+
+  if (!interactive || reduced || shown.motion === "holo") return card;
+  return (
+    <Tilt className="w-full" tiltMaxAngleX={7} tiltMaxAngleY={7} scale={1.02} transitionSpeed={1400} perspective={900} gyroscope glareEnable={false}>
+      {card}
+    </Tilt>
   );
 }
 
