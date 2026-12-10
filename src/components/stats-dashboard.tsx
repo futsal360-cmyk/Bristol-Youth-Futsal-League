@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DivisionName } from "@/components/division-name";
 import { TeamName } from "@/components/team-name";
-import { ageGroups } from "@/data/demo";
+import { ageGroups, type AgeGroup } from "@/data/demo";
 import { levelForXp, playerXp } from "@/data/player-xp";
 import type { PlayerProfile } from "@/data/players";
 import {
@@ -236,96 +236,144 @@ const playerBoards: {
   { title: "Most XP", unit: "XP", accent: "#f0b45a", empty: "No XP recorded yet.", value: (player) => playerXp(player) },
 ];
 
+function playerPanelId(group: AgeGroup | "All") {
+  return `stats-players-${group === "All" ? "all" : group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
 function PlayerBoard({ players }: { players: PlayerProfile[] }) {
-  const ranked = [...players].sort((a, b) => playerXp(b) - playerXp(a) || a.name.localeCompare(b.name, "en"));
-  const divisions = ageGroups.filter((group) => ranked.some((player) => player.division === group));
+  const [group, setGroup] = useState<AgeGroup | "All">("All");
+  const visible = group === "All" ? players : players.filter((player) => player.division === group);
+  const ranked = [...visible].sort((a, b) => playerXp(b) - playerXp(a) || a.name.localeCompare(b.name, "en"));
 
   return (
     <div id="stats-panel-players" role="tabpanel" aria-labelledby="stats-tab-players" className="mt-8">
-      <div className="grid gap-4 lg:grid-cols-2">
-        {playerBoards.map((board) => {
-          const rows = [...players]
-            .filter((player) => board.value(player) > 0)
-            .sort((a, b) => board.value(b) - board.value(a) || a.name.localeCompare(b.name, "en"))
-            .slice(0, 5);
-          return (
-            <section key={board.title} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#1c1428]">
-              <div className="h-1.5" style={{ background: board.accent }} />
-              <div className="p-5 sm:p-6">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">{board.title}</h2>
-                {rows.length === 0 ? (
-                  <p className="mt-5 text-base leading-7 text-white/60">{board.empty}</p>
-                ) : (
-                  <ol className="mt-4 divide-y divide-white/10">
-                    {rows.map((player, index) => (
-                      <li key={player.id} className="flex items-center justify-between gap-4 py-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <Rank n={index + 1} />
-                          <div className="min-w-0">
-                            <p className="truncate font-semibold text-white">{player.name}</p>
-                            <p className="mt-1 truncate text-sm text-white/55">
-                              <TeamName name={player.team} />
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-right">
-                          <span className="block text-2xl font-semibold tabular-nums" style={{ color: board.accent }}>
-                            {board.value(player)}
-                          </span>
-                          <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{board.unit}</span>
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            </section>
-          );
-        })}
+      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Player divisions">
+        <PlayerDivisionTab active={group === "All"} onClick={() => setGroup("All")} controls={playerPanelId("All")}>
+          All Players
+        </PlayerDivisionTab>
+        {ageGroups.map((division) => (
+          <PlayerDivisionTab
+            key={division}
+            active={group === division}
+            onClick={() => setGroup(division)}
+            controls={playerPanelId(division)}
+          >
+            <DivisionName division={division} />
+          </PlayerDivisionTab>
+        ))}
       </div>
 
-      {ranked.length === 0 ? (
-        <p className="mt-8 text-base leading-7 text-white/60">No players are registered yet.</p>
-      ) : (
-        <div className="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {divisions.map((group) => (
-            <div key={group}>
-              <h2 className="text-2xl font-semibold text-white">
-                <DivisionName division={group} />
-              </h2>
-              <ul className="card mt-4 divide-y divide-line overflow-hidden">
-                {ranked
-                  .filter((player) => player.division === group)
-                  .map((player) => {
-                    const level = levelForXp(playerXp(player));
-                    return (
-                      <li key={player.id} className="px-5 py-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-base font-semibold text-foreground">{player.name}</p>
-                            <p className="mt-1 truncate text-sm text-muted">
-                              <TeamName name={player.team} crestClassName="h-5 w-5" />
-                            </p>
+      <div id={playerPanelId(group)} role="tabpanel" className="mt-8">
+        <div className="grid gap-4 lg:grid-cols-2">
+          {playerBoards.map((board) => {
+            const rows = [...visible]
+              .filter((player) => board.value(player) > 0)
+              .sort((a, b) => board.value(b) - board.value(a) || a.name.localeCompare(b.name, "en"))
+              .slice(0, 5);
+            return (
+              <section key={board.title} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#1c1428]">
+                <div className="h-1.5" style={{ background: board.accent }} />
+                <div className="p-5 sm:p-6">
+                  <h2 className="text-2xl font-semibold tracking-tight text-white">{board.title}</h2>
+                  {rows.length === 0 ? (
+                    <p className="mt-5 text-base leading-7 text-white/60">{board.empty}</p>
+                  ) : (
+                    <ol className="mt-4 divide-y divide-white/10">
+                      {rows.map((player, index) => (
+                        <li key={player.id} className="flex items-center justify-between gap-4 py-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Rank n={index + 1} />
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-white">{player.name}</p>
+                              <p className="mt-1 truncate text-sm text-white/55">
+                                <TeamName name={player.team} />
+                                {group === "All" ? <span> · {player.division}</span> : null}
+                              </p>
+                            </div>
                           </div>
                           <p className="text-right">
-                            <span className="block text-lg font-semibold tabular-nums text-brand">{playerXp(player)}</span>
-                            <span className="text-xs font-semibold uppercase tracking-wide text-muted">Level {level.level}</span>
+                            <span className="block text-2xl font-semibold tabular-nums" style={{ color: board.accent }}>
+                              {board.value(player)}
+                            </span>
+                            <span className="text-xs font-semibold uppercase tracking-wide text-white/45">{board.unit}</span>
                           </p>
-                        </div>
-                        <dl className="mt-3 grid grid-cols-3 gap-2">
-                          <PlayerStat value={player.games} label="Apps" />
-                          <PlayerStat value={player.goals} label="Goals" />
-                          <PlayerStat value={player.mvp} label="MVPs" />
-                        </dl>
-                      </li>
-                    );
-                  })}
-              </ul>
-            </div>
-          ))}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </section>
+            );
+          })}
         </div>
-      )}
+
+        {ranked.length === 0 ? (
+          <p className="mt-8 text-base leading-7 text-white/60">
+            {group === "All" ? "No players are registered yet." : "No players are registered in this division yet."}
+          </p>
+        ) : (
+          <div className="mt-8">
+            <h2 className="text-2xl font-semibold text-white">
+              {group === "All" ? "All players" : <DivisionName division={group} />}
+            </h2>
+            <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {ranked.map((player) => {
+                const level = levelForXp(playerXp(player));
+                return (
+                  <li key={player.id} className="card px-5 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-semibold text-foreground">{player.name}</p>
+                        <p className="mt-1 truncate text-sm text-muted">
+                          <TeamName name={player.team} crestClassName="h-5 w-5" />
+                        </p>
+                        {group === "All" ? <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted">{player.division}</p> : null}
+                      </div>
+                      <p className="text-right">
+                        <span className="block text-lg font-semibold tabular-nums text-brand">{playerXp(player)}</span>
+                        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Level {level.level}</span>
+                      </p>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-3 gap-2">
+                      <PlayerStat value={player.games} label="Apps" />
+                      <PlayerStat value={player.goals} label="Goals" />
+                      <PlayerStat value={player.mvp} label="MVPs" />
+                    </dl>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function PlayerDivisionTab({
+  active,
+  onClick,
+  controls,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  controls: string;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-controls={controls}
+      onClick={onClick}
+      className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+        active ? "bg-[#5c2d91] text-white" : "bg-white/10 text-white hover:bg-white/15"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
