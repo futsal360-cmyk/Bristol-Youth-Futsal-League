@@ -14,8 +14,8 @@ import { Venues } from "@/components/venues";
 export default function Home() {
   return (
     <>
-      <LeagueWordmark className="w-full" />
       <Hero />
+      <LeagueWordmark className="w-full" />
       <ActionGallery />
       <CompetitionChampions />
       <LeagueTable />
