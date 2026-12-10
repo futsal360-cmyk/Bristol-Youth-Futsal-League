@@ -281,12 +281,12 @@ export function SeniorProfileView({
     <article className="mt-8">
       <div className="seniors-hero relative overflow-hidden rounded-[2rem] text-white">
         <div className="h-1.5 bg-[#e8b84a]" />
-        <SeniorLogo className="absolute right-4 top-4 z-10 h-16 w-16 sm:right-6 sm:h-24 sm:w-24" />
+        <SeniorLogo className="absolute right-4 top-5 z-10 h-[4.5rem] w-[4.5rem] sm:right-6 sm:top-6 sm:h-28 sm:w-28" />
         <div className={`grid items-end ${profile.image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
           {profile.image ? (
             <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
           ) : null}
-          <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-36">
+          <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 Seniors</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{profile.name}</h1>
             {profile.boots ? (
