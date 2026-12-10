@@ -43,8 +43,16 @@ async function MembershipContent({
       <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">
         New Membership
       </h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
-        This is for parents. Register a player below, choose a password, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds, and that password signs you back into your account. Registering a club is free from{" "}
+      {payment === "cancelled" ? (
+        <p className="mt-6 max-w-2xl rounded-2xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
+          The payment was cancelled, so the player has not been registered. If you chose a password, you can sign in from Player login and pay again.
+        </p>
+      ) : null}
+      <div className="mt-10">
+        <SignupForm connected={signupConfigured()} payments={paymentConfigured()} />
+      </div>
+      <p className="mt-8 max-w-2xl text-lg leading-8 text-white/70">
+        This is for parents. Register a player above, choose a password, then pay {site.membershipPrice} by card. The player is added only after the payment succeeds, and that password signs you back into your account. Registering a club is free from{" "}
         <Link href="/login/signup" className="font-semibold text-[#f0b45a] underline">
           Club login
         </Link>
@@ -54,14 +62,6 @@ async function MembershipContent({
         </Link>{" "}
         explains what is stored.
       </p>
-      {payment === "cancelled" ? (
-        <p className="mt-6 max-w-2xl rounded-2xl bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
-          The payment was cancelled, so the player has not been registered. If you chose a password, you can sign in from Player login and pay again.
-        </p>
-      ) : null}
-      <div className="mt-10">
-        <SignupForm connected={signupConfigured()} payments={paymentConfigured()} />
-      </div>
       <p className="mt-8 text-sm leading-6 text-white/70">
         Each child needs a separate {site.membershipPrice} payment. If a payment succeeds but the player does not appear, email{" "}
         <a href={`mailto:${site.contact.email}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
