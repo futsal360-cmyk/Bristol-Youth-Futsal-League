@@ -33,7 +33,7 @@ const includes = [
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden text-white lg:aspect-[2400/1299]">
+    <section className="relative z-0 overflow-hidden text-white lg:aspect-[2400/1299]">
       <img
         src="/photos/hero-frame.jpg"
         alt="A player in a purple Futsoul shirt runs with the ball as two players in orange chase."

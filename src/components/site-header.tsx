@@ -59,7 +59,7 @@ function Header({
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-50 overflow-visible border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="h-1 bg-warm" />
       <div className="mx-auto flex max-w-7xl items-center py-1.5 pl-2 pr-4 sm:pl-3 sm:pr-8">
         <Link href="/" className="mr-6 flex shrink-0 items-center gap-2 text-brand sm:mr-12">
@@ -74,11 +74,8 @@ function Header({
           </span>
         </Link>
 
-        <nav
-          className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] xl:overflow-visible [&::-webkit-scrollbar]:hidden"
-          aria-label="Primary"
-        >
-          <div className="flex gap-1 xl:hidden">
+        <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-visible" aria-label="Primary">
+          <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] xl:hidden [&::-webkit-scrollbar]:hidden">
             {allLinks.map((link) => {
               const current = isCurrent(pathname, link.href);
               return (
