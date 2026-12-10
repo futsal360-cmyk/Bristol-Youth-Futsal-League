@@ -61,16 +61,14 @@ function Header({
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="h-1 bg-warm" />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-3 text-brand">
-          <BrandMark />
-          <span className="leading-tight">
-            <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-accent-deep">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2 sm:px-8">
+        <Link href="/" className="flex min-w-0 items-center gap-2 text-brand sm:gap-3">
+          <BrandMark className="h-8 w-8 shrink-0" />
+          <span className="flex min-w-0 items-baseline gap-2 whitespace-nowrap leading-none">
+            <span className="shrink-0 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-accent-deep sm:text-xs">
               {site.shortName}
             </span>
-            <span className="block text-sm font-semibold sm:text-base">
-              {site.name}
-            </span>
+            <span className="truncate text-sm font-semibold sm:text-base">{site.name}</span>
           </span>
         </Link>
 
@@ -108,7 +106,7 @@ function Header({
       </div>
 
       <nav
-        className="flex gap-2 overflow-x-auto px-5 pb-3 [scrollbar-width:none] xl:hidden [&::-webkit-scrollbar]:hidden"
+        className="flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] xl:hidden [&::-webkit-scrollbar]:hidden"
         aria-label="Primary"
       >
         {allLinks.map((link) => {
@@ -122,7 +120,7 @@ function Header({
       </nav>
 
       <nav
-        className="mx-auto hidden max-w-7xl gap-1 px-5 pb-4 sm:px-8 xl:flex"
+        className="mx-auto hidden max-w-7xl gap-1 px-5 pb-2 sm:px-8 xl:flex"
         aria-label="Primary"
       >
         {links.map((link) => {
