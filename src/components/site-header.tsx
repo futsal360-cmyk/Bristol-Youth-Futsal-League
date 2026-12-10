@@ -61,8 +61,8 @@ function Header({
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur">
       <div className="h-1 bg-warm" />
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1.5 sm:gap-3 sm:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-brand">
+      <div className="mx-auto flex max-w-7xl items-center py-1.5 pl-2 pr-4 sm:pl-3 sm:pr-8">
+        <Link href="/" className="mr-6 flex shrink-0 items-center gap-2 text-brand sm:mr-12">
           <BrandMark className="h-9 w-9" />
           <span className="leading-none">
             <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">
@@ -149,7 +149,7 @@ function Header({
           </div>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="ml-2 flex shrink-0 items-center gap-2">
           {accountLinks.length === 0 ? (
             <Link
               href="/login"
