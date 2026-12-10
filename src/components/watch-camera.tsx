@@ -23,7 +23,7 @@ export function WatchCamera({
 }) {
   const cameraClass =
     tone === "orange"
-      ? "inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#e89020] text-[#1a1204] transition hover:bg-[#f0c14a]"
+      ? "inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--club,#e89020)] text-[var(--club-ink,#1a1204)] transition hover:brightness-110"
       : "inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-deep";
   const classes = `${cameraClass} ${className}`;
   if (!href) {

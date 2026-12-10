@@ -15,13 +15,13 @@ import {
 } from "@/components/standings-board";
 import { TeamName } from "@/components/team-name";
 import { WatchCamera } from "@/components/watch-camera";
-import { fixtureWhen, goalDifference, points, sortedStandings, type AgeGroup, type Fixture } from "@/data/demo";
+import { fixtureWhen, goalDifference, points, sortedStandings, teamNamesForLookup, type AgeGroup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey } from "@/data/fixture-sheet";
 import { veoUrlFor } from "@/data/match-videos";
 import type { PreviousResult } from "@/data/previous-results";
 import { previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
 import { resultNote, standingsWithResults, type SheetResult } from "@/data/result-sheet";
-import { kitArtwork, teamKit } from "@/data/team-kits";
+import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
 import type { ClubPlayer } from "@/lib/clubs";
 
 export function ClubMatchCentre({
@@ -55,6 +55,7 @@ export function ClubMatchCentre({
   logoUrl?: string | null;
   kitColours?: string;
 }) {
+  const accentFor = matchAccent(teams);
   const latest = clubRecorded[0];
   const latestWatch = latest ? veoUrlFor(latest.id) : null;
   const nextFixture = fixtures[0];
@@ -78,9 +79,10 @@ export function ClubMatchCentre({
                 key={kit.artwork}
                 className={
                   kit.crest
-                    ? "flex items-center gap-5 rounded-[1.5rem] border border-white/10 bg-white/5 px-5 py-5"
-                    : "flex w-44 flex-col items-center rounded-[1.5rem] border border-white/10 bg-white/5 px-4 py-5"
+                    ? "flex items-center gap-5 rounded-[1.5rem] border bg-white/5 px-5 py-5"
+                    : "flex w-44 flex-col items-center rounded-[1.5rem] border bg-white/5 px-4 py-5"
                 }
+                style={{ borderColor: kitAccent(kit.team) ?? "rgb(255 255 255 / 0.1)" }}
               >
                 {kit.crest ? (
                   <img src={kit.crest} alt={kit.crestAlt} className="h-32 w-32 shrink-0 object-contain" />
@@ -96,7 +98,7 @@ export function ClubMatchCentre({
               </li>
             ))}
           </ul>
-          {kitColours ? <p className="mt-3 text-sm font-semibold text-[#f0b45a]">Kit colours: {kitColours}</p> : null}
+          {kitColours ? <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {kitColours}</p> : null}
         </div>
       ) : null}
 
@@ -107,7 +109,7 @@ export function ClubMatchCentre({
         </p>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Next match</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Next match</h3>
             {nextFixture ? (
               <ul className="mt-3">
                 <FixtureTicket
@@ -116,6 +118,7 @@ export function ClubMatchCentre({
                   away={nextFixture.away}
                   when={fixtureWhen(nextFixture)}
                   recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(nextFixture))}` : undefined}
+                  accent={accentFor(nextFixture.home, nextFixture.away)}
                 />
               </ul>
             ) : (
@@ -123,7 +126,7 @@ export function ClubMatchCentre({
             )}
           </div>
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Latest result</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Latest result</h3>
             {latest ? (
               <ul className="mt-3">
                 <ResultTicket
@@ -140,6 +143,7 @@ export function ClubMatchCentre({
                   }
                   meta={latest.displayDate}
                   note={resultNote(latest)}
+                  accent={accentFor(latest.home, latest.away)}
                   camera={
                     latestWatch ? (
                       <WatchCamera href={latestWatch} home={latest.home} away={latest.away} tone="orange" />
@@ -170,7 +174,11 @@ export function ClubMatchCentre({
         ) : (
           <ul className="mt-4 divide-y divide-white/10 overflow-hidden rounded-[1.5rem] border border-white/10">
             {players.map((player) => (
-              <li key={player.id} className="flex flex-wrap items-center justify-between gap-3 bg-white/5 px-5 py-4">
+              <li
+                key={player.id}
+                className="flex flex-wrap items-center justify-between gap-3 bg-white/5 px-5 py-4"
+                style={kitAccent(player.team) ? { boxShadow: `inset 3px 0 0 ${kitAccent(player.team)}` } : undefined}
+              >
                 <div className="min-w-0">
                   <p className="font-semibold text-white">
                     {player.fullName}
@@ -187,7 +195,7 @@ export function ClubMatchCentre({
                         <>
                           {" "}
                           ·{" "}
-                          <a href={`mailto:${player.parentEmail}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+                          <a href={`mailto:${player.parentEmail}`} className="font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
                             {player.parentEmail}
                           </a>
                         </>
@@ -196,7 +204,7 @@ export function ClubMatchCentre({
                         <>
                           {" "}
                           ·{" "}
-                          <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+                          <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
                             {player.parentPhone}
                           </a>
                         </>
@@ -204,7 +212,7 @@ export function ClubMatchCentre({
                     </p>
                   ) : null}
                 </div>
-                <Link href={`/players?player=${encodeURIComponent(player.id)}`} className="text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+                <Link href={`/players?player=${encodeURIComponent(player.id)}`} className="text-sm font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
                   Profile
                 </Link>
               </li>
@@ -227,6 +235,7 @@ export function ClubMatchCentre({
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
                 recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
+                accent={accentFor(fixture.home, fixture.away)}
               />
             ))}
           </ul>
@@ -260,6 +269,7 @@ export function ClubMatchCentre({
                   }
                   meta={result.displayDate}
                   note={resultNote(result)}
+                  accent={accentFor(result.home, result.away)}
                   recordHref={canRecord ? `/record?game=${encodeURIComponent(result.key)}` : undefined}
                   camera={
                     watch ? (
@@ -306,6 +316,7 @@ export function ClubMatchCentre({
                     )
                   }
                   meta={result.displayDate}
+                  accent={accentFor(result.home, result.away)}
                   camera={watch ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" /> : undefined}
                 />
               );
@@ -319,7 +330,7 @@ export function ClubMatchCentre({
         {divisions.length === 0 ? (
           <p className="mt-4 text-base text-white/70">
             None of your teams are in the Winter League tables yet. The public tables are on the{" "}
-            <Link href="/league-tables" className="font-semibold text-[#f0b45a] underline">
+            <Link href="/league-tables" className="font-semibold text-[var(--club,#f0b45a)] underline">
               league tables page
             </Link>
             .
@@ -408,6 +419,17 @@ export function ClubMatchCentre({
   );
 }
 
+function matchAccent(teams: string[]) {
+  const accents = new Map<string, string>();
+  if (teams.length > 8) return (_home: string, _away: string) => null as string | null;
+  for (const team of teams) {
+    const color = kitAccent(team);
+    if (!color) continue;
+    for (const alias of [team, ...teamNamesForLookup([team])]) accents.set(alias.toLowerCase(), color);
+  }
+  return (home: string, away: string) => accents.get(home.toLowerCase()) ?? accents.get(away.toLowerCase()) ?? null;
+}
+
 function kitCards(teams: string[]) {
   const groups = new Map<string, { artwork: string; team: string; color: string; crest: string | null; crestAlt: string; names: string[] }>();
   for (const team of teams) {
@@ -462,7 +484,11 @@ function DivisionTable({ division, teams, rows }: { division: AgeGroup; teams: s
           {rows.map((row, index) => {
             const mine = teams.includes(row.team);
             return (
-              <tr key={row.team} className={`${standingRowClass(hasResults ? index + 1 : "–", division)} ${mine ? "shadow-[inset_3px_0_0_#fff]" : ""}`}>
+              <tr
+                key={row.team}
+                className={standingRowClass(hasResults ? index + 1 : "–", division)}
+                style={mine && kitAccent(row.team) ? { boxShadow: `inset 3px 0 0 ${kitAccent(row.team)}` } : undefined}
+              >
                 <th scope="row" className="px-4 py-3 text-center">
                   <PositionBadge position={hasResults ? index + 1 : "–"} />
                 </th>

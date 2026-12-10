@@ -17,6 +17,7 @@ import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
 import { listPendingClubSignups } from "@/lib/club-signups";
 import { isSiteAdmin, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PageBand } from "@/components/page-band";
+import { sharedKitAccent } from "@/data/team-kits";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -68,10 +69,10 @@ async function ClubHome({
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
 
   return (
-    <PageBand>
+    <PageBand accent={sharedKitAccent(club.teams)}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Club</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Club</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{club.name}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
             {isSiteAdmin(club)
@@ -81,7 +82,7 @@ async function ClubHome({
                 : "This account is not linked to a team yet."}
           </p>
           {club.kitColours && club.teams.length > 8 ? (
-            <p className="mt-3 text-sm font-semibold text-[#f0b45a]">Kit colours: {club.kitColours}</p>
+            <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {club.kitColours}</p>
           ) : null}
         </div>
         {club.logoUrl && club.teams.length > 8 ? (

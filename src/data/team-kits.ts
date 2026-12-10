@@ -67,6 +67,32 @@ export function teamKit(team: string): TeamKit | null {
   return kits[kitKey(team)] ?? null;
 }
 
+function brightness(hex: string) {
+  const raw = hex.replace("#", "");
+  const red = Number.parseInt(raw.slice(0, 2), 16);
+  const green = Number.parseInt(raw.slice(2, 4), 16);
+  const blue = Number.parseInt(raw.slice(4, 6), 16);
+  return red * 0.299 + green * 0.587 + blue * 0.114;
+}
+
+export function accentInk(hex: string) {
+  return brightness(hex) > 150 ? "#1a1204" : "#ffffff";
+}
+
+export function kitAccent(team: string) {
+  const kit = teamKit(team);
+  if (!kit) return null;
+  const shirt = brightness(kit.shirt);
+  if (kit.trim && (shirt < 55 || shirt > 190)) return kit.trim;
+  return kit.shirt;
+}
+
+export function sharedKitAccent(teams: string[]) {
+  if (teams.length === 0 || teams.length > 8) return null;
+  const colors = new Set(teams.map(kitAccent).filter((color): color is string => Boolean(color)));
+  return colors.size === 1 ? [...colors][0] : null;
+}
+
 export function kitArtwork(team: string, fallback = "#0b1016") {
   const kit = teamKit(team);
   if (!kit) {

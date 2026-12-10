@@ -13,7 +13,7 @@ export function StandingsBoard({
 }) {
   return (
     <div className="overflow-hidden rounded-[1.75rem] bg-[#171717] text-white shadow-xl shadow-black/15">
-      <div className="h-1.5 bg-[#e89020]" />
+      <div className="h-1.5 bg-[var(--club,#e89020)]" />
       <div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-lg font-black uppercase tracking-wide">{title}</p>
         {aside}
@@ -42,14 +42,14 @@ export function PositionBadge({ position }: { position: number | string }) {
 
 export function PointsMark({ value }: { value: number }) {
   return (
-    <span className="inline-flex min-w-9 items-center justify-center rounded-full bg-[#e89020] px-2 py-1 text-sm font-black tabular-nums text-[#1a1204]">
+    <span className="inline-flex min-w-9 items-center justify-center rounded-full bg-[var(--club,#e89020)] px-2 py-1 text-sm font-black tabular-nums text-[var(--club-ink,#1a1204)]">
       {value}
     </span>
   );
 }
 
 export const standingsTableClass = "min-w-[720px] w-full border-collapse text-left text-sm text-white";
-export const standingsHeadClass = "text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#f0b45a]";
+export const standingsHeadClass = "text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]";
 export const standingsRowClass = "border-t border-white/10";
 
 const topTwoDivisions = new Set(["u12", "under 12s", "u13 green", "under 13 green", "u12/13s gold", "u15 green", "u15.16s"]);
@@ -61,8 +61,8 @@ export function playoffPlaces(division: string) {
 export function standingRowClass(position: number | string, division: string) {
   const places = playoffPlaces(division);
   const inPlayoff = typeof position === "number" && position >= 1 && position <= places;
-  const wash = inPlayoff ? " bg-[#e89020]/18" : "";
-  const cutoff = inPlayoff && position === places ? " shadow-[inset_0_-3px_0_#e89020]" : "";
+  const wash = inPlayoff ? " bg-[color-mix(in_srgb,var(--club,#e89020)_22%,transparent)]" : "";
+  const cutoff = inPlayoff && position === places ? " shadow-[inset_0_-3px_0_var(--club,#e89020)]" : "";
   return `${standingsRowClass}${wash}${cutoff}`;
 }
 

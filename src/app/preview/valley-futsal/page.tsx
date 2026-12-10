@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ClubMatchCentre } from "@/components/club-match-centre";
 import { PageBand } from "@/components/page-band";
+import { sharedKitAccent } from "@/data/team-kits";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
@@ -48,8 +49,8 @@ async function ValleyPreview() {
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
 
   return (
-    <PageBand>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Preview</p>
+    <PageBand accent={sharedKitAccent(teams)}>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Preview</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Valley Futsal</h1>
       <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
         This is the match centre for Valley Futsal u12 and Valley Futsal U13. A confirmed club also sees each player’s surname and parent contact on the squad list. Those are left off this preview.

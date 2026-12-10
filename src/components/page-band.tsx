@@ -1,15 +1,25 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { LeagueWordmark } from "@/components/league-wordmark";
+import { accentInk } from "@/data/team-kits";
 
 export function PageBand({
   children,
   width = "max-w-7xl",
+  accent = null,
 }: {
   children: ReactNode;
   width?: string;
+  accent?: string | null;
 }) {
+  const style: CSSProperties | undefined = accent
+    ? ({
+        background: `color-mix(in srgb, ${accent} 18%, #141218)`,
+        "--club": accent,
+        "--club-ink": accentInk(accent),
+      } as CSSProperties)
+    : undefined;
   return (
-    <section className="band-a">
+    <section className="band-a" style={style}>
       <div className={`mx-auto w-full min-w-0 ${width} px-5 py-14 sm:px-8 sm:py-20`}>{children}</div>
     </section>
   );
