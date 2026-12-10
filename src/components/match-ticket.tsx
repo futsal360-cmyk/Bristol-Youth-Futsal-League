@@ -70,7 +70,7 @@ export function FixtureTicket({
 function WhoPlayed({ href }: { href: string }) {
   return (
     <a href={href} className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[#ffe08a]">
-      Who played
+      Edit game
     </a>
   );
 }

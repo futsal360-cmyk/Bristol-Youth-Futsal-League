@@ -8,7 +8,7 @@ import { saveMatchSquad } from "@/app/record/actions";
 import { fixtureWhen, selectedDivision } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import type { PlayerProfile } from "@/data/players";
-import { loadRecordedResults, namedPlayerIds, playersOnTeam } from "@/data/result-sheet";
+import { loadRecordedResults, namedPlayerIds, playersOnTeam, scorerText, type SheetResult } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { loadLineups } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
@@ -25,9 +25,9 @@ export default function RecordPage({
   return (
     <LeaguePage width="max-w-3xl">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Match form</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Who played</h1>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Edit game</h1>
       <p className="mt-5 text-lg leading-8 text-white/70">
-        Open any fixture or result and tick the players who were on the court. Scorers and the MVP are already counted from the match form.
+        Change the score, scorers, and MVP, then tick who was on the court. Only the league admin can save this.
       </p>
       <Suspense fallback={<PageSkeleton label="Loading matches…" />}>
         <SquadPicker searchParams={searchParams} />
@@ -56,7 +56,7 @@ async function SquadPicker({
 
   const notice = savedFlag === "1" ? (
     <p className="rounded-2xl bg-[#e89020] px-4 py-3 text-sm font-semibold text-[#1a1204]">
-      Saved. Refresh the player profile and the games played number includes the players you ticked.
+      Saved. The score, scorers, MVP, and who played are updated.
     </p>
   ) : savedFlag === "0" ? (
     <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -75,15 +75,7 @@ async function SquadPicker({
         {notice}
         <a href="/record" className="text-sm font-semibold text-[#ffe08a]">All games</a>
         <MatchSquad
-          matchKey={result.key}
-          title={`${result.home} ${result.homeScore}–${result.awayScore} ${result.away}`}
-          when={result.displayDate}
-          home={result.home}
-          away={result.away}
-          homePlayers={playersOnTeam(players, result.home)}
-          awayPlayers={playersOnTeam(players, result.away)}
-          homeTicked={ticked(result.lineup?.home, players, result.home, [...result.homeSquad, ...result.homeScorers.map((scorer) => scorer.name), result.mvp], Boolean(result.lineup))}
-          awayTicked={ticked(result.lineup?.away, players, result.away, [...result.awaySquad, ...result.awayScorers.map((scorer) => scorer.name), result.mvp], Boolean(result.lineup))}
+          {...squadProps(result, players)}
         />
       </div>
     );
@@ -91,6 +83,16 @@ async function SquadPicker({
 
   const fixture = upcoming.fixtures.find((item) => fixtureRecordKey(item) === game);
   if (fixture) {
+    const matched = results.find((item) => sameFixture(item, fixture) && item.key !== fixtureRecordKey(fixture));
+    if (matched) {
+      return (
+        <div className="mt-8 grid gap-6">
+          {notice}
+          <a href={`/record?division=${encodeURIComponent(fixture.ageGroup)}`} className="text-sm font-semibold text-[#ffe08a]">All games</a>
+          <MatchSquad {...squadProps(matched, players)} />
+        </div>
+      );
+    }
     const saved = lineups[fixtureRecordKey(fixture)];
     return (
       <div className="mt-8 grid gap-6">
@@ -106,6 +108,17 @@ async function SquadPicker({
           awayPlayers={playersOnTeam(players, fixture.away)}
           homeTicked={new Set(saved?.home ?? [])}
           awayTicked={new Set(saved?.away ?? [])}
+          score={
+            saved?.score
+              ? {
+                  home: String(saved.score.home),
+                  away: String(saved.score.away),
+                  homeScorers: saved.score.homeScorers,
+                  awayScorers: saved.score.awayScorers,
+                  mvp: saved.score.mvp,
+                }
+              : { home: "", away: "", homeScorers: "", awayScorers: "", mvp: "" }
+          }
         />
       </div>
     );
@@ -168,10 +181,41 @@ function GameLink({ href, title, when }: { href: string; title: string; when: st
           <span className="block text-base font-semibold">{title}</span>
           <span className="mt-1 block text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</span>
         </span>
-        <span className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[#ffe08a]">Who played</span>
+        <span className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[#ffe08a]">Edit game</span>
       </a>
     </li>
   );
+}
+
+type GameScore = { home: string; away: string; homeScorers: string; awayScorers: string; mvp: string };
+
+function sameFixture(result: SheetResult, fixture: { date: string; home: string; away: string }) {
+  if (result.displayDate !== fixture.date) return false;
+  return (
+    (result.home === fixture.home && result.away === fixture.away) ||
+    (result.home === fixture.away && result.away === fixture.home)
+  );
+}
+
+function squadProps(result: SheetResult, players: PlayerProfile[]) {
+  return {
+    matchKey: result.key,
+    title: `${result.home} ${result.homeScore}–${result.awayScore} ${result.away}`,
+    when: result.displayDate,
+    home: result.home,
+    away: result.away,
+    homePlayers: playersOnTeam(players, result.home),
+    awayPlayers: playersOnTeam(players, result.away),
+    homeTicked: ticked(result.lineup?.home, players, result.home, [...result.homeSquad, ...result.homeScorers.map((scorer) => scorer.name), result.mvp], Boolean(result.lineup)),
+    awayTicked: ticked(result.lineup?.away, players, result.away, [...result.awaySquad, ...result.awayScorers.map((scorer) => scorer.name), result.mvp], Boolean(result.lineup)),
+    score: {
+      home: String(result.homeScore),
+      away: String(result.awayScore),
+      homeScorers: scorerText(result.homeScorers),
+      awayScorers: scorerText(result.awayScorers),
+      mvp: result.mvp,
+    } satisfies GameScore,
+  };
 }
 
 function MatchSquad({
@@ -184,6 +228,7 @@ function MatchSquad({
   awayPlayers,
   homeTicked,
   awayTicked,
+  score,
 }: {
   matchKey: string;
   title: string;
@@ -194,12 +239,29 @@ function MatchSquad({
   awayPlayers: PlayerProfile[];
   homeTicked: Set<string>;
   awayTicked: Set<string>;
+  score: GameScore;
 }) {
+  const names = [...homePlayers, ...awayPlayers];
   return (
     <form action={saveMatchSquad} className="rounded-[1.5rem] bg-[#171717] p-5 text-white shadow-lg shadow-black/15">
       <input type="hidden" name="key" value={matchKey} />
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0b45a]">{when}</p>
       <h2 className="mt-2 text-xl font-semibold">{title}</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <ScoreField label={`${home} score`} name="homeScore" value={score.home} />
+        <ScoreField label={`${away} score`} name="awayScore" value={score.away} />
+        <ScoreField label={`${home} scorers`} name="homeScorers" value={score.homeScorers} placeholder="Ayda 2, Sam 1" />
+        <ScoreField label={`${away} scorers`} name="awayScorers" value={score.awayScorers} placeholder="Ayda 2, Sam 1" />
+      </div>
+      <label className="mt-4 block text-sm font-semibold text-white/80">
+        MVP
+        <input name="mvp" list="mvp-names" defaultValue={score.mvp} className={fieldClass} />
+      </label>
+      <datalist id="mvp-names">
+        {names.map((player) => (
+          <option key={player.id} value={player.name} />
+        ))}
+      </datalist>
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <Squad name="home" team={home} players={homePlayers} ticked={homeTicked} />
         <Squad name="away" team={away} players={awayPlayers} ticked={awayTicked} />
@@ -208,9 +270,20 @@ function MatchSquad({
         type="submit"
         className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#e89020] px-5 text-base font-semibold text-[#1a1204]"
       >
-        Save who played
+        Save game
       </button>
     </form>
+  );
+}
+
+const fieldClass = "mt-2 h-12 w-full rounded-xl border border-white/20 bg-white/5 px-4 text-base text-white outline-none";
+
+function ScoreField({ label, name, value, placeholder }: { label: string; name: string; value: string; placeholder?: string }) {
+  return (
+    <label className="block text-sm font-semibold text-white/80">
+      {label}
+      <input name={name} defaultValue={value} placeholder={placeholder} inputMode={name.endsWith("Score") ? "numeric" : "text"} className={fieldClass} />
+    </label>
   );
 }
 

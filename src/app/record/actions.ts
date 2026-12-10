@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, playersOnTeam } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
-import { saveLineup } from "@/lib/lineups";
+import { saveLineup, type SavedScore } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
 export async function saveMatchSquad(formData: FormData) {
@@ -20,18 +20,37 @@ export async function saveMatchSquad(formData: FormData) {
   const awayIds = new Set(playersOnTeam(players, sides.away).map((player) => player.id));
   const home = formData.getAll("home").map(String).filter((id) => homeIds.has(id));
   const away = formData.getAll("away").map(String).filter((id) => awayIds.has(id));
-  const saved = await saveLineup(key, { home, away });
+  const score = readScore(formData);
+  if (score === "invalid") redirect(`/record?game=${encodeURIComponent(key)}&saved=0`);
+  const saved = await saveLineup(key, score ? { home, away, score } : { home, away });
   if (!saved) redirect(`/record?game=${encodeURIComponent(key)}&saved=0`);
 
   revalidatePath("/");
   revalidatePath("/record");
   revalidatePath("/fixtures");
   revalidatePath("/results");
+  revalidatePath("/league-tables");
   revalidatePath("/players");
   revalidatePath("/account");
   revalidatePath("/club");
   revalidatePath("/stats");
   redirect(`/record?game=${encodeURIComponent(key)}&saved=1`);
+}
+
+function readScore(formData: FormData): SavedScore | undefined | "invalid" {
+  const homeText = String(formData.get("homeScore") ?? "").trim();
+  const awayText = String(formData.get("awayScore") ?? "").trim();
+  if (!homeText && !awayText) return undefined;
+  const home = Number(homeText);
+  const away = Number(awayText);
+  if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home > 99 || away > 99) return "invalid";
+  return {
+    home,
+    away,
+    mvp: String(formData.get("mvp") ?? "").trim().replace(/\s+/g, " ").slice(0, 40),
+    homeScorers: String(formData.get("homeScorers") ?? "").trim().replace(/\s+/g, " ").slice(0, 200),
+    awayScorers: String(formData.get("awayScorers") ?? "").trim().replace(/\s+/g, " ").slice(0, 200),
+  };
 }
 
 async function squadSides(key: string) {

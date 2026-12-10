@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { leagueTables, teamNamesForLookup, type AgeGroup, type Fixture, type Standing } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures, parseCsv, parseDivision, resolveTeam } from "@/data/fixture-sheet";
-import type { SavedLineup } from "@/lib/lineups";
+import type { SavedLineup, SavedScore } from "@/lib/lineups";
 import type { FormResult, PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
 import { loadLineups } from "@/lib/lineups";
@@ -32,20 +32,38 @@ export type SheetResult = {
 
 export async function loadRecordedResults(): Promise<SheetResult[]> {
   await connection();
+  const [lineups, upcoming] = await Promise.all([loadLineups(), loadUpcomingFixtures()]);
+  let sheetResults: SheetResult[] = [];
   try {
     const response = await fetch(sheetCsvUrl, { cache: "no-store" });
-    if (!response.ok) return [];
-    const text = await response.text();
-    if (!text.toLowerCase().includes("team 1")) return [];
-    const results = resultsFromSheet(text);
-    const [lineups, upcoming] = await Promise.all([loadLineups(), loadUpcomingFixtures()]);
-    return results.map((result) => ({
-      ...result,
-      lineup: lineups[result.key] ?? lineupFromFixture(lineups, upcoming.fixtures, result),
-    }));
+    if (response.ok) {
+      const text = await response.text();
+      if (text.toLowerCase().includes("team 1")) sheetResults = resultsFromSheet(text);
+    }
   } catch {
-    return [];
+    sheetResults = [];
   }
+  return withAdminEdits(sheetResults, lineups, upcoming.fixtures);
+}
+
+function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, SavedLineup>, fixtures: Fixture[]) {
+  const used = new Set<string>();
+  const results = sheetResults.map((result) => {
+    const pair = pairedFixture(fixtures, result);
+    const fixtureSaved = pair ? lineups[fixtureRecordKey(pair.fixture)] : undefined;
+    if (pair) used.add(fixtureRecordKey(pair.fixture));
+    const own = lineups[result.key];
+    const score = own?.score ?? orientScore(fixtureSaved?.score, pair?.swapped ?? false);
+    const lineup = own ? { home: own.home, away: own.away } : lineupPlayers(fixtureSaved, pair?.swapped ?? false);
+    return { ...applyScore(result, score), lineup };
+  });
+  for (const fixture of fixtures) {
+    const key = fixtureRecordKey(fixture);
+    const saved = lineups[key];
+    if (used.has(key) || !saved?.score) continue;
+    results.push(resultFromFixture(fixture, saved));
+  }
+  return results.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
 
 export function resultsFromSheet(text: string): SheetResult[] {
@@ -101,15 +119,75 @@ export function resultsFromSheet(text: string): SheetResult[] {
   return results.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
 
-function lineupFromFixture(lineups: Record<string, SavedLineup>, fixtures: Fixture[], result: SheetResult) {
+function pairedFixture(fixtures: Fixture[], result: SheetResult) {
   for (const fixture of fixtures) {
     if (fixture.date !== result.displayDate) continue;
-    const saved = lineups[fixtureRecordKey(fixture)];
-    if (!saved) continue;
-    if (fixture.home === result.home && fixture.away === result.away) return saved;
-    if (fixture.home === result.away && fixture.away === result.home) return { home: saved.away, away: saved.home };
+    if (fixture.home === result.home && fixture.away === result.away) return { fixture, swapped: false };
+    if (fixture.home === result.away && fixture.away === result.home) return { fixture, swapped: true };
   }
   return null;
+}
+
+function applyScore(result: SheetResult, score: SavedScore | undefined): SheetResult {
+  if (!score) return result;
+  return {
+    ...result,
+    homeScore: score.home,
+    awayScore: score.away,
+    homeScorers: parseScorers(score.homeScorers),
+    awayScorers: parseScorers(score.awayScorers),
+    mvp: score.mvp,
+  };
+}
+
+function orientScore(score: SavedScore | undefined, swapped: boolean) {
+  if (!score || !swapped) return score;
+  return {
+    home: score.away,
+    away: score.home,
+    mvp: score.mvp,
+    homeScorers: score.awayScorers,
+    awayScorers: score.homeScorers,
+  };
+}
+
+function lineupPlayers(saved: SavedLineup | null | undefined, swapped: boolean) {
+  if (!saved) return null;
+  return swapped ? { home: saved.away, away: saved.home } : { home: saved.home, away: saved.away };
+}
+
+function resultFromFixture(fixture: Fixture, saved: SavedLineup): SheetResult {
+  const score = saved.score!;
+  return {
+    id: fixtureRecordKey(fixture),
+    key: fixtureRecordKey(fixture),
+    division: fixture.ageGroup,
+    home: fixture.home,
+    away: fixture.away,
+    homeScore: score.home,
+    awayScore: score.away,
+    homeScorers: parseScorers(score.homeScorers),
+    awayScorers: parseScorers(score.awayScorers),
+    mvp: score.mvp,
+    at: dateFromDisplay(fixture.date),
+    displayDate: fixture.date,
+    homeSquad: [],
+    awaySquad: [],
+    lineup: { home: saved.home, away: saved.away },
+  };
+}
+
+const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function dateFromDisplay(display: string) {
+  const match = display.trim().match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/);
+  const month = match ? monthNames.findIndex((name) => match[2].toLowerCase().startsWith(name.toLowerCase())) : -1;
+  if (!match || month < 0) return new Date();
+  return new Date(Date.UTC(Number(match[3]), month, Number(match[1]), 12, 0));
+}
+
+export function scorerText(scorers: Scorer[]) {
+  return scorers.map((scorer) => `${scorer.name} ${scorer.goals}`).join(", ");
 }
 
 export function resultNote(result: SheetResult) {
@@ -294,7 +372,7 @@ function parseNames(raw: string) {
 }
 
 function formatScorers(scorers: Scorer[]) {
-  return scorers.map((scorer) => `${scorer.name} ${scorer.goals}`).join(", ");
+  return scorerText(scorers);
 }
 
 function parseScorers(raw: string): Scorer[] {

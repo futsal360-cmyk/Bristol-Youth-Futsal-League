@@ -106,7 +106,7 @@ async function ClubHome({
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{club.name}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
             {isSiteAdmin(club)
-              ? "League admin. Every team is included, and Who played is on each fixture and result."
+              ? "League admin. Every team is included. Edit game on a fixture or result changes the score, scorers, MVP, and who played."
               : club.teams.length > 0
                 ? `Signed in for ${club.teams.join(", ")}.`
                 : "This account is not linked to a team yet."}

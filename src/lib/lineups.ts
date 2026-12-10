@@ -3,7 +3,15 @@ import { connection } from "next/server";
 const bucket = "match-lineups";
 const fileName = "lineups.json";
 
-export type SavedLineup = { home: string[]; away: string[] };
+export type SavedScore = {
+  home: number;
+  away: number;
+  mvp: string;
+  homeScorers: string;
+  awayScorers: string;
+};
+
+export type SavedLineup = { home: string[]; away: string[]; score?: SavedScore };
 
 function cleanEnv(value: string | undefined) {
   return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
@@ -53,8 +61,11 @@ export async function loadLineups(): Promise<Record<string, SavedLineup>> {
     const matches: Record<string, SavedLineup> = {};
     for (const [key, value] of Object.entries(parsed.matches)) {
       if (!value || typeof value !== "object") continue;
-      const row = value as { home?: unknown; away?: unknown };
-      matches[key] = { home: idList(row.home), away: idList(row.away) };
+      const row = value as { home?: unknown; away?: unknown; score?: unknown };
+      const score = savedScore(row.score);
+      matches[key] = score
+        ? { home: idList(row.home), away: idList(row.away), score }
+        : { home: idList(row.home), away: idList(row.away) };
     }
     return matches;
   } catch {
@@ -62,11 +73,39 @@ export async function loadLineups(): Promise<Record<string, SavedLineup>> {
   }
 }
 
+function savedScore(value: unknown): SavedScore | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const row = value as { home?: unknown; away?: unknown; mvp?: unknown; homeScorers?: unknown; awayScorers?: unknown };
+  const home = scoreNumber(row.home);
+  const away = scoreNumber(row.away);
+  if (home === null || away === null) return undefined;
+  return {
+    home,
+    away,
+    mvp: clip(row.mvp, 40),
+    homeScorers: clip(row.homeScorers, 200),
+    awayScorers: clip(row.awayScorers, 200),
+  };
+}
+
+function scoreNumber(value: unknown) {
+  const number = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(number) || number < 0 || number > 99) return null;
+  return number;
+}
+
+function clip(value: unknown, max: number) {
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
+}
+
 export async function saveLineup(key: string, lineup: SavedLineup) {
   const supabase = database();
   if (!supabase || !(await ensureBucket())) return false;
   const matches = await loadLineups();
-  matches[key] = { home: idList(lineup.home), away: idList(lineup.away) };
+  const score = lineup.score ? savedScore(lineup.score) : undefined;
+  matches[key] = score
+    ? { home: idList(lineup.home), away: idList(lineup.away), score }
+    : { home: idList(lineup.home), away: idList(lineup.away) };
   const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
     method: "POST",
     headers: serviceHeaders(supabase.key, {
