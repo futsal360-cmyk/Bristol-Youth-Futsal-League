@@ -91,7 +91,9 @@ export function PlayerCard({
           />
         </div>
         <p className="sr-only">{player.name}</p>
-        <p className="mt-1 truncate text-center text-[0.7rem] font-semibold uppercase tracking-wide text-white/80">{player.team}</p>
+        {player.team ? (
+          <p className="mt-1 truncate text-center text-[0.7rem] font-semibold uppercase tracking-wide text-white/80">{player.team}</p>
+        ) : null}
         <dl className="mt-3 grid grid-cols-4 border-t border-[#ffe08a]/70 pt-2">
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">

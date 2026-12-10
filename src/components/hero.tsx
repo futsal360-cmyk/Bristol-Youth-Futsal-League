@@ -1,5 +1,24 @@
 import Link from "next/link";
+import { PlayerCard } from "@/components/player-card";
+import type { PlayerProfile } from "@/data/players";
 import { site } from "@/data/site";
+
+const showcase: PlayerProfile = {
+  id: "showcase-player",
+  name: "Alex",
+  team: "",
+  division: "U9",
+  position: "Ala",
+  number: 10,
+  shirtColor: "#2b2b2b",
+  games: 8,
+  goals: 11,
+  assists: 4,
+  wins: 5,
+  mvp: 2,
+  cleanSheets: 1,
+  form: ["W", "W", "L", "W", "D"],
+};
 
 const includes = [
   "Personalised Player Profile Card",
@@ -41,7 +60,12 @@ export function Hero() {
               </div>
               <p className="rounded-full bg-[#f0b45a] px-3 py-1 text-xl font-semibold text-[#1a1204]">{site.membershipPrice}</p>
             </div>
-            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2">
+            <div className="relative mx-auto mt-3 h-60 w-44 overflow-hidden">
+              <div className="absolute left-1/2 top-0 w-[22rem] origin-top -translate-x-1/2 scale-[0.48]">
+                <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" />
+              </div>
+            </div>
+            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
               {includes.map((item) => (
                 <li key={item} className="flex items-start gap-1.5 text-xs font-semibold leading-4 text-white/90">
                   <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 h-3.5 w-3.5 shrink-0">
