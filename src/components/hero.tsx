@@ -53,7 +53,10 @@ export function Hero() {
         <aside aria-label="Futsoul registration" className="mx-auto w-full max-w-[16.25rem] overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#5c2d91]/95 text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-sm lg:max-w-none">
           <div className="h-1.5 bg-[#e89020]" />
           <div className="px-3 py-3">
-            <p className="ml-auto w-fit rounded-full bg-[#f0b45a] px-3 py-1 text-lg font-semibold leading-none text-[#1a1204]">{site.membershipPrice}</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">Player membership</p>
+              <p className="shrink-0 rounded-full bg-[#f0b45a] px-2.5 py-1 text-base font-semibold leading-none text-[#1a1204]">{site.membershipPrice}</p>
+            </div>
             <div className="relative mx-auto mt-2 aspect-[300/430] w-[14rem] lg:w-[12.15rem] xl:w-[16.4rem]">
               <div className="absolute left-0 top-0 w-[22rem] origin-top-left scale-[0.6364] lg:scale-[0.5523] xl:scale-[0.7455]">
                 <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" />
