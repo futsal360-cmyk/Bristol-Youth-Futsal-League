@@ -18,17 +18,15 @@ import {
   goalDifference,
   leagueTables,
   points,
-  resultsForTeams,
   sortedStandings,
   teamNamesForLookup,
   type AgeGroup,
 } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams, previousSeason, wonPlayoffFinal } from "@/data/previous-season";
-import { loadRecordedResults, playersWithRecordedStats, recordedScorers, standingsWithResults } from "@/data/result-sheet";
+import { loadRecordedResults, recordedScorers, resultNote, standingsWithResults } from "@/data/result-sheet";
 import { veoUrlFor } from "@/data/match-videos";
 import { listPendingClubSignups } from "@/lib/club-signups";
 import { isSiteAdmin, playersForTeams, readClubSession } from "@/lib/clubs";
-import { PlayerProfilePanel } from "@/components/player-profile";
 import {
   differenceClass,
   PointsMark,
@@ -44,11 +42,10 @@ import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import { PageBand } from "@/components/page-band";
 import { WatchCamera } from "@/components/watch-camera";
 import { TeamName } from "@/components/team-name";
-import { registeredPlayerProfile } from "@/data/players";
 
 export const metadata: Metadata = {
   title: "Club",
-  description: "Club view of players, fixtures, results, league tables, past positions, and top goal scorers.",
+  description: "Match centre for your club: next match, squad, fixtures, results, and tables.",
 };
 
 export default function ClubPage({
@@ -85,7 +82,6 @@ async function ClubHome({
   const players = await playersForTeams(club.teams, club.approved);
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
   const fixtures = fixturesForTeams(club.teams, sheetFixtures);
-  const results = resultsForTeams(club.teams);
   const pastResults = previousResultsForTeams(club.teams);
   const divisions = ageGroups.filter((division) =>
     leagueTables[division].some((row) => club.teams.includes(row.team)),
@@ -93,6 +89,12 @@ async function ClubHome({
   const pastPositions = previousPositionsForTeams(club.teams);
   const recorded = await loadRecordedResults();
   const clubNames = new Set(teamNamesForLookup(club.teams).map((name) => name.toLowerCase()));
+  const clubRecorded = recorded.filter(
+    (result) => clubNames.has(result.home.toLowerCase()) || clubNames.has(result.away.toLowerCase()),
+  );
+  const latest = clubRecorded[0];
+  const latestWatch = latest ? veoUrlFor(latest.id) : null;
+  const nextFixture = fixtures[0];
   const scorers = [
     ...recordedScorers(recorded).filter((scorer) => clubNames.has(scorer.team.toLowerCase())),
     ...previousScorersForTeams(club.teams),
@@ -162,64 +164,115 @@ async function ClubHome({
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Players</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Match centre</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+          The next game and the latest result for {club.name}.
+        </p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Next match</h3>
+            {nextFixture ? (
+              <ul className="mt-3">
+                <FixtureTicket
+                  ageGroup={nextFixture.ageGroup}
+                  home={nextFixture.home}
+                  away={nextFixture.away}
+                  when={fixtureWhen(nextFixture)}
+                  recordHref={isSiteAdmin(club) ? `/record?game=${encodeURIComponent(fixtureRecordKey(nextFixture))}` : undefined}
+                />
+              </ul>
+            ) : (
+              <p className="mt-3 text-base text-white/70">No fixture is listed for your teams yet.</p>
+            )}
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Latest result</h3>
+            {latest ? (
+              <ul className="mt-3">
+                <ResultTicket
+                  division={latest.division}
+                  status="Full time"
+                  home={latest.home}
+                  away={latest.away}
+                  score={
+                    <>
+                      {latest.homeScore}
+                      <span className="px-1">–</span>
+                      {latest.awayScore}
+                    </>
+                  }
+                  meta={latest.displayDate}
+                  note={resultNote(latest)}
+                  camera={
+                    latestWatch ? (
+                      <WatchCamera href={latestWatch} home={latest.home} away={latest.away} tone="orange" />
+                    ) : undefined
+                  }
+                />
+              </ul>
+            ) : (
+              <p className="mt-3 text-base text-white/70">No result has been recorded for your teams yet.</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Squad</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           {club.approved
-            ? "A card for every player registered to your teams. Parent contact details sit with that card."
-            : "A card for every player registered to your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account."}
+            ? "Players registered to your teams. Open a profile for the card and stats. Parent contact details stay on this list."
+            : "Players registered to your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account."}
         </p>
         {players === null ? (
           <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            The player cards could not be loaded. Try again in a moment.
+            The squad could not be loaded. Try again in a moment.
           </p>
         ) : players.length === 0 ? (
           <p className="mt-4 text-base text-white/70">No players are registered for your teams yet.</p>
         ) : (
-          <div className="mt-8 grid gap-10">
+          <ul className="mt-4 divide-y divide-white/10 overflow-hidden rounded-[1.5rem] border border-white/10">
             {players.map((player) => (
-              <div key={player.id}>
-                <PlayerProfilePanel
-                  player={playersWithRecordedStats(
-                    [
-                      registeredPlayerProfile({
-                        id: player.id,
-                        name: player.fullName,
-                        team: player.team,
-                        division: player.division,
-                        position: player.position,
-                        number: player.number,
-                      }),
-                    ],
-                    recorded,
-                  )[0]}
-                  registered
-                />
-                {club.approved ? (
-                  <p className="mt-4 text-sm leading-6 text-white/70">
-                    Parent: {player.parentName}
-                    {player.parentEmail ? (
-                      <>
-                        {" "}
-                        ·{" "}
-                        <a href={`mailto:${player.parentEmail}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
-                          {player.parentEmail}
-                        </a>
-                      </>
-                    ) : null}
-                    {player.parentPhone ? (
-                      <>
-                        {" "}
-                        ·{" "}
-                        <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
-                          {player.parentPhone}
-                        </a>
-                      </>
-                    ) : null}
+              <li key={player.id} className="flex flex-wrap items-center justify-between gap-3 bg-white/5 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-white">
+                    {player.fullName}
+                    <span className="ml-2 text-sm font-medium text-white/55">#{player.number}</span>
                   </p>
-                ) : null}
-              </div>
+                  <p className="mt-1 text-sm text-white/70">
+                    <TeamName name={player.team} />
+                    <span> · {player.division}</span>
+                  </p>
+                  {club.approved ? (
+                    <p className="mt-1 text-sm leading-6 text-white/70">
+                      {player.parentName}
+                      {player.parentEmail ? (
+                        <>
+                          {" "}
+                          ·{" "}
+                          <a href={`mailto:${player.parentEmail}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+                            {player.parentEmail}
+                          </a>
+                        </>
+                      ) : null}
+                      {player.parentPhone ? (
+                        <>
+                          {" "}
+                          ·{" "}
+                          <a href={`tel:${player.parentPhone.replace(/\s/g, "")}`} className="font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+                            {player.parentPhone}
+                          </a>
+                        </>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
+                <Link href={`/players?player=${encodeURIComponent(player.id)}`} className="text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+                  Profile
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
 
@@ -248,18 +301,18 @@ async function ClubHome({
         <p className="mt-2 text-sm leading-6 text-white/70">
           Scores for your teams. The Veo link for a game sits on that result.
         </p>
-        {results.length === 0 ? (
+        {clubRecorded.length === 0 ? (
           <p className="mt-4 text-base text-white/70">
-            No Winter League results have been added for your teams yet.
+            No results have been recorded for your teams yet.
           </p>
         ) : (
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
-            {results.map((result) => {
-              const watch = result.veoUrl?.startsWith("https://") ? result.veoUrl : null;
+            {clubRecorded.map((result) => {
+              const watch = veoUrlFor(result.id);
               return (
                 <ResultTicket
-                  key={`${result.date}-${result.home}-${result.away}`}
-                  division={result.ageGroup}
+                  key={result.id}
+                  division={result.division}
                   status="Full time"
                   home={result.home}
                   away={result.away}
@@ -270,7 +323,9 @@ async function ClubHome({
                       {result.awayScore}
                     </>
                   }
-                  meta={result.date}
+                  meta={result.displayDate}
+                  note={resultNote(result)}
+                  recordHref={isSiteAdmin(club) ? `/record?game=${encodeURIComponent(result.key)}` : undefined}
                   camera={
                     watch ? (
                       <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" />

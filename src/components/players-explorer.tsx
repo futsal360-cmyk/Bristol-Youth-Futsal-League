@@ -12,12 +12,19 @@ import { PlayerProfilePanel } from "@/components/player-profile";
 export function PlayersExplorer({
   players,
   registered,
+  initialPlayerId = "",
+  emptyMessage,
 }: {
   players: PlayerProfile[];
   registered: boolean;
+  initialPlayerId?: string;
+  emptyMessage?: string;
 }) {
+  const groups = ageGroups.filter((group) => players.some((player) => player.division === group));
   const [division, setDivision] = useState<AgeGroup | "All">("All");
-  const [selectedId, setSelectedId] = useState(players[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(
+    players.some((player) => player.id === initialPlayerId) ? initialPlayerId : (players[0]?.id ?? ""),
+  );
   const visible = players.filter((player) => division === "All" || player.division === division);
   const selected = visible.find((player) => player.id === selectedId) ?? visible[0];
 
@@ -25,14 +32,13 @@ export function PlayersExplorer({
     return (
       <div className="card px-6 py-8">
         <p className="text-base leading-7 text-muted">
-          No players have registered yet. After a parent signs up, the card here shows the child’s first name only.
+          {emptyMessage ?? "No players have registered yet. After a parent signs up, the card here shows the child’s first name only."}
         </p>
-        <Link
-          href="/membership"
-          className="mt-6 btn"
-        >
-          Register a player
-        </Link>
+        {emptyMessage ? null : (
+          <Link href="/membership" className="mt-6 btn">
+            Register a player
+          </Link>
+        )}
       </div>
     );
   }
@@ -48,7 +54,7 @@ export function PlayersExplorer({
           Division
         </p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="player-division-label">
-          {(["All", ...ageGroups] as const).map((group) => {
+          {(["All", ...groups] as const).map((group) => {
             const selectedGroup = group === division;
             return (
               <button
