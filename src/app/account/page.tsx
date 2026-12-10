@@ -9,7 +9,7 @@ import { PlayerProfilePanel } from "@/components/player-profile";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
-import { loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { registeredPlayerProfile } from "@/data/players";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
@@ -111,6 +111,7 @@ async function AccountHome() {
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
+                recordHref={`/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}`}
               />
             ))}
           </ul>

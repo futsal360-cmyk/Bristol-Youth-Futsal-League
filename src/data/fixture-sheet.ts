@@ -123,6 +123,10 @@ function matchSpelling(wanted: string, teams: string[]) {
   return undefined;
 }
 
+export function fixtureRecordKey(fixture: Pick<Fixture, "date" | "kickOff" | "home" | "away">) {
+  return `fixture|${fixture.date}|${fixture.kickOff}|${fixture.home}|${fixture.away}`;
+}
+
 export function parseDivision(raw: string): AgeGroup | null {
   const key = raw.trim().toLowerCase().replace(/\s+/g, " ");
   if (!key) return null;

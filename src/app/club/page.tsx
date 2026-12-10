@@ -9,7 +9,7 @@ import { DivisionName } from "@/components/division-name";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { site } from "@/data/site";
-import { loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { listPendingSeniors } from "@/lib/seniors";
 import {
   ageGroups,
@@ -234,6 +234,7 @@ async function ClubHome({
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
+                recordHref={`/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}`}
               />
             ))}
           </ul>

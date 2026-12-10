@@ -33,11 +33,13 @@ export function FixtureTicket({
   home,
   away,
   when,
+  recordHref,
 }: {
   ageGroup: string;
   home: string;
   away: string;
   when: string;
+  recordHref?: string;
 }) {
   return (
     <li className="flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15">
@@ -57,8 +59,19 @@ export function FixtureTicket({
           <TeamName name={away} />
         </p>
       </div>
-      <p className="border-t border-white/10 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</p>
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</p>
+        {recordHref ? <WhoPlayed href={recordHref} /> : null}
+      </div>
     </li>
+  );
+}
+
+function WhoPlayed({ href }: { href: string }) {
+  return (
+    <a href={href} className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[#ffe08a]">
+      Who played
+    </a>
   );
 }
 
@@ -73,6 +86,7 @@ export function ResultTicket({
   note,
   camera,
   highlight = false,
+  recordHref,
 }: {
   division: string;
   status: string;
@@ -84,6 +98,7 @@ export function ResultTicket({
   note?: string;
   camera?: ReactNode;
   highlight?: boolean;
+  recordHref?: string;
 }) {
   return (
     <li
@@ -116,7 +131,10 @@ export function ResultTicket({
       {note ? <p className="px-5 pb-4 text-center text-sm leading-6 text-white/75">{note}</p> : null}
       <div className={`mt-auto flex items-center justify-between gap-3 border-t px-5 py-3 ${highlight ? "border-[#f0c14a]/40" : "border-white/10"}`}>
         <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${highlight ? "text-[#ffe7a3]" : "text-white/55"}`}>{meta}</p>
-        {camera}
+        <span className="flex items-center gap-3">
+          {recordHref ? <WhoPlayed href={recordHref} /> : null}
+          {camera}
+        </span>
       </div>
     </li>
   );

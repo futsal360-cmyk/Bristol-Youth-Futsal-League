@@ -1,6 +1,7 @@
 import { connection } from "next/server";
-import { leagueTables, teamNamesForLookup, type AgeGroup, type Standing } from "@/data/demo";
-import { parseCsv, parseDivision, resolveTeam } from "@/data/fixture-sheet";
+import { leagueTables, teamNamesForLookup, type AgeGroup, type Fixture, type Standing } from "@/data/demo";
+import { fixtureRecordKey, loadUpcomingFixtures, parseCsv, parseDivision, resolveTeam } from "@/data/fixture-sheet";
+import type { SavedLineup } from "@/lib/lineups";
 import type { FormResult, PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
 import { loadLineups } from "@/lib/lineups";
@@ -37,8 +38,11 @@ export async function loadRecordedResults(): Promise<SheetResult[]> {
     const text = await response.text();
     if (!text.toLowerCase().includes("team 1")) return [];
     const results = resultsFromSheet(text);
-    const lineups = await loadLineups();
-    return results.map((result) => ({ ...result, lineup: lineups[result.key] ?? null }));
+    const [lineups, upcoming] = await Promise.all([loadLineups(), loadUpcomingFixtures()]);
+    return results.map((result) => ({
+      ...result,
+      lineup: lineups[result.key] ?? lineupFromFixture(lineups, upcoming.fixtures, result),
+    }));
   } catch {
     return [];
   }
@@ -95,6 +99,17 @@ export function resultsFromSheet(text: string): SheetResult[] {
     });
   });
   return results.sort((a, b) => b.at.getTime() - a.at.getTime());
+}
+
+function lineupFromFixture(lineups: Record<string, SavedLineup>, fixtures: Fixture[], result: SheetResult) {
+  for (const fixture of fixtures) {
+    if (fixture.date !== result.displayDate) continue;
+    const saved = lineups[fixtureRecordKey(fixture)];
+    if (!saved) continue;
+    if (fixture.home === result.home && fixture.away === result.away) return saved;
+    if (fixture.home === result.away && fixture.away === result.home) return { home: saved.away, away: saved.home };
+  }
+  return null;
 }
 
 export function resultNote(result: SheetResult) {

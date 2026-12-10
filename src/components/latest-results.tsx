@@ -42,6 +42,7 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
                 }
                 meta={result.displayDate}
                 note={resultNote(result)}
+                recordHref={`/record?game=${encodeURIComponent(result.key)}`}
               />
             ))}
           </ul>

@@ -1,5 +1,5 @@
 import { fixtureWhen, type AgeGroup } from "@/data/demo";
-import { loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 
@@ -41,6 +41,7 @@ export async function FixtureList({ division }: { division?: AgeGroup } = {}) {
           home={fixture.home}
           away={fixture.away}
           when={fixtureWhen(fixture)}
+          recordHref={`/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}`}
         />
       ))}
     </ul>

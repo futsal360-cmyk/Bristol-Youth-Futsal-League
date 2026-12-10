@@ -118,15 +118,6 @@ export function PlayerProfilePanel({
             <dd className="mt-1 text-lg font-semibold text-brand">{player.goals + player.assists}</dd>
           </div>
         </dl>
-        {registered ? (
-          <p className="mt-6 text-sm leading-6 text-muted">
-            Scorers and the MVP are counted from the match form.{" "}
-            <a href="/record" className="font-semibold text-accent-deep">
-              Tick who else played
-            </a>{" "}
-            to add the rest of the court.
-          </p>
-        ) : null}
         <div className="mt-6">
           <p className="text-sm font-semibold text-brand">Recent form</p>
           {player.form.length === 0 ? (
