@@ -1,4 +1,4 @@
-import { PlayerCard } from "@/components/player-card";
+import { FutsalShirt } from "@/components/futsal-shirt";
 import type { PlayerProfile } from "@/data/players";
 import type { WeekPlace } from "@/lib/team-of-the-week";
 
@@ -28,21 +28,12 @@ export function TeamOfTheWeek({
   const picked = places.filter((place) => place.player).length;
   const preview = picked === 0;
   const lineup = (
-    <ul className={`mx-auto grid grid-cols-6 ${panel ? "mt-4 max-w-sm gap-x-1 gap-y-1" : "mt-6 max-w-3xl gap-2 lg:gap-x-3 lg:gap-y-1"}`}>
+    <ul className={`mx-auto grid grid-cols-6 ${panel ? "mt-5 w-full gap-x-2 gap-y-3" : "mt-8 max-w-3xl gap-x-4 gap-y-6"}`}>
       {places.map((place, index) => {
-        const shown = place.player ? { player: place.player, awards: place.awards } : preview ? examples[index] : null;
+        const player = place.player ?? (preview ? examples[index].player : null);
         return (
           <li key={`${place.position}-${index}`} className={`min-w-0 ${placeClass[index]}`}>
-            {shown ? (
-              <div>
-                <p className={`text-center font-bold uppercase tracking-[0.12em] text-[#ffe08a] ${panel ? "mb-0.5 text-[0.55rem]" : "mb-1 text-[0.65rem]"}`}>
-                  {shown.awards} {shown.awards === 1 ? "MVP" : "MVPs"}
-                </p>
-                <PlayerCard player={shown.player} compact={!panel} mini={panel} />
-              </div>
-            ) : (
-              <OpenPlace position={place.position} mini={panel} />
-            )}
+            {player ? <ShirtPlace player={player} /> : <OpenPlace position={place.position} />}
           </li>
         );
       })}
@@ -73,22 +64,16 @@ export function TeamOfTheWeek({
   );
 }
 
-function OpenPlace({ position, mini = false }: { position: string; mini?: boolean }) {
+function ShirtPlace({ player }: { player: PlayerProfile }) {
+  const name = player.name.trim().split(/\s+/)[0] ?? player.name;
   return (
-    <div className={`relative mx-auto w-full ${mini ? "max-w-[8.75rem]" : "max-w-[12.5rem]"}`}>
-      <svg viewBox="0 0 300 430" className="block h-auto w-full opacity-80" aria-hidden="true">
-        <path
-          d="M20 12h260c12 0 16 8 16 20v286c0 30-26 50-86 74l-48 26c-8 6-20 6-28 0l-48-26c-60-24-86-44-86-74V32c0-12 4-20 16-20z"
-          fill="#2b2b2b"
-          stroke="#e8a317"
-          strokeWidth="3"
-          strokeDasharray="8 7"
-        />
-      </svg>
-      <div className="absolute inset-x-[14%] top-[38%] text-center">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-[#f0b45a]">{position}</p>
-        <p className="mt-2 text-sm leading-6 text-white/70">Most MVPs in this place</p>
-      </div>
+    <div className="mx-auto w-full max-w-[7.5rem]">
+      <FutsalShirt number={player.number} color={player.shirtColor} name={name} team={player.team} className="w-full" />
+      <p className="mt-1 text-center text-[0.65rem] font-semibold uppercase leading-4 tracking-wide text-white/80">{player.team}</p>
     </div>
   );
+}
+
+function OpenPlace({ position }: { position: string }) {
+  return <p className="pt-6 text-center text-xs font-bold uppercase tracking-[0.16em] text-[#ffe08a]">{position}</p>;
 }
