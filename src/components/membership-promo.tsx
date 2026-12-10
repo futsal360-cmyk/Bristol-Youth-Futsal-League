@@ -3,14 +3,15 @@ import { ExamplePlayerCard } from "@/components/example-player-card";
 import { site } from "@/data/site";
 
 const includes = [
-  "Personalised Player Profile Card",
-  "Season & Career Stats",
-  "Appearances",
-  "Goals",
-  "Wins",
-  "Player of the Match",
-  "Veo Footage",
-  "Photos",
+  "Personalised Player Profile",
+  "Season & Career Statistics",
+  "Appearances & Goals",
+  "Wins & Match Results",
+  "Player of the Match Awards",
+  "Achievements & Milestones",
+  "Match History & Results",
+  "Veo Match Footage (when available)",
+  "Photos & Match Highlights (when available)",
 ];
 
 export function MembershipPromo({ showButton = true, lead = false }: { showButton?: boolean; lead?: boolean }) {
