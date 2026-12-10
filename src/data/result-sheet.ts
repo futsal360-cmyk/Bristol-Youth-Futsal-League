@@ -262,6 +262,15 @@ export function playersWithRecordedStats(players: PlayerProfile[], results: Shee
       form,
     );
   }
+  const recentMvp = new Set<string>();
+  const now = Date.now();
+  const week = 7 * 24 * 60 * 60 * 1000;
+  for (const result of results) {
+    const awarded = result.at.getTime();
+    if (!Number.isFinite(awarded) || awarded > now || now - awarded > week) continue;
+    const mvp = mvpPlayer(players, result);
+    if (mvp) recentMvp.add(mvp.id);
+  }
   return players.map((player) => ({
     ...player,
     goals: player.goals + (goals.get(player.id) ?? 0),
@@ -270,6 +279,7 @@ export function playersWithRecordedStats(players: PlayerProfile[], results: Shee
     wins: player.wins + (wins.get(player.id) ?? 0),
     cleanSheets: player.cleanSheets + (cleanSheets.get(player.id) ?? 0),
     form: form.get(player.id) ?? player.form,
+    teamOfTheWeek: recentMvp.has(player.id),
   }));
 }
 

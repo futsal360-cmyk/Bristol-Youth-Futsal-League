@@ -21,7 +21,7 @@ const obsidianOuter =
 const obsidianInner =
   "M100 26H200Q238 26 250 46Q270 64 270 82V278Q270 318 220 344Q186 370 150 396Q114 370 80 344Q30 318 30 278V82Q30 64 50 46Q62 26 100 26Z";
 
-type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember";
+type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember" | "bolt";
 type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames";
 
 type CardTheme = {
@@ -188,6 +188,21 @@ const grains: Record<Pattern, { type: "fractalNoise" | "turbulence"; frequency: 
   foil: { type: "turbulence", frequency: "0.7 0.15", opacity: 0.36, seed: 7 },
   hex: { type: "fractalNoise", frequency: "0.6", opacity: 0.3, seed: 11 },
   ember: { type: "fractalNoise", frequency: "0.16", opacity: 0.48, seed: 13 },
+  bolt: { type: "turbulence", frequency: "0.85 0.2", opacity: 0.28, seed: 15 },
+};
+
+const teamOfTheWeekTheme: CardTheme = {
+  name: "Team Of The Week",
+  border: ["#fff7d6", "#f5c518", "#a16207", "#ffe08a"],
+  face: ["#7ae7ff", "#00a6ff", "#0066ff"],
+  accent: "#ffe08a",
+  ink: "#ffffff",
+  stroke: "#f5c518",
+  glow: "#38bdf8",
+  pattern: "bolt",
+  shape: "standard",
+  motion: "sweep",
+  foil: true,
 };
 
 function themeFor(level: number, featured: boolean): CardTheme {
@@ -204,6 +219,7 @@ export function PlayerCard({
   kitImage,
   crestImage,
   level,
+  teamOfTheWeek = false,
 }: {
   player: PlayerProfile;
   featured?: boolean;
@@ -212,12 +228,14 @@ export function PlayerCard({
   kitImage?: string;
   crestImage?: string;
   level?: number;
+  teamOfTheWeek?: boolean;
 }) {
   const tight = mini || compact;
   const rawId = useId().replace(/:/g, "");
   const crest = crestImage ?? teamCrest(player.team) ?? "/logo.png";
   const earned = levelForXp(playerXp(player));
-  const shown = themeFor(level ?? earned.level, featured);
+  const honour = (teamOfTheWeek || Boolean(player.teamOfTheWeek)) && level === undefined;
+  const shown = honour ? teamOfTheWeekTheme : themeFor(level ?? earned.level, featured);
   const obsidian = shown.shape === "obsidian";
   const outer = obsidian ? obsidianOuter : standardOuter;
   const inner = shown.shape === "obsidian" ? obsidianInner : standardInner;
@@ -362,7 +380,7 @@ export function PlayerCard({
       </svg>
       <div className={`absolute flex flex-col ${obsidian ? "inset-x-[12%] top-[9%] bottom-[22%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
         <p className="sr-only">
-          {player.name}. Level {level ?? earned.level}, {shown.name}.
+          {player.name}. {honour ? "Team Of The Week." : `Level ${level ?? earned.level}, ${shown.name}.`}
         </p>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -378,12 +396,15 @@ export function PlayerCard({
             </p>
             <p className="sr-only">Shirt number {player.number}.</p>
           </div>
-          <span
-            className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}
-            style={{ color: shown.accent }}
-          >
-            {player.division}
-          </span>
+          <div className="flex flex-col items-end">
+            <span
+              className={`rounded-full bg-black/35 font-bold uppercase tracking-wide ${mini ? "px-1 py-0.5 text-[0.45rem]" : compact ? "px-1.5 py-0.5 text-[0.5rem]" : "px-2.5 py-1 text-[0.65rem]"}`}
+              style={{ color: shown.accent }}
+            >
+              {player.division}
+            </span>
+            {!honour && player.mvp > 0 ? <MvpStars count={player.mvp} mini={mini} compact={compact} /> : null}
+          </div>
         </div>
         <div className="relative mt-1 flex justify-center">
           {shown.motion === "flames" ? <Flames /> : null}
@@ -409,6 +430,15 @@ export function PlayerCard({
             {player.team}
           </p>
         ) : null}
+        {honour ? (
+          <p
+            className={`border-t text-center font-black uppercase leading-tight tracking-[0.14em] ${mini ? "mt-1 pt-1 text-[0.55rem]" : tight ? "mt-2 pt-2 text-sm" : "mt-3 pt-3 text-xl"}`}
+            style={{ color: shown.accent, borderColor: shown.accent }}
+          >
+            Team Of The Week
+          </p>
+        ) : null}
+        {honour ? null : (
         <dl className={`grid grid-cols-4 ${tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
           {headlineStats.map((stat) => (
             <div key={stat.key} className="text-center">
@@ -421,7 +451,8 @@ export function PlayerCard({
             </div>
           ))}
         </dl>
-        {shown.star ? (
+        )}
+        {shown.star && !honour ? (
           <p className={`text-center leading-none ${mini ? "mt-0.5 text-[0.55rem]" : "mt-1 text-sm"}`} style={{ color: shown.accent }} aria-hidden="true">
             ★
           </p>
@@ -491,6 +522,15 @@ function TexturePattern({ kind, id }: { kind: Pattern; id: string }) {
       </pattern>
     );
   }
+  if (kind === "bolt") {
+    return (
+      <pattern id={id} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+        <path d="M0 3 H14 M0 10 H14" stroke="#e8fbff" strokeOpacity="0.62" strokeWidth="0.9" />
+        <path d="M4 0 V14" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="0.5" />
+        <circle cx="8" cy="7" r="0.8" fill="#ffffff" fillOpacity="0.8" />
+      </pattern>
+    );
+  }
   if (kind === "hex") {
     return (
       <pattern id={id} width="18" height="16" patternUnits="userSpaceOnUse">
@@ -504,6 +544,28 @@ function TexturePattern({ kind, id }: { kind: Pattern; id: string }) {
       <path d="M8 14 L11 8 L15 13" fill="none" stroke="#4ade80" strokeOpacity="0.35" strokeWidth="0.7" />
       <circle cx="12" cy="5" r="0.8" fill="#fde68a" fillOpacity="0.7" />
     </pattern>
+  );
+}
+
+function MvpStars({ count, mini, compact }: { count: number; mini: boolean; compact: boolean }) {
+  const shown = Math.min(count, 12);
+  const size = mini ? "h-2 w-2" : compact ? "h-2.5 w-2.5" : "h-3.5 w-3.5";
+  return (
+    <ul className={`mt-1 flex max-w-[4.75rem] flex-wrap justify-end ${mini ? "gap-px" : "gap-0.5"}`} aria-label={`${count} MVP ${count === 1 ? "award" : "awards"}`}>
+      {Array.from({ length: shown }, (_, index) => (
+        <li key={index}>
+          <svg viewBox="0 0 20 20" className={size} aria-hidden="true">
+            <path
+              fill="#ffe08a"
+              stroke="#8a5a12"
+              strokeWidth="0.7"
+              d="M10 1.4 12.5 7.1 18.6 7.5 13.9 11.6 15.5 17.7 10 14.4 4.5 17.7 6.1 11.6 1.4 7.5 7.5 7.1Z"
+            />
+          </svg>
+        </li>
+      ))}
+      {count > shown ? <li className="text-[0.65rem] font-black leading-none text-[#ffe08a]">+{count - shown}</li> : null}
+    </ul>
   );
 }
 

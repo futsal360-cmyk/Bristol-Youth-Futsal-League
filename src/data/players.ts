@@ -26,6 +26,7 @@ export type PlayerProfile = {
   mvp: number;
   cleanSheets: number;
   form: FormResult[];
+  teamOfTheWeek?: boolean;
 };
 
 export const players: PlayerProfile[] = [
