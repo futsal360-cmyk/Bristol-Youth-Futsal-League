@@ -6,6 +6,7 @@ const winners: Record<string, string[]> = {
   U10s: ["Bristol Manor Farm U10s"],
   U12: ["Futsal 360 U11s"],
   "U12/13s Gold": ["Futsal 360 U13s"],
+  "U15.16s": ["Futsal 360 U15s"],
 };
 
 const honourDivisions = [...ageGroups, "U12"];
