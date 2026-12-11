@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteHeader, SiteHeaderFallback } from "@/components/site-header";
 import { viewerAccess } from "@/lib/parents";
 import "./globals.css";
 
@@ -27,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white font-sans text-foreground">
-        <SignedInHeader />
+        <Suspense fallback={<SiteHeaderFallback />}>
+          <SignedInHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <Suspense fallback={<SiteFooter showPlayers={false} />}>
           <SignedInFooter />

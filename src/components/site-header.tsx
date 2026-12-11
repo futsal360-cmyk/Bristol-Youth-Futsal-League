@@ -12,6 +12,10 @@ function isCurrent(pathname: string, href: string) {
 
 export type AccountLink = { href: string; label: string; shortLabel: string };
 
+export function SiteHeaderFallback() {
+  return <Header pathname="" showPlayers={false} accountLinks={[]} withMenuIds={false} />;
+}
+
 export function SiteHeader({
   showPlayers,
   accountLinks = [],
@@ -20,17 +24,19 @@ export function SiteHeader({
   accountLinks?: AccountLink[];
 }) {
   const pathname = usePathname();
-  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} />;
+  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} withMenuIds />;
 }
 
 function Header({
   pathname,
   showPlayers,
   accountLinks,
+  withMenuIds,
 }: {
   pathname: string;
   showPlayers: boolean;
   accountLinks: AccountLink[];
+  withMenuIds: boolean;
 }) {
   const links = visibleNavLinks(showPlayers).filter(
     (link) => !leagueLinks.some((item) => item.href === link.href),
@@ -92,7 +98,7 @@ function Header({
                       type="button"
                       className={`inline-flex items-center gap-1 ${itemClass(leagueCurrent || leagueOpen)}`}
                       aria-expanded={leagueOpen}
-                      aria-controls="league-menu"
+                      aria-controls={withMenuIds ? "league-menu" : undefined}
                       onClick={() => setLeaguePath(leagueOpen ? null : pathname)}
                     >
                       League
@@ -101,7 +107,7 @@ function Header({
                       </span>
                     </button>
                     <div className={`absolute left-0 top-full z-50 pt-2 ${leagueOpen ? "block" : "hidden"}`}>
-                      <div id="league-menu" className="min-w-48 rounded-2xl border border-line bg-white p-2 shadow-lg">
+                      <div id={withMenuIds ? "league-menu" : undefined} className="min-w-48 rounded-2xl border border-line bg-white p-2 shadow-lg">
                         {leagueLinks.map((entry) => {
                           const selected = isCurrent(pathname, entry.href);
                           return (
