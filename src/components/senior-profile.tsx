@@ -5,10 +5,10 @@ import type { SeniorAttribute, SeniorDevelopment, SeniorDifference, SeniorProfil
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
-const compareMin = -4;
-const compareMax = 24;
-const diffMin = -12;
-const diffMax = 16;
+const compareMin = -10;
+const compareMax = 40;
+const diffMin = -20;
+const diffMax = 24;
 
 function points(value: number) {
   return value.toFixed(2);
