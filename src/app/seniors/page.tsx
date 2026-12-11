@@ -9,6 +9,8 @@ import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorSectionTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { loadSeniorFullGames } from "@/data/senior-veo";
+import { ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
+import { RatingNumber } from "@/components/senior-attributes";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
 import { leagueTotal, loadNationalLeague, nationalLeagueRecord } from "@/lib/national-league";
@@ -77,11 +79,16 @@ async function SeniorsHome({
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
         </p>
+        {senior.staff ? (
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
+            75 is the squad average. Green is above it, amber is around it, and red is a gap. Shooting also moves by 2 points for each goal above or below that average.
+          </p>
+        ) : null}
         <div className="seniors-panel mt-4 overflow-x-auto card">
-          <table className="min-w-[760px] w-full border-collapse text-left text-sm">
+          <table className={`${senior.staff ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm`}>
             <thead className="bg-[#5c2d91] text-white">
               <tr>
-                {["Player", "NFS Apps", "NFS Goals", "NFL Apps", "NFL Goals"].map((heading) => (
+                {["Player", ...(senior.staff ? ["OVR", ...ratingGroups.map((group) => group.short)] : []), "NFS Apps", "NFS Goals", "NFL Apps", "NFL Goals"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-3 font-semibold">
                     {heading}
                   </th>
@@ -91,7 +98,7 @@ async function SeniorsHome({
             <tbody>
               {squad === null || leagueSquad === null ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-4 text-amber-950">
+                  <td colSpan={senior.staff ? 12 : 5} className="px-4 py-4 text-amber-950">
                     {squad === null ? "The National Futsal Series record could not be loaded. " : ""}
                     {leagueSquad === null ? "The National Futsal League statistics could not be loaded. " : ""}
                     Refresh the page to read them again.
@@ -102,6 +109,7 @@ async function SeniorsHome({
                 const record = fullTimeRecord(squad, player);
                 const league = nationalLeagueRecord(leagueSquad, player);
                 const leagueFigures = league ? leagueTotal(league) : null;
+                const ratings = senior.staff ? seniorRatings(player, seniorGoalContext(squad, leagueSquad, player)) : null;
                 return (
                   <tr
                     key={player}
@@ -115,6 +123,18 @@ async function SeniorsHome({
                         {player}
                       </Link>
                     </th>
+                    {ratings ? (
+                      <>
+                        <td className="px-4 py-3 text-lg">
+                          <RatingNumber value={ratings.overall} />
+                        </td>
+                        {ratingGroups.map((group) => (
+                          <td key={group.key} className="px-4 py-3">
+                            <RatingNumber value={ratings[group.key]} />
+                          </td>
+                        ))}
+                      </>
+                    ) : null}
                     <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.appearances ?? 0}</td>
                     <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.goals ?? 0}</td>
                     <td className="px-4 py-3 tabular-nums">{leagueSquad === null ? "—" : leagueFigures?.appearances ?? 0}</td>

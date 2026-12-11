@@ -1,0 +1,159 @@
+import { seniorProfile } from "@/data/senior-profiles";
+import { seniorPlayers, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
+import { fullTimeRecord, type FullTimeSquad } from "@/lib/fulltime";
+import { leagueTotal, nationalLeagueRecord, type NationalLeagueSquad } from "@/lib/national-league";
+
+export type SeniorRatings = {
+  passing: number;
+  dribbling: number;
+  shooting: number;
+  movement: number;
+  ballWinning: number;
+  defence: number;
+  overall: number;
+  basis: "comparison" | "series" | "estimate";
+};
+
+export type GoalContext = {
+  total: number;
+  average: number;
+};
+
+const averageScore = 75;
+const pointsPerGoal = 2;
+
+function clamp(value: number) {
+  return Math.min(99, Math.max(40, value));
+}
+
+function finish(
+  passing: number,
+  dribbling: number,
+  shooting: number,
+  movement: number,
+  ballWinning: number,
+  defence: number,
+  basis: SeniorRatings["basis"],
+): SeniorRatings {
+  const overall = Math.round((passing + dribbling + shooting + movement + ballWinning + defence) / 6);
+  return { passing, dribbling, shooting, movement, ballWinning, defence, overall, basis };
+}
+
+function rate(
+  passing: number,
+  dribbling: number,
+  movement: number,
+  ballWinning: number,
+  defence: number,
+  basis: SeniorRatings["basis"],
+): SeniorRatings {
+  return finish(passing, dribbling, averageScore, movement, ballWinning, defence, basis);
+}
+
+function againstAverage(advantage: number) {
+  return clamp(Math.round(averageScore + advantage));
+}
+
+const sheets: Partial<Record<SeniorPlayerName, SeniorRatings>> = {
+  "Sam Malcolm": rate(76, 80, 84, 60, 55, "series"),
+  "Luke Money": rate(73, 75, 77, 62, 58, "series"),
+  "Rudi Phillips": rate(71, 74, 76, 63, 59, "series"),
+  "Lewis Watt": rate(72, 67, 69, 73, 71, "series"),
+  "Alfie Ball": rate(71, 63, 65, 75, 77, "series"),
+  "Llorenc Peirau": rate(69, 72, 70, 65, 58, "series"),
+  "Mckinley Wood": rate(63, 61, 64, 68, 70, "series"),
+  "Thiago Cataldi": rate(67, 69, 71, 57, 54, "series"),
+  "Paul Michael": rate(65, 59, 61, 67, 69, "series"),
+  "William Mazele": rate(64, 62, 66, 61, 63, "series"),
+  "Cosmo Browne": rate(66, 72, 75, 54, 50, "series"),
+  "Wojciech Poplawski": rate(62, 65, 67, 56, 53, "series"),
+  "Kylesh Danhawoor": rate(59, 61, 63, 58, 57, "series"),
+  "Troy Carruthers": rate(72, 68, 66, 74, 76, "estimate"),
+  "Ewan Minter": rate(70, 66, 68, 72, 74, "estimate"),
+  "Sam Andrews": rate(70, 66, 67, 69, 71, "estimate"),
+  "Rory Bonner": rate(67, 64, 65, 71, 73, "estimate"),
+  "Liam O'Donghue": rate(68, 70, 72, 64, 60, "estimate"),
+  "Jono Tyrrell": rate(67, 65, 66, 70, 72, "estimate"),
+  "Angelo Suleman": rate(68, 65, 66, 70, 72, "estimate"),
+  "Odysseas Barroqueiro": rate(71, 73, 74, 62, 59, "estimate"),
+  "Mo Al Ghanim": rate(66, 64, 65, 69, 71, "estimate"),
+  "Erfan Abbasi": rate(69, 71, 68, 63, 60, "estimate"),
+  "Adam Johnston": rate(65, 63, 64, 68, 70, "estimate"),
+  "Otto Wolff-Donitz": rate(67, 69, 70, 62, 59, "estimate"),
+  "Danial Amiri": rate(65, 68, 66, 64, 63, "estimate"),
+  "Sam Opeseitan": rate(68, 70, 71, 60, 57, "estimate"),
+  "Remy Ricketts": rate(66, 68, 67, 63, 61, "estimate"),
+  "Mashal Zurmaty": rate(64, 62, 63, 66, 68, "estimate"),
+  "Oscar McNally": rate(63, 61, 64, 67, 69, "estimate"),
+  "Harry Herbert": rate(66, 64, 67, 63, 62, "estimate"),
+  "Jackson Morman": rate(64, 67, 69, 61, 58, "estimate"),
+  "Ruben Crosby": rate(64, 66, 69, 61, 58, "estimate"),
+  "Jude O'Brien": rate(63, 66, 70, 60, 57, "estimate"),
+  "Issac Spencer": rate(62, 65, 68, 59, 56, "estimate"),
+  "Freddie Morley": rate(62, 64, 66, 60, 59, "estimate"),
+  "Myloe Brown": rate(61, 64, 66, 60, 58, "estimate"),
+  "Dylan Danhawoor": rate(60, 63, 65, 58, 56, "estimate"),
+  "Leo Young": rate(60, 63, 65, 58, 55, "estimate"),
+};
+
+export const ratingGroups = [
+  { key: "passing", label: "Passing", short: "PAS" },
+  { key: "dribbling", label: "Dribbling", short: "DRI" },
+  { key: "shooting", label: "Shooting", short: "SHO" },
+  { key: "movement", label: "Movement", short: "MOV" },
+  { key: "ballWinning", label: "Ball winning", short: "WIN" },
+  { key: "defence", label: "Defence", short: "DEF" },
+] as const;
+
+function comparisonRatings(name: string): SeniorRatings | null {
+  const profile = seniorProfile(seniorSlug(name));
+  if (!profile?.attributes.some((row) => row.label === "Passing")) return null;
+  const advantage = (label: string) => {
+    const diff = profile.differences.find((row) => row.label === label);
+    if (diff) return diff.value;
+    const row = profile.attributes.find((item) => item.label === label);
+    if (!row) return 0;
+    return row.lowerIsBetter ? row.average - row.player : row.player - row.average;
+  };
+  return finish(
+    againstAverage(advantage("Passing")),
+    againstAverage(advantage("Dribbling")),
+    againstAverage(advantage("Shots")),
+    againstAverage(advantage("Movement")),
+    againstAverage(advantage("Ball winning")),
+    againstAverage(advantage("Defence")),
+    "comparison",
+  );
+}
+
+export function seniorRatings(name: string, goals: GoalContext | null = null): SeniorRatings | null {
+  const base = comparisonRatings(name) ?? sheets[name as SeniorPlayerName] ?? null;
+  if (!base || !goals) return base;
+  const shooting = clamp(Math.round(base.shooting + (goals.total - goals.average) * pointsPerGoal));
+  return finish(base.passing, base.dribbling, shooting, base.movement, base.ballWinning, base.defence, base.basis);
+}
+
+function goalTotal(squad: FullTimeSquad | null, leagueSquad: NationalLeagueSquad | null, name: string) {
+  const series = fullTimeRecord(squad, name);
+  const league = nationalLeagueRecord(leagueSquad, name);
+  if (!series && !league) return null;
+  return (series?.goals ?? 0) + (league ? leagueTotal(league).goals : 0);
+}
+
+export function seniorGoalContext(squad: FullTimeSquad | null, leagueSquad: NationalLeagueSquad | null, name: string): GoalContext | null {
+  const totals = seniorPlayers.flatMap((player) => {
+    const total = goalTotal(squad, leagueSquad, player);
+    return total === null ? [] : [total];
+  });
+  const total = goalTotal(squad, leagueSquad, name);
+  if (total === null || totals.length === 0) return null;
+  return { total, average: totals.reduce((sum, value) => sum + value, 0) / totals.length };
+}
+
+export function ratingBand(value: number) {
+  if (value >= 85) return "#3ddc6a";
+  if (value >= 78) return "#8fd14f";
+  if (value >= 72) return "#e6c15a";
+  if (value >= 60) return "#e08a3c";
+  return "#e05a4f";
+}

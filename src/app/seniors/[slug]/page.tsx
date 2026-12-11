@@ -8,6 +8,8 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
+import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attributes";
+import { seniorGoalContext, seniorRatings, type GoalContext } from "@/data/senior-ratings";
 import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorProfileTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { seniorProfile } from "@/data/senior-profiles";
@@ -63,7 +65,7 @@ async function SeniorPlayer({
   const player = seniorBySlug(slug);
   if (!player) notFound();
   const profile = seniorProfile(slug);
-  const view = requested === "games" ? "games" : requested === "profile" ? "profile" : profile ? "manager" : "profile";
+  const view = requested === "games" ? "games" : requested === "profile" ? "profile" : "manager";
   const [squad, leagueSquad, clips, games] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),
@@ -73,6 +75,7 @@ async function SeniorPlayer({
   const highlights = clipsForPlayer(clips, player, seniorAliases(player));
   const record = fullTimeRecord(squad, player);
   const league = nationalLeagueRecord(leagueSquad, player);
+  const goals = seniorGoalContext(squad, leagueSquad, player);
 
   return (
     <section className="band-a seniors-stage">
@@ -91,7 +94,7 @@ async function SeniorPlayer({
         </form>
       </div>
 
-      <SeniorProfileTabs slug={slug} view={profile ? view : view === "manager" ? "profile" : view} manager={Boolean(profile)} />
+      <SeniorProfileTabs slug={slug} view={view} manager />
       {view === "games" ? (
         <SeniorVeoGames games={games} />
       ) : profile && view === "manager" ? (
@@ -102,6 +105,7 @@ async function SeniorPlayer({
           league={league}
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
+          goals={goals}
         />
       ) : profile ? (
         <SeniorProfileView
@@ -111,6 +115,16 @@ async function SeniorPlayer({
           league={league}
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
+        />
+      ) : view === "manager" ? (
+        <ManagerRatings
+          name={player}
+          record={record}
+          unavailable={squad === null}
+          league={league}
+          leagueUnavailable={leagueSquad === null}
+          clips={highlights}
+          goals={goals}
         />
       ) : (
         <BlankProfile
@@ -125,6 +139,56 @@ async function SeniorPlayer({
       )}
       </div>
     </section>
+  );
+}
+
+function ManagerRatings({
+  name,
+  record,
+  unavailable,
+  league,
+  leagueUnavailable,
+  clips,
+  goals,
+}: {
+  name: string;
+  record: FullTimeRecord | null;
+  unavailable: boolean;
+  league: NationalLeagueRecord | null;
+  leagueUnavailable: boolean;
+  clips: HighlightClip[];
+  goals: GoalContext | null;
+}) {
+  const ratings = seniorRatings(name, goals);
+  return (
+    <article className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
+      <header className="seniors-hero relative overflow-hidden">
+        <div className="h-1.5 bg-[#e8b84a]" />
+        <div className="px-5 py-6 sm:px-8 sm:py-8">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · Seniors</p>
+          <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{name}</h1>
+        </div>
+      </header>
+      <section className="p-5 sm:p-6">
+        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
+        <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Green is above it, amber is around it, red is a gap.</p>
+        {ratings ? (
+          <>
+            <div className="mt-5">
+              <SeniorAttributeCard ratings={ratings} name={name} />
+            </div>
+            <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{ratingListNote(ratings.basis)}</p>
+          </>
+        ) : (
+          <p className="mt-4 text-sm text-[#e6c15a]">No attribute card for this player yet.</p>
+        )}
+      </section>
+      <div className="px-5 pb-6 sm:px-6">
+        <SeasonRecord record={record} unavailable={unavailable} />
+        <LeagueRecord record={league} unavailable={leagueUnavailable} />
+        <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
+      </div>
+    </article>
   );
 }
 

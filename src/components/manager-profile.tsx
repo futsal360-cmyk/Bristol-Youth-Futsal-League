@@ -1,7 +1,9 @@
 import { HighlightReel } from "@/components/highlight-reel";
+import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attributes";
 import { SeniorLogo } from "@/components/senior-logo";
+import { ratingGroups, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import type { HighlightClip } from "@/data/veo-highlights";
-import type { SeniorAttribute, SeniorProfile } from "@/data/senior-profiles";
+import type { SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
@@ -23,10 +25,6 @@ function tone(value: number) {
   return "bg-[#d64545] text-white";
 }
 
-function favourable(player: number, average: number, lowerIsBetter?: boolean) {
-  return lowerIsBetter ? average - player : player - average;
-}
-
 export function ManagerProfile({
   profile,
   record,
@@ -34,6 +32,7 @@ export function ManagerProfile({
   league,
   leagueUnavailable,
   clips = [],
+  goals = null,
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
@@ -41,7 +40,9 @@ export function ManagerProfile({
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
   clips?: HighlightClip[];
+  goals?: GoalContext | null;
 }) {
+  const ratings = seniorRatings(profile.name, goals);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
   const season = seasonTiles(record);
@@ -87,31 +88,20 @@ export function ManagerProfile({
       <div className="grid lg:grid-cols-2">
         <section className="border-b border-[#2a3344] p-5 sm:p-6 lg:border-r">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-          <p className="mt-1 text-xs text-[#9aa6b6]">Against the average of 35 outfield players. Colour shows the gap.</p>
-          <ul className="mt-4 divide-y divide-[#2a3344]">
-            {profile.attributes.map((attribute) => {
-              const gap = favourable(attribute.player, attribute.average, attribute.lowerIsBetter);
-              return (
-                <li key={attribute.label} className="flex items-center justify-between gap-3 py-2.5">
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {attribute.label}
-                      {attribute.lowerIsBetter ? <span className="ml-2 text-xs font-medium text-[#9aa6b6]">Lower is stronger</span> : null}
-                    </p>
-                    <p className="text-xs tabular-nums text-[#9aa6b6]">Average {points(attribute.average)}</p>
-                  </div>
-                  <span className={`flex h-10 min-w-16 items-center justify-center px-2 text-base font-black tabular-nums ${tone(gap)}`}>
-                    {points(attribute.player)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Green is above it, amber is around it, red is a gap.</p>
+          {ratings ? (
+            <>
+              <div className="mt-5">
+                <SeniorAttributeCard ratings={ratings} name={profile.shortName} />
+              </div>
+              <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{ratingListNote(ratings.basis)}</p>
+            </>
+          ) : null}
         </section>
 
         <section className="border-b border-[#2a3344] p-5 sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h2>
-          <AttributeRadar attributes={profile.attributes} name={profile.shortName} />
+          {ratings ? <AttributeRadar ratings={ratings} name={profile.shortName} /> : null}
           <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Profile</h2>
           <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
             <div>
@@ -214,69 +204,49 @@ export function ManagerProfile({
   );
 }
 
-const radarMin = -4;
-const radarMax = 24;
-
-function AttributeRadar({ attributes, name }: { attributes: SeniorAttribute[]; name: string }) {
+function AttributeRadar({ ratings, name }: { ratings: SeniorRatings; name: string }) {
   const size = 440;
   const cx = size / 2;
   const cy = size / 2;
   const radius = 112;
-  const count = attributes.length;
-
-  function share(attribute: SeniorAttribute, value: number) {
-    const raw = (value - radarMin) / (radarMax - radarMin);
-    const clamped = Math.min(1, Math.max(0, raw));
-    return attribute.lowerIsBetter ? 1 - clamped : clamped;
-  }
+  const count = ratingGroups.length;
 
   function at(index: number, distance: number) {
     const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
     return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance] as const;
   }
 
-  function polygon(pick: "player" | "average") {
-    return attributes.map((attribute, index) => at(index, radius * share(attribute, attribute[pick])).join(",")).join(" ");
-  }
+  const shape = ratingGroups
+    .map((group, index) => at(index, radius * (ratings[group.key] / 100)).join(","))
+    .join(" ");
 
   return (
     <figure className="mt-3">
-      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${name} compared with the outfield average`} className="mx-auto h-auto w-full max-w-sm">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${name} attribute radar out of 100`} className="mx-auto h-auto w-full max-w-sm">
         {[0.25, 0.5, 0.75, 1].map((ring) => (
           <polygon
             key={ring}
-            points={attributes.map((_, index) => at(index, radius * ring).join(",")).join(" ")}
+            points={ratingGroups.map((_, index) => at(index, radius * ring).join(",")).join(" ")}
             fill="none"
             stroke="#2a3344"
             strokeWidth="1"
           />
         ))}
-        {attributes.map((_, index) => {
+        {ratingGroups.map((_, index) => {
           const [x, y] = at(index, radius);
           return <line key={index} x1={cx} y1={cy} x2={x} y2={y} stroke="#2a3344" />;
         })}
-        <polygon points={polygon("average")} fill="#9aa6b6" fillOpacity="0.16" stroke="#9aa6b6" strokeWidth="1.5" />
-        <polygon points={polygon("player")} fill="#74c06a" fillOpacity="0.35" stroke="#74c06a" strokeWidth="2" />
-        {attributes.map((attribute, index) => {
+        <polygon points={shape} fill="#3ddc6a" fillOpacity="0.28" stroke="#8fd14f" strokeWidth="2" />
+        {ratingGroups.map((group, index) => {
           const [x, y] = at(index, radius + 28);
           const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
           return (
-            <text key={attribute.label} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#c5d0dc" fontSize="12" fontWeight="700">
-              {attribute.label}
+            <text key={group.key} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#c5d0dc" fontSize="12" fontWeight="700">
+              {group.short} {ratings[group.key]}
             </text>
           );
         })}
       </svg>
-      <figcaption className="mt-1 flex flex-wrap gap-4 text-xs font-semibold text-[#9aa6b6]">
-        <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 bg-[#74c06a]" />
-          {name}
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 bg-[#9aa6b6]" />
-          Outfield average
-        </span>
-      </figcaption>
     </figure>
   );
 }
