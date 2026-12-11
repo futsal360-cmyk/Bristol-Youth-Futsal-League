@@ -1,6 +1,5 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
@@ -10,8 +9,8 @@ import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorSectionTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { loadSeniorFullGames } from "@/data/senior-veo";
 import { compareSnapshot, ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
-import { RatingNumber } from "@/components/senior-attributes";
 import { SeniorCompare } from "@/components/senior-compare";
+import { SeniorPlayerTable } from "@/components/senior-player-table";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
 import { leagueTotal, loadNationalLeague, nationalLeagueRecord } from "@/lib/national-league";
@@ -83,7 +82,7 @@ async function SeniorsHome({
         {senior.staff ? (
           <>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
-              75 is the squad average. Gaps from 75 are shown a little wider, so stronger and weaker players separate. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average.
+              75 is the squad average. Gaps from 75 are shown a little wider, so stronger and weaker players separate. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average. Click a column heading to list the highest score first.
             </p>
             <SeniorCompare
               players={players.flatMap((player) => {
@@ -93,67 +92,45 @@ async function SeniorsHome({
             />
           </>
         ) : null}
-        <div className="seniors-panel mt-4 overflow-x-auto card">
-          <table className={`${senior.staff ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm`}>
-            <thead className="bg-[#5c2d91] text-white">
-              <tr>
-                {["Player", ...(senior.staff ? ["OVR", ...ratingGroups.map((group) => group.short)] : []), "NFS Apps", "NFS Goals", "NFL Apps", "NFL Goals"].map((heading) => (
-                  <th key={heading} scope="col" className="px-4 py-3 font-semibold">
-                    {heading}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {squad === null || leagueSquad === null ? (
-                <tr>
-                  <td colSpan={senior.staff ? 12 : 5} className="px-4 py-4 text-amber-950">
-                    {squad === null ? "The National Futsal Series record could not be loaded. " : ""}
-                    {leagueSquad === null ? "The National Futsal League statistics could not be loaded. " : ""}
-                    Refresh the page to read them again.
-                  </td>
-                </tr>
-              ) : null}
-              {players.map((player) => {
-                const record = fullTimeRecord(squad, player);
-                const league = nationalLeagueRecord(leagueSquad, player);
-                const leagueFigures = league ? leagueTotal(league) : null;
-                const ratings = senior.staff ? seniorRatings(player, seniorGoalContext(squad, leagueSquad, player)) : null;
-                return (
-                  <tr
-                    key={player}
-                    className={`border-t border-[#5c2d91]/15 ${player === senior.player ? "bg-[#5c2d91]/10" : "even:bg-white/35"}`}
-                  >
-                    <th scope="row" className="px-4 py-3 font-semibold text-foreground">
-                      <Link
-                        href={`/seniors/${seniorSlug(player)}`}
-                        className="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
-                      >
-                        {player}
-                      </Link>
-                    </th>
-                    {ratings ? (
-                      <>
-                        <td className="px-4 py-3 text-lg">
-                          <RatingNumber value={ratings.overall} />
-                        </td>
-                        {ratingGroups.map((group) => (
-                          <td key={group.key} className="px-4 py-3">
-                            <RatingNumber value={ratings[group.key]} />
-                          </td>
-                        ))}
-                      </>
-                    ) : null}
-                    <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.appearances ?? 0}</td>
-                    <td className="px-4 py-3 tabular-nums">{squad === null ? "—" : record?.goals ?? 0}</td>
-                    <td className="px-4 py-3 tabular-nums">{leagueSquad === null ? "—" : leagueFigures?.appearances ?? 0}</td>
-                    <td className="px-4 py-3 tabular-nums">{leagueSquad === null ? "—" : leagueFigures?.goals ?? 0}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <SeniorPlayerTable
+          sortable={senior.staff}
+          notice={
+            squad === null || leagueSquad === null
+              ? `${squad === null ? "The National Futsal Series record could not be loaded. " : ""}${leagueSquad === null ? "The National Futsal League statistics could not be loaded. " : ""}Refresh the page to read them again.`
+              : null
+          }
+          columns={[
+            ...(senior.staff
+              ? [{ key: "overall", label: "OVR", score: true }, ...ratingGroups.map((group) => ({ key: group.key, label: group.short, score: true }))]
+              : []),
+            { key: "nfsApps", label: "NFS Apps", score: false },
+            { key: "nfsGoals", label: "NFS Goals", score: false },
+            { key: "nflApps", label: "NFL Apps", score: false },
+            { key: "nflGoals", label: "NFL Goals", score: false },
+          ]}
+          rows={players.map((player) => {
+            const record = fullTimeRecord(squad, player);
+            const league = nationalLeagueRecord(leagueSquad, player);
+            const leagueFigures = league ? leagueTotal(league) : null;
+            const ratings = senior.staff ? seniorRatings(player, seniorGoalContext(squad, leagueSquad, player)) : null;
+            const values: Record<string, number | null> = {
+              nfsApps: squad === null ? null : record?.appearances ?? 0,
+              nfsGoals: squad === null ? null : record?.goals ?? 0,
+              nflApps: leagueSquad === null ? null : leagueFigures?.appearances ?? 0,
+              nflGoals: leagueSquad === null ? null : leagueFigures?.goals ?? 0,
+            };
+            if (senior.staff) {
+              values.overall = ratings?.overall ?? null;
+              for (const group of ratingGroups) values[group.key] = ratings?.[group.key] ?? null;
+            }
+            return {
+              player,
+              href: `/seniors/${seniorSlug(player)}`,
+              highlight: player === senior.player,
+              values,
+            };
+          })}
+        />
       </div>
       )}
     </PageBand>
