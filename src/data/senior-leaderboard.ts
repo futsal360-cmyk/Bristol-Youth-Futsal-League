@@ -2,6 +2,12 @@ import type { SeniorPlayerName } from "@/data/seniors";
 
 export const minimumLeaderboardMatches = 3;
 
+const goalkeepers = new Set<SeniorPlayerName>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
+
+export function isLeaderboardOutfield(name: SeniorPlayerName) {
+  return !goalkeepers.has(name);
+}
+
 export type PackingTotals = {
   name: SeniorPlayerName;
   matches: number;
@@ -62,7 +68,7 @@ function byBalance(left: BalanceRow, right: BalanceRow) {
 
 function balanceRows(positive: (row: PackingTotals) => number, negative: (row: PackingTotals) => number) {
   return packingTotals
-    .filter((row) => row.matches >= minimumLeaderboardMatches)
+    .filter((row) => row.matches >= minimumLeaderboardMatches && isLeaderboardOutfield(row.name))
     .map((row) => {
       const plus = positive(row);
       const minus = negative(row);
@@ -96,7 +102,7 @@ export type NegativeRow = {
 
 export function fewestNegativesLeaderboard() {
   return packingTotals
-    .filter((row) => row.matches >= minimumLeaderboardMatches)
+    .filter((row) => row.matches >= minimumLeaderboardMatches && isLeaderboardOutfield(row.name))
     .map((row) => ({
       name: row.name,
       matches: row.matches,

@@ -8,7 +8,7 @@ import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { BalanceBoard, FewestNegativesBoard, GoalBoard } from "@/components/senior-leaderboard";
 import { SeniorSectionTabs } from "@/components/senior-veo-games";
-import { dribblingLeaderboard, fewestNegativesLeaderboard, minimumLeaderboardMatches, passingLeaderboard } from "@/data/senior-leaderboard";
+import { dribblingLeaderboard, fewestNegativesLeaderboard, isLeaderboardOutfield, minimumLeaderboardMatches, passingLeaderboard } from "@/data/senior-leaderboard";
 import { seniorPlayers, type SeniorPlayerName } from "@/data/seniors";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
@@ -44,7 +44,7 @@ async function Leaderboard() {
       if (squad === null && leagueSquad === null) return [];
       const appearances = (squad === null ? 0 : series?.appearances ?? 0) + (leagueSquad === null ? 0 : leagueFigures?.appearances ?? 0);
       const scored = (squad === null ? 0 : series?.goals ?? 0) + (leagueSquad === null ? 0 : leagueFigures?.goals ?? 0);
-      if (appearances < minimumLeaderboardMatches) return [];
+      if (!isLeaderboardOutfield(player) || appearances < minimumLeaderboardMatches) return [];
       return [{ name: player as SeniorPlayerName, appearances, goals: scored }];
     })
     .sort((left, right) => right.goals - left.goals || left.appearances - right.appearances || left.name.localeCompare(right.name, "en"));
@@ -58,7 +58,7 @@ async function Leaderboard() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360 Seniors</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-              The top five in each board. A player needs {minimumLeaderboardMatches} matches to be listed.
+              The top five outfield players in each board. A player needs {minimumLeaderboardMatches} matches to be listed. Goalkeepers are not included.
             </p>
           </div>
         </div>
