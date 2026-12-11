@@ -81,7 +81,7 @@ async function SeniorsHome({
         </p>
         {senior.staff ? (
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
-            75 is the squad average. Green is above it, amber is around it, and red is a gap. Shooting also moves by 2 points for each goal above or below that average.
+            75 is the squad average. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average.
           </p>
         ) : null}
         <div className="seniors-panel mt-4 overflow-x-auto card">

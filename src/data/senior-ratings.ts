@@ -20,7 +20,7 @@ export type GoalContext = {
 };
 
 const averageScore = 75;
-const pointsPerGoal = 2;
+const pointsPerGoal = 0.5;
 
 function clamp(value: number) {
   return Math.min(99, Math.max(40, value));
@@ -129,7 +129,7 @@ function comparisonRatings(name: string): SeniorRatings | null {
 export function seniorRatings(name: string, goals: GoalContext | null = null): SeniorRatings | null {
   const base = comparisonRatings(name) ?? sheets[name as SeniorPlayerName] ?? null;
   if (!base || !goals) return base;
-  const shooting = clamp(Math.round(base.shooting + (goals.total - goals.average) * pointsPerGoal));
+  const shooting = clamp(Math.round((base.shooting + (goals.total - goals.average) * pointsPerGoal) * 10) / 10);
   return finish(base.passing, base.dribbling, shooting, base.movement, base.ballWinning, base.defence, base.basis);
 }
 
