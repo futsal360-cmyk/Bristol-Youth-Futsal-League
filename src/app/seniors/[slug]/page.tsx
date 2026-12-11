@@ -1,7 +1,6 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SeniorLogo } from "@/components/senior-logo";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
@@ -117,16 +116,18 @@ async function SeniorPlayer({
           clips={highlights}
           goals={goals}
         />
-      ) : profile ? (
+      ) : view === "profile" ? (
         <SeniorProfileView
+          name={player}
           profile={profile}
+          ratings={seniorRatings(player, goals)}
           record={record}
           recordUnavailable={squad === null}
           league={league}
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
         />
-      ) : view === "manager" ? (
+      ) : (
         <ManagerRatings
           name={player}
           record={record}
@@ -135,16 +136,6 @@ async function SeniorPlayer({
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
           goals={goals}
-        />
-      ) : (
-        <BlankProfile
-          name={player}
-          yours={player === senior.player}
-          record={record}
-          unavailable={squad === null}
-          league={league}
-          leagueUnavailable={leagueSquad === null}
-          clips={highlights}
         />
       )}
       </div>
@@ -198,40 +189,6 @@ function ManagerRatings({
         <LeagueRecord record={league} unavailable={leagueUnavailable} />
         <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
       </div>
-    </article>
-  );
-}
-
-function BlankProfile({
-  name,
-  yours,
-  record,
-  unavailable,
-  league,
-  leagueUnavailable,
-  clips,
-}: {
-  name: string;
-  yours: boolean;
-  record: FullTimeRecord | null;
-  unavailable: boolean;
-  league: NationalLeagueRecord | null;
-  leagueUnavailable: boolean;
-  clips: HighlightClip[];
-}) {
-  return (
-    <article className="mt-8">
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-        <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360 Seniors</p>
-          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-white">{name}</h1>
-        </div>
-      </div>
-      <p className="mt-3 text-sm font-semibold text-white/70">{yours ? "Your profile" : "Men’s squad"}</p>
-      <SeasonRecord record={record} unavailable={unavailable} />
-      <LeagueRecord record={league} unavailable={leagueUnavailable} />
-      <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
     </article>
   );
 }

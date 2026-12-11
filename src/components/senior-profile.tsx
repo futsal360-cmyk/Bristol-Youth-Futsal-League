@@ -1,5 +1,8 @@
 import { HighlightReel } from "@/components/highlight-reel";
+import { AttributeRadar } from "@/components/manager-profile";
+import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attributes";
 import { SeniorLogo } from "@/components/senior-logo";
+import type { SeniorRatings } from "@/data/senior-ratings";
 import type { HighlightClip } from "@/data/veo-highlights";
 import type { SeniorAttribute, SeniorDevelopment, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
@@ -263,33 +266,38 @@ export function LeagueRecord({
 }
 
 export function SeniorProfileView({
+  name,
   profile,
+  ratings,
   record,
   recordUnavailable,
   league,
   leagueUnavailable,
   clips = [],
 }: {
-  profile: SeniorProfile;
+  name: string;
+  profile: SeniorProfile | null;
+  ratings: SeniorRatings | null;
   record: FullTimeRecord | null;
   recordUnavailable: boolean;
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
   clips?: HighlightClip[];
 }) {
+  const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   return (
     <article className="mt-8">
       <div className="seniors-hero relative overflow-hidden rounded-[2rem] text-white">
         <div className="h-1.5 bg-[#e8b84a]" />
         <SeniorLogo className="seniors-logo" />
-        <div className={`grid items-end ${profile.image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
-          {profile.image ? (
+        <div className={`grid items-end ${profile?.image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
+          {profile?.image ? (
             <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
           ) : null}
           <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 Seniors</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{profile.name}</h1>
-            {profile.boots ? (
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{profile?.name ?? name}</h1>
+            {profile?.boots ? (
               <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-6 h-24 w-auto max-w-xs object-contain" />
             ) : null}
           </div>
@@ -297,7 +305,23 @@ export function SeniorProfileView({
       </div>
       <SeasonRecord record={record} unavailable={recordUnavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
+      {ratings ? (
+        <section className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] p-5 text-[#e7edf4] sm:p-6">
+          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
+          <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.</p>
+          <div className="mt-5 grid items-start gap-6 lg:grid-cols-2">
+            <SeniorAttributeCard ratings={ratings} name={shortName} />
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h3>
+              <AttributeRadar ratings={ratings} name={shortName} />
+            </div>
+          </div>
+          <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{ratingListNote(ratings.basis)}</p>
+        </section>
+      ) : null}
 
+      {profile ? (
+      <>
       <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">{profile.shortName} against the average outfield player</h2>
         <div className="mt-6">
@@ -386,6 +410,10 @@ export function SeniorProfileView({
           </table>
         </div>
       </section>
+      </>
+      ) : (
+        <p className="mt-8 text-sm leading-6 text-white/70">Packing points for this player are not in the match sheet yet.</p>
+      )}
       <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
     </article>
   );

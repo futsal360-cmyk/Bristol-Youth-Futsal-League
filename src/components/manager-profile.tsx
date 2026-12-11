@@ -204,7 +204,7 @@ export function ManagerProfile({
   );
 }
 
-function AttributeRadar({ ratings, name }: { ratings: SeniorRatings; name: string }) {
+export function AttributeRadar({ ratings, name }: { ratings: SeniorRatings; name: string }) {
   const size = 440;
   const cx = size / 2;
   const cy = size / 2;

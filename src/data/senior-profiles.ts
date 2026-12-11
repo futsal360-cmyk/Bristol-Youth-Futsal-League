@@ -1044,6 +1044,157 @@ const p_wojciech_poplawski: SeniorProfile = {
   context: "Points per 20 minutes, from one match. Compared with 35 outfield players. Goalkeepers are not included.",
 };
 
+const p_myloe_brown: SeniorProfile = {
+  name: "Myloe Brown",
+  shortName: "Myloe",
+  image: "",
+  summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
+  attributes: [
+    { label: "Passing", player: 4.76, average: 5.76 },
+    { label: "Dribbling", player: 2.17, average: -0.94 },
+    { label: "Movement", player: 8.48, average: 17.54 },
+    { label: "Ball winning", player: 5.65, average: 6.46 },
+    { label: "Defence", player: 4.38, average: 5.05, lowerIsBetter: true },
+  ],
+  differences: [
+    { label: "Passing", value: -1.00 },
+    { label: "Dribbling", value: 3.11 },
+    { label: "Movement", value: -9.06 },
+    { label: "Ball winning", value: -0.81 },
+    { label: "Defence", value: 0.67 },
+    { label: "Shots", value: -2.58 },
+    { label: "Net weighting", value: 3.00 },
+  ],
+  differenceNote: "Dribbling is the largest advantage. Movement is the largest gap.",
+  matchColumns: ["Passing", "Dribbling", "Movement", "Ball winning", "Defence"],
+  matches: [
+    { opponent: "Portsmouth", values: [-9.8, -0.6, -7.8, -5.9, -1.2] },
+    { opponent: "Peterborough", values: [0.9, 0.8, 0.0, 4.7, -2.1] },
+    { opponent: "Wessex", values: [-3.0, -0.4, -2.0, 0.9, 0.8] },
+  ],
+  matchNote: "Peterborough is the strongest match against the other outfield players. Portsmouth is the weakest.",
+  context: "Points per 20 minutes, from three matches. Compared with 35 outfield players. Goalkeepers are not included.",
+};
+
+const p_angelo_suleman: SeniorProfile = {
+  name: "Angelo Suleman",
+  shortName: "Angelo",
+  image: "",
+  summary: "Dribbling compares favourably. Passing, movement, ball winning and defence trail the average.",
+  attributes: [
+    { label: "Passing", player: 3.13, average: 5.76 },
+    { label: "Dribbling", player: -0.15, average: -0.94 },
+    { label: "Movement", player: 4.16, average: 17.54 },
+    { label: "Ball winning", player: 4.16, average: 6.46 },
+    { label: "Defence", player: 5.28, average: 5.05, lowerIsBetter: true },
+  ],
+  differences: [
+    { label: "Passing", value: -2.63 },
+    { label: "Dribbling", value: 0.79 },
+    { label: "Movement", value: -13.38 },
+    { label: "Ball winning", value: -2.30 },
+    { label: "Defence", value: -0.23 },
+    { label: "Shots", value: -1.18 },
+    { label: "Net weighting", value: -1.32 },
+  ],
+  differenceNote: "Dribbling is the largest advantage. Movement is the largest gap.",
+  matchColumns: ["Passing", "Dribbling", "Movement", "Ball winning", "Defence"],
+  matches: [
+    { opponent: "Portsmouth", values: [-10.8, -4.8, -19.4, -1.4, 1.3] },
+    { opponent: "Peterborough", values: [-4.1, -4.4, -4.9, -5.4, -4.3] },
+    { opponent: "Wessex", values: [-2.6, 1.2, 0.0, 1.4, -2.5] },
+  ],
+  matchNote: "Wessex is the strongest match against the other outfield players. Portsmouth is the weakest.",
+  context: "Points per 20 minutes, from three matches. Compared with 35 outfield players. Goalkeepers are not included.",
+};
+
+const p_freddie_morley: SeniorProfile = {
+  name: "Freddie Morley",
+  shortName: "Freddie",
+  image: "",
+  summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
+  attributes: [
+    { label: "Passing", player: 2.50, average: 5.76 },
+    { label: "Dribbling", player: -0.50, average: -0.94 },
+    { label: "Movement", player: 5.50, average: 17.54 },
+    { label: "Ball winning", player: 2.50, average: 6.46 },
+    { label: "Defence", player: 1.50, average: 5.05, lowerIsBetter: true },
+  ],
+  differences: [
+    { label: "Passing", value: -3.26 },
+    { label: "Dribbling", value: 0.44 },
+    { label: "Movement", value: -12.04 },
+    { label: "Ball winning", value: -3.96 },
+    { label: "Defence", value: 3.55 },
+    { label: "Shots", value: -3.19 },
+    { label: "Net weighting", value: -0.52 },
+  ],
+  differenceNote: "Defence is the largest advantage. Movement is the largest gap.",
+  matchColumns: ["Passing", "Dribbling", "Movement", "Ball winning", "Defence"],
+  matches: [
+    { opponent: "Wessex", values: [0.3, -2.4, 0.9, -1.1, -0.4] },
+  ],
+  context: "Points per 20 minutes, from one match. Compared with 35 outfield players. Goalkeepers are not included.",
+};
+
+const p_adam_johnston: SeniorProfile = {
+  name: "Adam Johnston",
+  shortName: "Adam",
+  image: "",
+  summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
+  attributes: [
+    { label: "Passing", player: 2.00, average: 5.76 },
+    { label: "Dribbling", player: 1.33, average: -0.94 },
+    { label: "Movement", player: 3.33, average: 17.54 },
+    { label: "Ball winning", player: 3.33, average: 6.46 },
+    { label: "Defence", player: 0.67, average: 5.05, lowerIsBetter: true },
+  ],
+  differences: [
+    { label: "Passing", value: -3.76 },
+    { label: "Dribbling", value: 2.27 },
+    { label: "Movement", value: -14.21 },
+    { label: "Ball winning", value: -3.13 },
+    { label: "Defence", value: 4.38 },
+    { label: "Shots", value: -5.19 },
+    { label: "Net weighting", value: -1.55 },
+  ],
+  differenceNote: "Defence is the largest advantage. Movement is the largest gap.",
+  matchColumns: ["Passing", "Dribbling", "Movement", "Ball winning", "Defence"],
+  matches: [
+    { opponent: "Wessex", values: [-0.3, -0.3, -1.6, -0.1, 0.5] },
+  ],
+  context: "Points per 20 minutes, from one match. Compared with 35 outfield players. Goalkeepers are not included.",
+};
+
+const p_ruben_crosby: SeniorProfile = {
+  name: "Ruben Crosby",
+  shortName: "Ruben",
+  image: "",
+  summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
+  attributes: [
+    { label: "Passing", player: 1.29, average: 5.76 },
+    { label: "Dribbling", player: 1.94, average: -0.94 },
+    { label: "Movement", player: 2.58, average: 17.54 },
+    { label: "Ball winning", player: 3.23, average: 6.46 },
+    { label: "Defence", player: 0.00, average: 5.05, lowerIsBetter: true },
+  ],
+  differences: [
+    { label: "Passing", value: -4.47 },
+    { label: "Dribbling", value: 2.88 },
+    { label: "Movement", value: -14.96 },
+    { label: "Ball winning", value: -3.23 },
+    { label: "Defence", value: 5.05 },
+    { label: "Shots", value: -4.54 },
+    { label: "Net weighting", value: -3.31 },
+  ],
+  differenceNote: "Defence is the largest advantage. Movement is the largest gap.",
+  matchColumns: ["Passing", "Dribbling", "Movement", "Ball winning", "Defence"],
+  matches: [
+    { opponent: "Wessex", values: [-1.1, 0.4, -2.4, -0.2, 1.3] },
+  ],
+  context: "Points per 20 minutes, from one match. Compared with 35 outfield players. Goalkeepers are not included.",
+};
+
 const profiles: Record<string, SeniorProfile> = {
   "ewan-minter": p_ewan_minter,
   "troy-carruthers": p_troy_carruthers,
@@ -1071,11 +1222,16 @@ const profiles: Record<string, SeniorProfile> = {
   "odysseas-barroqueiro": p_odysseas_barroqueiro,
   "danial-amiri": p_danial_amiri,
   "issac-spencer": p_issac_spencer,
+  "myloe-brown": p_myloe_brown,
   "otto-wolff-donitz": p_otto_wolff_donitz,
   "oscar-mcnally": p_oscar_mcnally,
   "leo-young": p_leo_young,
   "remy-ricketts": p_remy_ricketts,
+  "ruben-crosby": p_ruben_crosby,
+  "angelo-suleman": p_angelo_suleman,
   "wojciech-poplawski": p_wojciech_poplawski,
+  "freddie-morley": p_freddie_morley,
+  "adam-johnston": p_adam_johnston,
 };
 
 export function seniorProfile(slug: string) {
