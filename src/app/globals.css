@@ -332,6 +332,101 @@ body {
   background: repeating-linear-gradient(-28deg, transparent 0 14px, rgb(243 212 138 / 0.05) 14px 15px);
 }
 
+.leaderboard-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: #f7f1e4;
+  background:
+    radial-gradient(78% 42% at 50% -6%, rgb(240 193 74 / 0.34), transparent 56%),
+    radial-gradient(42% 36% at 100% 100%, rgb(92 45 145 / 0.5), transparent 62%),
+    linear-gradient(168deg, #3a2460 0%, #1b1228 42%, #120e16 100%);
+  box-shadow:
+    0 22px 44px rgb(8 4 16 / 0.42),
+    inset 0 1px 0 rgb(255 228 160 / 0.5),
+    inset 0 0 0 1px rgb(232 184 74 / 0.38);
+}
+
+.leaderboard-card::before,
+.leaderboard-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.leaderboard-card::before {
+  background:
+    repeating-linear-gradient(-28deg, transparent 0 14px, rgb(243 212 138 / 0.06) 14px 15px),
+    repeating-linear-gradient(90deg, transparent 0 42px, rgb(255 214 120 / 0.035) 42px 43px);
+}
+
+.leaderboard-card::after {
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+  background-image:
+    radial-gradient(rgb(255 244 214 / 0.7) 0.55px, transparent 0.6px),
+    radial-gradient(rgb(28 12 40 / 0.7) 0.7px, transparent 0.75px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 2px;
+}
+
+.leaderboard-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.leaderboard-rank {
+  display: grid;
+  width: 2.35rem;
+  height: 2.6rem;
+  flex: none;
+  place-items: center;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #1a1204;
+  background: #8d7e9e;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.leaderboard-rank-1 {
+  background: linear-gradient(180deg, #ffe7a3, #e0a322);
+  box-shadow: 0 0 18px rgb(240 193 74 / 0.45);
+}
+
+.leaderboard-rank-2 {
+  background: linear-gradient(180deg, #f4f7fb, #b7c0cc);
+}
+
+.leaderboard-rank-3 {
+  background: linear-gradient(180deg, #f0c08a, #b86432);
+}
+
+.leaderboard-slot {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 228 160 / 0.12);
+}
+
+.leaderboard-slot-1 {
+  background: linear-gradient(90deg, rgb(240 193 74 / 0.28), rgb(240 193 74 / 0.08));
+}
+
+.leaderboard-slot-2 {
+  background: linear-gradient(90deg, rgb(215 219 227 / 0.16), rgb(255 255 255 / 0.03));
+}
+
+.leaderboard-slot-3 {
+  background: linear-gradient(90deg, rgb(224 138 60 / 0.22), rgb(255 255 255 / 0.03));
+}
+
+.leaderboard-score {
+  min-width: 3.4rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, rgb(255 231 163 / 0.2), rgb(0 0 0 / 0.28));
+  box-shadow: inset 0 0 0 1px rgb(240 193 74 / 0.45);
+  text-align: center;
+}
+
 .champions-panel {
   background:
     radial-gradient(70% 42% at 50% -8%, rgba(255, 214, 120, 0.34), transparent 52%),

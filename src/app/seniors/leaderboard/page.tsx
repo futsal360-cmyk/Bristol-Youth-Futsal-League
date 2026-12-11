@@ -60,7 +60,7 @@ async function Leaderboard() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{admin && !senior ? "League admin" : "Futsal 360"}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-              Goalscorers, dribblers, and passers. A player needs {minimumLeaderboardMatches} matches to be listed.
+              The top five goalscorers, dribblers, and passers. A player needs {minimumLeaderboardMatches} matches to be listed.
             </p>
           </div>
         </div>
@@ -77,9 +77,11 @@ async function Leaderboard() {
       {senior ? <SeniorSectionTabs current="leaderboard" statsHref="/seniors" gamesHref="/seniors?tab=veo" /> : null}
       {admin ? <AdminLeaderboardLink /> : null}
 
-      <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} />
-      <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard()} linked={Boolean(senior)} />
-      <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard()} linked={Boolean(senior)} />
+      <div className="mt-10 grid items-start gap-6 xl:grid-cols-3">
+        <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} />
+        <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard()} linked={Boolean(senior)} />
+        <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard()} linked={Boolean(senior)} />
+      </div>
     </PageBand>
   );
 }
