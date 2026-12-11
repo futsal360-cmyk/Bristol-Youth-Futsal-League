@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PlayerCard } from "@/components/player-card";
 import type { PlayerProfile } from "@/data/players";
-import { site } from "@/data/site";
 
 const showcase: PlayerProfile = {
   id: "showcase-player",
@@ -34,26 +33,18 @@ const includes = [
 
 export function Hero() {
   return (
-    <section className="relative z-0 overflow-hidden text-white lg:aspect-[2400/1299]">
+    <section className="relative z-0 bg-[#141218] text-white">
+      <h1 className="sr-only">Bristol Youth Futsal League</h1>
+      <div className="relative lg:aspect-[16/9]">
       <img
-        src="/photos/hero-frame.jpg"
-        alt="A player in a purple Futsoul shirt runs with the ball as two players in orange chase."
+        src="/photos/hero-home.jpg"
+        alt="Futsoul. Bristol Futsal League. A player in a purple shirt runs with the ball as two players in orange chase."
         width={2400}
-        height={1299}
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        height={1350}
+        className="block h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-8 sm:px-8 lg:absolute lg:inset-0 lg:grid-cols-[minmax(0,1fr)_14.75rem] lg:px-10 lg:py-6 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:py-8">
-        <div className="max-w-2xl [text-shadow:0_2px_0_rgba(0,0,0,0.9),0_6px_18px_rgba(0,0,0,0.85)]">
-          <p className="text-[0.72rem] font-black uppercase leading-snug tracking-[0.08em] text-[#f0b45a] sm:text-base sm:tracking-[0.14em]">
-            {site.season} · Starts {site.seasonStart}
-          </p>
-          <h1 className="mt-2 text-5xl font-black leading-[0.9] tracking-tight text-white sm:text-6xl xl:text-7xl">
-            Bristol Youth Futsal League
-          </h1>
-          <p className="mt-4 max-w-lg text-xl font-semibold leading-snug text-[#ffe3a3] sm:text-2xl">{site.tagline}</p>
-        </div>
-        <aside aria-label="Futsoul registration" className="relative mx-auto w-full max-w-[16.25rem] overflow-hidden rounded-[1.5rem] border border-white/30 bg-[linear-gradient(155deg,#8d4ec8_0%,#5c2d91_38%,#3d1768_100%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.45)] lg:max-w-none">
+      <div className="relative mx-auto flex max-w-7xl justify-center px-5 py-8 sm:px-8 lg:absolute lg:inset-0 lg:items-center lg:justify-end lg:px-10 lg:py-6 xl:py-8">
+        <aside aria-label="Futsoul registration" className="relative w-full max-w-[16.25rem] overflow-hidden rounded-[1.5rem] border border-white/30 bg-[linear-gradient(155deg,#8d4ec8_0%,#5c2d91_38%,#3d1768_100%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.45)] lg:max-w-[14.75rem] xl:max-w-[18.75rem]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.12)_16%,transparent_34%,transparent_62%,rgba(255,255,255,0.08)_100%)]" />
           <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-16 h-36 w-44 rounded-full bg-white/30 blur-2xl" />
           <div className="relative h-1.5 bg-[#e89020]" />
@@ -83,6 +74,7 @@ export function Hero() {
             </Link>
           </div>
         </aside>
+      </div>
       </div>
     </section>
   );
