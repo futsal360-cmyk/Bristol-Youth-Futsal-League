@@ -1,7 +1,6 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
@@ -32,7 +31,6 @@ export default function SeniorLeaderboardPage() {
 async function Leaderboard() {
   const [senior, signedInHere, club] = await Promise.all([readSeniorAccess(), readSeniorSession(), readClubSession()]);
   const admin = isLeagueAdmin(club);
-  if (!senior && !admin) redirect(club ? "/club" : "/login/seniors");
   const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
   const notice =
     squad === null || leagueSquad === null
@@ -57,21 +55,23 @@ async function Leaderboard() {
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{admin && !senior ? "League admin" : "Futsal 360"}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360 Seniors</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
               The top five in each board. Goalscorers, dribblers, and passers need {minimumLeaderboardMatches} matches. The fewest-negatives board needs three.
             </p>
           </div>
         </div>
-        <form action={signedInHere ? signOutSenior : signOutClub}>
-          <button
-            type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
-          >
-            Sign out
-          </button>
-        </form>
+        {signedInHere || club ? (
+          <form action={signedInHere ? signOutSenior : signOutClub}>
+            <button
+              type="submit"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
+            >
+              Sign out
+            </button>
+          </form>
+        ) : null}
       </div>
 
       {senior ? <SeniorSectionTabs current="leaderboard" statsHref="/seniors" gamesHref="/seniors?tab=veo" /> : null}

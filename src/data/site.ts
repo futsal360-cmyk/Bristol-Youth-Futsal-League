@@ -21,6 +21,7 @@ export const leagueLinks = [
   { href: "/results", label: "Results" },
   { href: "/teams", label: "Teams" },
   { href: "/stats", label: "Stats" },
+  { href: "/seniors/leaderboard", label: "Leaderboard" },
 ] as const;
 
 export const navLinks = [
