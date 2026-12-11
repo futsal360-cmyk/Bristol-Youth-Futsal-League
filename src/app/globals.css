@@ -377,6 +377,18 @@ body {
   background-position: 0 0, 1px 2px;
 }
 
+.membership-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(-26deg, transparent 0 10px, rgb(255 224 138 / 0.08) 10px 11px),
+    repeating-linear-gradient(92deg, transparent 0 16px, rgb(255 255 255 / 0.045) 16px 17px),
+    radial-gradient(rgb(255 255 255 / 0.22) 0.55px, transparent 0.7px);
+  background-size: auto, auto, 7px 7px;
+}
+
 .player-record {
   position: relative;
   overflow: hidden;
