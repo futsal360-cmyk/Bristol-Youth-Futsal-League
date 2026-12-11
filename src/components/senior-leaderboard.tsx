@@ -54,9 +54,9 @@ export function GoalBoard({
 }) {
   const shown = rows.slice(0, topPlaces);
   return (
-    <Board kicker="Golden boot" title="Top goalscorers" note="Series goals plus league goals. Four appearances needed.">
+    <Board kicker="Golden boot" title="Top goalscorers" note="Series goals plus league goals. Three appearances needed.">
       {notice ? <p className="text-sm leading-6 text-[#f0c14a]">{notice}</p> : null}
-      {shown.length === 0 && !notice ? <p className="text-sm text-white/70">No player has four appearances yet.</p> : null}
+      {shown.length === 0 && !notice ? <p className="text-sm text-white/70">No player has three appearances yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
           {shown.map((row, index) => {
@@ -97,9 +97,9 @@ export function BalanceBoard({
     <Board
       kicker={skill === "passes" ? "Playmaker" : "Footwork"}
       title={title}
-      note={`Positive ${noun} minus negative ${noun}. Highest balance first, then the lowest negatives. Four matches needed.`}
+      note={`Positive ${noun} minus negative ${noun}. Highest balance first, then the lowest negatives. Three matches needed.`}
     >
-      {shown.length === 0 ? <p className="text-sm text-white/70">No player has four recorded matches yet.</p> : null}
+      {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
           {shown.map((row, index) => {
