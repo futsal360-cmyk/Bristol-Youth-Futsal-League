@@ -9,7 +9,8 @@ import { signOutSenior } from "@/app/login/seniors/actions";
 import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
 import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attributes";
-import { seniorGoalContext, seniorRatings, type GoalContext } from "@/data/senior-ratings";
+import { compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext } from "@/data/senior-ratings";
+import { SeniorCompare } from "@/components/senior-compare";
 import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorProfileTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { seniorProfile } from "@/data/senior-profiles";
@@ -95,6 +96,15 @@ async function SeniorPlayer({
       </div>
 
       <SeniorProfileTabs slug={slug} view={view} manager />
+      {senior.staff && view === "manager" ? (
+        <SeniorCompare
+          focus={player}
+          players={seniorPlayers.flatMap((name) => {
+            const row = compareSnapshot(name, seniorGoalContext(squad, leagueSquad, name));
+            return row ? [row] : [];
+          })}
+        />
+      ) : null}
       {view === "games" ? (
         <SeniorVeoGames games={games} />
       ) : profile && view === "manager" ? (

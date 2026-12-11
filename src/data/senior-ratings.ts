@@ -126,6 +126,21 @@ function comparisonRatings(name: string): SeniorRatings | null {
   );
 }
 
+export function compareSnapshot(name: string, goals: GoalContext | null = null) {
+  const ratings = seniorRatings(name, goals);
+  if (!ratings) return null;
+  return {
+    name,
+    overall: ratings.overall,
+    marks: ratingGroups.map((group) => ({
+      key: group.key,
+      label: group.label,
+      short: group.short,
+      value: ratings[group.key],
+    })),
+  };
+}
+
 export function seniorRatings(name: string, goals: GoalContext | null = null): SeniorRatings | null {
   const base = comparisonRatings(name) ?? sheets[name as SeniorPlayerName] ?? null;
   if (!base || !goals) return base;

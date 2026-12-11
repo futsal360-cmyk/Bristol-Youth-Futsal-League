@@ -9,8 +9,9 @@ import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorSectionTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { loadSeniorFullGames } from "@/data/senior-veo";
-import { ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
+import { compareSnapshot, ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
 import { RatingNumber } from "@/components/senior-attributes";
+import { SeniorCompare } from "@/components/senior-compare";
 import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
 import { leagueTotal, loadNationalLeague, nationalLeagueRecord } from "@/lib/national-league";
@@ -80,9 +81,17 @@ async function SeniorsHome({
           Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
         </p>
         {senior.staff ? (
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
-            75 is the squad average. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average.
-          </p>
+          <>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
+              75 is the squad average. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average.
+            </p>
+            <SeniorCompare
+              players={players.flatMap((player) => {
+                const row = compareSnapshot(player, seniorGoalContext(squad, leagueSquad, player));
+                return row ? [row] : [];
+              })}
+            />
+          </>
         ) : null}
         <div className="seniors-panel mt-4 overflow-x-auto card">
           <table className={`${senior.staff ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm`}>
