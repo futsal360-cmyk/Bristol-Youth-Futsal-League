@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { seniorProfile } from "@/data/senior-profiles";
 import { seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import type { BalanceRow, NegativeRow } from "@/data/senior-leaderboard";
 
@@ -38,6 +39,18 @@ function Name({ name, linked }: { name: string; linked: boolean }) {
   );
 }
 
+function Face({ name }: { name: string }) {
+  const image = seniorProfile(seniorSlug(name))?.image;
+  if (!image) return null;
+  return (
+    <img
+      src={image}
+      alt=""
+      className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_18%] ring-2 ring-[#f0c14a]/70"
+    />
+  );
+}
+
 function Place({ rank }: { rank: number }) {
   const tone = rank <= 3 ? `leaderboard-rank-${rank}` : "";
   return <span className={`leaderboard-rank ${tone}`}>{rank}</span>;
@@ -64,6 +77,7 @@ export function GoalBoard({
             return (
               <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
                 <Place rank={rank} />
+                <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
                     <Name name={row.name} linked={linked} />
@@ -108,6 +122,7 @@ export function BalanceBoard({
             return (
               <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
                 <Place rank={rank} />
+                <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
                     <Name name={row.name} linked={linked} />
@@ -142,6 +157,7 @@ export function FewestNegativesBoard({ rows, linked }: { rows: NegativeRow[]; li
             return (
               <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
                 <Place rank={rank} />
+                <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
                     <Name name={row.name} linked={linked} />
