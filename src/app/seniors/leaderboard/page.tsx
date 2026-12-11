@@ -7,9 +7,9 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
-import { BalanceBoard, GoalBoard } from "@/components/senior-leaderboard";
+import { BalanceBoard, FewestNegativesBoard, GoalBoard } from "@/components/senior-leaderboard";
 import { SeniorSectionTabs } from "@/components/senior-veo-games";
-import { dribblingLeaderboard, minimumLeaderboardMatches, passingLeaderboard } from "@/data/senior-leaderboard";
+import { dribblingLeaderboard, fewestNegativesLeaderboard, minimumLeaderboardMatches, passingLeaderboard } from "@/data/senior-leaderboard";
 import { seniorPlayers, type SeniorPlayerName } from "@/data/seniors";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
@@ -60,7 +60,7 @@ async function Leaderboard() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{admin && !senior ? "League admin" : "Futsal 360"}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-              The top five goalscorers, dribblers, and passers. A player needs {minimumLeaderboardMatches} matches to be listed.
+              The top five goalscorers, dribblers, passers, and the players with the fewest negatives. A player needs {minimumLeaderboardMatches} matches to be listed.
             </p>
           </div>
         </div>
@@ -77,10 +77,11 @@ async function Leaderboard() {
       {senior ? <SeniorSectionTabs current="leaderboard" statsHref="/seniors" gamesHref="/seniors?tab=veo" /> : null}
       {admin ? <AdminLeaderboardLink /> : null}
 
-      <div className="mt-10 grid items-start gap-6 xl:grid-cols-3">
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
         <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} />
         <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard()} linked={Boolean(senior)} />
         <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard()} linked={Boolean(senior)} />
+        <FewestNegativesBoard rows={fewestNegativesLeaderboard()} linked={Boolean(senior)} />
       </div>
     </PageBand>
   );
