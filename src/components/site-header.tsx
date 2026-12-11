@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { leagueLinks, site, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
@@ -18,20 +18,6 @@ export function SiteHeader({
 }: {
   showPlayers: boolean;
   accountLinks?: AccountLink[];
-}) {
-  return (
-    <Suspense fallback={<Header pathname="" showPlayers={showPlayers} accountLinks={accountLinks} />}>
-      <HeaderWithPath showPlayers={showPlayers} accountLinks={accountLinks} />
-    </Suspense>
-  );
-}
-
-function HeaderWithPath({
-  showPlayers,
-  accountLinks,
-}: {
-  showPlayers: boolean;
-  accountLinks: AccountLink[];
 }) {
   const pathname = usePathname();
   return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} />;

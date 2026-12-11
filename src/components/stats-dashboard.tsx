@@ -75,8 +75,7 @@ export function StatsDashboard({
         ))}
       </div>
 
-      {tab === "team" ? (
-        <div id="stats-panel-team" role="tabpanel" aria-labelledby="stats-tab-team" className="mt-8">
+      <div id="stats-panel-team" role="tabpanel" aria-labelledby="stats-tab-team" hidden={tab !== "team"} className="mt-8">
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Headline value={String(matches)} label="Scored matches" bar="bg-[#f0b45a]" />
             <Headline value={String(goals)} label="Goals scored" bar="bg-[#e89020]" />
@@ -165,9 +164,9 @@ export function StatsDashboard({
             </div>
           ) : null}
         </div>
-      ) : (
+      <div hidden={tab !== "players"}>
         <PlayerBoard players={players} teamOfTheWeek={teamOfTheWeek} />
-      )}
+      </div>
     </div>
   );
 }
