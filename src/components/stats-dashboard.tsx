@@ -237,9 +237,7 @@ const playerBoards: {
   { title: "Most XP", unit: "XP", accent: "#f0b45a", empty: "No XP recorded yet.", value: (player) => playerXp(player) },
 ];
 
-function playerPanelId(group: AgeGroup | "All") {
-  return `stats-players-${group === "All" ? "all" : group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-}
+const divisionPanelId = "stats-players-division";
 
 function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; teamOfTheWeek: ReactNode }) {
   const [group, setGroup] = useState<AgeGroup | "All">("All");
@@ -250,7 +248,7 @@ function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; tea
     <div id="stats-panel-players" role="tabpanel" aria-labelledby="stats-tab-players" className="mt-8">
       {teamOfTheWeek}
       <div className="mt-10 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Player divisions">
-        <PlayerDivisionTab active={group === "All"} onClick={() => setGroup("All")} controls={playerPanelId("All")}>
+        <PlayerDivisionTab active={group === "All"} onClick={() => setGroup("All")} controls={divisionPanelId}>
           All Players
         </PlayerDivisionTab>
         {ageGroups.map((division) => (
@@ -258,14 +256,14 @@ function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; tea
             key={division}
             active={group === division}
             onClick={() => setGroup(division)}
-            controls={playerPanelId(division)}
+            controls={divisionPanelId}
           >
             <DivisionName division={division} />
           </PlayerDivisionTab>
         ))}
       </div>
 
-      <div id={playerPanelId(group)} role="tabpanel" className="mt-8">
+      <div id={divisionPanelId} role="tabpanel" className="mt-8">
         <div className="grid gap-4 lg:grid-cols-2">
           {playerBoards.map((board) => {
             const rows = [...visible]

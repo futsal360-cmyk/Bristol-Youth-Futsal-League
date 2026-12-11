@@ -4,7 +4,12 @@ import { siteOrigin } from "@/lib/site-origin";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteOrigin();
-  const paths = ["/", ...leagueLinks.map((link) => link.href), ...navLinks.map((link) => link.href), "/privacy"];
+  const paths = [
+    "/",
+    ...leagueLinks.map((link) => link.href),
+    ...navLinks.filter((link) => link.href !== "/players").map((link) => link.href),
+    "/privacy",
+  ];
   const unique = [...new Set(paths)];
   return unique.map((path) => ({
     url: `${origin}${path === "/" ? "" : path}`,
