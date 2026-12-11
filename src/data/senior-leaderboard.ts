@@ -1,6 +1,7 @@
 import type { SeniorPlayerName } from "@/data/seniors";
 
 export const minimumLeaderboardMatches = 4;
+export const minimumNegativeMatches = 3;
 
 export type PackingTotals = {
   name: SeniorPlayerName;
@@ -96,7 +97,7 @@ export type NegativeRow = {
 
 export function fewestNegativesLeaderboard() {
   return packingTotals
-    .filter((row) => row.matches >= minimumLeaderboardMatches)
+    .filter((row) => row.matches >= minimumNegativeMatches)
     .map((row) => ({
       name: row.name,
       matches: row.matches,

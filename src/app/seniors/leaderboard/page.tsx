@@ -60,7 +60,7 @@ async function Leaderboard() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{admin && !senior ? "League admin" : "Futsal 360"}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-              The top five goalscorers, dribblers, passers, and the players with the fewest negatives. A player needs {minimumLeaderboardMatches} matches to be listed.
+              The top five in each board. Goalscorers, dribblers, and passers need {minimumLeaderboardMatches} matches. The fewest-negatives board needs three.
             </p>
           </div>
         </div>
