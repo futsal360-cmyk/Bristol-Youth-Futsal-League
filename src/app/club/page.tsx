@@ -330,6 +330,9 @@ function AdminTabs({ current }: { current: "club" | "players" | "fees" }) {
       <Link href="/club?tab=fees" aria-current={current === "fees" ? "page" : undefined} className={item(current === "fees")}>
         Match fees
       </Link>
+      <Link href="/seniors/leaderboard" className={item(false)}>
+        Leaderboard
+      </Link>
     </nav>
   );
 }

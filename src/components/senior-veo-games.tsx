@@ -77,7 +77,7 @@ export function SeniorSectionTabs({
   statsHref,
   gamesHref,
 }: {
-  current: "stats" | "games";
+  current: "stats" | "games" | "leaderboard";
   statsHref: string;
   gamesHref: string;
 }) {
@@ -90,6 +90,9 @@ export function SeniorSectionTabs({
       </Link>
       <Link href={gamesHref} aria-current={current === "games" ? "page" : undefined} className={item(current === "games")}>
         VEO Full games
+      </Link>
+      <Link href="/seniors/leaderboard" aria-current={current === "leaderboard" ? "page" : undefined} className={item(current === "leaderboard")}>
+        Leaderboard
       </Link>
     </nav>
   );
