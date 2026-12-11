@@ -4,8 +4,18 @@ export const minimumLeaderboardMatches = 3;
 
 const goalkeepers = new Set<SeniorPlayerName>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
 
+export type LeaderboardGroup = "outfield" | "goalkeepers";
+
+export function isLeaderboardGoalkeeper(name: SeniorPlayerName) {
+  return goalkeepers.has(name);
+}
+
 export function isLeaderboardOutfield(name: SeniorPlayerName) {
   return !goalkeepers.has(name);
+}
+
+function inGroup(name: SeniorPlayerName, group: LeaderboardGroup) {
+  return group === "goalkeepers" ? goalkeepers.has(name) : !goalkeepers.has(name);
 }
 
 export type PackingTotals = {
@@ -66,9 +76,13 @@ function byBalance(left: BalanceRow, right: BalanceRow) {
   return right.balance - left.balance || left.negative - right.negative || right.positive - left.positive || left.name.localeCompare(right.name, "en");
 }
 
-function balanceRows(positive: (row: PackingTotals) => number, negative: (row: PackingTotals) => number) {
+function balanceRows(
+  group: LeaderboardGroup,
+  positive: (row: PackingTotals) => number,
+  negative: (row: PackingTotals) => number,
+) {
   return packingTotals
-    .filter((row) => row.matches >= minimumLeaderboardMatches && isLeaderboardOutfield(row.name))
+    .filter((row) => row.matches >= minimumLeaderboardMatches && inGroup(row.name, group))
     .map((row) => {
       const plus = positive(row);
       const minus = negative(row);
@@ -77,15 +91,17 @@ function balanceRows(positive: (row: PackingTotals) => number, negative: (row: P
     .sort(byBalance);
 }
 
-export function passingLeaderboard() {
+export function passingLeaderboard(group: LeaderboardGroup = "outfield") {
   return balanceRows(
+    group,
     (row) => row.positivePasses,
     (row) => row.negativePasses,
   );
 }
 
-export function dribblingLeaderboard() {
+export function dribblingLeaderboard(group: LeaderboardGroup = "outfield") {
   return balanceRows(
+    group,
     (row) => row.positiveDribbles,
     (row) => row.negativeDribbles,
   );
@@ -100,9 +116,9 @@ export type NegativeRow = {
   total: number;
 };
 
-export function fewestNegativesLeaderboard() {
+export function fewestNegativesLeaderboard(group: LeaderboardGroup = "outfield") {
   return packingTotals
-    .filter((row) => row.matches >= minimumLeaderboardMatches && isLeaderboardOutfield(row.name))
+    .filter((row) => row.matches >= minimumLeaderboardMatches && inGroup(row.name, group))
     .map((row) => ({
       name: row.name,
       matches: row.matches,
