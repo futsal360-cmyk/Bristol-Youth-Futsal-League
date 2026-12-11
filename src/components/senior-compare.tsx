@@ -39,7 +39,7 @@ export function SeniorCompare({ players, focus }: { players: ComparePlayer[]; fo
       <div className="h-1.5 bg-[#e8b84a]" />
       <div className="p-5 sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Compare players</h2>
-        <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Green is above it, amber is around it, red is a gap.</p>
+        <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: firstColor }}>

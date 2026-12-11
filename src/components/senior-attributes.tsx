@@ -72,6 +72,7 @@ export function RatingNumber({ value }: { value: number }) {
 
 export function ratingListNote(basis: SeniorRatings["basis"]) {
   const shooting = "Shooting then moves by half a point for each goal above or below the squad average.";
-  if (basis === "comparison") return `75 is the average on each attribute. ${shooting}`;
-  return `75 is the average. ${shooting} The other marks are a first look.`;
+  const wider = "Gaps from 75 are shown a little wider, so stronger and weaker players separate.";
+  if (basis === "comparison") return `75 is the average on each attribute. ${wider} ${shooting}`;
+  return `75 is the average. ${wider} ${shooting} The other marks are a first look.`;
 }

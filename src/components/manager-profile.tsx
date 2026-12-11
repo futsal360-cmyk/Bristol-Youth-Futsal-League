@@ -88,7 +88,7 @@ export function ManagerProfile({
       <div className="grid lg:grid-cols-2">
         <section className="border-b border-[#2a3344] p-5 sm:p-6 lg:border-r">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-          <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Green is above it, amber is around it, red is a gap.</p>
+          <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.</p>
           {ratings ? (
             <>
               <div className="mt-5">

@@ -21,9 +21,14 @@ export type GoalContext = {
 
 const averageScore = 75;
 const pointsPerGoal = 0.5;
+const spread = 1.5;
 
 function clamp(value: number) {
   return Math.min(99, Math.max(40, value));
+}
+
+function spreadFromAverage(value: number) {
+  return clamp(Math.round(averageScore + (value - averageScore) * spread));
 }
 
 function finish(
@@ -47,11 +52,19 @@ function rate(
   defence: number,
   basis: SeniorRatings["basis"],
 ): SeniorRatings {
-  return finish(passing, dribbling, averageScore, movement, ballWinning, defence, basis);
+  return finish(
+    spreadFromAverage(passing),
+    spreadFromAverage(dribbling),
+    averageScore,
+    spreadFromAverage(movement),
+    spreadFromAverage(ballWinning),
+    spreadFromAverage(defence),
+    basis,
+  );
 }
 
 function againstAverage(advantage: number) {
-  return clamp(Math.round(averageScore + advantage));
+  return clamp(Math.round(averageScore + advantage * spread));
 }
 
 const sheets: Partial<Record<SeniorPlayerName, SeniorRatings>> = {

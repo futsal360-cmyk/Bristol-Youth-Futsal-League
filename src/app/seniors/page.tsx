@@ -83,7 +83,7 @@ async function SeniorsHome({
         {senior.staff ? (
           <>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
-              75 is the squad average. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average.
+              75 is the squad average. Gaps from 75 are shown a little wider, so stronger and weaker players separate. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average.
             </p>
             <SeniorCompare
               players={players.flatMap((player) => {
