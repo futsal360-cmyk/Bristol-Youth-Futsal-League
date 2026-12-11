@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { seniorProfile } from "@/data/senior-profiles";
+import { seniorPortrait } from "@/data/senior-profiles";
 import { seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import type { BalanceRow, NegativeRow } from "@/data/senior-leaderboard";
 
@@ -50,13 +50,13 @@ function Name({ name, linked }: { name: string; linked: boolean }) {
 }
 
 function Face({ name }: { name: string }) {
-  const image = seniorProfile(seniorSlug(name))?.image;
+  const image = seniorPortrait(name);
   if (!image) return null;
   return (
     <img
       src={image}
       alt=""
-      className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_18%] ring-2 ring-[#f0c14a]/70"
+      className="h-12 w-12 shrink-0 rounded-full object-cover object-top ring-2 ring-[#f0c14a]/70"
     />
   );
 }

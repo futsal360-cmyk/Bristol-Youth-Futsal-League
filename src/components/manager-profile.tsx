@@ -3,7 +3,7 @@ import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attribu
 import { SeniorLogo } from "@/components/senior-logo";
 import { ratingGroups, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import type { HighlightClip } from "@/data/veo-highlights";
-import type { SeniorProfile } from "@/data/senior-profiles";
+import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
@@ -43,6 +43,7 @@ export function ManagerProfile({
   goals?: GoalContext | null;
 }) {
   const ratings = seniorRatings(profile.name, goals);
+  const image = seniorPortrait(profile.name);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
   const season = seasonTiles(record);
@@ -57,8 +58,8 @@ export function ManagerProfile({
         <div className="h-1.5 bg-[#e8b84a]" />
         <SeniorLogo className="seniors-logo" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">
-          {profile.image ? (
-            <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
+          {image ? (
+            <img src={image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
           ) : (
             <div />
           )}

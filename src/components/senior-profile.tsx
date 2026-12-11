@@ -4,7 +4,7 @@ import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attribu
 import { SeniorLogo } from "@/components/senior-logo";
 import type { SeniorRatings } from "@/data/senior-ratings";
 import type { HighlightClip } from "@/data/veo-highlights";
-import type { SeniorAttribute, SeniorDevelopment, SeniorDifference, SeniorProfile } from "@/data/senior-profiles";
+import { seniorPortrait, type SeniorAttribute, type SeniorDevelopment, type SeniorDifference, type SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
@@ -285,14 +285,15 @@ export function SeniorProfileView({
   clips?: HighlightClip[];
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
+  const image = seniorPortrait(name);
   return (
     <article className="mt-8">
       <div className="seniors-hero relative overflow-hidden rounded-[2rem] text-white">
         <div className="h-1.5 bg-[#e8b84a]" />
         <SeniorLogo className="seniors-logo" />
-        <div className={`grid items-end ${profile?.image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
-          {profile?.image ? (
-            <img src={profile.image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
+        <div className={`grid items-end ${image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
+          {image ? (
+            <img src={image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
           ) : null}
           <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 Seniors</p>

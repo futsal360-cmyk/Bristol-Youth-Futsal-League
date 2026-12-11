@@ -1,3 +1,5 @@
+import { seniorSlug } from "@/data/seniors";
+
 export type SeniorAttribute = {
   label: string;
   player: number;
@@ -82,7 +84,7 @@ const p_ewan_minter: SeniorProfile = {
 const p_troy_carruthers: SeniorProfile = {
   name: "Troy Carruthers",
   shortName: "Troy",
-  image: "",
+  image: "/seniors/troy-carruthers.webp",
   summary: "Passing, ball winning and defence compare favourably. Dribbling and movement trail the average.",
   attributes: [
     { label: "Passing", player: 19.70, average: 5.76 },
@@ -181,7 +183,7 @@ const p_paul_michael: SeniorProfile = {
 const p_henrique_zangiacomi: SeniorProfile = {
   name: "Henrique Zangiacomi",
   shortName: "Henrique",
-  image: "/seniors/henrique-portrait.png",
+  image: "/seniors/henrique-zangiacomi.webp",
   boots: "/seniors/henrique-boots.png",
   summary: "Passing, dribbling, ball winning and defence compare favourably. Movement trails the average.",
   attributes: [
@@ -215,7 +217,7 @@ const p_henrique_zangiacomi: SeniorProfile = {
 const p_llorenc_peirau: SeniorProfile = {
   name: "Llorenc Peirau",
   shortName: "Llorenc",
-  image: "",
+  image: "/seniors/llorenc-peirau.webp",
   summary: "Passing, dribbling, movement, ball winning and defence all compare favourably.",
   attributes: [
     { label: "Passing", player: 9.17, average: 5.76 },
@@ -247,7 +249,7 @@ const p_llorenc_peirau: SeniorProfile = {
 const p_luke_money: SeniorProfile = {
   name: "Luke Money",
   shortName: "Luke",
-  image: "",
+  image: "/seniors/luke-money.webp",
   summary: "Dribbling, ball winning and defence compare favourably. Passing and movement trail the average.",
   attributes: [
     { label: "Passing", player: 1.85, average: 5.76 },
@@ -282,7 +284,7 @@ const p_luke_money: SeniorProfile = {
 const p_lewis_watt: SeniorProfile = {
   name: "Lewis Watt",
   shortName: "Lewis",
-  image: "",
+  image: "/seniors/lewis-watt.webp",
   summary: "Ball winning compares favourably. Passing, dribbling, movement and defence trail the average.",
   attributes: [
     { label: "Passing", player: 0.81, average: 5.76 },
@@ -315,7 +317,7 @@ const p_lewis_watt: SeniorProfile = {
 const p_mckinley_wood: SeniorProfile = {
   name: "Mckinley Wood",
   shortName: "Mckinley",
-  image: "",
+  image: "/seniors/mckinley-wood.webp",
   summary: "Passing, movement, ball winning and defence compare favourably. Dribbling trails the average.",
   attributes: [
     { label: "Passing", player: 5.90, average: 5.76 },
@@ -349,7 +351,7 @@ const p_mckinley_wood: SeniorProfile = {
 const p_thiago_cataldi: SeniorProfile = {
   name: "Thiago Cataldi",
   shortName: "Thiago",
-  image: "",
+  image: "/seniors/thiago-cataldi.webp",
   summary: "Dribbling, movement, ball winning and defence compare favourably. Passing trails the average.",
   attributes: [
     { label: "Passing", player: 0.37, average: 5.76 },
@@ -381,7 +383,7 @@ const p_thiago_cataldi: SeniorProfile = {
 const p_william_mazele: SeniorProfile = {
   name: "William Mazele",
   shortName: "William",
-  image: "",
+  image: "/seniors/william-mazele.webp",
   summary: "Passing, dribbling and defence compare favourably. Movement trails the average. Ball winning is level with the average.",
   attributes: [
     { label: "Passing", player: 10.44, average: 5.76 },
@@ -415,7 +417,7 @@ const p_william_mazele: SeniorProfile = {
 const p_rudi_phillips: SeniorProfile = {
   name: "Rudi Phillips",
   shortName: "Rudi",
-  image: "",
+  image: "/seniors/rudi-phillips.webp",
   summary: "Dribbling, ball winning and defence compare favourably. Passing and movement trail the average.",
   attributes: [
     { label: "Passing", player: 0.17, average: 5.76 },
@@ -447,7 +449,7 @@ const p_rudi_phillips: SeniorProfile = {
 const p_sam_malcolm: SeniorProfile = {
   name: "Sam Malcolm",
   shortName: "Sam",
-  image: "",
+  image: "/seniors/sam-malcolm.webp",
   summary: "Passing, ball winning and defence compare favourably. Dribbling and movement trail the average.",
   attributes: [
     { label: "Passing", player: 9.74, average: 5.76 },
@@ -479,7 +481,7 @@ const p_sam_malcolm: SeniorProfile = {
 const p_alfie_ball: SeniorProfile = {
   name: "Alfie Ball",
   shortName: "Alfie",
-  image: "",
+  image: "/seniors/alfie-ball.webp",
   summary: "Passing, dribbling and defence compare favourably. Movement and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 11.59, average: 5.76 },
@@ -582,7 +584,7 @@ const p_jamie_butcher: SeniorProfile = {
 const p_kylesh_danhawoor: SeniorProfile = {
   name: "Kylesh Danhawoor",
   shortName: "Kylesh",
-  image: "",
+  image: "/seniors/kylesh-danhawoor.webp",
   summary: "Passing and defence compare favourably. Dribbling, movement and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 6.05, average: 5.76 },
@@ -616,7 +618,7 @@ const p_kylesh_danhawoor: SeniorProfile = {
 const p_dylan_danhawoor: SeniorProfile = {
   name: "Dylan Danhawoor",
   shortName: "Dylan",
-  image: "",
+  image: "/seniors/dylan-danhawoor.webp",
   summary: "Passing, movement and ball winning compare favourably. Dribbling and defence trail the average.",
   attributes: [
     { label: "Passing", player: 6.98, average: 5.76 },
@@ -676,7 +678,7 @@ const p_harry_herbert: SeniorProfile = {
 const p_jackson_morman: SeniorProfile = {
   name: "Jackson Morman",
   shortName: "Jackson",
-  image: "",
+  image: "/seniors/jackson-morman.webp",
   summary: "Passing and defence compare favourably. Dribbling, movement and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 11.96, average: 5.76 },
@@ -769,7 +771,7 @@ const p_jono_tyrrell: SeniorProfile = {
 const p_jude_o_brien: SeniorProfile = {
   name: "Jude O'Brien",
   shortName: "Jude",
-  image: "",
+  image: "/seniors/jude-o-brien.webp",
   summary: "Dribbling, movement and ball winning compare favourably. Passing and defence trail the average.",
   attributes: [
     { label: "Passing", player: 0.52, average: 5.76 },
@@ -801,7 +803,7 @@ const p_jude_o_brien: SeniorProfile = {
 const p_odysseas_barroqueiro: SeniorProfile = {
   name: "Odysseas Barroqueiro",
   shortName: "Odysseas",
-  image: "",
+  image: "/seniors/odysseas-barroqueiro.webp",
   summary: "Passing and movement compare favourably. Dribbling, ball winning and defence trail the average.",
   attributes: [
     { label: "Passing", player: 7.04, average: 5.76 },
@@ -895,7 +897,7 @@ const p_issac_spencer: SeniorProfile = {
 const p_otto_wolff_donitz: SeniorProfile = {
   name: "Otto Wolff-Donitz",
   shortName: "Otto",
-  image: "",
+  image: "/seniors/otto-wolff-donitz.webp",
   summary: "Passing and ball winning compare favourably. Dribbling, movement and defence trail the average.",
   attributes: [
     { label: "Passing", player: 11.27, average: 5.76 },
@@ -958,7 +960,7 @@ const p_oscar_mcnally: SeniorProfile = {
 const p_leo_young: SeniorProfile = {
   name: "Leo Young",
   shortName: "Leo",
-  image: "",
+  image: "/seniors/leo-young.webp",
   summary: "Movement and defence compare favourably. Passing, dribbling and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 3.60, average: 5.76 },
@@ -989,7 +991,7 @@ const p_leo_young: SeniorProfile = {
 const p_remy_ricketts: SeniorProfile = {
   name: "Remy Ricketts",
   shortName: "Remy",
-  image: "",
+  image: "/seniors/remy-ricketts.webp",
   summary: "Dribbling, movement and defence compare favourably. Passing and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: -2.08, average: 5.76 },
@@ -1047,7 +1049,7 @@ const p_wojciech_poplawski: SeniorProfile = {
 const p_myloe_brown: SeniorProfile = {
   name: "Myloe Brown",
   shortName: "Myloe",
-  image: "",
+  image: "/seniors/myloe-brown.webp",
   summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 4.76, average: 5.76 },
@@ -1111,7 +1113,7 @@ const p_angelo_suleman: SeniorProfile = {
 const p_freddie_morley: SeniorProfile = {
   name: "Freddie Morley",
   shortName: "Freddie",
-  image: "",
+  image: "/seniors/freddie-morley.webp",
   summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 2.50, average: 5.76 },
@@ -1234,6 +1236,15 @@ const profiles: Record<string, SeniorProfile> = {
   "adam-johnston": p_adam_johnston,
 };
 
+const portraitsWithoutProfile: Record<string, string> = {
+  "cosmo-browne": "/seniors/cosmo-browne.webp",
+};
+
 export function seniorProfile(slug: string) {
   return profiles[slug] ?? null;
+}
+
+export function seniorPortrait(name: string) {
+  const slug = name.includes(" ") ? seniorSlug(name) : name;
+  return seniorProfile(slug)?.image || portraitsWithoutProfile[slug] || "";
 }
