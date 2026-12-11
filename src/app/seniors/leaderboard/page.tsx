@@ -77,7 +77,7 @@ async function Leaderboard({
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360 Seniors</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-              The top five in each board. A player needs {minimumLeaderboardMatches} matches to be listed.
+              The top five in each board. Passing, dribbling, and negatives are per 20 minutes. A player needs {minimumLeaderboardMatches} matches to be listed.
               {group === "goalkeepers" ? " These are the goalkeepers." : " These are the outfield players."}
             </p>
           </div>

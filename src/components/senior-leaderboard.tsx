@@ -6,6 +6,16 @@ import type { BalanceRow, NegativeRow } from "@/data/senior-leaderboard";
 
 const topPlaces = 5;
 
+function points(value: number) {
+  return value.toFixed(2);
+}
+
+function signedPoints(value: number) {
+  const text = Math.abs(value).toFixed(2);
+  if (value > 0 || value === 0) return `+${text}`;
+  return `-${text}`;
+}
+
 function Board({
   kicker,
   title,
@@ -111,14 +121,14 @@ export function BalanceBoard({
     <Board
       kicker={skill === "passes" ? "Playmaker" : "Footwork"}
       title={title}
-      note={`Positive ${noun} minus negative ${noun}. Highest balance first, then the lowest negatives. Three matches needed.`}
+      note={`Positive ${noun} minus negative ${noun}, per 20 minutes. Highest balance first, then the lowest negatives. Three matches needed.`}
     >
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
           {shown.map((row, index) => {
             const rank = index + 1;
-            const balance = row.balance > 0 ? `+${row.balance}` : String(row.balance);
+            const balance = signedPoints(row.balance);
             return (
               <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
                 <Place rank={rank} />
@@ -128,7 +138,7 @@ export function BalanceBoard({
                     <Name name={row.name} linked={linked} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
-                    {row.positive} positive · {row.negative} negative
+                    {points(row.positive)} positive · {points(row.negative)} negative
                   </p>
                 </div>
                 <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{balance}</p>
@@ -147,7 +157,7 @@ export function FewestNegativesBoard({ rows, linked }: { rows: NegativeRow[]; li
     <Board
       kicker="Discipline"
       title="Fewest negatives"
-      note="Negative passes, negative dribbles, and negative runs added together. The lowest total is first. Three matches needed."
+      note="Negative passes, negative dribbles, and negative runs per 20 minutes. The lowest total is first. Three matches needed."
     >
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
@@ -163,10 +173,10 @@ export function FewestNegativesBoard({ rows, linked }: { rows: NegativeRow[]; li
                     <Name name={row.name} linked={linked} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
-                    {row.negativePasses} passes · {row.negativeDribbles} dribbles · {row.negativeRuns} runs
+                    {points(row.negativePasses)} passes · {points(row.negativeDribbles)} dribbles · {points(row.negativeRuns)} runs
                   </p>
                 </div>
-                <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{row.total}</p>
+                <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{points(row.total)}</p>
               </li>
             );
           })}
