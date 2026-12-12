@@ -19,12 +19,10 @@ function signedPoints(value: number) {
 function Board({
   kicker,
   title,
-  note,
   children,
 }: {
   kicker: string;
   title: string;
-  note: string;
   children: ReactNode;
 }) {
   return (
@@ -33,7 +31,6 @@ function Board({
       <div className="px-5 py-6 sm:px-6">
         <p className="text-[0.7rem] font-bold uppercase tracking-[0.22em] text-[#f0c14a]">{kicker}</p>
         <h2 className="mt-2 text-2xl font-black tracking-tight text-white">{title}</h2>
-        <p className="mt-2 text-sm leading-6 text-white/65">{note}</p>
         <div className="mt-5">{children}</div>
       </div>
     </section>
@@ -77,7 +74,7 @@ export function GoalBoard({
 }) {
   const shown = rows.slice(0, topPlaces);
   return (
-    <Board kicker="Golden boot" title="Top goalscorers" note="Series goals plus league goals. Three appearances needed.">
+    <Board kicker="Golden boot" title="Top goalscorers">
       {notice ? <p className="text-sm leading-6 text-[#f0c14a]">{notice}</p> : null}
       {shown.length === 0 && !notice ? <p className="text-sm text-white/70">No player has three appearances yet.</p> : null}
       {shown.length > 0 ? (
@@ -116,13 +113,8 @@ export function BalanceBoard({
   linked: boolean;
 }) {
   const shown = rows.slice(0, topPlaces);
-  const noun = skill === "passes" ? "passes" : "dribbles";
   return (
-    <Board
-      kicker={skill === "passes" ? "Playmaker" : "Footwork"}
-      title={title}
-      note={`Positive ${noun} minus negative ${noun}, per 20 minutes. Highest balance first, then the lowest negatives. Three matches needed.`}
-    >
+    <Board kicker={skill === "passes" ? "Playmaker" : "Footwork"} title={title}>
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
@@ -154,11 +146,7 @@ export function BalanceBoard({
 export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; linked: boolean }) {
   const shown = rows.slice(0, topPlaces);
   return (
-    <Board
-      kicker="Progress"
-      title="Most improved"
-      note="All packing stats, positive and negative, per 20 minutes. The last three games are compared with the three before them. The biggest rise is first. Six matches are needed."
-    >
+    <Board kicker="Progress" title="Most improved">
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has six recorded matches yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
@@ -189,11 +177,7 @@ export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; li
 export function FewestNegativesBoard({ rows, linked }: { rows: NegativeRow[]; linked: boolean }) {
   const shown = rows.slice(0, topPlaces);
   return (
-    <Board
-      kicker="Discipline"
-      title="Fewest negatives"
-      note="Negative passes, negative dribbles, and negative runs per 20 minutes. The lowest total is first. Three matches needed."
-    >
+    <Board kicker="Discipline" title="Fewest negatives">
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
