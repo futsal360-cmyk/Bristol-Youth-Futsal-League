@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
+import { ClubPhotos } from "@/components/club-photos";
 import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
 import { SquadDirectory } from "@/components/squad-directory";
 import { MatchFeeLedger, MatchFees } from "@/components/match-fees";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { loadClubPhotos } from "@/data/league-photos";
 import { listPendingSeniors } from "@/lib/seniors";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams } from "@/data/previous-season";
@@ -173,6 +175,7 @@ async function ClubHome({
     ...previousScorersForTeams(shown.teams),
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
   const accent = clubPageAccent(shown.teams, shown.kitColours);
+  const photos = await loadClubPhotos(shown.teams);
 
   return (
     <PageBand accent={accent}>
@@ -295,6 +298,8 @@ async function ClubHome({
                     : undefined
         }
       />
+
+      <ClubPhotos albums={photos} />
 
       <ClubMatchCentre
         name={shown.name}
