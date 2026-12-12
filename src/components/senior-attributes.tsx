@@ -15,7 +15,7 @@ export function SeniorAttributeCard({
           const value = ratings[group.key];
           const color = ratingBand(value);
           return (
-            <li key={group.key} className="grid grid-cols-[6.6rem_1fr_2.2rem] items-center gap-3">
+            <li key={group.key} className="relative grid grid-cols-[6.6rem_1fr_2.2rem] items-center gap-3 hover:z-30 focus-within:z-30">
               <AttributeLabel label={group.label} note={attributeNotes[group.key]} place={group.key === "defence" || group.key === "ballWinning" ? "above" : "below"} />
               <span className="h-2.5 overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]">
                 <span className="block h-full rounded-sm" style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})` }} />
@@ -57,7 +57,8 @@ function AttributeLabel({ label, note, place }: { label: string; note: string; p
       <span
         id={id}
         role="tooltip"
-        className={`pointer-events-none absolute left-0 z-20 hidden w-64 rounded-md border border-[#3a4558] bg-[#121820] p-3 text-left text-[0.72rem] font-medium normal-case leading-5 tracking-normal text-[#d5deea] shadow-lg group-hover:block group-focus-within:block ${position}`}
+        className={`pointer-events-none absolute left-0 z-30 hidden w-64 rounded-md border border-[#5c6b82] p-3 text-left text-[0.72rem] font-medium normal-case leading-5 tracking-normal text-white opacity-100 shadow-lg group-hover:block group-focus-within:block ${position}`}
+        style={{ backgroundColor: "#0b0f14" }}
       >
         {note}
       </span>
