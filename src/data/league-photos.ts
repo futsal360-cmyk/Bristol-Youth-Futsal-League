@@ -73,16 +73,32 @@ export async function loadClubPhotos(teams: string[]): Promise<LeagueAlbum[]> {
       const team = leagueTeam(folder.title);
       return team && names.has(team.toLowerCase()) ? [{ id: folder.id, team }] : [];
     });
-    const albums = await Promise.all(
+    const loaded = await Promise.all(
       matched.map(async (folder) => {
         const photos = entriesFromFolderView(await folderView(folder.id))
           .filter((entry) => entry.image)
-          .map((entry) => ({ id: entry.id, name: entry.title, src: photoSrc(entry.id) }))
-          .sort((left, right) => left.name.localeCompare(right.name, "en"));
+          .map((entry) => ({ id: entry.id, name: entry.title, src: photoSrc(entry.id) }));
         return { team: folder.team, photos };
       }),
     );
-    return albums.filter((album) => album.photos.length > 0).sort((left, right) => left.team.localeCompare(right.team, "en"));
+    const byTeam = new Map<string, LeagueAlbum>();
+    for (const album of loaded) {
+      const current = byTeam.get(album.team) ?? { team: album.team, photos: [] };
+      const seen = new Set(current.photos.map((photo) => photo.id));
+      for (const photo of album.photos) {
+        if (seen.has(photo.id)) continue;
+        seen.add(photo.id);
+        current.photos.push(photo);
+      }
+      byTeam.set(album.team, current);
+    }
+    return [...byTeam.values()]
+      .map((album) => ({
+        ...album,
+        photos: album.photos.sort((left, right) => left.name.localeCompare(right.name, "en")),
+      }))
+      .filter((album) => album.photos.length > 0)
+      .sort((left, right) => left.team.localeCompare(right.team, "en"));
   } catch {
     return [];
   }
