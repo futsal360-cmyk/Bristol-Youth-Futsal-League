@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { seniorPortrait } from "@/data/senior-profiles";
 import { seniorSlug, type SeniorPlayerName } from "@/data/seniors";
-import type { BalanceRow, ImprovementRow, NegativeRow } from "@/data/senior-leaderboard";
+import type { BalanceRow, ImprovementRow, NegativeRow, TechniciaRow } from "@/data/senior-leaderboard";
 
 const topPlaces = 5;
 
@@ -165,6 +165,37 @@ export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; li
                   </p>
                 </div>
                 <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{signedPoints(row.improvement)}</p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </Board>
+  );
+}
+
+export function TechniciaBoard({ rows, linked }: { rows: TechniciaRow[]; linked: boolean }) {
+  const shown = rows.slice(0, topPlaces);
+  return (
+    <Board kicker="Quality" title="Technicia">
+      {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
+      {shown.length > 0 ? (
+        <ol className="grid gap-2">
+          {shown.map((row, index) => {
+            const rank = index + 1;
+            return (
+              <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
+                <Place rank={rank} />
+                <Face name={row.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-black tracking-tight">
+                    <Name name={row.name} linked={linked} />
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
+                    {points(row.weighted)} weighted · {points(row.unweighted)} unweighted
+                  </p>
+                </div>
+                <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{signedPoints(row.quality)}</p>
               </li>
             );
           })}

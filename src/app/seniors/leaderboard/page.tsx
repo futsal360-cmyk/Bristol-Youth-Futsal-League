@@ -6,7 +6,7 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
-import { BalanceBoard, FewestNegativesBoard, GoalBoard, MostImprovedBoard } from "@/components/senior-leaderboard";
+import { BalanceBoard, FewestNegativesBoard, GoalBoard, MostImprovedBoard, TechniciaBoard } from "@/components/senior-leaderboard";
 import { SeniorSectionTabs } from "@/components/senior-veo-games";
 import {
   dribblingLeaderboard,
@@ -17,6 +17,7 @@ import {
   loadPackingRecords,
   minimumLeaderboardMatches,
   passingLeaderboard,
+  techniciaLeaderboard,
   type LeaderboardGroup,
 } from "@/data/senior-leaderboard";
 import { seniorPlayers, type SeniorPlayerName } from "@/data/seniors";
@@ -112,6 +113,7 @@ async function Leaderboard({
         <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
         <FewestNegativesBoard rows={fewestNegativesLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
         <MostImprovedBoard rows={mostImprovedLeaderboard(packing.matches, group)} linked={Boolean(senior)} />
+        <TechniciaBoard rows={techniciaLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
       </div>
     </PageBand>
   );
