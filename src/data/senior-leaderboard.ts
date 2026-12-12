@@ -135,3 +135,151 @@ export function fewestNegativesLeaderboard(group: LeaderboardGroup = "outfield")
     }))
     .sort((left, right) => left.total - right.total || left.negativePasses - right.negativePasses || left.name.localeCompare(right.name, "en"));
 }
+
+export type PackingMatch = {
+  name: SeniorPlayerName;
+  date: string;
+  time: number;
+  positive: number;
+  negative: number;
+};
+
+// One adult match. Positive is passes, dribbles, receiving, and ball winning.
+// Negative is negative passes, dribbles, runs, and tackles. Time is in 20-minute halves.
+export const packingMatches: PackingMatch[] = [
+  { name: "Mckinley Wood", date: "2026-01-25", time: 1.07, positive: 31.0, negative: 9.0 },
+  { name: "Wojciech Poplawski", date: "2026-01-25", time: 1.01, positive: 34.0, negative: 11.0 },
+  { name: "Alfie Ball", date: "2026-01-25", time: 2.0, positive: 37.0, negative: 3.0 },
+  { name: "Jamie Butcher", date: "2026-01-25", time: 1.07, positive: 30.0, negative: 9.0 },
+  { name: "Jackson Morman", date: "2026-01-25", time: 1.23, positive: 52.0, negative: 18.0 },
+  { name: "Troy Carruthers", date: "2026-01-25", time: 1.07, positive: 71.0, negative: 9.0 },
+  { name: "Leo Young", date: "2026-01-25", time: 1.11, positive: 32.0, negative: 7.0 },
+  { name: "William Mazele", date: "2026-04-26", time: 0.68, positive: 33.0, negative: 13.0 },
+  { name: "Llorenc Peirau", date: "2026-04-26", time: 1.13, positive: 56.0, negative: 17.0 },
+  { name: "Luke Money", date: "2026-04-26", time: 1.0, positive: 42.0, negative: 6.0 },
+  { name: "Henrique Zangiacomi", date: "2026-04-26", time: 1.21, positive: 63.0, negative: 9.0 },
+  { name: "Issac Spencer", date: "2026-04-26", time: 1.0, positive: 7.0, negative: 0.0 },
+  { name: "Lewis Watt", date: "2026-04-26", time: 0.97, positive: 30.0, negative: 13.0 },
+  { name: "Thiago Cataldi", date: "2026-04-26", time: 0.62, positive: 29.0, negative: 5.0 },
+  { name: "Liam O'Donghue", date: "2026-04-26", time: 0.29, positive: 14.0, negative: 6.0 },
+  { name: "Otto Wolff-Donitz", date: "2026-04-26", time: 0.96, positive: 45.0, negative: 36.0 },
+  { name: "Remy Ricketts", date: "2026-04-26", time: 0.48, positive: 14.0, negative: 2.0 },
+  { name: "Paul Michael", date: "2026-04-26", time: 1.0, positive: 8.0, negative: 0.0 },
+  { name: "Sam Malcolm", date: "2025-09-28", time: 1.36, positive: 50.0, negative: 23.0 },
+  { name: "Luke Money", date: "2025-09-28", time: 1.46, positive: 34.0, negative: 14.0 },
+  { name: "Kylesh Danhawoor", date: "2025-09-28", time: 1.1, positive: 26.0, negative: 6.0 },
+  { name: "Jamie Butcher", date: "2025-09-28", time: 0.76, positive: 12.0, negative: 4.0 },
+  { name: "Troy Carruthers", date: "2025-09-28", time: 0.73, positive: 25.0, negative: 12.0 },
+  { name: "William Mazele", date: "2025-09-28", time: 0.79, positive: 38.0, negative: 6.0 },
+  { name: "William Mazele", date: "2026-03-29", time: 0.83, positive: 32.0, negative: 6.0 },
+  { name: "Luke Money", date: "2026-03-29", time: 1.59, positive: 34.0, negative: 6.0 },
+  { name: "Henrique Zangiacomi", date: "2026-03-29", time: 1.61, positive: 46.0, negative: 10.0 },
+  { name: "Alfie Ball", date: "2026-03-29", time: 1.91, positive: 15.0, negative: 7.0 },
+  { name: "Lewis Watt", date: "2026-03-29", time: 1.22, positive: 17.0, negative: 7.0 },
+  { name: "Kylesh Danhawoor", date: "2026-03-29", time: 0.68, positive: 9.0, negative: 2.0 },
+  { name: "Oscar McNally", date: "2025-12-07", time: 0.74, positive: 31.0, negative: 15.0 },
+  { name: "Thiago Cataldi", date: "2025-12-08", time: 0.82, positive: 50.0, negative: 7.0 },
+  { name: "Lewis Watt", date: "2025-12-09", time: 0.89, positive: 35.0, negative: 24.0 },
+  { name: "Jamie Butcher", date: "2025-12-10", time: 0.54, positive: 9.0, negative: 7.0 },
+  { name: "Troy Carruthers", date: "2025-12-10", time: 0.9, positive: 38.0, negative: 16.0 },
+  { name: "Jono Tyrrell", date: "2025-12-10", time: 0.97, positive: 29.0, negative: 8.0 },
+  { name: "Rudi Phillips", date: "2025-12-10", time: 0.97, positive: 24.0, negative: 5.0 },
+  { name: "Alfie Ball", date: "2025-12-10", time: 1.0, positive: 20.0, negative: 5.0 },
+  { name: "Otto Wolff-Donitz", date: "2025-12-10", time: 1.0, positive: 49.0, negative: 23.0 },
+  { name: "Leo Young", date: "2025-12-10", time: 0.49, positive: 16.0, negative: 2.0 },
+  { name: "Jackson Morman", date: "2025-12-10", time: 0.57, positive: 16.0, negative: 20.0 },
+  { name: "Mckinley Wood", date: "2025-12-10", time: 0.42, positive: 11.0, negative: 2.0 },
+  { name: "Issac Spencer", date: "2025-12-10", time: 1.0, positive: 21.0, negative: 7.0 },
+  { name: "Troy Carruthers", date: "2025-11-02", time: 0.71, positive: 35.0, negative: 13.0 },
+  { name: "Thiago Cataldi", date: "2025-11-02", time: 0.93, positive: 43.0, negative: 9.0 },
+  { name: "Oscar McNally", date: "2025-11-02", time: 0.81, positive: 30.0, negative: 13.0 },
+  { name: "Jamie Butcher", date: "2025-11-02", time: 0.85, positive: 20.0, negative: 6.0 },
+  { name: "Otto Wolff-Donitz", date: "2025-11-02", time: 1.03, positive: 57.0, negative: 19.0 },
+  { name: "Rudi Phillips", date: "2025-11-02", time: 0.67, positive: 34.0, negative: 8.0 },
+  { name: "William Mazele", date: "2025-11-02", time: 0.99, positive: 40.0, negative: 9.0 },
+  { name: "Jackson Morman", date: "2025-11-02", time: 0.67, positive: 31.0, negative: 4.0 },
+  { name: "Mckinley Wood", date: "2025-11-02", time: 0.73, positive: 46.0, negative: 1.0 },
+  { name: "Issac Spencer", date: "2025-11-02", time: 1.0, positive: 8.0, negative: 0.0 },
+  { name: "Alfie Ball", date: "2025-11-02", time: 1.0, positive: 13.0, negative: 0.0 },
+  { name: "Luke Money", date: "2026-03-08", time: 1.46, positive: 16.0, negative: 4.0 },
+  { name: "Llorenc Peirau", date: "2026-03-08", time: 1.86, positive: 38.0, negative: 19.0 },
+  { name: "Paul Michael", date: "2026-03-08", time: 2.0, positive: 26.0, negative: 0.0 },
+  { name: "Ewan Minter", date: "2026-03-08", time: 0.62, positive: 10.0, negative: 0.0 },
+  { name: "Kylesh Danhawoor", date: "2026-03-08", time: 0.83, positive: 2.0, negative: 3.0 },
+  { name: "Llorenc Peirau", date: "2026-03-01", time: 1.31, positive: 89.0, negative: 9.0 },
+  { name: "Sam Malcolm", date: "2026-03-01", time: 1.26, positive: 57.0, negative: 21.0 },
+  { name: "Luke Money", date: "2026-03-01", time: 1.57, positive: 53.0, negative: 8.0 },
+  { name: "Alfie Ball", date: "2026-03-01", time: 1.0, positive: 23.0, negative: 0.0 },
+  { name: "Rudi Phillips", date: "2026-03-01", time: 1.07, positive: 27.0, negative: 6.0 },
+  { name: "Henrique Zangiacomi", date: "2026-03-01", time: 0.58, positive: 32.0, negative: 4.0 },
+  { name: "Mckinley Wood", date: "2026-03-01", time: 0.87, positive: 29.0, negative: 15.0 },
+  { name: "Paul Michael", date: "2026-03-01", time: 1.0, positive: 35.0, negative: 0.0 },
+  { name: "Ewan Minter", date: "2026-03-01", time: 0.36, positive: 16.0, negative: 2.0 },
+  { name: "Luke Money", date: "2026-02-22", time: 1.11, positive: 42.0, negative: 11.0 },
+  { name: "Henrique Zangiacomi", date: "2026-02-22", time: 1.21, positive: 50.0, negative: 9.0 },
+  { name: "Sam Malcolm", date: "2026-02-22", time: 1.23, positive: 54.0, negative: 8.0 },
+  { name: "William Mazele", date: "2026-02-22", time: 0.88, positive: 16.0, negative: 6.0 },
+  { name: "Mckinley Wood", date: "2026-02-22", time: 0.67, positive: 19.0, negative: 6.0 },
+  { name: "Lewis Watt", date: "2026-02-22", time: 0.89, positive: 32.0, negative: 14.0 },
+  { name: "Alfie Ball", date: "2026-02-22", time: 1.0, positive: 8.0, negative: 1.0 },
+  { name: "Paul Michael", date: "2026-02-22", time: 1.0, positive: 6.0, negative: 1.0 },
+  { name: "Odysseas Barroqueiro", date: "2026-09-20", time: 0.81, positive: 26.0, negative: 12.0 },
+  { name: "Rory Bonner", date: "2026-09-20", time: 1.7, positive: 14.0, negative: 2.0 },
+  { name: "Harry Herbert", date: "2026-09-20", time: 1.02, positive: 39.0, negative: 23.0 },
+  { name: "Jamie Butcher", date: "2026-09-20", time: 1.21, positive: 40.0, negative: 14.0 },
+  { name: "Jackson Morman", date: "2026-09-20", time: 0.78, positive: 35.0, negative: 21.0 },
+  { name: "Troy Carruthers", date: "2026-09-20", time: 0.83, positive: 35.0, negative: 5.0 },
+  { name: "Danial Amiri", date: "2026-09-20", time: 1.15, positive: 58.0, negative: 14.0 },
+  { name: "Jude O'Brien", date: "2026-09-20", time: 1.13, positive: 35.0, negative: 6.0 },
+  { name: "Jamie Butcher", date: "2026-10-04", time: 0.64, positive: 18.0, negative: 11.0 },
+  { name: "Kylesh Danhawoor", date: "2026-10-04", time: 1.53, positive: 47.0, negative: 16.0 },
+  { name: "Jude O'Brien", date: "2026-10-04", time: 1.1, positive: 25.0, negative: 19.0 },
+  { name: "Jackson Morman", date: "2026-10-04", time: 0.96, positive: 33.0, negative: 8.0 },
+  { name: "Troy Carruthers", date: "2026-10-04", time: 0.76, positive: 21.0, negative: 11.0 },
+  { name: "Harry Herbert", date: "2026-10-04", time: 0.85, positive: 23.0, negative: 13.0 },
+  { name: "Danial Amiri", date: "2026-10-04", time: 1.05, positive: 41.0, negative: 32.0 },
+  { name: "Rory Bonner", date: "2026-10-04", time: 1.0, positive: 3.0, negative: 2.0 },
+  { name: "Paul Michael", date: "2026-10-04", time: 1.0, positive: 16.0, negative: 2.0 },
+  { name: "Rory Bonner", date: "2026-09-27", time: 1.8, positive: 49.0, negative: 4.0 },
+  { name: "Kylesh Danhawoor", date: "2026-09-27", time: 1.41, positive: 71.0, negative: 12.0 },
+  { name: "Dylan Danhawoor", date: "2026-09-27", time: 1.29, positive: 81.0, negative: 27.0 },
+  { name: "Odysseas Barroqueiro", date: "2026-09-27", time: 1.19, positive: 77.0, negative: 44.0 },
+  { name: "Jamie Butcher", date: "2026-09-27", time: 0.74, positive: 29.0, negative: 9.0 },
+  { name: "Jackson Morman", date: "2026-09-27", time: 0.76, positive: 44.0, negative: 10.0 },
+  { name: "Erfan Abbasi", date: "2026-09-27", time: 0.59, positive: 20.0, negative: 15.0 },
+  { name: "Jude O'Brien", date: "2026-09-27", time: 0.72, positive: 48.0, negative: 6.0 },
+  { name: "Troy Carruthers", date: "2026-09-27", time: 0.95, positive: 83.0, negative: 14.0 },
+];
+
+export type ImprovementRow = {
+  name: SeniorPlayerName;
+  recent: number;
+  earlier: number;
+  improvement: number;
+};
+
+function windowRate(matches: PackingMatch[]) {
+  const time = matches.reduce((sum, match) => sum + match.time, 0);
+  if (time <= 0) return null;
+  const net = matches.reduce((sum, match) => sum + match.positive - match.negative, 0);
+  return net / time;
+}
+
+export function mostImprovedLeaderboard(group: LeaderboardGroup = "outfield") {
+  const byName = new Map<SeniorPlayerName, PackingMatch[]>();
+  for (const match of packingMatches) {
+    const rows = byName.get(match.name) ?? [];
+    rows.push(match);
+    byName.set(match.name, rows);
+  }
+  const ranked: ImprovementRow[] = [];
+  for (const [name, matches] of byName) {
+    if (!inGroup(name, group) || matches.length < 6) continue;
+    const ordered = [...matches].sort((left, right) => right.date.localeCompare(left.date));
+    const recent = windowRate(ordered.slice(0, 3));
+    const earlier = windowRate(ordered.slice(3, 6));
+    if (recent === null || earlier === null) continue;
+    ranked.push({ name, recent, earlier, improvement: recent - earlier });
+  }
+  return ranked.sort((left, right) => right.improvement - left.improvement || right.recent - left.recent || left.name.localeCompare(right.name, "en"));
+}

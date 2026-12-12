@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { seniorPortrait } from "@/data/senior-profiles";
 import { seniorSlug, type SeniorPlayerName } from "@/data/seniors";
-import type { BalanceRow, NegativeRow } from "@/data/senior-leaderboard";
+import type { BalanceRow, ImprovementRow, NegativeRow } from "@/data/senior-leaderboard";
 
 const topPlaces = 5;
 
@@ -142,6 +142,41 @@ export function BalanceBoard({
                   </p>
                 </div>
                 <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{balance}</p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </Board>
+  );
+}
+
+export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; linked: boolean }) {
+  const shown = rows.slice(0, topPlaces);
+  return (
+    <Board
+      kicker="Progress"
+      title="Most improved"
+      note="All packing stats, positive and negative, per 20 minutes. The last three games are compared with the three before them. The biggest rise is first. Six matches are needed."
+    >
+      {shown.length === 0 ? <p className="text-sm text-white/70">No player has six recorded matches yet.</p> : null}
+      {shown.length > 0 ? (
+        <ol className="grid gap-2">
+          {shown.map((row, index) => {
+            const rank = index + 1;
+            return (
+              <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
+                <Place rank={rank} />
+                <Face name={row.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-black tracking-tight">
+                    <Name name={row.name} linked={linked} />
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
+                    {signedPoints(row.recent)} lately · {signedPoints(row.earlier)} before
+                  </p>
+                </div>
+                <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{signedPoints(row.improvement)}</p>
               </li>
             );
           })}
