@@ -177,7 +177,7 @@ export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; li
 export function TechniciaBoard({ rows, linked }: { rows: TechniciaRow[]; linked: boolean }) {
   const shown = rows.slice(0, topPlaces);
   return (
-    <Board kicker="Quality" title="Technicia">
+    <Board kicker="Quality" title="Impact player">
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
         <ol className="grid gap-2">
