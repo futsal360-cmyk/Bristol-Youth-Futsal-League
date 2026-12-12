@@ -14,6 +14,7 @@ import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { registeredPlayerProfile } from "@/data/players";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
+import { mvpNote } from "@/data/previous-results";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
@@ -186,6 +187,7 @@ async function AccountHome() {
                     )
                   }
                   meta={result.displayDate}
+                  note={mvpNote(result)}
                   camera={watch ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" /> : undefined}
                 />
               );

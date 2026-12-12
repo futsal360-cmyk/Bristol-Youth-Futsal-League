@@ -16,7 +16,7 @@ export function SeniorAttributeCard({
           const color = ratingBand(value);
           return (
             <li key={group.key} className="grid grid-cols-[6.6rem_1fr_2.2rem] items-center gap-3">
-              <span className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#c5d0dc]">{group.label}</span>
+              <AttributeLabel label={group.label} note={attributeNotes[group.key]} place={group.key === "defence" || group.key === "ballWinning" ? "above" : "below"} />
               <span className="h-2.5 overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]">
                 <span className="block h-full rounded-sm" style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})` }} />
               </span>
@@ -28,6 +28,40 @@ export function SeniorAttributeCard({
         })}
       </ul>
     </div>
+  );
+}
+
+const scoreScale = "75 is the average of teammates with at least three games for this team. Each point above or below that average moves the score by 1.5.";
+
+const attributeNotes = {
+  passing: `Positive passes minus negative passes, per 20 minutes, from this team’s games only. ${scoreScale}`,
+  dribbling: `Positive dribbles minus negative dribbles, per 20 minutes, from this team’s games only. ${scoreScale}`,
+  shooting: `Shots per 20 minutes, from this team’s games only. ${scoreScale} The score then moves by half a point for each goal above or below the team average.`,
+  movement: `Positive receives per 20 minutes, from this team’s games only. ${scoreScale}`,
+  ballWinning: `Ball wins per 20 minutes, from this team’s games only. ${scoreScale}`,
+  defence: `Negative tackles per 20 minutes, from this team’s games only. Fewer is better. 75 is the average of teammates with at least three games for this team. Each tackle under that average adds 1.5, and each one over it takes 1.5 away.`,
+} as const;
+
+function AttributeLabel({ label, note, place }: { label: string; note: string; place: "above" | "below" }) {
+  const id = `${label.toLowerCase().replace(/\s+/g, "-")}-score-note`;
+  const position = place === "above" ? "bottom-full mb-2" : "top-full mt-2";
+  return (
+    <span className="group relative z-10 w-fit">
+      <button
+        type="button"
+        className="cursor-help text-left text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#c5d0dc] underline decoration-dotted decoration-[#c5d0dc]/70 underline-offset-4"
+        aria-describedby={id}
+      >
+        {label}
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className={`pointer-events-none absolute left-0 z-20 hidden w-64 rounded-md border border-[#3a4558] bg-[#121820] p-3 text-left text-[0.72rem] font-medium normal-case leading-5 tracking-normal text-[#d5deea] shadow-lg group-hover:block group-focus-within:block ${position}`}
+      >
+        {note}
+      </span>
+    </span>
   );
 }
 

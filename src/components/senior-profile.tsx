@@ -274,6 +274,7 @@ export function SeniorProfileView({
   league,
   leagueUnavailable,
   clips = [],
+  side = "Seniors",
 }: {
   name: string;
   profile: SeniorProfile | null;
@@ -283,6 +284,7 @@ export function SeniorProfileView({
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
   clips?: HighlightClip[];
+  side?: string;
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
@@ -296,7 +298,7 @@ export function SeniorProfileView({
             <img src={image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
           ) : null}
           <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 Seniors</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{profile?.name ?? name}</h1>
             {profile?.boots ? (
               <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-6 h-24 w-auto max-w-xs object-contain" />
@@ -324,7 +326,7 @@ export function SeniorProfileView({
       {profile ? (
       <>
       <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">{profile.shortName} against the average outfield player</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-brand">{profile.shortName} against the average {side} outfield player</h2>
         <div className="mt-6">
           <CompareChart attributes={profile.attributes} shortName={profile.shortName} />
         </div>
@@ -374,6 +376,7 @@ export function SeniorProfileView({
         </div>
       </section>
 
+      {profile.matches.length > 0 ? (
       <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
@@ -393,8 +396,8 @@ export function SeniorProfileView({
               </tr>
             </thead>
             <tbody>
-              {profile.matches.map((match) => (
-                <tr key={match.opponent}>
+              {profile.matches.map((match, matchIndex) => (
+                <tr key={`${match.opponent}-${matchIndex}`}>
                   <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-brand">
                     {match.opponent}
                   </th>
@@ -411,9 +414,10 @@ export function SeniorProfileView({
           </table>
         </div>
       </section>
+      ) : null}
       </>
       ) : (
-        <p className="mt-8 text-sm leading-6 text-white/70">Packing points for this player are not in the match sheet yet.</p>
+        <p className="mt-8 text-sm leading-6 text-white/70">Comparisons use only this team’s games, and only after three of them. This player is not in that comparison yet.</p>
       )}
       <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
     </article>

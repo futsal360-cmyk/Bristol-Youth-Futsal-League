@@ -9,6 +9,7 @@ import { WatchCamera } from "@/components/watch-camera";
 import { leagueTables, selectedDivision } from "@/data/demo";
 import { veoUrlFor, veoUrlsForMember } from "@/data/match-videos";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn } from "@/lib/parents";
@@ -115,6 +116,7 @@ async function SelectedResults({
                   )
                 }
                 meta={`${result.displayDate}${result.time ? ` · ${result.time}` : ""}`}
+                note={mvpNote(result)}
                 camera={video ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" /> : undefined}
               />
             );

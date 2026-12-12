@@ -19,7 +19,7 @@ import { WatchCamera } from "@/components/watch-camera";
 import { fixtureWhen, goalDifference, points, sortedStandings, teamNamesForLookup, type AgeGroup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey } from "@/data/fixture-sheet";
 import { veoUrlFor } from "@/data/match-videos";
-import type { PreviousResult } from "@/data/previous-results";
+import { mvpNote, type PreviousResult } from "@/data/previous-results";
 import { previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
 import { resultNote, standingsWithResults, type SheetResult } from "@/data/result-sheet";
 import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
@@ -237,6 +237,7 @@ export function ClubMatchCentre({
                     )
                   }
                   meta={result.displayDate}
+                  note={mvpNote(result)}
                   accent={accentFor(result.home, result.away)}
                   camera={watch ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" /> : undefined}
                 />

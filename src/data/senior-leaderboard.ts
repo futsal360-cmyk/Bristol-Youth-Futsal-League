@@ -1,9 +1,13 @@
 import { parseCsv } from "@/data/fixture-sheet";
+import { sideFromLeague, type SeniorSide } from "@/data/senior-teams";
 import type { SeniorPlayerName } from "@/data/seniors";
 import { connection } from "next/server";
+import { recentMatchesFromWorkbook } from "@/data/packing-workbook";
 
 const packingSheetUrl =
   "https://docs.google.com/spreadsheets/d/1ioiv1DFhOgZFb3gtYdk8CjHa_jObkJaomXTV1kg6cuw/export?format=csv&gid=2101428138";
+const packingWorkbookUrl =
+  "https://docs.google.com/spreadsheets/d/1ioiv1DFhOgZFb3gtYdk8CjHa_jObkJaomXTV1kg6cuw/export?format=xlsx";
 
 const adultLeagues = new Set(["T2S", "T3S", "T3.2"]);
 
@@ -15,6 +19,7 @@ const sheetPlayerNames: Record<string, SeniorPlayerName> = {
   luke: "Luke Money",
   mckinley: "Mckinley Wood",
   william: "William Mazele",
+  will: "William Mazele",
   paul: "Paul Michael",
   ky: "Kylesh Danhawoor",
   kylesh: "Kylesh Danhawoor",
@@ -42,6 +47,10 @@ const sheetPlayerNames: Record<string, SeniorPlayerName> = {
   erfan: "Erfan Abbasi",
 };
 
+export function sheetPlayerName(raw: string) {
+  return sheetPlayerNames[raw.trim().toLowerCase()] ?? null;
+}
+
 export const minimumLeaderboardMatches = 3;
 
 const goalkeepers = new Set<SeniorPlayerName>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
@@ -62,6 +71,7 @@ function inGroup(name: SeniorPlayerName, group: LeaderboardGroup) {
 
 export type PackingTotals = {
   name: SeniorPlayerName;
+  side?: SeniorSide;
   matches: number;
   // Court time in halves. Each half counts as 1, which is the sheet's per-20-minute unit.
   time: number;
@@ -70,6 +80,11 @@ export type PackingTotals = {
   positiveDribbles: number;
   negativeDribbles: number;
   negativeRuns: number;
+  // Kept per side so a comparison can ignore games played for another team.
+  positiveReceiving?: number;
+  positiveInvolvement?: number;
+  negativeTackles?: number;
+  shots?: number;
   // Net packing: positive actions minus negative actions. Weighted uses the sheet's W columns.
   unweighted: number;
   weighted: number;
@@ -186,10 +201,21 @@ export function fewestNegativesLeaderboard(totals: PackingTotals[], group: Leade
 
 export type PackingMatch = {
   name: SeniorPlayerName;
+  side?: SeniorSide;
   date: string;
+  opponent?: string;
+  // Sheet tab index. A higher number is further right, which is a newer game.
+  order?: number;
   time: number;
   positive: number;
   negative: number;
+  positivePasses?: number;
+  negativePasses?: number;
+  positiveDribbles?: number;
+  negativeDribbles?: number;
+  positiveReceiving?: number;
+  positiveInvolvement?: number;
+  negativeTackles?: number;
 };
 
 // One adult match. Positive is passes, dribbles, receiving, and ball winning.
@@ -373,22 +399,44 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
   const timeCol = column("time");
   const statCols = ["pp", "pd", "pr", "pi", "np", "nd", "nr", "nt"].map(column);
   const weightedCols = ["ppw", "pdw", "prw", "piw", "npw", "ndw", "nrw", "ntw"].map(column);
+  const shotCol = column("shot");
+  const opponentCol = column("opponent");
   if ([leagueCol, dateCol, playerCol, timeCol, ...statCols, ...weightedCols].some((index) => index < 0)) return null;
 
-  const byName = new Map<SeniorPlayerName, PackingTotals>();
+  const byName = new Map<string, PackingTotals>();
   const matches: PackingMatch[] = [];
   for (const row of rows.slice(1)) {
     const league = (row[leagueCol] ?? "").trim();
-    if (!adultLeagues.has(league)) continue;
+    const side = sideFromLeague(league);
+    if (!adultLeagues.has(league) || !side) continue;
     const name = sheetPlayerNames[(row[playerCol] ?? "").trim().toLowerCase()];
     const date = isoDate(row[dateCol] ?? "");
     if (!name || !date) continue;
     const [pp, pd, pr, pi, np, nd, nr, nt] = statCols.map((index) => sheetNumber(row[index] ?? ""));
     const [ppW, pdW, prW, piW, npW, ndW, nrW, ntW] = weightedCols.map((index) => sheetNumber(row[index] ?? ""));
+    const shots = shotCol >= 0 ? sheetNumber(row[shotCol] ?? "") : 0;
+    const opponent = opponentCol >= 0 ? (row[opponentCol] ?? "").trim() : "";
     const time = sheetNumber(row[timeCol] ?? "");
-    matches.push({ name, date, time, positive: pp + pd + pr + pi, negative: np + nd + nr + nt });
-    const current = byName.get(name) ?? {
+    matches.push({
       name,
+      side,
+      date,
+      opponent,
+      time,
+      positive: pp + pd + pr + pi,
+      negative: np + nd + nr + nt,
+      positivePasses: pp,
+      negativePasses: np,
+      positiveDribbles: pd,
+      negativeDribbles: nd,
+      positiveReceiving: pr,
+      positiveInvolvement: pi,
+      negativeTackles: nt,
+    });
+    const key = `${side}\u0000${name}`;
+    const current = byName.get(key) ?? {
+      name,
+      side,
       matches: 0,
       time: 0,
       positivePasses: 0,
@@ -396,6 +444,10 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
       positiveDribbles: 0,
       negativeDribbles: 0,
       negativeRuns: 0,
+      positiveReceiving: 0,
+      positiveInvolvement: 0,
+      negativeTackles: 0,
+      shots: 0,
       unweighted: 0,
       weighted: 0,
     };
@@ -406,23 +458,40 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
     current.positiveDribbles += pd;
     current.negativeDribbles += nd;
     current.negativeRuns += nr;
+    current.positiveReceiving = (current.positiveReceiving ?? 0) + pr;
+    current.positiveInvolvement = (current.positiveInvolvement ?? 0) + pi;
+    current.negativeTackles = (current.negativeTackles ?? 0) + nt;
+    current.shots = (current.shots ?? 0) + shots;
     current.unweighted += pp + pd + pr + pi - (np + nd + nr + nt);
     current.weighted += ppW + pdW + prW + piW - (npW + ndW + nrW + ntW);
-    byName.set(name, current);
+    byName.set(key, current);
   }
   if (matches.length === 0) return null;
   return { totals: [...byName.values()], matches };
 }
 
-export async function loadPackingRecords(): Promise<{ totals: PackingTotals[]; matches: PackingMatch[]; fresh: boolean }> {
+export async function loadPackingRecords(): Promise<{
+  totals: PackingTotals[];
+  matches: PackingMatch[];
+  recentMatches: PackingMatch[];
+  fresh: boolean;
+}> {
   await connection();
+  const saved = { totals: packingTotals, matches: packingMatches, recentMatches: packingMatches, fresh: false };
   try {
-    const response = await fetch(packingSheetUrl, { cache: "no-store" });
-    if (!response.ok) return { totals: packingTotals, matches: packingMatches, fresh: false };
+    const [response, workbook] = await Promise.all([
+      fetch(packingSheetUrl, { cache: "no-store" }),
+      fetch(packingWorkbookUrl, { cache: "no-store" }).catch(() => null),
+    ]);
+    if (!response.ok) return saved;
     const parsed = packingFromSheet(await response.text());
-    if (!parsed) return { totals: packingTotals, matches: packingMatches, fresh: false };
-    return { ...parsed, fresh: true };
+    if (!parsed) return saved;
+    const recentMatches =
+      workbook && workbook.ok
+        ? (recentMatchesFromWorkbook(Buffer.from(await workbook.arrayBuffer()), parsed.matches, sheetPlayerName) as PackingMatch[])
+        : parsed.matches;
+    return { ...parsed, recentMatches, fresh: true };
   } catch {
-    return { totals: packingTotals, matches: packingMatches, fresh: false };
+    return saved;
   }
 }

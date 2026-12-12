@@ -36,38 +36,71 @@ export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
   );
 }
 
+function playerHref(slug: string, view: "profile" | "manager" | "games", team?: string) {
+  const params = new URLSearchParams();
+  if (view === "profile") params.set("view", "profile");
+  if (view === "games") params.set("view", "games");
+  if (team) params.set("team", team);
+  const query = params.toString();
+  return query ? `/seniors/${slug}?${query}` : `/seniors/${slug}`;
+}
+
 export function SeniorProfileTabs({
   slug,
   view,
   manager,
+  team,
 }: {
   slug: string;
   view: "profile" | "manager" | "games";
   manager: boolean;
+  team?: string;
 }) {
   const item = (on: boolean) =>
     `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
   return (
     <nav className="mt-8 flex flex-wrap gap-2" aria-label="Player sections">
       {manager ? (
-        <Link href={`/seniors/${slug}`} aria-current={view === "manager" ? "page" : undefined} className={item(view === "manager")}>
+        <Link href={playerHref(slug, "manager", team)} aria-current={view === "manager" ? "page" : undefined} className={item(view === "manager")}>
           Manager style
         </Link>
       ) : null}
       <Link
-        href={manager ? `/seniors/${slug}?view=profile` : `/seniors/${slug}`}
+        href={playerHref(slug, "profile", team)}
         aria-current={view === "profile" ? "page" : undefined}
         className={item(view === "profile")}
       >
         Current profile
       </Link>
       <Link
-        href={`/seniors/${slug}?view=games`}
+        href={playerHref(slug, "games", team)}
         aria-current={view === "games" ? "page" : undefined}
         className={item(view === "games")}
       >
         VEO Full games
       </Link>
+    </nav>
+  );
+}
+
+export function SeniorSideTabs({
+  current,
+  hrefFor,
+  sides = ["Seniors", "Development", "Reserves"],
+}: {
+  current: string;
+  hrefFor: (side: string) => string;
+  sides?: string[];
+}) {
+  const item = (on: boolean) =>
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+  return (
+    <nav className="mt-6 flex flex-wrap gap-2" aria-label="Teams">
+      {sides.map((side) => (
+        <Link key={side} href={hrefFor(side)} aria-current={current === side ? "page" : undefined} className={item(current === side)}>
+          {side}
+        </Link>
+      ))}
     </nav>
   );
 }

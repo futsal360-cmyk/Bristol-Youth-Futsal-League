@@ -11,9 +11,21 @@ import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attribu
 import { compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
 import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
-import { SeniorProfileTabs, SeniorVeoGames } from "@/components/senior-veo-games";
-import { seniorProfile } from "@/data/senior-profiles";
+import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { loadPackingRecords } from "@/data/senior-leaderboard";
+import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
+import {
+  chosenSide,
+  leagueRecordForSide,
+  playersOnSide,
+  profileForSide,
+  sheetCountsFor,
+  sideFromQuery,
+  sideQuery,
+  sideRecordsFor,
+  type SeniorSide,
+} from "@/data/senior-teams";
 import { loadSeniorFullGames } from "@/data/senior-veo";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
@@ -40,7 +52,7 @@ export default function SeniorPlayerPage({
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; team?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading player…" />}>
@@ -49,33 +61,43 @@ export default function SeniorPlayerPage({
   );
 }
 
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
 async function SeniorPlayer({
   params,
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; team?: string | string[] }>;
 }) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
   const signedInHere = await readSeniorSession();
 
   const { slug } = await params;
-  const { view: requested } = await searchParams;
+  const query = await searchParams;
   const player = seniorBySlug(slug);
   if (!player) notFound();
-  const profile = seniorProfile(slug);
-  const view = requested === "games" ? "games" : requested === "profile" ? "profile" : "manager";
-  const [squad, leagueSquad, clips, games] = await Promise.all([
+  const view = query.view === "games" ? "games" : query.view === "profile" ? "profile" : "manager";
+  const [squad, leagueSquad, clips, packing, games] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),
     loadVeoHighlights(),
+    loadPackingRecords(),
     view === "games" ? loadSeniorFullGames() : Promise.resolve([]),
   ]);
+  const played = sideRecordsFor(player, sheetCountsFor(player, packing.matches), squad, leagueSquad);
+  const requested = sideFromQuery(one(query.team));
+  const side = chosenSide(played, requested);
+  const roster = side ? playersOnSide(side, packing.matches, squad, leagueSquad) : [];
+  const profile = side ? profileForSide(player, packing.totals, side, packing.recentMatches) : null;
   const highlights = clipsForPlayer(clips, player, seniorAliases(player));
-  const record = fullTimeRecord(squad, player);
-  const league = nationalLeagueRecord(leagueSquad, player);
-  const goals = seniorGoalContext(squad, leagueSquad, player);
+  const record = side === "Seniors" ? fullTimeRecord(squad, player) : null;
+  const league = side ? leagueRecordForSide(nationalLeagueRecord(leagueSquad, player), side) : null;
+  const goals = side ? seniorGoalContext(squad, leagueSquad, player, roster, side) : null;
+  const team = side ? sideQuery(side) : undefined;
 
   return (
     <section className="band-a seniors-stage">
@@ -94,48 +116,76 @@ async function SeniorPlayer({
         </form>
       </div>
 
-      <SeniorProfileTabs slug={slug} view={view} manager />
-      {senior.staff && view === "manager" ? (
+      <SeniorProfileTabs slug={slug} view={view} manager team={team} />
+      {side && played.length > 1 ? (
+        <SeniorSideTabs
+          current={side}
+          sides={played.map((record) => record.side)}
+          hrefFor={(name) => {
+            const params = new URLSearchParams();
+            if (view !== "manager") params.set("view", view);
+            params.set("team", sideQuery(name as SeniorSide));
+            return `/seniors/${slug}?${params.toString()}`;
+          }}
+        />
+      ) : null}
+      {side && requested && requested !== side ? (
+        <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
+          {requested} is not shown. This player needs three games for that team before those stats are counted. These figures are {side} games only.
+        </p>
+      ) : null}
+      {!side ? (
+        <p className="mt-8 max-w-2xl text-sm leading-6 text-white/70">
+          Stats and comparisons start once a player has three games for one team. Games for a team they have played fewer times are not counted.
+        </p>
+      ) : null}
+      {side && senior.staff && view === "manager" ? (
         <SeniorCompare
+          side={side}
           focus={player}
-          players={seniorPlayers.flatMap((name) => {
-            const row = compareSnapshot(name, seniorGoalContext(squad, leagueSquad, name));
+          players={roster.flatMap((name) => {
+            const compared = profileForSide(name, packing.totals, side);
+            const row = compareSnapshot(name, seniorGoalContext(squad, leagueSquad, name, roster, side), compared, false);
             return row ? [row] : [];
           })}
         />
       ) : null}
       {view === "games" ? (
         <SeniorVeoGames games={games} />
-      ) : profile && view === "manager" ? (
+      ) : !side ? null : profile && view === "manager" ? (
         <ManagerProfile
           profile={profile}
           record={record}
-          recordUnavailable={squad === null}
+          recordUnavailable={side === "Seniors" && squad === null}
           league={league}
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
           goals={goals}
+          side={side}
         />
       ) : view === "profile" ? (
         <SeniorProfileView
           name={player}
           profile={profile}
-          ratings={seniorRatings(player, goals)}
+          ratings={seniorRatings(player, goals, profile, false)}
           record={record}
-          recordUnavailable={squad === null}
+          recordUnavailable={side === "Seniors" && squad === null}
           league={league}
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
+          side={side}
         />
       ) : (
         <ManagerRatings
           name={player}
+          side={side}
           record={record}
-          unavailable={squad === null}
+          unavailable={side === "Seniors" && squad === null}
           league={league}
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
           goals={goals}
+          profile={profile}
         />
       )}
       </div>
@@ -145,28 +195,32 @@ async function SeniorPlayer({
 
 function ManagerRatings({
   name,
+  side,
   record,
   unavailable,
   league,
   leagueUnavailable,
   clips,
   goals,
+  profile,
 }: {
   name: string;
+  side: SeniorSide;
   record: FullTimeRecord | null;
   unavailable: boolean;
   league: NationalLeagueRecord | null;
   leagueUnavailable: boolean;
   clips: HighlightClip[];
   goals: GoalContext | null;
+  profile: SeniorProfile | null;
 }) {
-  const ratings = seniorRatings(name, goals);
+  const ratings = seniorRatings(name, goals, profile, false);
   return (
     <article className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
       <header className="seniors-hero relative overflow-hidden">
         <div className="h-1.5 bg-[#e8b84a]" />
         <div className="px-5 py-6 sm:px-8 sm:py-8">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · Seniors</p>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
           <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{name}</h1>
         </div>
       </header>
@@ -181,7 +235,7 @@ function ManagerRatings({
             <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{ratingListNote(ratings.basis)}</p>
           </>
         ) : (
-          <p className="mt-4 text-sm text-[#e6c15a]">No attribute card for this player yet.</p>
+          <p className="mt-4 text-sm text-[#e6c15a]">No comparison yet. Attribute marks use only this team’s games, and only once there are three of them.</p>
         )}
       </section>
       <div className="px-5 pb-6 sm:px-6">

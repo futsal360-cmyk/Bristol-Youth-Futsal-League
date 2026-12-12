@@ -6,14 +6,24 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
-import { SeniorSectionTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { SeniorSectionTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { loadSeniorFullGames } from "@/data/senior-veo";
+import { loadPackingRecords } from "@/data/senior-leaderboard";
 import { compareSnapshot, ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
 import { SeniorPlayerTable } from "@/components/senior-player-table";
-import { seniorPlayers, seniorSlug } from "@/data/seniors";
-import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
-import { leagueTotal, loadNationalLeague, nationalLeagueRecord } from "@/lib/national-league";
+import { seniorSlug } from "@/data/seniors";
+import {
+  officialSideRecord,
+  playersOnSide,
+  profileForSide,
+  sheetCountsFor,
+  sideFromQuery,
+  sideQuery,
+  type SeniorSide,
+} from "@/data/senior-teams";
+import { loadFullTimeSquad } from "@/lib/fulltime";
+import { loadNationalLeague } from "@/lib/national-league";
 import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
@@ -24,7 +34,7 @@ export const metadata: Metadata = {
 export default function SeniorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; team?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading seniors…" />}>
@@ -33,18 +43,29 @@ export default function SeniorsPage({
   );
 }
 
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function teamHref(side: SeniorSide) {
+  return side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`;
+}
+
 async function SeniorsHome({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; team?: string | string[] }>;
 }) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
   const signedInHere = await readSeniorSession();
-  const tab = (await searchParams).tab;
-  const games = (Array.isArray(tab) ? tab[0] : tab) === "veo";
-  const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
-  const players = [...seniorPlayers].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+  const params = await searchParams;
+  const games = one(params.tab) === "veo";
+  const side = sideFromQuery(one(params.team)) ?? "Seniors";
+  const [squad, leagueSquad, packing] = await Promise.all([loadFullTimeSquad(), loadNationalLeague(), loadPackingRecords()]);
+  const players = playersOnSide(side, packing.matches, squad, leagueSquad).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+  const adjusted = (player: string) => profileForSide(player, packing.totals, side);
+  const goalsFor = (player: string) => seniorGoalContext(squad, leagueSquad, player, players, side);
 
   return (
     <PageBand className="seniors-stage">
@@ -69,24 +90,26 @@ async function SeniorsHome({
         </form>
       </div>
 
-      <SeniorSectionTabs current={games ? "games" : "stats"} statsHref="/seniors" gamesHref="/seniors?tab=veo" />
+      <SeniorSectionTabs current={games ? "games" : "stats"} statsHref={teamHref(side)} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
+      {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide)} />}
 
       {games ? (
         <SeniorVeoGames games={await loadSeniorFullGames()} />
       ) : (
       <div className="mt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Player statistics</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">{side}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-          Open a name to see that player’s page. Series figures are read from the National Futsal Series, and league figures from the National Futsal League, each time this list opens.
+          Players with at least three games for {side}. A shorter run for this team is left out, and games for another team are not counted here. Comparisons use only this team’s games.
         </p>
         {senior.staff ? (
           <>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
-              75 is the squad average. Gaps from 75 are shown a little wider, so stronger and weaker players separate. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average. Click a column heading to list the highest score first.
+              75 is the {side} average. Gaps from 75 are shown a little wider, so stronger and weaker players separate. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average. Click a column heading to list the highest score first.
             </p>
             <SeniorCompare
+              side={side}
               players={players.flatMap((player) => {
-                const row = compareSnapshot(player, seniorGoalContext(squad, leagueSquad, player));
+                const row = compareSnapshot(player, goalsFor(player), adjusted(player), false);
                 return row ? [row] : [];
               })}
             />
@@ -103,21 +126,17 @@ async function SeniorsHome({
             ...(senior.staff
               ? [{ key: "overall", label: "OVR", score: true }, ...ratingGroups.map((group) => ({ key: group.key, label: group.short, score: true }))]
               : []),
-            { key: "nfsApps", label: "NFS Apps", score: false },
-            { key: "nfsGoals", label: "NFS Goals", score: false },
-            { key: "nflApps", label: "NFL Apps", score: false },
-            { key: "nflGoals", label: "NFL Goals", score: false },
+            { key: "matches", label: "Matches", score: false },
+            { key: "apps", label: side === "Seniors" ? "NFS Apps" : "NFL Apps", score: false },
+            { key: "goals", label: side === "Seniors" ? "NFS Goals" : "NFL Goals", score: false },
           ]}
           rows={players.map((player) => {
-            const record = fullTimeRecord(squad, player);
-            const league = nationalLeagueRecord(leagueSquad, player);
-            const leagueFigures = league ? leagueTotal(league) : null;
-            const ratings = senior.staff ? seniorRatings(player, seniorGoalContext(squad, leagueSquad, player)) : null;
+            const official = officialSideRecord(player, side, squad, leagueSquad);
+            const ratings = senior.staff ? seniorRatings(player, goalsFor(player), adjusted(player), false) : null;
             const values: Record<string, number | null> = {
-              nfsApps: squad === null ? null : record?.appearances ?? 0,
-              nfsGoals: squad === null ? null : record?.goals ?? 0,
-              nflApps: leagueSquad === null ? null : leagueFigures?.appearances ?? 0,
-              nflGoals: leagueSquad === null ? null : leagueFigures?.goals ?? 0,
+              matches: sheetCountsFor(player, packing.matches).get(side) ?? 0,
+              apps: official ? official.appearances : null,
+              goals: official ? official.goals : null,
             };
             if (senior.staff) {
               values.overall = ratings?.overall ?? null;
@@ -125,7 +144,7 @@ async function SeniorsHome({
             }
             return {
               player,
-              href: `/seniors/${seniorSlug(player)}`,
+              href: `/seniors/${seniorSlug(player)}?team=${sideQuery(side)}`,
               highlight: player === senior.player,
               values,
             };

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { latestResults, leagueTables, type AgeGroup } from "@/data/demo";
 import { veoUrlFor } from "@/data/match-videos";
 import { playoffFinals, previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { ResultTicket } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
@@ -84,6 +85,7 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
                     quiet={!played}
                     highlight={isFinal}
                     meta={`${result.displayDate}${result.time ? ` · ${result.time}` : ""}`}
+                    note={mvpNote(result)}
                     camera={video ? <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" className="h-7 w-7" /> : undefined}
                   />
                 );

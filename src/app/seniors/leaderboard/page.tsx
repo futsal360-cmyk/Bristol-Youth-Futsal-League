@@ -7,7 +7,7 @@ import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { BalanceBoard, FewestNegativesBoard, GoalBoard, MostImprovedBoard, TechniciaBoard } from "@/components/senior-leaderboard";
-import { SeniorSectionTabs } from "@/components/senior-veo-games";
+import { SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
 import {
   dribblingLeaderboard,
   fewestNegativesLeaderboard,
@@ -20,10 +20,11 @@ import {
   techniciaLeaderboard,
   type LeaderboardGroup,
 } from "@/data/senior-leaderboard";
-import { seniorPlayers, type SeniorPlayerName } from "@/data/seniors";
+import { type SeniorPlayerName } from "@/data/seniors";
+import { officialSideRecord, playersOnSide, sheetCountsFor, sideFromQuery, sideQuery, type SeniorSide } from "@/data/senior-teams";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
-import { fullTimeRecord, loadFullTimeSquad } from "@/lib/fulltime";
-import { leagueTotal, loadNationalLeague, nationalLeagueRecord } from "@/lib/national-league";
+import { loadFullTimeSquad } from "@/lib/fulltime";
+import { loadNationalLeague } from "@/lib/national-league";
 import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 export default function SeniorLeaderboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ group?: string | string[] }>;
+  searchParams: Promise<{ group?: string | string[]; team?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading the leaderboard…" />}>
@@ -43,13 +44,26 @@ export default function SeniorLeaderboardPage({
   );
 }
 
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function leaderboardHref(side: SeniorSide, group: LeaderboardGroup) {
+  const params = new URLSearchParams();
+  if (side !== "Seniors") params.set("team", sideQuery(side));
+  if (group === "goalkeepers") params.set("group", "goalkeepers");
+  const query = params.toString();
+  return query ? `/seniors/leaderboard?${query}` : "/seniors/leaderboard";
+}
+
 async function Leaderboard({
   searchParams,
 }: {
-  searchParams: Promise<{ group?: string | string[] }>;
+  searchParams: Promise<{ group?: string | string[]; team?: string | string[] }>;
 }) {
-  const groupValue = (await searchParams).group;
-  const group: LeaderboardGroup = (Array.isArray(groupValue) ? groupValue[0] : groupValue) === "goalkeepers" ? "goalkeepers" : "outfield";
+  const params = await searchParams;
+  const group: LeaderboardGroup = one(params.group) === "goalkeepers" ? "goalkeepers" : "outfield";
+  const side = sideFromQuery(one(params.team)) ?? "Seniors";
   const [senior, signedInHere, club, packing] = await Promise.all([
     readSeniorAccess(),
     readSeniorSession(),
@@ -62,14 +76,16 @@ async function Leaderboard({
     squad === null || leagueSquad === null
       ? `${squad === null ? "The National Futsal Series record could not be loaded. " : ""}${leagueSquad === null ? "The National Futsal League statistics could not be loaded. " : ""}Refresh the page to read them again.`
       : null;
-  const goals = seniorPlayers
+  const roster = playersOnSide(side, packing.matches, squad, leagueSquad);
+  const sideTotals = packing.totals.filter((row) => row.side === side);
+  const sideMatches = packing.matches.filter((match) => match.side === side);
+  const goals = roster
     .flatMap((player) => {
-      const series = fullTimeRecord(squad, player);
-      const league = nationalLeagueRecord(leagueSquad, player);
-      const leagueFigures = league ? leagueTotal(league) : null;
-      if (squad === null && leagueSquad === null) return [];
-      const appearances = (squad === null ? 0 : series?.appearances ?? 0) + (leagueSquad === null ? 0 : leagueFigures?.appearances ?? 0);
-      const scored = (squad === null ? 0 : series?.goals ?? 0) + (leagueSquad === null ? 0 : leagueFigures?.goals ?? 0);
+      const official = officialSideRecord(player, side, squad, leagueSquad);
+      const sheet = sheetCountsFor(player, packing.matches).get(side) ?? 0;
+      if (squad === null && leagueSquad === null && sheet === 0) return [];
+      const appearances = Math.max(sheet, official?.appearances ?? 0);
+      const scored = official?.goals ?? 0;
       const inGroup = group === "goalkeepers" ? isLeaderboardGoalkeeper(player) : isLeaderboardOutfield(player);
       if (!inGroup || appearances < minimumLeaderboardMatches) return [];
       return [{ name: player as SeniorPlayerName, appearances, goals: scored }];
@@ -98,37 +114,41 @@ async function Leaderboard({
         ) : null}
       </div>
 
-      {senior ? <SeniorSectionTabs current="leaderboard" statsHref="/seniors" gamesHref="/seniors?tab=veo" /> : null}
+      {senior ? <SeniorSectionTabs current="leaderboard" statsHref={side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} /> : null}
+      <SeniorSideTabs current={side} hrefFor={(name) => leaderboardHref(name as SeniorSide, group)} />
+      <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
+        Players need three games for {side} before they are counted. A game for another team is not included in these figures.
+      </p>
       {packing.fresh ? null : (
         <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
-          The stats sheet could not be read just now. The packing boards are showing the last saved figures.
+          The stats sheet could not be read just now, so the packing boards for this team are empty until it loads again.
         </p>
       )}
       {admin ? <AdminLeaderboardLink /> : null}
-      <GroupTabs current={group} />
+      <GroupTabs current={group} side={side} />
 
       <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
-        <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} />
-        <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
-        <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
-        <FewestNegativesBoard rows={fewestNegativesLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
-        <MostImprovedBoard rows={mostImprovedLeaderboard(packing.matches, group)} linked={Boolean(senior)} />
-        <TechniciaBoard rows={techniciaLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
+        <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} team={sideQuery(side)} />
+        <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
+        <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
+        <FewestNegativesBoard rows={fewestNegativesLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
+        <MostImprovedBoard rows={mostImprovedLeaderboard(sideMatches, group)} linked={Boolean(senior)} team={sideQuery(side)} />
+        <TechniciaBoard rows={techniciaLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
       </div>
     </PageBand>
   );
 }
 
-function GroupTabs({ current }: { current: LeaderboardGroup }) {
+function GroupTabs({ current, side }: { current: LeaderboardGroup; side: SeniorSide }) {
   const item = (on: boolean) =>
     `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
   return (
     <nav className="mt-8 flex flex-wrap gap-2" aria-label="Leaderboard groups">
-      <Link href="/seniors/leaderboard" aria-current={current === "outfield" ? "page" : undefined} className={item(current === "outfield")}>
+      <Link href={leaderboardHref(side, "outfield")} aria-current={current === "outfield" ? "page" : undefined} className={item(current === "outfield")}>
         Outfield
       </Link>
       <Link
-        href="/seniors/leaderboard?group=goalkeepers"
+        href={leaderboardHref(side, "goalkeepers")}
         aria-current={current === "goalkeepers" ? "page" : undefined}
         className={item(current === "goalkeepers")}
       >

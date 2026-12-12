@@ -37,10 +37,11 @@ function Board({
   );
 }
 
-function Name({ name, linked }: { name: string; linked: boolean }) {
+function Name({ name, linked, team }: { name: string; linked: boolean; team?: string }) {
   if (!linked) return <span className="text-white">{name}</span>;
+  const href = team ? `/seniors/${seniorSlug(name)}?team=${team}` : `/seniors/${seniorSlug(name)}`;
   return (
-    <Link href={`/seniors/${seniorSlug(name)}`} className="text-white underline decoration-[#f0c14a]/50 underline-offset-4 hover:decoration-[#f0c14a]">
+    <Link href={href} className="text-white underline decoration-[#f0c14a]/50 underline-offset-4 hover:decoration-[#f0c14a]">
       {name}
     </Link>
   );
@@ -67,10 +68,12 @@ export function GoalBoard({
   rows,
   linked,
   notice,
+  team,
 }: {
   rows: { name: SeniorPlayerName; appearances: number; goals: number }[];
   linked: boolean;
   notice: string | null;
+  team?: string;
 }) {
   const shown = rows.slice(0, topPlaces);
   return (
@@ -87,7 +90,7 @@ export function GoalBoard({
                 <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
-                    <Name name={row.name} linked={linked} />
+                    <Name name={row.name} linked={linked} team={team} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-white/50">{row.appearances} appearances</p>
                 </div>
@@ -106,11 +109,13 @@ export function BalanceBoard({
   skill,
   rows,
   linked,
+  team,
 }: {
   title: string;
   skill: "passes" | "dribbles";
   rows: BalanceRow[];
   linked: boolean;
+  team?: string;
 }) {
   const shown = rows.slice(0, topPlaces);
   return (
@@ -127,7 +132,7 @@ export function BalanceBoard({
                 <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
-                    <Name name={row.name} linked={linked} />
+                    <Name name={row.name} linked={linked} team={team} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
                     {points(row.positive)} positive · {points(row.negative)} negative
@@ -143,7 +148,7 @@ export function BalanceBoard({
   );
 }
 
-export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; linked: boolean }) {
+export function MostImprovedBoard({ rows, linked, team }: { rows: ImprovementRow[]; linked: boolean; team?: string }) {
   const shown = rows.slice(0, topPlaces);
   return (
     <Board kicker="Progress" title="Most improved">
@@ -158,7 +163,7 @@ export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; li
                 <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
-                    <Name name={row.name} linked={linked} />
+                    <Name name={row.name} linked={linked} team={team} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
                     {signedPoints(row.recent)} lately · {signedPoints(row.earlier)} before
@@ -174,7 +179,7 @@ export function MostImprovedBoard({ rows, linked }: { rows: ImprovementRow[]; li
   );
 }
 
-export function TechniciaBoard({ rows, linked }: { rows: TechniciaRow[]; linked: boolean }) {
+export function TechniciaBoard({ rows, linked, team }: { rows: TechniciaRow[]; linked: boolean; team?: string }) {
   const shown = rows.slice(0, topPlaces);
   return (
     <Board kicker="Quality" title="Impact player">
@@ -189,7 +194,7 @@ export function TechniciaBoard({ rows, linked }: { rows: TechniciaRow[]; linked:
                 <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
-                    <Name name={row.name} linked={linked} />
+                    <Name name={row.name} linked={linked} team={team} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
                     {points(row.weighted)} weighted · {points(row.unweighted)} unweighted
@@ -205,7 +210,7 @@ export function TechniciaBoard({ rows, linked }: { rows: TechniciaRow[]; linked:
   );
 }
 
-export function FewestNegativesBoard({ rows, linked }: { rows: NegativeRow[]; linked: boolean }) {
+export function FewestNegativesBoard({ rows, linked, team }: { rows: NegativeRow[]; linked: boolean; team?: string }) {
   const shown = rows.slice(0, topPlaces);
   return (
     <Board kicker="Discipline" title="Fewest negatives">
@@ -220,7 +225,7 @@ export function FewestNegativesBoard({ rows, linked }: { rows: NegativeRow[]; li
                 <Face name={row.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
-                    <Name name={row.name} linked={linked} />
+                    <Name name={row.name} linked={linked} team={team} />
                   </p>
                   <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
                     {points(row.negativePasses)} passes · {points(row.negativeDribbles)} dribbles · {points(row.negativeRuns)} runs

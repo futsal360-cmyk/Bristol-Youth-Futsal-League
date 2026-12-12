@@ -32,6 +32,7 @@ function scoreLabel(result: PreviousResult) {
 function scoreDetail(result: PreviousResult) {
   if (result.note === "home-walkover") return `Awarded to ${result.home}`;
   if (result.note === "away-walkover") return `Awarded to ${result.away}`;
+  if (result.mvp) return `MVP ${result.mvp}`;
   return null;
 }
 

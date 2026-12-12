@@ -1,4 +1,5 @@
-import { seniorProfile } from "@/data/senior-profiles";
+import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
+import { officialSideRecord, type SeniorSide } from "@/data/senior-teams";
 import { seniorPlayers, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import { fullTimeRecord, type FullTimeSquad } from "@/lib/fulltime";
 import { leagueTotal, nationalLeagueRecord, type NationalLeagueSquad } from "@/lib/national-league";
@@ -118,8 +119,8 @@ export const ratingGroups = [
   { key: "defence", label: "Defence", short: "DEF" },
 ] as const;
 
-function comparisonRatings(name: string): SeniorRatings | null {
-  const profile = seniorProfile(seniorSlug(name));
+function comparisonRatings(name: string, override?: SeniorProfile | null, useStored = true): SeniorRatings | null {
+  const profile = override ?? (useStored ? seniorProfile(seniorSlug(name)) : null);
   if (!profile?.attributes.some((row) => row.label === "Passing")) return null;
   const advantage = (label: string) => {
     const diff = profile.differences.find((row) => row.label === label);
@@ -139,8 +140,8 @@ function comparisonRatings(name: string): SeniorRatings | null {
   );
 }
 
-export function compareSnapshot(name: string, goals: GoalContext | null = null) {
-  const ratings = seniorRatings(name, goals);
+export function compareSnapshot(name: string, goals: GoalContext | null = null, profile?: SeniorProfile | null, useStored = true) {
+  const ratings = seniorRatings(name, goals, profile, useStored);
   if (!ratings) return null;
   return {
     name,
@@ -154,26 +155,41 @@ export function compareSnapshot(name: string, goals: GoalContext | null = null) 
   };
 }
 
-export function seniorRatings(name: string, goals: GoalContext | null = null): SeniorRatings | null {
-  const base = comparisonRatings(name) ?? sheets[name as SeniorPlayerName] ?? null;
+export function seniorRatings(
+  name: string,
+  goals: GoalContext | null = null,
+  profile?: SeniorProfile | null,
+  useStored = true,
+): SeniorRatings | null {
+  const base = comparisonRatings(name, profile, useStored) ?? (useStored ? (sheets[name as SeniorPlayerName] ?? null) : null);
   if (!base || !goals) return base;
   const shooting = clamp(Math.round((base.shooting + (goals.total - goals.average) * pointsPerGoal) * 10) / 10);
   return finish(base.passing, base.dribbling, shooting, base.movement, base.ballWinning, base.defence, base.basis);
 }
 
-function goalTotal(squad: FullTimeSquad | null, leagueSquad: NationalLeagueSquad | null, name: string) {
+function goalTotal(squad: FullTimeSquad | null, leagueSquad: NationalLeagueSquad | null, name: string, side?: SeniorSide) {
+  if (side) {
+    const record = officialSideRecord(name, side, squad, leagueSquad);
+    return record ? record.goals : null;
+  }
   const series = fullTimeRecord(squad, name);
   const league = nationalLeagueRecord(leagueSquad, name);
   if (!series && !league) return null;
   return (series?.goals ?? 0) + (league ? leagueTotal(league).goals : 0);
 }
 
-export function seniorGoalContext(squad: FullTimeSquad | null, leagueSquad: NationalLeagueSquad | null, name: string): GoalContext | null {
-  const totals = seniorPlayers.flatMap((player) => {
-    const total = goalTotal(squad, leagueSquad, player);
+export function seniorGoalContext(
+  squad: FullTimeSquad | null,
+  leagueSquad: NationalLeagueSquad | null,
+  name: string,
+  peers: readonly string[] = seniorPlayers,
+  side?: SeniorSide,
+): GoalContext | null {
+  const totals = peers.flatMap((player) => {
+    const total = goalTotal(squad, leagueSquad, player, side);
     return total === null ? [] : [total];
   });
-  const total = goalTotal(squad, leagueSquad, name);
+  const total = goalTotal(squad, leagueSquad, name, side);
   if (total === null || totals.length === 0) return null;
   return { total, average: totals.reduce((sum, value) => sum + value, 0) / totals.length };
 }

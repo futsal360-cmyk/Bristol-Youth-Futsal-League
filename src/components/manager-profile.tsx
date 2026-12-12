@@ -33,6 +33,7 @@ export function ManagerProfile({
   leagueUnavailable,
   clips = [],
   goals = null,
+  side = "Seniors",
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
@@ -41,8 +42,9 @@ export function ManagerProfile({
   leagueUnavailable: boolean;
   clips?: HighlightClip[];
   goals?: GoalContext | null;
+  side?: string;
 }) {
-  const ratings = seniorRatings(profile.name, goals);
+  const ratings = seniorRatings(profile.name, goals, profile, false);
   const image = seniorPortrait(profile.name);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
@@ -64,7 +66,7 @@ export function ManagerProfile({
             <div />
           )}
           <div className="px-5 pb-6 pr-24 pt-5 sm:px-8 sm:pb-8 sm:pr-40 sm:pt-8">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · Seniors</p>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{profile.name}</h1>
             {profile.boots ? (
               <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-5 h-20 w-auto max-w-[16rem] object-contain sm:h-24" />
@@ -131,9 +133,13 @@ export function ManagerProfile({
         </section>
       </div>
 
+      {profile.matches.length > 0 ? (
       <section className="p-5 sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Recent matches</h2>
-        <p className="mt-1 text-xs text-[#9aa6b6]">Each number is the gap against the other outfield players in that match.</p>
+        <p className="mt-1 text-xs text-[#9aa6b6]">
+          Each number is the gap against the other outfield players in that match.
+          {profile.matchNote ? ` ${profile.matchNote}` : ""}
+        </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[36rem] border-collapse text-center text-sm">
             <thead>
@@ -147,8 +153,8 @@ export function ManagerProfile({
               </tr>
             </thead>
             <tbody>
-              {profile.matches.map((match) => (
-                <tr key={match.opponent}>
+              {profile.matches.map((match, matchIndex) => (
+                <tr key={`${match.opponent}-${matchIndex}`}>
                   <th scope="row" className="py-1 pr-3 text-left text-sm font-semibold">
                     {match.opponent}
                   </th>
@@ -164,6 +170,9 @@ export function ManagerProfile({
             </tbody>
           </table>
         </div>
+      </section>
+      ) : null}
+      <section className="p-5 sm:p-6">
         {leagueLines.length > 0 ? (
           <div className="mt-6 overflow-x-auto">
             <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#e8b84a]">National Futsal League</h3>
