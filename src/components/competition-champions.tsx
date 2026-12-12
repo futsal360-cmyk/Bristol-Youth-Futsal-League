@@ -3,7 +3,9 @@ import { teamCrest } from "@/components/futsal-shirt";
 import { ageGroups } from "@/data/demo";
 
 const winners: Record<string, string[]> = {
+  "U9/10s": ["Bristol Futsal U10s"],
   U10s: ["Bristol Manor Farm U10s"],
+  "U11 Gold": ["Futsal 360 U11s"],
   U12: ["Futsal 360 U11s"],
   "U12/13s Gold": ["Futsal 360 U13s"],
   "U15.16s": ["Futsal 360 U15s"],
