@@ -341,12 +341,12 @@ export type TechniciaRow = {
 
 export function techniciaLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {
   return totals
-    .filter((row) => row.matches >= minimumLeaderboardMatches && inGroup(row.name, group))
+    .filter((row) => row.matches >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group))
     .map((row) => ({
       name: row.name,
-      weighted: row.weighted,
-      unweighted: row.unweighted,
-      quality: row.weighted - row.unweighted,
+      weighted: perTwenty(row.weighted, row.time),
+      unweighted: perTwenty(row.unweighted, row.time),
+      quality: perTwenty(row.weighted - row.unweighted, row.time),
     }))
     .sort((left, right) => right.quality - left.quality || right.weighted - left.weighted || left.name.localeCompare(right.name, "en"));
 }
