@@ -50,6 +50,7 @@ export function Hero() {
           <div className="relative h-1.5 bg-[#e89020]" />
           <div className="relative px-3 py-3">
             <p className="text-sm font-semibold tracking-tight text-white">Player membership</p>
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-white/70">Example card</p>
             <div className="relative mx-auto mt-2 aspect-[300/430] w-[14rem] overflow-hidden lg:w-[12.15rem] xl:w-[16.4rem]">
               <div className="absolute left-0 top-0 w-[22rem] origin-top-left scale-[0.6364] lg:scale-[0.5523] xl:scale-[0.7455]">
                 <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" level={1} />

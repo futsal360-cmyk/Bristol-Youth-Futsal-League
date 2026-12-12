@@ -58,4 +58,3 @@ export const socialLinks = [
   },
 ] as const;
 
-export const socialPlaceholders = ["Facebook", "X", "YouTube"] as const;

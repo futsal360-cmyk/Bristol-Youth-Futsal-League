@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site, socialLinks, socialPlaceholders, venues, visibleNavLinks } from "@/data/site";
+import { site, socialLinks, venues, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
 export function SiteFooter({ showPlayers }: { showPlayers: boolean }) {
@@ -68,11 +68,6 @@ export function SiteFooter({ showPlayers }: { showPlayers: boolean }) {
                 <a href={link.href} className="hover:text-white" target="_blank" rel="noopener noreferrer">
                   {link.name}
                 </a>
-              </li>
-            ))}
-            {socialPlaceholders.map((name) => (
-              <li key={name} className="text-white/55">
-                {name}
               </li>
             ))}
           </ul>
