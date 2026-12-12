@@ -1,4 +1,46 @@
+import { parseCsv } from "@/data/fixture-sheet";
 import type { SeniorPlayerName } from "@/data/seniors";
+import { connection } from "next/server";
+
+const packingSheetUrl =
+  "https://docs.google.com/spreadsheets/d/1ioiv1DFhOgZFb3gtYdk8CjHa_jObkJaomXTV1kg6cuw/export?format=csv&gid=2101428138";
+
+const adultLeagues = new Set(["T2S", "T3S", "T3.2"]);
+
+const sheetPlayerNames: Record<string, SeniorPlayerName> = {
+  jamie: "Jamie Butcher",
+  troy: "Troy Carruthers",
+  alfie: "Alfie Ball",
+  jackson: "Jackson Morman",
+  luke: "Luke Money",
+  mckinley: "Mckinley Wood",
+  william: "William Mazele",
+  paul: "Paul Michael",
+  ky: "Kylesh Danhawoor",
+  kylesh: "Kylesh Danhawoor",
+  henrique: "Henrique Zangiacomi",
+  lewis: "Lewis Watt",
+  llorenc: "Llorenc Peirau",
+  isaac: "Issac Spencer",
+  thiago: "Thiago Cataldi",
+  otto: "Otto Wolff-Donitz",
+  "sam m": "Sam Malcolm",
+  rudi: "Rudi Phillips",
+  rory: "Rory Bonner",
+  jude: "Jude O'Brien",
+  leo: "Leo Young",
+  oscar: "Oscar McNally",
+  ewan: "Ewan Minter",
+  ode: "Odysseas Barroqueiro",
+  "harry h": "Harry Herbert",
+  danial: "Danial Amiri",
+  wojcech: "Wojciech Poplawski",
+  liam: "Liam O'Donghue",
+  remy: "Remy Ricketts",
+  jono: "Jono Tyrrell",
+  dylan: "Dylan Danhawoor",
+  erfan: "Erfan Abbasi",
+};
 
 export const minimumLeaderboardMatches = 3;
 
@@ -83,11 +125,12 @@ function perTwenty(count: number, time: number) {
 }
 
 function balanceRows(
+  totals: PackingTotals[],
   group: LeaderboardGroup,
   positive: (row: PackingTotals) => number,
   negative: (row: PackingTotals) => number,
 ) {
-  return packingTotals
+  return totals
     .filter((row) => row.matches >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group))
     .map((row) => {
       const plus = perTwenty(positive(row), row.time);
@@ -97,16 +140,18 @@ function balanceRows(
     .sort(byBalance);
 }
 
-export function passingLeaderboard(group: LeaderboardGroup = "outfield") {
+export function passingLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {
   return balanceRows(
+    totals,
     group,
     (row) => row.positivePasses,
     (row) => row.negativePasses,
   );
 }
 
-export function dribblingLeaderboard(group: LeaderboardGroup = "outfield") {
+export function dribblingLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {
   return balanceRows(
+    totals,
     group,
     (row) => row.positiveDribbles,
     (row) => row.negativeDribbles,
@@ -122,8 +167,8 @@ export type NegativeRow = {
   total: number;
 };
 
-export function fewestNegativesLeaderboard(group: LeaderboardGroup = "outfield") {
-  return packingTotals
+export function fewestNegativesLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {
+  return totals
     .filter((row) => row.matches >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group))
     .map((row) => ({
       name: row.name,
@@ -265,9 +310,9 @@ function windowRate(matches: PackingMatch[]) {
   return net / time;
 }
 
-export function mostImprovedLeaderboard(group: LeaderboardGroup = "outfield") {
+export function mostImprovedLeaderboard(matches: PackingMatch[], group: LeaderboardGroup = "outfield") {
   const byName = new Map<SeniorPlayerName, PackingMatch[]>();
-  for (const match of packingMatches) {
+  for (const match of matches) {
     const rows = byName.get(match.name) ?? [];
     rows.push(match);
     byName.set(match.name, rows);
@@ -282,4 +327,74 @@ export function mostImprovedLeaderboard(group: LeaderboardGroup = "outfield") {
     ranked.push({ name, recent, earlier, improvement: recent - earlier });
   }
   return ranked.sort((left, right) => right.improvement - left.improvement || right.recent - left.recent || left.name.localeCompare(right.name, "en"));
+}
+
+function sheetNumber(value: string) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function isoDate(value: string) {
+  const match = value.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!match) return "";
+  return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+}
+
+export function packingFromSheet(text: string): { totals: PackingTotals[]; matches: PackingMatch[] } | null {
+  const rows = parseCsv(text);
+  if (rows.length < 2) return null;
+  const header = rows[0].map((cell) => cell.trim().toLowerCase());
+  const column = (name: string) => header.indexOf(name);
+  const leagueCol = column("league");
+  const dateCol = column("date");
+  const playerCol = column("player");
+  const timeCol = column("time");
+  const statCols = ["pp", "pd", "pr", "pi", "np", "nd", "nr", "nt"].map(column);
+  if ([leagueCol, dateCol, playerCol, timeCol, ...statCols].some((index) => index < 0)) return null;
+
+  const byName = new Map<SeniorPlayerName, PackingTotals>();
+  const matches: PackingMatch[] = [];
+  for (const row of rows.slice(1)) {
+    const league = (row[leagueCol] ?? "").trim();
+    if (!adultLeagues.has(league)) continue;
+    const name = sheetPlayerNames[(row[playerCol] ?? "").trim().toLowerCase()];
+    const date = isoDate(row[dateCol] ?? "");
+    if (!name || !date) continue;
+    const [pp, pd, pr, pi, np, nd, nr, nt] = statCols.map((index) => sheetNumber(row[index] ?? ""));
+    const time = sheetNumber(row[timeCol] ?? "");
+    matches.push({ name, date, time, positive: pp + pd + pr + pi, negative: np + nd + nr + nt });
+    const current = byName.get(name) ?? {
+      name,
+      matches: 0,
+      time: 0,
+      positivePasses: 0,
+      negativePasses: 0,
+      positiveDribbles: 0,
+      negativeDribbles: 0,
+      negativeRuns: 0,
+    };
+    current.matches += 1;
+    current.time += time;
+    current.positivePasses += pp;
+    current.negativePasses += np;
+    current.positiveDribbles += pd;
+    current.negativeDribbles += nd;
+    current.negativeRuns += nr;
+    byName.set(name, current);
+  }
+  if (matches.length === 0) return null;
+  return { totals: [...byName.values()], matches };
+}
+
+export async function loadPackingRecords(): Promise<{ totals: PackingTotals[]; matches: PackingMatch[]; fresh: boolean }> {
+  await connection();
+  try {
+    const response = await fetch(packingSheetUrl, { cache: "no-store" });
+    if (!response.ok) return { totals: packingTotals, matches: packingMatches, fresh: false };
+    const parsed = packingFromSheet(await response.text());
+    if (!parsed) return { totals: packingTotals, matches: packingMatches, fresh: false };
+    return { ...parsed, fresh: true };
+  } catch {
+    return { totals: packingTotals, matches: packingMatches, fresh: false };
+  }
 }

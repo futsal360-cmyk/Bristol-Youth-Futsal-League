@@ -14,6 +14,7 @@ import {
   isLeaderboardGoalkeeper,
   mostImprovedLeaderboard,
   isLeaderboardOutfield,
+  loadPackingRecords,
   minimumLeaderboardMatches,
   passingLeaderboard,
   type LeaderboardGroup,
@@ -48,7 +49,12 @@ async function Leaderboard({
 }) {
   const groupValue = (await searchParams).group;
   const group: LeaderboardGroup = (Array.isArray(groupValue) ? groupValue[0] : groupValue) === "goalkeepers" ? "goalkeepers" : "outfield";
-  const [senior, signedInHere, club] = await Promise.all([readSeniorAccess(), readSeniorSession(), readClubSession()]);
+  const [senior, signedInHere, club, packing] = await Promise.all([
+    readSeniorAccess(),
+    readSeniorSession(),
+    readClubSession(),
+    loadPackingRecords(),
+  ]);
   const admin = isLeagueAdmin(club);
   const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
   const notice =
@@ -78,7 +84,7 @@ async function Leaderboard({
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360 Seniors</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Leaderboard</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-white/70">
-              The top five in each board. Passing, dribbling, and negatives are per 20 minutes. A player needs {minimumLeaderboardMatches} matches to be listed.
+              The top five in each board. Passing, dribbling, negatives, and most improved are read from the stats sheet each time this page opens, per 20 minutes. A player needs {minimumLeaderboardMatches} matches to be listed.
               {group === "goalkeepers" ? " These are the goalkeepers." : " These are the outfield players."}
             </p>
           </div>
@@ -96,15 +102,20 @@ async function Leaderboard({
       </div>
 
       {senior ? <SeniorSectionTabs current="leaderboard" statsHref="/seniors" gamesHref="/seniors?tab=veo" /> : null}
+      {packing.fresh ? null : (
+        <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
+          The stats sheet could not be read just now. The packing boards are showing the last saved figures.
+        </p>
+      )}
       {admin ? <AdminLeaderboardLink /> : null}
       <GroupTabs current={group} />
 
       <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
         <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} />
-        <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard(group)} linked={Boolean(senior)} />
-        <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard(group)} linked={Boolean(senior)} />
-        <FewestNegativesBoard rows={fewestNegativesLeaderboard(group)} linked={Boolean(senior)} />
-        <MostImprovedBoard rows={mostImprovedLeaderboard(group)} linked={Boolean(senior)} />
+        <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
+        <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
+        <FewestNegativesBoard rows={fewestNegativesLeaderboard(packing.totals, group)} linked={Boolean(senior)} />
+        <MostImprovedBoard rows={mostImprovedLeaderboard(packing.matches, group)} linked={Boolean(senior)} />
       </div>
     </PageBand>
   );
