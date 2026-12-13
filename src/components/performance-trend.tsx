@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { MatchResult } from "@/data/senior-profiles";
 
 type Point = {
@@ -10,10 +10,10 @@ type Point = {
 };
 
 const width = 640;
-const height = 240;
-const left = 36;
-const right = 16;
-const top = 18;
+const height = 260;
+const left = 40;
+const right = 20;
+const top = 22;
 const bottom = 28;
 const plotWidth = width - left - right;
 const plotHeight = height - top - bottom;
@@ -23,8 +23,15 @@ const high = 10;
 function resultColor(result: MatchResult | undefined, dark: boolean) {
   if (result === "W") return dark ? "#3ddc6a" : "#067642";
   if (result === "D") return dark ? "#e6c15a" : "#a16207";
-  if (result === "L") return dark ? "#e05a4f" : "#b91c1c";
+  if (result === "L") return dark ? "#ff7a72" : "#b91c1c";
   return dark ? "#9aa6b6" : "#5c6770";
+}
+
+function resultName(result: MatchResult | undefined) {
+  if (result === "W") return "Win";
+  if (result === "D") return "Draw";
+  if (result === "L") return "Loss";
+  return "";
 }
 
 function yFor(rating: number) {
@@ -42,107 +49,141 @@ export function PerformanceTrend({
   tone?: "dark" | "light";
   className?: string;
 }) {
+  const uid = useId().replace(/:/g, "");
   const [hover, setHover] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const active = hover ?? pinned;
   const points = [...matches].reverse().flatMap((match) => (match.rating == null ? [] : [{ ...match, rating: match.rating }]));
   if (points.length === 0) return null;
   const dark = tone === "dark";
-  const ink = dark ? "rgba(255,255,255,0.55)" : "rgba(11,16,22,0.55)";
-  const grid = dark ? "rgba(255,255,255,0.12)" : "rgba(11,16,22,0.12)";
-  const label = dark ? "#9aa6b6" : "#5c6770";
+  const lineColor = dark ? "#d8ff8a" : "#067642";
+  const grid = dark ? "rgba(255,255,255,0.1)" : "rgba(11,16,22,0.1)";
+  const label = dark ? "#8ea0b5" : "#5c6770";
   const xFor = (index: number) => (points.length === 1 ? left + plotWidth / 2 : left + (index / (points.length - 1)) * plotWidth);
   const line = points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`).join(" ");
+  const area = [`${xFor(0)},${yFor(low)}`, ...points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`), `${xFor(points.length - 1)},${yFor(low)}`].join(" ");
   const hovered = active == null ? null : points[active];
+  const outcome = hovered ? resultName(hovered.result) : "";
 
   return (
     <div className={className}>
-      <h3 className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-[#e8b84a]" : "text-brand"}`}>Performance trend</h3>
-      <p className={`mt-1 text-xs leading-5 ${dark ? "text-[#9aa6b6]" : "text-muted"}`}>
-        Each point is that game’s rating. The oldest game is on the left.
-      </p>
-      <div className="relative mt-4">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label="Performance trend of match ratings">
-          {[4, 6, 8, 10].map((mark) => (
-            <g key={mark}>
-              <line x1={left} x2={width - right} y1={yFor(mark)} y2={yFor(mark)} stroke={grid} />
-              <text x={left - 8} y={yFor(mark) + 4} textAnchor="end" fill={label} fontSize="11">
-                {mark}
-              </text>
-            </g>
+      <div
+        className={
+          dark
+            ? "overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-4 pb-4 pt-4"
+            : "overflow-hidden rounded-3xl border border-black/10 bg-[linear-gradient(180deg,#f4faf6_0%,#ffffff_72%)] px-4 pb-4 pt-4"
+        }
+      >
+        <h3 className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-[#e8b84a]" : "text-brand"}`}>Performance trend</h3>
+        <p className={`mt-1 text-xs leading-5 ${dark ? "text-[#9aa6b6]" : "text-muted"}`}>
+          Each point is that game’s rating. The oldest game is on the left.
+        </p>
+        <div className="relative mt-3">
+          <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label="Performance trend of match ratings">
+            <defs>
+              <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={lineColor} stopOpacity={dark ? 0.38 : 0.22} />
+                <stop offset="100%" stopColor={lineColor} stopOpacity="0" />
+              </linearGradient>
+              <filter id={`${uid}-glow`} x="-20%" y="-40%" width="140%" height="180%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            {[4, 6, 8, 10].map((mark) => (
+              <g key={mark}>
+                <line x1={left} x2={width - right} y1={yFor(mark)} y2={yFor(mark)} stroke={grid} />
+                <text x={left - 10} y={yFor(mark) + 4} textAnchor="end" fill={label} fontSize="11" fontWeight="700">
+                  {mark}
+                </text>
+              </g>
+            ))}
+            {average != null ? (
+              <g>
+                <line x1={left} x2={width - right} y1={yFor(average)} y2={yFor(average)} stroke="#e8b84a" strokeOpacity="0.9" strokeDasharray="2 6" />
+                <text x={width - right} y={yFor(average) - 6} textAnchor="end" fill="#e8b84a" fontSize="10" fontWeight="700">
+                  Avg {average.toFixed(1)}
+                </text>
+              </g>
+            ) : null}
+            {points.length > 1 ? <polygon points={area} fill={`url(#${uid}-area)`} /> : null}
+            {points.length > 1 ? (
+              <polyline points={line} fill="none" stroke={lineColor} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${uid}-glow)`} />
+            ) : null}
+            {points.map((point, index) => {
+              const x = xFor(index);
+              const y = yFor(point.rating);
+              const on = active === index;
+              const color = resultColor(point.result, dark);
+              return (
+                <g key={`${point.opponent}-${index}`}>
+                  <circle cx={x} cy={y} r={on ? 14 : 9} fill={color} opacity={on ? 0.35 : 0.2} />
+                  <circle cx={x} cy={y} r={on ? 6 : 4.5} fill={color} stroke={dark ? "#081018" : "#ffffff"} strokeWidth="2" />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="16"
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHover(index)}
+                    onMouseLeave={() => setHover((current) => (current === index ? null : current))}
+                    onClick={() => setPinned((current) => (current === index ? null : index))}
+                    onFocus={() => setHover(index)}
+                    onBlur={() => setHover((current) => (current === index ? null : current))}
+                    tabIndex={0}
+                    role="img"
+                    aria-label={`${point.opponent}${resultName(point.result) ? `, ${resultName(point.result)}` : ""} ${point.rating.toFixed(1)}`}
+                  >
+                    <title>{point.opponent}</title>
+                  </circle>
+                </g>
+              );
+            })}
+          </svg>
+          {hovered ? (
+            <p
+              role="tooltip"
+              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg ${dark ? "border-white/15 bg-[#0c1118] text-white" : "border-black/10 bg-white text-brand"}`}
+              style={{
+                left: `${(xFor(active ?? 0) / width) * 100}%`,
+                top: `${(yFor(hovered.rating) / height) * 100}%`,
+                marginTop: "-10px",
+              }}
+            >
+              {hovered.opponent}
+              {outcome ? ` · ${outcome}` : ""}
+              {" · "}
+              <span style={{ color: resultColor(hovered.result, dark) }}>{hovered.rating.toFixed(1)}</span>
+            </p>
+          ) : null}
+        </div>
+        <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+          {(
+            [
+              ["W", "Win"],
+              ["D", "Draw"],
+              ["L", "Loss"],
+            ] as const
+          ).map(([result, name]) => (
+            <li
+              key={result}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${dark ? "border-white/10 bg-white/5 text-[#d5deea]" : "border-black/10 bg-white text-brand"}`}
+            >
+              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: resultColor(result, dark) }} />
+              {name}
+            </li>
           ))}
           {average != null ? (
-            <line x1={left} x2={width - right} y1={yFor(average)} y2={yFor(average)} stroke="#e8b84a" strokeDasharray="5 5" />
+            <li className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${dark ? "border-[#e8b84a]/30 bg-[#e8b84a]/10 text-[#e8b84a]" : "border-[#e8b84a] bg-[#fff8e8] text-[#a16207]"}`}>
+              <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#e8b84a]" />
+              Average
+            </li>
           ) : null}
-          {points.length > 1 ? <polyline points={line} fill="none" stroke={ink} strokeWidth="2.5" /> : null}
-          {points.map((point, index) => {
-            const x = xFor(index);
-            const y = yFor(point.rating);
-            return (
-              <g key={`${point.opponent}-${index}`}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={active === index ? 8 : 6}
-                  fill={resultColor(point.result, dark)}
-                  stroke={dark ? "#141218" : "#ffffff"}
-                  strokeWidth="2"
-                />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="16"
-                  fill="transparent"
-                  className="cursor-pointer"
-                  onMouseEnter={() => setHover(index)}
-                  onMouseLeave={() => setHover((current) => (current === index ? null : current))}
-                  onClick={() => setPinned((current) => (current === index ? null : index))}
-                  onFocus={() => setHover(index)}
-                  onBlur={() => setHover((current) => (current === index ? null : current))}
-                  tabIndex={0}
-                  role="img"
-                  aria-label={point.opponent}
-                >
-                  <title>{point.opponent}</title>
-                </circle>
-              </g>
-            );
-          })}
-        </svg>
-        {hovered ? (
-          <p
-            role="tooltip"
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-full bg-[#141218] px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
-            style={{
-              left: `${(xFor(active ?? 0) / width) * 100}%`,
-              top: `${(yFor(hovered.rating) / height) * 100}%`,
-              marginTop: "-12px",
-            }}
-          >
-            {hovered.opponent} · {hovered.rating.toFixed(1)}
-          </p>
-        ) : null}
+        </ul>
       </div>
-      <ul className={`mt-2 flex flex-wrap gap-4 text-xs font-semibold ${dark ? "text-[#9aa6b6]" : "text-muted"}`}>
-        {(
-          [
-            ["W", "Win"],
-            ["D", "Draw"],
-            ["L", "Loss"],
-          ] as const
-        ).map(([result, name]) => (
-          <li key={result} className="inline-flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: resultColor(result, dark) }} />
-            {name}
-          </li>
-        ))}
-        {average != null ? (
-          <li className="inline-flex items-center gap-2">
-            <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#e8b84a]" />
-            Average
-          </li>
-        ) : null}
-      </ul>
     </div>
   );
 }
