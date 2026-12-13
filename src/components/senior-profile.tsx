@@ -417,7 +417,8 @@ export function SeniorProfileView({
 
       {profile.matches.length > 0 ? (
       <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
+        <PerformanceTrend matches={profile.matches} average={profile.averageRating} tone="light" className="" />
+        <h2 className="mt-8 text-2xl font-semibold tracking-tight text-brand">Each match</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           {profile.averageRating != null ? `Average match rating ${matchRatingText(profile.averageRating)}. ` : ""}
           6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court. The other columns are the gap against the other outfield players in that match. Green is better, red is below them.
@@ -481,7 +482,6 @@ export function SeniorProfileView({
             </tbody>
           </table>
         </div>
-        <PerformanceTrend matches={profile.matches} average={profile.averageRating} tone="light" />
       </section>
       ) : null}
       </>

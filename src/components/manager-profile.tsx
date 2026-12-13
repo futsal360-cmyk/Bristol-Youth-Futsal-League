@@ -103,7 +103,8 @@ export function ManagerProfile({
 
       {profile.matches.length > 0 ? (
       <section className="p-5 sm:p-6">
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Recent matches</h2>
+        <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
+        <h2 className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Recent matches</h2>
         <p className="mt-1 text-xs leading-5 text-[#9aa6b6]">
           {profile.averageRating != null ? `Average match rating ${matchRatingText(profile.averageRating)}. ` : ""}
           6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court.
@@ -165,7 +166,6 @@ export function ManagerProfile({
             </tbody>
           </table>
         </div>
-        <PerformanceTrend matches={profile.matches} average={profile.averageRating} />
       </section>
       ) : null}
       <section className="p-5 sm:p-6">

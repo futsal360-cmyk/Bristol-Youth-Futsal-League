@@ -24,17 +24,12 @@ export function PlayerStatsBoard({
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
   const [active, setActive] = useState<AttributeKey | null>(null);
-  const selected = ratingGroups.find((group) => group.key === active) ?? null;
-
-  function toggle(key: AttributeKey) {
-    setActive((current) => (current === key ? null : key));
-  }
 
   return (
     <div className="grid lg:grid-cols-2">
       <section className="border-b border-[#2a3344] p-5 sm:p-6 lg:border-r">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-        <p className="mt-1 text-xs text-[#9aa6b6]">Choose an attribute to follow it on the radar. Green is above 75, amber is around it, red is a gap.</p>
+        <p className="mt-1 text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p>
         <div className="mt-5 grid items-center gap-6 sm:grid-cols-[9.5rem_1fr]">
           <OverallBadge value={ratings.overall} name={name} />
           <ul className="grid gap-2">
@@ -43,25 +38,29 @@ export function PlayerStatsBoard({
               const color = ratingBand(value);
               const on = active === group.key;
               return (
-                <li key={group.key}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggle(group.key)}
-                    className={`grid w-full grid-cols-[6.6rem_1fr_2.2rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left transition ${on ? "bg-white/10" : "hover:bg-white/5"}`}
-                  >
-                    <span className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#c5d0dc]">{group.label}</span>
-                    <span className="relative h-2.5 overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]">
-                      <span
-                        className="block h-full rounded-sm transition-[width] duration-500"
-                        style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})`, boxShadow: on ? `0 0 12px ${color}` : undefined }}
-                      />
-                      <span className="absolute inset-y-0 left-[75%] w-px bg-white/50" />
-                    </span>
-                    <span className="text-right text-xl font-black tabular-nums leading-none" style={{ color }}>
-                      {value}
-                    </span>
-                  </button>
+                <li
+                  key={group.key}
+                  className={`relative grid grid-cols-[6.6rem_1fr_2.2rem] items-center gap-3 rounded-lg px-2 py-1.5 hover:z-30 focus-within:z-30 ${on ? "bg-white/10" : ""}`}
+                  onMouseEnter={() => setActive(group.key)}
+                  onMouseLeave={() => setActive((current) => (current === group.key ? null : current))}
+                >
+                  <AttributeLabel
+                    label={group.label}
+                    note={attributeNotes[group.key]}
+                    place={group.key === "defence" || group.key === "ballWinning" ? "above" : "below"}
+                    onFocus={() => setActive(group.key)}
+                    onBlur={() => setActive((current) => (current === group.key ? null : current))}
+                  />
+                  <span className="relative h-2.5 overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]">
+                    <span
+                      className="block h-full rounded-sm transition-[width] duration-500"
+                      style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})`, boxShadow: on ? `0 0 12px ${color}` : undefined }}
+                    />
+                    <span className="absolute inset-y-0 left-[75%] w-px bg-white/50" />
+                  </span>
+                  <span className="text-right text-xl font-black tabular-nums leading-none" style={{ color }}>
+                    {value}
+                  </span>
                 </li>
               );
             })}
@@ -82,25 +81,63 @@ export function PlayerStatsBoard({
             </p>
           </div>
         ) : null}
-        {selected ? (
-          <p className="mt-4 text-sm font-semibold text-white">
-            <span style={{ color: ratingBand(ratings[selected.key]) }}>{selected.label}</span>
-            <span className="ml-2 tabular-nums">{scoreText(ratings[selected.key])}</span>
-            {squadAverage ? <span className="ml-2 font-semibold text-[#e8b84a]">Team {scoreText(squadAverage[selected.key])}</span> : null}
-          </p>
-        ) : null}
       </section>
       <section className="border-b border-[#2a3344] p-5 sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h2>
-        <AttributeRadar ratings={ratings} name={name} teamAverage={squadAverage} active={active} onSelect={toggle} />
+        <AttributeRadar ratings={ratings} name={name} teamAverage={squadAverage} active={active} onHover={setActive} />
         {children}
       </section>
     </div>
   );
 }
 
-function scoreText(value: number) {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+const scoreScale = "75 is the average of teammates with at least two games for this team. Each point above or below that average moves the score by 1.5.";
+
+const attributeNotes: Record<AttributeKey, string> = {
+  passing: `Positive passes minus negative passes, per 20 minutes, from this team’s games only. ${scoreScale}`,
+  dribbling: `Positive dribbles minus negative dribbles, per 20 minutes, from this team’s games only. ${scoreScale}`,
+  shooting: `Shots per 20 minutes, from this team’s games only. ${scoreScale} The score then moves by half a point for each goal above or below the team average.`,
+  movement: `Positive receives per 20 minutes, from this team’s games only. ${scoreScale}`,
+  ballWinning: `Ball wins per 20 minutes, from this team’s games only. ${scoreScale}`,
+  defence: `Negative tackles per 20 minutes, from this team’s games only. Fewer is better. 75 is the average of teammates with at least two games for this team. Each tackle under that average adds 1.5, and each one over it takes 1.5 away.`,
+};
+
+function AttributeLabel({
+  label,
+  note,
+  place,
+  onFocus,
+  onBlur,
+}: {
+  label: string;
+  note: string;
+  place: "above" | "below";
+  onFocus: () => void;
+  onBlur: () => void;
+}) {
+  const id = `${label.toLowerCase().replace(/\s+/g, "-")}-score-note`;
+  const position = place === "above" ? "bottom-full mb-2" : "top-full mt-2";
+  return (
+    <span className="group relative z-10 w-fit">
+      <button
+        type="button"
+        className="cursor-help text-left text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#c5d0dc] underline decoration-dotted decoration-[#c5d0dc]/70 underline-offset-4"
+        aria-describedby={id}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      >
+        {label}
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className={`pointer-events-none absolute left-0 z-30 hidden w-64 rounded-md border border-[#5c6b82] p-3 text-left text-[0.72rem] font-medium normal-case leading-5 tracking-normal text-white shadow-lg group-hover:block group-focus-within:block ${position}`}
+        style={{ backgroundColor: "#0b0f14" }}
+      >
+        {note}
+      </span>
+    </span>
+  );
 }
 
 function formLine(average: number) {
@@ -115,13 +152,13 @@ function AttributeRadar({
   name,
   teamAverage,
   active,
-  onSelect,
+  onHover,
 }: {
   ratings: SeniorRatings;
   name: string;
   teamAverage: SeniorRatings | null;
   active: AttributeKey | null;
-  onSelect: (key: AttributeKey) => void;
+  onHover: (key: AttributeKey | null) => void;
 }) {
   const size = 440;
   const cx = size / 2;
@@ -197,7 +234,7 @@ function AttributeRadar({
         {ratingGroups.map((group, index) => {
           const [x, y] = at(index, radius + 28);
           const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
-          const on = active === null || active === group.key;
+          const hovered = active === group.key;
           return (
             <text
               key={group.key}
@@ -205,11 +242,12 @@ function AttributeRadar({
               y={y}
               textAnchor={anchor}
               dominantBaseline="middle"
-              fill={on ? "#c5d0dc" : "#5c6770"}
+              fill={hovered ? "#ffffff" : active === null ? "#c5d0dc" : "#5c6770"}
               fontSize="12"
               fontWeight="700"
-              className="cursor-pointer"
-              onClick={() => onSelect(group.key)}
+              className="cursor-default"
+              onMouseEnter={() => onHover(group.key)}
+              onMouseLeave={() => onHover(null)}
             >
               {group.short} {ratings[group.key]}
             </text>

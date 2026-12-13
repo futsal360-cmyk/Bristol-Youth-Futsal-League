@@ -35,10 +35,12 @@ export function PerformanceTrend({
   matches,
   average,
   tone = "dark",
+  className = "mt-8",
 }: {
   matches: Point[];
   average?: number | null;
   tone?: "dark" | "light";
+  className?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -54,7 +56,7 @@ export function PerformanceTrend({
   const hovered = active == null ? null : points[active];
 
   return (
-    <div className="mt-8">
+    <div className={className}>
       <h3 className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-[#e8b84a]" : "text-brand"}`}>Performance trend</h3>
       <p className={`mt-1 text-xs leading-5 ${dark ? "text-[#9aa6b6]" : "text-muted"}`}>
         Each point is that game’s rating. The oldest game is on the left.
