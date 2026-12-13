@@ -140,6 +140,13 @@ function comparisonRatings(name: string, override?: SeniorProfile | null, useSto
   );
 }
 
+export function averageSeniorRatings(rows: SeniorRatings[]): SeniorRatings | null {
+  if (rows.length === 0) return null;
+  const mean = (key: (typeof ratingGroups)[number]["key"]) =>
+    Math.round((rows.reduce((sum, row) => sum + row[key], 0) / rows.length) * 10) / 10;
+  return finish(mean("passing"), mean("dribbling"), mean("shooting"), mean("movement"), mean("ballWinning"), mean("defence"), "comparison");
+}
+
 export function compareSnapshot(name: string, goals: GoalContext | null = null, profile?: SeniorProfile | null, useStored = true) {
   const ratings = seniorRatings(name, goals, profile, useStored);
   if (!ratings) return null;
@@ -200,4 +207,16 @@ export function ratingBand(value: number) {
   if (value >= 72) return "#e6c15a";
   if (value >= 60) return "#e08a3c";
   return "#e05a4f";
+}
+
+export function matchRatingColor(value: number) {
+  if (value >= 8) return "#3ddc6a";
+  if (value >= 7) return "#8fd14f";
+  if (value >= 6) return "#e6c15a";
+  if (value >= 5) return "#e08a3c";
+  return "#e05a4f";
+}
+
+export function matchRatingText(value: number) {
+  return value.toFixed(1);
 }

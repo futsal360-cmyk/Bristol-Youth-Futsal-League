@@ -1,6 +1,7 @@
 import { HighlightReel } from "@/components/highlight-reel";
-import { AttributeRadar } from "@/components/manager-profile";
-import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attributes";
+import { PlayerStatsBoard } from "@/components/player-stats-board";
+import { PerformanceTrend } from "@/components/performance-trend";
+import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 import { SeniorLogo } from "@/components/senior-logo";
 import type { SeniorRatings } from "@/data/senior-ratings";
 import type { HighlightClip } from "@/data/veo-highlights";
@@ -142,6 +143,47 @@ function DevelopmentChart({ development }: { development: SeniorDevelopment }) {
   );
 }
 
+export function MatchRatingSummary({
+  matches,
+  average,
+  dark = false,
+}: {
+  matches: { opponent: string; rating?: number }[];
+  average: number | null;
+  dark?: boolean;
+}) {
+  if (matches.length === 0) return null;
+  const label = dark ? "text-[#9aa6b6]" : "text-muted";
+  const title = dark ? "text-[#e8b84a]" : "text-brand";
+  return (
+    <section className={dark ? "p-5 sm:p-6" : "seniors-panel mt-8 card p-6 shadow-sm sm:p-8"}>
+      <h2 className={`text-xs font-bold uppercase tracking-[0.18em] ${title}`}>Match ratings</h2>
+      <p className={`mt-2 max-w-2xl text-sm leading-6 ${label}`}>
+        {average != null ? `Average ${matchRatingText(average)}. ` : ""}
+        6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court.
+      </p>
+      <ul className="mt-4 divide-y divide-white/10">
+        {matches.map((match, index) => (
+          <li key={`${match.opponent}-${index}`} className="flex items-center justify-between gap-4 py-2 text-sm font-semibold">
+            <span>{match.opponent}</span>
+            <span className="text-lg font-black tabular-nums" style={{ color: match.rating == null ? undefined : matchRatingColor(match.rating) }}>
+              {match.rating == null ? "—" : matchRatingText(match.rating)}
+            </span>
+          </li>
+        ))}
+        {average != null ? (
+          <li className="flex items-center justify-between gap-4 py-2 text-sm font-bold">
+            <span>Average</span>
+            <span className="text-lg font-black tabular-nums" style={{ color: matchRatingColor(average) }}>
+              {matchRatingText(average)}
+            </span>
+          </li>
+        ) : null}
+      </ul>
+    </section>
+  );
+}
+
 function heatClass(value: number) {
   if (value >= 0.1) return "bg-[#067642] text-white";
   if (value <= -0.1) return "bg-red-700 text-white";
@@ -275,6 +317,9 @@ export function SeniorProfileView({
   leagueUnavailable,
   clips = [],
   side = "Seniors",
+  packingMatches = [],
+  averageRating = null,
+  teamAverage = null,
 }: {
   name: string;
   profile: SeniorProfile | null;
@@ -285,6 +330,9 @@ export function SeniorProfileView({
   leagueUnavailable: boolean;
   clips?: HighlightClip[];
   side?: string;
+  packingMatches?: { opponent: string; rating?: number }[];
+  averageRating?: number | null;
+  teamAverage?: SeniorRatings | null;
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
@@ -309,18 +357,9 @@ export function SeniorProfileView({
       <SeasonRecord record={record} unavailable={recordUnavailable} />
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
       {ratings ? (
-        <section className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] p-5 text-[#e7edf4] sm:p-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-          <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.</p>
-          <div className="mt-5 grid items-start gap-6 lg:grid-cols-2">
-            <SeniorAttributeCard ratings={ratings} name={shortName} />
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h3>
-              <AttributeRadar ratings={ratings} name={shortName} />
-            </div>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{ratingListNote(ratings.basis)}</p>
-        </section>
+        <div className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
+          <PlayerStatsBoard ratings={ratings} name={shortName} average={profile?.averageRating ?? averageRating} teamAverage={teamAverage} />
+        </div>
       ) : null}
 
       {profile ? (
@@ -380,7 +419,8 @@ export function SeniorProfileView({
       <section className="seniors-panel mt-8 card p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-brand">Each match</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Green is better than the other outfield players in that match. Red is below them.
+          {profile.averageRating != null ? `Average match rating ${matchRatingText(profile.averageRating)}. ` : ""}
+          6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court. The other columns are the gap against the other outfield players in that match. Green is better, red is below them.
           {profile.matchNote ? ` ${profile.matchNote}` : ""}
         </p>
         <div className="mt-6 overflow-x-auto">
@@ -390,6 +430,7 @@ export function SeniorProfileView({
                 <th scope="col" className="pb-3 pr-3 text-left font-semibold text-brand">
                   <span className="sr-only">Opponent</span>
                 </th>
+                <th scope="col" className="px-2 pb-3 font-semibold text-brand">Rating</th>
                 {profile.matchColumns.map((column) => (
                   <th key={column} scope="col" className="px-2 pb-3 font-semibold text-brand">
                     {column}
@@ -403,23 +444,52 @@ export function SeniorProfileView({
                   <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-brand">
                     {match.opponent}
                   </th>
-                  {match.values.map((value, index) => (
-                    <td key={`${match.opponent}-${profile.matchColumns[index]}`} className="p-1.5">
-                      <span className={`flex h-12 items-center justify-center rounded-xl font-semibold tabular-nums ${heatClass(value)}`}>
-                        {signed(value, 1)}
-                      </span>
-                    </td>
-                  ))}
+                  <td className="p-1.5">
+                    <span className="flex h-12 items-center justify-center rounded-xl text-lg font-black tabular-nums" style={{ color: match.rating == null ? undefined : matchRatingColor(match.rating) }}>
+                      {match.rating == null ? "—" : matchRatingText(match.rating)}
+                    </span>
+                  </td>
+                  {profile.matchColumns.map((column, index) => {
+                    const value = match.values[index];
+                    return (
+                      <td key={`${match.opponent}-${column}`} className="p-1.5">
+                        {value === undefined ? (
+                          <span className="flex h-12 items-center justify-center rounded-xl text-muted">—</span>
+                        ) : (
+                          <span className={`flex h-12 items-center justify-center rounded-xl font-semibold tabular-nums ${heatClass(value)}`}>
+                            {signed(value, 1)}
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
+              {profile.averageRating != null ? (
+                <tr>
+                  <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-brand">Average</th>
+                  <td className="p-1.5">
+                    <span className="flex h-12 items-center justify-center rounded-xl text-lg font-black tabular-nums" style={{ color: matchRatingColor(profile.averageRating) }}>
+                      {matchRatingText(profile.averageRating)}
+                    </span>
+                  </td>
+                  {profile.matchColumns.map((column) => (
+                    <td key={`average-${column}`} />
+                  ))}
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </div>
+        <PerformanceTrend matches={profile.matches} average={profile.averageRating} tone="light" />
       </section>
       ) : null}
       </>
       ) : (
-        <p className="mt-8 text-sm leading-6 text-white/70">Comparisons use only this team’s games, and only after three of them. This player is not in that comparison yet.</p>
+        <>
+          <p className="mt-8 text-sm leading-6 text-white/70">Comparisons use only this team’s games, and only after three of them. This player is not in that comparison yet.</p>
+          <MatchRatingSummary matches={packingMatches} average={averageRating} dark />
+        </>
       )}
       <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
     </article>

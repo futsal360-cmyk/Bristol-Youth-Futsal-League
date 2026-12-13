@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { radarMarks, radarReach } from "@/components/radar-scale";
+import { useTeamRadarScope } from "@/components/team-radar-scope";
 
 export type ComparePlayer = {
   name: string;
@@ -31,6 +33,12 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
   const [secondName, setSecondName] = useState(focus ? "" : partner?.name ?? "");
   const first = ordered.find((player) => player.name === firstName) ?? focused;
   const second = ordered.find((player) => player.name === secondName && player.name !== first?.name) ?? null;
+  const { setPartner } = useTeamRadarScope();
+
+  useEffect(() => {
+    setPartner(second?.name ?? "");
+    return () => setPartner("");
+  }, [second?.name, setPartner]);
 
   if (!first || ordered.length < 2) return null;
 
@@ -146,21 +154,29 @@ function CompareRadar({ first, second }: { first: ComparePlayer; second: Compare
   }
 
   function shape(player: ComparePlayer) {
-    return player.marks.map((item, index) => at(index, radius * (item.value / 100)).join(",")).join(" ");
+    return player.marks.map((item, index) => at(index, radius * radarReach(item.value)).join(",")).join(" ");
   }
 
   return (
     <figure className="mt-3">
       <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${first.name} and ${second.name} attribute radar`} className="mx-auto h-auto w-full max-w-sm">
-        {[0.25, 0.5, 0.75, 1].map((ring) => (
-          <polygon key={ring} points={first.marks.map((_, index) => at(index, radius * ring).join(",")).join(" ")} fill="none" stroke="#2a3344" strokeWidth="1" />
+        {radarMarks.map((mark) => (
+          <polygon key={mark} points={first.marks.map((_, index) => at(index, radius * radarReach(mark)).join(",")).join(" ")} fill="none" stroke={mark === 75 ? "#e8b84a55" : "#2a3344"} strokeWidth={mark === 75 ? 1.5 : 1} />
         ))}
         {first.marks.map((_, index) => {
           const [x, y] = at(index, radius);
           return <line key={index} x1={cx} y1={cy} x2={x} y2={y} stroke="#2a3344" />;
         })}
-        <polygon points={shape(second)} fill={secondColor} fillOpacity="0.22" stroke={secondColor} strokeWidth="2" />
-        <polygon points={shape(first)} fill={firstColor} fillOpacity="0.22" stroke={firstColor} strokeWidth="2" />
+        <polygon points={shape(second)} fill={secondColor} fillOpacity="0.22" stroke={secondColor} strokeWidth="2.5" />
+        {second.marks.map((item, index) => {
+          const [x, y] = at(index, radius * radarReach(item.value));
+          return <circle key={`${item.key}-second`} cx={x} cy={y} r="5" fill={secondColor} stroke="#141218" strokeWidth="2" />;
+        })}
+        <polygon points={shape(first)} fill={firstColor} fillOpacity="0.22" stroke={firstColor} strokeWidth="2.5" />
+        {first.marks.map((item, index) => {
+          const [x, y] = at(index, radius * radarReach(item.value));
+          return <circle key={`${item.key}-first`} cx={x} cy={y} r="6.5" fill={firstColor} stroke="#141218" strokeWidth="2" />;
+        })}
         {first.marks.map((item, index) => {
           const [x, y] = at(index, radius + 28);
           const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";

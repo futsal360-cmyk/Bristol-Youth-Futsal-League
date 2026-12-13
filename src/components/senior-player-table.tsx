@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 
 export type SeniorTableColumn = {
   key: string;
   label: string;
   score: boolean;
+  digits?: number;
 };
 
 export type SeniorTableRow = {
@@ -139,6 +141,10 @@ export function SeniorPlayerTable({
                   <td key={column.key} className={`px-4 py-3 tabular-nums ${column.key === "overall" ? "text-lg" : ""}`}>
                     {value === null ? (
                       "—"
+                    ) : column.digits ? (
+                      <span className="font-black tabular-nums" style={{ color: matchRatingColor(value) }}>
+                        {matchRatingText(value)}
+                      </span>
                     ) : column.score ? (
                       <span className="font-black tabular-nums" style={{ color: scoreColor(value) }}>
                         {value}

@@ -16,6 +16,7 @@ import { seniorSlug } from "@/data/seniors";
 import {
   officialSideRecord,
   playersOnSide,
+  averagePackingRating,
   profileForSide,
   sheetCountsFor,
   sideFromQuery,
@@ -119,6 +120,7 @@ async function SeniorsHome({
           }
           columns={[
             { key: "matches", label: "Matches", score: false },
+            { key: "rating", label: "Rating", score: false, digits: 1 },
             { key: "apps", label: side === "Seniors" ? "NFS Apps" : "NFL Apps", score: false },
             { key: "goals", label: side === "Seniors" ? "NFS Goals" : "NFL Goals", score: false },
             ...(senior.staff
@@ -130,6 +132,7 @@ async function SeniorsHome({
             const ratings = senior.staff ? seniorRatings(player, goalsFor(player), adjusted(player), false) : null;
             const values: Record<string, number | null> = {
               matches: sheetCountsFor(player, packing.matches).get(side) ?? 0,
+              rating: averagePackingRating(player, side, packing.matches),
               apps: official ? official.appearances : null,
               goals: official ? official.goals : null,
             };

@@ -7,19 +7,22 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
-import { SeniorAttributeCard, ratingListNote } from "@/components/senior-attributes";
-import { compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext } from "@/data/senior-ratings";
+import { PlayerStatsBoard } from "@/components/player-stats-board";
+import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
-import { LeagueRecord, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
+import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { loadPackingRecords } from "@/data/senior-leaderboard";
 import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
 import {
   chosenSide,
+  averageMatchRating,
   leagueRecordForSide,
   playersOnSide,
   profileForSide,
+  ratedPackingMatches,
   sheetCountsFor,
   sideFromQuery,
   sideQuery,
@@ -93,10 +96,26 @@ async function SeniorPlayer({
   const side = chosenSide(played, requested);
   const roster = side ? playersOnSide(side, packing.matches, squad, leagueSquad) : [];
   const profile = side ? profileForSide(player, packing.totals, side, packing.recentMatches) : null;
+  const packingRows = side && !profile ? ratedPackingMatches(player, side, packing.matches) : [];
+  const packingAverage = averageMatchRating(packingRows);
   const highlights = clipsForPlayer(clips, player, seniorAliases(player));
   const record = side === "Seniors" ? fullTimeRecord(squad, player) : null;
   const league = side ? leagueRecordForSide(nationalLeagueRecord(leagueSquad, player), side) : null;
   const goals = side ? seniorGoalContext(squad, leagueSquad, player, roster, side) : null;
+  const teamAverage = side
+    ? averageSeniorRatings(
+        roster.flatMap((name) => {
+          if (name === player) return [];
+          const ratings = seniorRatings(
+            name,
+            seniorGoalContext(squad, leagueSquad, name, roster, side),
+            profileForSide(name, packing.totals, side),
+            false,
+          );
+          return ratings ? [ratings] : [];
+        }),
+      )
+    : null;
   const team = side ? sideQuery(side) : undefined;
 
   return (
@@ -139,6 +158,7 @@ async function SeniorPlayer({
           Stats and comparisons start once a player has two games for one team. Games for a team they have played fewer times are not counted.
         </p>
       ) : null}
+      <TeamRadarProvider>
       {side && senior.staff && view === "manager" ? (
         <SeniorCompare
           side={side}
@@ -162,6 +182,7 @@ async function SeniorPlayer({
           clips={highlights}
           goals={goals}
           side={side}
+          teamAverage={teamAverage}
         />
       ) : view === "profile" ? (
         <SeniorProfileView
@@ -174,6 +195,9 @@ async function SeniorPlayer({
           leagueUnavailable={leagueSquad === null}
           clips={highlights}
           side={side}
+          packingMatches={packingRows}
+          averageRating={packingAverage}
+          teamAverage={teamAverage}
         />
       ) : (
         <ManagerRatings
@@ -186,8 +210,12 @@ async function SeniorPlayer({
           clips={highlights}
           goals={goals}
           profile={profile}
+          packingMatches={packingRows}
+          packingAverage={packingAverage}
+          teamAverage={teamAverage}
         />
       )}
+      </TeamRadarProvider>
       </div>
     </section>
   );
@@ -203,6 +231,9 @@ function ManagerRatings({
   clips,
   goals,
   profile,
+  packingMatches,
+  packingAverage,
+  teamAverage,
 }: {
   name: string;
   side: SeniorSide;
@@ -213,6 +244,9 @@ function ManagerRatings({
   clips: HighlightClip[];
   goals: GoalContext | null;
   profile: SeniorProfile | null;
+  packingMatches: { opponent: string; rating?: number }[];
+  packingAverage: number | null;
+  teamAverage: SeniorRatings | null;
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
   return (
@@ -224,21 +258,16 @@ function ManagerRatings({
           <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{name}</h1>
         </div>
       </header>
-      <section className="p-5 sm:p-6">
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-        <p className="mt-1 text-xs text-[#9aa6b6]">75 is the average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.</p>
-        {ratings ? (
-          <>
-            <div className="mt-5">
-              <SeniorAttributeCard ratings={ratings} name={name} />
-            </div>
-            <p className="mt-4 text-xs leading-5 text-[#9aa6b6]">{ratingListNote(ratings.basis)}</p>
-          </>
-        ) : (
+      {ratings ? (
+        <PlayerStatsBoard ratings={ratings} name={name} average={packingAverage} teamAverage={teamAverage} />
+      ) : (
+        <section className="border-b border-[#2a3344] p-5 sm:p-6">
+          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
           <p className="mt-4 text-sm text-[#e6c15a]">No comparison yet. Attribute marks use only this team’s games, and only once there are three of them.</p>
-        )}
-      </section>
+        </section>
+      )}
       <div className="px-5 pb-6 sm:px-6">
+        <MatchRatingSummary matches={packingMatches} average={packingAverage} dark />
         <SeasonRecord record={record} unavailable={unavailable} />
         <LeagueRecord record={league} unavailable={leagueUnavailable} />
         <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />

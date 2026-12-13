@@ -12,9 +12,13 @@ export type SeniorDifference = {
   value: number;
 };
 
+export type MatchResult = "W" | "D" | "L";
+
 export type SeniorMatch = {
   opponent: string;
   values: number[];
+  rating?: number;
+  result?: MatchResult;
 };
 
 export type SeniorDevelopmentRow = {
@@ -46,6 +50,7 @@ export type SeniorProfile = {
   matchColumns: string[];
   matches: SeniorMatch[];
   matchNote?: string;
+  averageRating?: number | null;
   development?: SeniorDevelopment;
   context: string;
 };

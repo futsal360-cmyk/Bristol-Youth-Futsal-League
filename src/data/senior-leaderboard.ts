@@ -1,4 +1,5 @@
 import { parseCsv } from "@/data/fixture-sheet";
+import type { MatchResult } from "@/data/senior-profiles";
 import { sideFromSheet, type SeniorSide } from "@/data/senior-teams";
 import type { SeniorPlayerName } from "@/data/seniors";
 import { connection } from "next/server";
@@ -200,6 +201,7 @@ export type PackingMatch = {
   side?: SeniorSide;
   date: string;
   opponent?: string;
+  result?: MatchResult;
   order?: number;
   time: number;
   positive: number;
@@ -372,6 +374,14 @@ export function techniciaLeaderboard(totals: PackingTotals[], group: Leaderboard
     .sort((left, right) => right.quality - left.quality || right.weighted - left.weighted || left.name.localeCompare(right.name, "en"));
 }
 
+function sheetResult(value: string): MatchResult | undefined {
+  const text = value.trim().toUpperCase();
+  if (text === "W" || text === "WIN") return "W";
+  if (text === "D" || text === "DRAW") return "D";
+  if (text === "L" || text === "LOSS") return "L";
+  return undefined;
+}
+
 function sheetNumber(value: string) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -397,6 +407,7 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
   const weightedCols = ["ppw", "pdw", "prw", "piw", "npw", "ndw", "nrw", "ntw"].map(column);
   const shotCol = column("shot");
   const opponentCol = column("opponent");
+  const resultCol = column("result");
   if ([teamCol, dateCol, playerCol, timeCol, ...statCols, ...weightedCols].some((index) => index < 0)) return null;
 
   const byName = new Map<string, PackingTotals>();
@@ -411,12 +422,14 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
     const [ppW, pdW, prW, piW, npW, ndW, nrW, ntW] = weightedCols.map((index) => sheetNumber(row[index] ?? ""));
     const shots = shotCol >= 0 ? sheetNumber(row[shotCol] ?? "") : 0;
     const opponent = opponentCol >= 0 ? (row[opponentCol] ?? "").trim() : "";
+    const result = resultCol >= 0 ? sheetResult(row[resultCol] ?? "") : undefined;
     const time = sheetNumber(row[timeCol] ?? "");
     matches.push({
       name,
       side,
       date,
       opponent,
+      result,
       time,
       positive: pp + pd + pr + pi,
       negative: np + nd + nr + nt,
