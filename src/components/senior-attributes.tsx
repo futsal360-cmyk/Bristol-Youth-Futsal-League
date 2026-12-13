@@ -31,7 +31,7 @@ export function SeniorAttributeCard({
   );
 }
 
-const scoreScale = "75 is the average of teammates with at least three games for this team. Each point above or below that average moves the score by 1.5.";
+const scoreScale = "75 is the average of teammates with at least two games for this team. Each point above or below that average moves the score by 1.5.";
 
 const attributeNotes = {
   passing: `Positive passes minus negative passes, per 20 minutes, from this team’s games only. ${scoreScale}`,
@@ -39,7 +39,7 @@ const attributeNotes = {
   shooting: `Shots per 20 minutes, from this team’s games only. ${scoreScale} The score then moves by half a point for each goal above or below the team average.`,
   movement: `Positive receives per 20 minutes, from this team’s games only. ${scoreScale}`,
   ballWinning: `Ball wins per 20 minutes, from this team’s games only. ${scoreScale}`,
-  defence: `Negative tackles per 20 minutes, from this team’s games only. Fewer is better. 75 is the average of teammates with at least three games for this team. Each tackle under that average adds 1.5, and each one over it takes 1.5 away.`,
+  defence: `Negative tackles per 20 minutes, from this team’s games only. Fewer is better. 75 is the average of teammates with at least two games for this team. Each tackle under that average adds 1.5, and each one over it takes 1.5 away.`,
 } as const;
 
 function AttributeLabel({ label, note, place }: { label: string; note: string; place: "above" | "below" }) {

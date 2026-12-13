@@ -131,12 +131,12 @@ async function SeniorPlayer({
       ) : null}
       {side && requested && requested !== side ? (
         <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
-          {requested} is not shown. This player needs three games for that team before those stats are counted. These figures are {side} games only.
+          {requested} is not shown. This player needs two games for that team before those stats are counted. These figures are {side} games only.
         </p>
       ) : null}
       {!side ? (
         <p className="mt-8 max-w-2xl text-sm leading-6 text-white/70">
-          Stats and comparisons start once a player has three games for one team. Games for a team they have played fewer times are not counted.
+          Stats and comparisons start once a player has two games for one team. Games for a team they have played fewer times are not counted.
         </p>
       ) : null}
       {side && senior.staff && view === "manager" ? (

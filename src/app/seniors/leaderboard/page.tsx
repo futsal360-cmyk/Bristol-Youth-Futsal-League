@@ -41,8 +41,8 @@ export async function generateMetadata({
   const keepers = one(params.group) === "goalkeepers";
   const title = keepers ? `${side} goalkeepers` : `${side} leaderboard`;
   const description = keepers
-    ? `${side} goalkeeper appearances and goals for Futsal 360. A player needs three games for this team before these figures are counted.`
-    : `${side} goalscorers, passers, and dribblers for Futsal 360. A player needs three games for this team before these figures are counted.`;
+    ? `${side} goalkeeper appearances and goals for Futsal 360. A player needs two games for this team before these figures are counted.`
+    : `${side} goalscorers, passers, and dribblers for Futsal 360. A player needs two games for this team before these figures are counted.`;
   const canonical = leaderboardHref(side, keepers ? "goalkeepers" : "outfield");
   return {
     title,
@@ -139,7 +139,7 @@ async function Leaderboard({
       {senior ? <SeniorSectionTabs current="leaderboard" statsHref={side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} /> : null}
       <SeniorSideTabs current={side} hrefFor={(name) => leaderboardHref(name as SeniorSide, group)} />
       <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
-        Players need three games for {side} before they are counted. A game for another team is not included in these figures.
+        Players need two games for {side} before they are counted. A game for another team is not included in these figures.
       </p>
       {packing.fresh ? null : (
         <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">

@@ -100,7 +100,7 @@ async function SeniorsHome({
       <div className="mt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-white">{side}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-          Players with at least three games for {side}. A shorter run for this team is left out, and games for another team are not counted here. Comparisons use only this team’s games.
+          Players with at least two games for {side}. A shorter run for this team is left out, and games for another team are not counted here. Comparisons use only this team’s games.
         </p>
         {senior.staff ? (
           <>

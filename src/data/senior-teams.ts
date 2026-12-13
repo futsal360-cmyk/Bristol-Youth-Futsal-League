@@ -3,19 +3,19 @@ import { seniorPlayers, seniorSlug } from "@/data/seniors";
 import { fullTimeRecord, type FullTimeSquad } from "@/lib/fulltime";
 import { nationalLeagueRecord, type NationalLeagueRecord, type NationalLeagueSquad } from "@/lib/national-league";
 
-// National Futsal Series tier 2 is the first team. Tier 3.2 is Development.
-// Tier 3 is Reserves. Youth leagues stay out of these sides.
-const leagueSides = {
-  T2S: "Seniors",
-  "T3.2": "Development",
-  T3S: "Reserves",
+// The csv output team column names the side. Youth teams are not in this list.
+const teamSides = {
+  seniors: "Seniors",
+  development: "Development",
+  reserves: "Reserves",
+  "b team": "B team",
 } as const;
 
-export const seniorSides = ["Seniors", "Development", "Reserves"] as const;
+export const seniorSides = ["Seniors", "Development", "Reserves", "B team"] as const;
 
 // A side only counts once a player has this many games for that side.
 // Fewer games are left out of the list, the averages, and every comparison.
-export const minimumSideGames = 3;
+export const minimumSideGames = 2;
 
 export type SeniorSide = (typeof seniorSides)[number];
 
@@ -27,8 +27,9 @@ export type SideRecord = {
 
 const goalkeepers = new Set<string>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
 
-export function sideFromLeague(league: string): SeniorSide | null {
-  const side = leagueSides[league.trim() as keyof typeof leagueSides];
+export function sideFromTeam(team: string): SeniorSide | null {
+  const name = team.trim().toLowerCase().replace(/\s+/g, " ");
+  const side = teamSides[name as keyof typeof teamSides];
   return side ?? null;
 }
 

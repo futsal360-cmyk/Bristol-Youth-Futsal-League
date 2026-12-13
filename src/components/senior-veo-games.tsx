@@ -86,7 +86,7 @@ export function SeniorProfileTabs({
 export function SeniorSideTabs({
   current,
   hrefFor,
-  sides = ["Seniors", "Development", "Reserves"],
+  sides = ["Seniors", "Development", "Reserves", "B team"],
 }: {
   current: string;
   hrefFor: (side: string) => string;
