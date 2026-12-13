@@ -1,5 +1,5 @@
 import { parseCsv } from "@/data/fixture-sheet";
-import { sideFromTeam, type SeniorSide } from "@/data/senior-teams";
+import { sideFromSheet, type SeniorSide } from "@/data/senior-teams";
 import type { SeniorPlayerName } from "@/data/seniors";
 import { connection } from "next/server";
 
@@ -86,7 +86,7 @@ export type PackingTotals = {
   weighted: number;
 };
 
-// One row is one match for Seniors, Development, Reserves, or B team.
+// One row is one match for Seniors, Development, or Reserves.
 // Youth teams are not included. Sheet names that are not on the squad are not included.
 export const packingTotals: PackingTotals[] = [
   { name: "Jamie Butcher", matches: 7, time: 5.81, positivePasses: 70, negativePasses: 31, positiveDribbles: 1, negativeDribbles: 4, negativeRuns: 14, unweighted: 98, weighted: 106 },
@@ -389,6 +389,7 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
   const header = rows[0].map((cell) => cell.trim().toLowerCase());
   const column = (name: string) => header.indexOf(name);
   const teamCol = column("team");
+  const leagueCol = column("league");
   const dateCol = column("date");
   const playerCol = column("player");
   const timeCol = column("time");
@@ -401,7 +402,7 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
   const byName = new Map<string, PackingTotals>();
   const matches: PackingMatch[] = [];
   for (const row of rows.slice(1)) {
-    const side = sideFromTeam(row[teamCol] ?? "");
+    const side = sideFromSheet(row[teamCol] ?? "", leagueCol >= 0 ? (row[leagueCol] ?? "") : "");
     if (!side) continue;
     const name = sheetPlayerNames[(row[playerCol] ?? "").trim().toLowerCase()];
     const date = isoDate(row[dateCol] ?? "");

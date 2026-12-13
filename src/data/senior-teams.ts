@@ -4,14 +4,14 @@ import { fullTimeRecord, type FullTimeSquad } from "@/lib/fulltime";
 import { nationalLeagueRecord, type NationalLeagueRecord, type NationalLeagueSquad } from "@/lib/national-league";
 
 // The csv output team column names the side. Youth teams are not in this list.
+// B team rows stay in the figures, filed under the competition they were played in.
 const teamSides = {
   seniors: "Seniors",
   development: "Development",
   reserves: "Reserves",
-  "b team": "B team",
 } as const;
 
-export const seniorSides = ["Seniors", "Development", "Reserves", "B team"] as const;
+export const seniorSides = ["Seniors", "Development", "Reserves"] as const;
 
 // A side only counts once a player has this many games for that side.
 // Fewer games are left out of the list, the averages, and every comparison.
@@ -31,6 +31,15 @@ export function sideFromTeam(team: string): SeniorSide | null {
   const name = team.trim().toLowerCase().replace(/\s+/g, " ");
   const side = teamSides[name as keyof typeof teamSides];
   return side ?? null;
+}
+
+export function sideFromSheet(team: string, league: string): SeniorSide | null {
+  const name = team.trim().toLowerCase().replace(/\s+/g, " ");
+  if (name !== "b team") return sideFromTeam(team);
+  const code = league.trim().toUpperCase();
+  if (code === "T3.2") return "Development";
+  if (code === "T3S") return "Reserves";
+  return null;
 }
 
 export function sideFromClub(club: string): SeniorSide | null {
