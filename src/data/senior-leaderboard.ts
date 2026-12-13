@@ -402,11 +402,11 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
   const byName = new Map<string, PackingTotals>();
   const matches: PackingMatch[] = [];
   for (const row of rows.slice(1)) {
-    const side = sideFromSheet(row[teamCol] ?? "", leagueCol >= 0 ? (row[leagueCol] ?? "") : "");
-    if (!side) continue;
     const name = sheetPlayerNames[(row[playerCol] ?? "").trim().toLowerCase()];
     const date = isoDate(row[dateCol] ?? "");
     if (!name || !date) continue;
+    const side = sideFromSheet(row[teamCol] ?? "", leagueCol >= 0 ? (row[leagueCol] ?? "") : "", name);
+    if (!side) continue;
     const [pp, pd, pr, pi, np, nd, nr, nt] = statCols.map((index) => sheetNumber(row[index] ?? ""));
     const [ppW, pdW, prW, piW, npW, ndW, nrW, ntW] = weightedCols.map((index) => sheetNumber(row[index] ?? ""));
     const shots = shotCol >= 0 ? sheetNumber(row[shotCol] ?? "") : 0;

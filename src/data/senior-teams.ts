@@ -33,8 +33,13 @@ export function sideFromTeam(team: string): SeniorSide | null {
   return side ?? null;
 }
 
-export function sideFromSheet(team: string, league: string): SeniorSide | null {
+// Their B team appearances were in a Tier 3 fixture, which is otherwise Reserves.
+// They play for Development, so those games stay with that side.
+const developmentDespiteReservesFixture = new Set(["Otto Wolff-Donitz", "Thiago Cataldi", "Oscar McNally"]);
+
+export function sideFromSheet(team: string, league: string, player = ""): SeniorSide | null {
   const name = team.trim().toLowerCase().replace(/\s+/g, " ");
+  if (name === "b team" && developmentDespiteReservesFixture.has(player)) return "Development";
   if (name !== "b team") return sideFromTeam(team);
   const code = league.trim().toUpperCase();
   if (code === "T3.2") return "Development";
