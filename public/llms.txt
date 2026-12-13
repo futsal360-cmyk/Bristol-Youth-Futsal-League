@@ -1,0 +1,17 @@
+# Bristol Youth Futsal League
+
+Futsal 360 runs this youth futsal league around Bristol. The Winter League starts in January 2027.
+
+- [Home](https://bristolfutsalleague.uk/): tables, fixtures, and results for the selected division
+- [League tables](https://bristolfutsalleague.uk/league-tables)
+- [Fixtures](https://bristolfutsalleague.uk/fixtures)
+- [Results](https://bristolfutsalleague.uk/results)
+- [Teams](https://bristolfutsalleague.uk/teams)
+- [Stats](https://bristolfutsalleague.uk/stats)
+- [Rules](https://bristolfutsalleague.uk/rules)
+- [Membership](https://bristolfutsalleague.uk/membership)
+- [About](https://bristolfutsalleague.uk/about)
+- [Contact](https://bristolfutsalleague.uk/contact)
+- [Seniors leaderboard](https://bristolfutsalleague.uk/seniors/leaderboard)
+
+Public pages show a player's first name only. Club, parent, and seniors statistics pages require a login.

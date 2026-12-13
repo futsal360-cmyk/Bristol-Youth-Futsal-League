@@ -8,9 +8,9 @@ import {
   PointsMark,
   PositionBadge,
   StandingsBoard,
+  StandingsHead,
   playoffNote,
   standingsCellClass,
-  standingsHeadClass,
   standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
@@ -87,41 +87,14 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
               {previousSeason.name} {division.name} table from {previousSeason.sourceName}
             </caption>
             <thead>
-              <tr className={standingsHeadClass}>
-                {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
-                  <th
-                    key={heading}
-                    scope="col"
-                    className={`px-4 py-3 ${heading === "Team" ? "text-left" : "text-center"}`}
-                  >
-                    <span className="sr-only">
-                      {heading === "P"
-                        ? "Played"
-                        : heading === "W"
-                          ? "Won"
-                          : heading === "D"
-                            ? "Drawn"
-                            : heading === "L"
-                              ? "Lost"
-                              : heading === "GD"
-                                ? "Goal difference"
-                                : heading === "Pts"
-                                  ? "Points"
-                                  : heading === "Pos"
-                                    ? "Position"
-                                    : "Team"}
-                    </span>
-                    <span aria-hidden="true">{heading}</span>
-                  </th>
-                ))}
-              </tr>
+              <StandingsHead columns={["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"]} />
             </thead>
             <tbody>
               {division.rows.map((row, index) => (
                 <tr key={row.team} className={standingRowClass(index + 1, division.name)}>
-                  <th scope="row" className="px-4 py-3 text-center">
+                  <td className="px-4 py-3 text-center">
                     <PositionBadge position={index + 1} />
-                  </th>
+                  </td>
                   <td className="px-4 py-3 font-semibold text-white">
                     <TeamName name={row.team} champion={wonPlayoffFinal(row.team)} />
                   </td>

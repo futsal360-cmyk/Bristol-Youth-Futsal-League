@@ -10,7 +10,8 @@ import { readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
   title: "Login",
-  description: "Choose coach login, player login, or Futsal 360 Seniors.",
+  description:
+    "Choose coach login, player login, or Futsal 360 Seniors. These sign-in pages are for club staff, parents, and the senior squad.",
 };
 
 export default function LoginPage() {

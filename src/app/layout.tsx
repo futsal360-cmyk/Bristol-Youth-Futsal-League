@@ -4,7 +4,16 @@ import { Geist } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader, SiteHeaderFallback } from "@/components/site-header";
 import { viewerAccess } from "@/lib/parents";
+import { siteOrigin } from "@/lib/site-origin";
 import "./globals.css";
+
+const origin = siteOrigin();
+const shareImage = {
+  url: "/photos/hero-home.jpg",
+  width: 1600,
+  height: 900,
+  alt: "A Futsoul player in purple runs with the ball during a Bristol youth futsal match.",
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -12,12 +21,23 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(origin),
   title: {
-    default: "Bristol Youth Futsal League",
+    default: "Bristol Youth Futsal League tables, fixtures and results",
     template: "%s | Bristol Youth Futsal League",
   },
   description:
-    "Developing the next generation of futsal talent. The homepage of the Bristol Youth Futsal League.",
+    "League tables, fixtures, and results for the Bristol Youth Futsal League, the Winter League for youth futsal around Bristol.",
+  alternates: { canonical: new URL(origin) },
+  openGraph: {
+    siteName: "Bristol Youth Futsal League",
+    type: "website",
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [shareImage.url],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

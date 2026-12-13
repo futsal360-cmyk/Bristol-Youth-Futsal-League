@@ -18,7 +18,7 @@ export function ClubPhotos({ albums }: { albums: LeagueAlbum[] }) {
               {album.photos.map((photo) => (
                 <li key={photo.id} className="overflow-hidden rounded-2xl border border-white/10">
                   <a href={photo.src.replace("=w1200", "=w2400")} target="_blank" rel="noreferrer">
-                    <img src={photo.src} alt="" className="aspect-[3/2] w-full object-cover" />
+                    <img src={photo.src} alt="" width={1200} height={800} loading="lazy" className="aspect-[3/2] w-full object-cover" />
                   </a>
                 </li>
               ))}

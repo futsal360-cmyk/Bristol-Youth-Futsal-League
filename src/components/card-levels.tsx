@@ -39,8 +39,8 @@ export function CardLevels() {
               player={{ ...preview, id: `card-level-${level.level}` }}
               compact
               level={level.level}
-              kitImage="/example-green-gold.png"
-              crestImage="/logo.png"
+              kitImage="/example-green-gold.webp"
+              crestImage="/logo.webp"
             />
             <p className="mt-3 text-center text-sm font-semibold text-white">
               {level.level} · {level.name}

@@ -54,6 +54,9 @@ function Face({ name }: { name: string }) {
     <img
       src={image}
       alt=""
+      width={48}
+      height={48}
+      loading="lazy"
       className="h-12 w-12 shrink-0 rounded-full object-cover object-top ring-2 ring-[#f0c14a]/70"
     />
   );
@@ -81,7 +84,7 @@ export function GoalBoard({
       {notice ? <p className="text-sm leading-6 text-[#f0c14a]">{notice}</p> : null}
       {shown.length === 0 && !notice ? <p className="text-sm text-white/70">No player has three appearances yet.</p> : null}
       {shown.length > 0 ? (
-        <ol className="grid gap-2">
+        <ol role="list" className="grid gap-2">
           {shown.map((row, index) => {
             const rank = index + 1;
             return (
@@ -122,7 +125,7 @@ export function BalanceBoard({
     <Board kicker={skill === "passes" ? "Playmaker" : "Footwork"} title={title}>
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
-        <ol className="grid gap-2">
+        <ol role="list" className="grid gap-2">
           {shown.map((row, index) => {
             const rank = index + 1;
             const balance = signedPoints(row.balance);
@@ -154,7 +157,7 @@ export function MostImprovedBoard({ rows, linked, team }: { rows: ImprovementRow
     <Board kicker="Progress" title="Most improved">
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has six recorded matches yet.</p> : null}
       {shown.length > 0 ? (
-        <ol className="grid gap-2">
+        <ol role="list" className="grid gap-2">
           {shown.map((row, index) => {
             const rank = index + 1;
             return (
@@ -185,7 +188,7 @@ export function TechniciaBoard({ rows, linked, team }: { rows: TechniciaRow[]; l
     <Board kicker="Quality" title="Impact player">
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
-        <ol className="grid gap-2">
+        <ol role="list" className="grid gap-2">
           {shown.map((row, index) => {
             const rank = index + 1;
             return (
@@ -216,7 +219,7 @@ export function FewestNegativesBoard({ rows, linked, team }: { rows: NegativeRow
     <Board kicker="Discipline" title="Fewest negatives">
       {shown.length === 0 ? <p className="text-sm text-white/70">No player has three recorded matches yet.</p> : null}
       {shown.length > 0 ? (
-        <ol className="grid gap-2">
+        <ol role="list" className="grid gap-2">
           {shown.map((row, index) => {
             const rank = index + 1;
             return (

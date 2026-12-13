@@ -8,9 +8,9 @@ import {
   PointsMark,
   PositionBadge,
   StandingsBoard,
+  StandingsHead,
   playoffNote,
   standingsCellClass,
-  standingsHeadClass,
   standingRowClass,
   standingsTableClass,
 } from "@/components/standings-board";
@@ -284,20 +284,14 @@ export function ClubMatchCentre({
             <StandingsBoard title="Past positions">
               <table className={`${standingsTableClass} min-w-[640px]`}>
                 <thead>
-                  <tr className={standingsHeadClass}>
-                    {["Pos", "Team", "Division", "P", "GD", "Pts"].map((heading) => (
-                      <th key={heading} scope="col" className={`px-4 py-3 ${heading === "Team" || heading === "Division" ? "text-left" : "text-center"}`}>
-                        {heading}
-                      </th>
-                    ))}
-                  </tr>
+                  <StandingsHead columns={["Pos", "Team", "Division", "P", "GD", "Pts"]} />
                 </thead>
                 <tbody>
                   {pastPositions.map((place) => (
                     <tr key={`${place.division}-${place.team}`} className={standingRowClass(place.position, place.division)}>
-                      <th scope="row" className="px-4 py-3 text-center">
+                      <td className="px-4 py-3 text-center">
                         <PositionBadge position={place.position} />
-                      </th>
+                      </td>
                       <td className="px-4 py-3 font-semibold text-white">
                         <TeamName name={place.team} champion={wonPlayoffFinal(place.team)} />
                       </td>
@@ -355,9 +349,9 @@ export function ClubIdentity({ teams, logoUrl = null }: { teams: string[]; logoU
   return (
     <div className="ml-auto flex shrink-0 items-center gap-3">
       {logoUrl ? (
-        <img src={logoUrl} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-1 sm:h-24 sm:w-24" />
+        <img src={logoUrl} alt="" width={96} height={96} className="h-20 w-20 rounded-2xl bg-white object-contain p-1 sm:h-24 sm:w-24" />
       ) : crest?.crest ? (
-        <img src={crest.crest} alt={crest.crestAlt} className="h-20 w-20 object-contain sm:h-24 sm:w-24" />
+        <img src={crest.crest} alt={crest.crestAlt} width={96} height={96} className="h-20 w-20 object-contain sm:h-24 sm:w-24" />
       ) : null}
       {showShirts
         ? kits.map((kit) => <FutsalShirt key={kit.artwork} team={kit.team} color={kit.color} className="w-16 sm:w-24" />)
@@ -442,13 +436,7 @@ function DivisionTable({
     <StandingsBoard title={<DivisionName division={division} />} note={hasResults ? playoffNote(division) : undefined}>
       <table className={standingsTableClass}>
         <thead>
-          <tr className={standingsHeadClass}>
-            {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
-              <th key={heading} scope="col" className={`px-4 py-3 ${heading === "Team" ? "text-left" : "text-center"}`}>
-                {heading}
-              </th>
-            ))}
-          </tr>
+          <StandingsHead columns={["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"]} />
         </thead>
         <tbody>
           {rows.map((row, index) => {
@@ -459,9 +447,9 @@ function DivisionTable({
                 className={standingRowClass(hasResults ? index + 1 : "–", division)}
                 style={mine && teamAccent(row.team, accent) ? { boxShadow: `inset 3px 0 0 ${teamAccent(row.team, accent)}` } : undefined}
               >
-                <th scope="row" className="px-4 py-3 text-center">
+                <td className="px-4 py-3 text-center">
                   <PositionBadge position={hasResults ? index + 1 : "–"} />
-                </th>
+                </td>
                 <td className="px-4 py-3 font-semibold text-white">
                   <TeamName name={row.team} champion={wonPlayoffFinal(row.team)} />
                 </td>

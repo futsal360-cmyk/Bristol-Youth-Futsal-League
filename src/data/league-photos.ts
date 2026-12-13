@@ -19,6 +19,12 @@ export type LeagueAlbum = {
 
 const officialTeams = ageGroups.flatMap((division) => leagueTables[division].map((row) => row.team));
 
+// The shared album is titled "Bristol futsal u10", which matches the U9/10s side.
+// These pictures are the U10s side, so this folder is assigned by id.
+const folderTeamById: Record<string, string> = {
+  "1bkTStunzSpktn2KXNM5Jtuip9DM9JUL7": "Bristol Futsal U10s",
+};
+
 function decodeHtml(value: string) {
   return value
     .replaceAll("&amp;", "&")
@@ -54,6 +60,20 @@ function photoSrc(id: string) {
   return `https://lh3.googleusercontent.com/d/${id}=w1200`;
 }
 
+const hostedAlbums: LeagueAlbum[] = [
+  {
+    team: "Bristol Manor Farm U10s",
+    photos: Array.from({ length: 8 }, (_, index) => {
+      const name = `${String(index + 1).padStart(2, "0")}.jpg`;
+      return {
+        id: `bristol-manor-farm-u10s-${name}`,
+        name,
+        src: `/photos/clubs/bristol-manor-farm-u10s/${name}`,
+      };
+    }),
+  },
+];
+
 async function folderView(id: string) {
   const response = await fetch(`https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(id)}`, {
     cache: "no-store",
@@ -70,7 +90,7 @@ export async function loadClubPhotos(teams: string[]): Promise<LeagueAlbum[]> {
   try {
     const folders = entriesFromFolderView(await folderView(photosFolderId)).filter((entry) => entry.folder);
     const matched = folders.flatMap((folder) => {
-      const team = leagueTeam(folder.title);
+      const team = folderTeamById[folder.id] ?? leagueTeam(folder.title);
       return team && names.has(team.toLowerCase()) ? [{ id: folder.id, team }] : [];
     });
     const loaded = await Promise.all(
@@ -81,25 +101,29 @@ export async function loadClubPhotos(teams: string[]): Promise<LeagueAlbum[]> {
         return { team: folder.team, photos };
       }),
     );
-    const byTeam = new Map<string, LeagueAlbum>();
-    for (const album of loaded) {
-      const current = byTeam.get(album.team) ?? { team: album.team, photos: [] };
-      const seen = new Set(current.photos.map((photo) => photo.id));
-      for (const photo of album.photos) {
-        if (seen.has(photo.id)) continue;
-        seen.add(photo.id);
-        current.photos.push(photo);
-      }
-      byTeam.set(album.team, current);
-    }
-    return [...byTeam.values()]
-      .map((album) => ({
-        ...album,
-        photos: album.photos.sort((left, right) => left.name.localeCompare(right.name, "en")),
-      }))
-      .filter((album) => album.photos.length > 0)
-      .sort((left, right) => left.team.localeCompare(right.team, "en"));
+    return finishAlbums([...loaded, ...hostedAlbums.filter((album) => names.has(album.team.toLowerCase()))]);
   } catch {
-    return [];
+    return finishAlbums(hostedAlbums.filter((album) => names.has(album.team.toLowerCase())));
   }
+}
+
+function finishAlbums(albums: LeagueAlbum[]) {
+  const byTeam = new Map<string, LeagueAlbum>();
+  for (const album of albums) {
+    const current = byTeam.get(album.team) ?? { team: album.team, photos: [] };
+    const seen = new Set(current.photos.map((photo) => photo.id));
+    for (const photo of album.photos) {
+      if (seen.has(photo.id)) continue;
+      seen.add(photo.id);
+      current.photos.push(photo);
+    }
+    byTeam.set(album.team, current);
+  }
+  return [...byTeam.values()]
+    .map((album) => ({
+      ...album,
+      photos: album.photos.sort((left, right) => left.name.localeCompare(right.name, "en")),
+    }))
+    .filter((album) => album.photos.length > 0)
+    .sort((left, right) => left.team.localeCompare(right.team, "en"));
 }

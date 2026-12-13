@@ -27,10 +27,36 @@ import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
 import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
-export const metadata: Metadata = {
-  title: "Seniors leaderboard",
-  description: "Top goalscorers, dribblers, and passers for Futsal 360 seniors.",
-};
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ group?: string | string[]; team?: string | string[] }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const side = sideFromQuery(one(params.team)) ?? "Seniors";
+  const keepers = one(params.group) === "goalkeepers";
+  const title = keepers ? `${side} goalkeepers` : `${side} leaderboard`;
+  const description = keepers
+    ? `${side} goalkeeper appearances and goals for Futsal 360. A player needs three games for this team before these figures are counted.`
+    : `${side} goalscorers, passers, and dribblers for Futsal 360. A player needs three games for this team before these figures are counted.`;
+  const canonical = leaderboardHref(side, keepers ? "goalkeepers" : "outfield");
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      images: [{ url: "/photos/hero-home.jpg", width: 1600, height: 900, alt: "A Futsoul player in purple runs with the ball during a Bristol youth futsal match." }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: ["/photos/hero-home.jpg"] },
+  };
+}
 
 export default function SeniorLeaderboardPage({
   searchParams,
@@ -42,10 +68,6 @@ export default function SeniorLeaderboardPage({
       <Leaderboard searchParams={searchParams} />
     </Suspense>
   );
-}
-
-function one(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 function leaderboardHref(side: SeniorSide, group: LeaderboardGroup) {

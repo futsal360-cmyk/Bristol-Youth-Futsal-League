@@ -60,7 +60,7 @@ function Header({
       <div className="h-1 bg-warm" />
       <div className="relative mx-auto flex max-w-7xl items-center py-1.5 pl-2 pr-4 sm:pl-3 sm:pr-8">
         <Link href="/" className="mr-2 flex min-w-0 flex-1 items-center gap-2 text-brand sm:mr-12 sm:flex-none">
-          <BrandMark className="h-9 w-9 shrink-0" />
+          <BrandMark priority className="h-9 w-9 shrink-0" />
           <span className="min-w-0 leading-none">
             <span className="block truncate text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep">
               {site.shortName}

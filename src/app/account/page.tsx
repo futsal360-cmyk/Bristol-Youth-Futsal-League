@@ -24,6 +24,7 @@ import { site } from "@/data/site";
 export const metadata: Metadata = {
   title: "My player profile",
   description: "Player profile for a signed-in Bristol Youth Futsal League parent.",
+  robots: { index: false, follow: false },
 };
 
 export default function AccountPage() {

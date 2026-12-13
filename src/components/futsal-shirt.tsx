@@ -23,7 +23,7 @@ function kitNumberInk(kit: TeamKit) {
 function KitBadge({ src, wide }: { src: string; wide: boolean }) {
   return (
     <span className={`kit-badge${wide ? " kit-badge-wide" : ""}`} aria-hidden="true">
-      <img src={src} alt="" />
+      <img src={src} alt="" width={128} height={128} />
     </span>
   );
 }
@@ -54,7 +54,7 @@ export function isValleyFutsalTeam(team: string) {
 }
 
 export function teamCrest(team: string) {
-  if (isFutsal360Team(team)) return "/f360-logo.png";
+  if (isFutsal360Team(team)) return "/f360-logo.webp";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
   if (isDownendTeam(team)) return "/downend-logo.png";
   if (isDevelopTeam(team)) return "/develop-logo.png";
@@ -124,7 +124,7 @@ function Futsal360Shirt({
   className: string;
   badge?: string | null;
 }) {
-  return <PhotoShirt src="/f360-back.png" number={number} name={name} className={className} label="Futsal 360 shirt" badge={badge} />;
+  return <PhotoShirt src="/f360-back.webp" number={number} name={name} className={className} label="Futsal 360 shirt" badge={badge} />;
 }
 
 function PhotoShirt({
@@ -155,7 +155,7 @@ function PhotoShirt({
       role="img"
       aria-label={printed ? `${label}, ${printed}, number ${digits}` : `${label}, number ${digits}`}
     >
-      <img src={src} alt="" className="h-full w-full object-contain" />
+      <img src={src} alt="" width={780} height={819} className="h-full w-full object-contain" />
       {badge ? <KitBadge src={badge} wide={badge.includes("develop")} /> : null}
       {printed ? (
         <span

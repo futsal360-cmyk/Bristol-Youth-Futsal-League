@@ -13,7 +13,8 @@ import { teamOfTheWeek, weekOf } from "@/lib/team-of-the-week";
 
 export const metadata: Metadata = {
   title: "Stats",
-  description: "Autumn League team records, and player appearances, goals, MVPs, and XP.",
+  description:
+    "Autumn League team records for the Bristol Youth Futsal League, plus player appearances, goals, MVPs, and XP from the recorded matches.",
 };
 
 export default function StatsPage() {

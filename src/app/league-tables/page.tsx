@@ -4,10 +4,15 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
 import { LeagueTable } from "@/components/league-table";
 import { selectedDivision } from "@/data/demo";
+import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 
-export const metadata: Metadata = {
-  title: "League Tables",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}): Promise<Metadata> {
+  return divisionMetadata("/league-tables", (await searchParams).division, "table");
+}
 
 export default function LeagueTablesPage({
   searchParams,
@@ -32,6 +37,8 @@ async function SelectedTable({
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
-  const division = selectedDivision((await searchParams).division);
+  const divisionValue = (await searchParams).division;
+  redirectDefaultDivision(divisionValue, "/league-tables");
+  const division = selectedDivision(divisionValue);
   return <LeagueTable division={division} path="/league-tables" framed={false} />;
 }

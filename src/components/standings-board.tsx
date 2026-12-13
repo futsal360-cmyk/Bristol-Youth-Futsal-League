@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { teamCrest } from "@/components/futsal-shirt";
 
 export function StandingsBoard({
   title,
@@ -76,4 +77,89 @@ export function differenceClass(value: number) {
   if (value > 0) return "px-4 py-3 text-center font-semibold tabular-nums text-[#f0c14a]";
   if (value < 0) return "px-4 py-3 text-center font-semibold tabular-nums text-white/45";
   return "px-4 py-3 text-center font-semibold tabular-nums text-white/75";
+}
+
+const columnLabels: Record<string, string> = {
+  Pos: "Position",
+  Team: "Team",
+  Division: "Division",
+  P: "Played",
+  W: "Won",
+  D: "Drawn",
+  L: "Lost",
+  GD: "Goal difference",
+  Pts: "Points",
+};
+
+export function StandingsHead({ columns }: { columns: string[] }) {
+  return (
+    <tr className={standingsHeadClass}>
+      {columns.map((heading) => (
+        <th
+          key={heading}
+          scope="col"
+          aria-label={columnLabels[heading] ?? heading}
+          className={`px-4 py-3 ${heading === "Team" || heading === "Division" ? "text-left" : "text-center"}`}
+        >
+          {heading}
+        </th>
+      ))}
+    </tr>
+  );
+}
+
+function escapeHtml(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+export function positionBadgeHtml(position: number | string) {
+  const tone =
+    position === 1
+      ? "bg-[#f0c14a] text-[#241804]"
+      : position === 2
+        ? "bg-[#ececec] text-[#1c1c1c]"
+        : position === 3
+          ? "bg-[#d4894a] text-[#241804]"
+          : "bg-white/10 text-white";
+  return `<span class="inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1 text-sm font-black tabular-nums ${tone}">${escapeHtml(String(position))}</span>`;
+}
+
+export function pointsMarkHtml(value: number) {
+  return `<span class="inline-flex min-w-9 items-center justify-center rounded-full bg-[var(--club,#e89020)] px-2 py-1 text-sm font-black tabular-nums text-[var(--club-ink,#1a1204)]">${value}</span>`;
+}
+
+export function teamCellHtml(name: string, champion: boolean) {
+  const crest = teamCrest(name);
+  const img = crest
+    ? `<img src="${crest}" alt="" width="24" height="24" class="h-6 w-6 shrink-0 object-contain"/>`
+    : "";
+  const trophy = champion
+    ? `<svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" role="img" aria-label="Playoff final winners"><path fill="#e8a317" d="M7 3h10v2h3.2A2.8 2.8 0 0 1 18 9.6 6.2 6.2 0 0 1 13.2 14H13a4 4 0 0 1-2 .8V17h4v2H9v-2h4v-2.2A4 4 0 0 1 11 14h-.2A6.2 6.2 0 0 1 6 9.6 2.8 2.8 0 0 1 3.8 5H7V3zm0 4H5.5A1.2 1.2 0 0 0 6.6 8.4c.3.5.7.8 1.2 1 .1-.7.2-1.5.2-2.4zm10 0c0 .9.1 1.7.2 2.4.5-.2.9-.5 1.2-1A1.2 1.2 0 0 0 18.5 7H17z"/></svg>`
+    : "";
+  return `<span class="inline-flex max-w-full items-center gap-2">${img}<span class="min-w-0">${escapeHtml(name)}</span>${trophy}</span>`;
+}
+
+export function standingsTableHtml({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string;
+  columns: string[];
+  rows: { className: string; cells: { html: string; className: string }[] }[];
+}) {
+  const head = columns
+    .map((heading) => {
+      const align = heading === "Team" || heading === "Division" ? "text-left" : "text-center";
+      const label = escapeHtml(columnLabels[heading] ?? heading);
+      return `<th scope="col" aria-label="${label}" class="px-4 py-3 ${align}">${escapeHtml(heading)}</th>`;
+    })
+    .join("");
+  const body = rows
+    .map((row) => {
+      const cells = row.cells.map((cell) => `<td class="${cell.className}">${cell.html}</td>`).join("");
+      return `<tr class="${row.className}">${cells}</tr>`;
+    })
+    .join("");
+  return `<table class="${standingsTableClass}"><caption class="sr-only">${escapeHtml(caption)}</caption><thead><tr class="${standingsHeadClass}">${head}</tr></thead><tbody>${body}</tbody></table>`;
 }

@@ -1,0 +1,3 @@
+Contact: mailto:futsal360@futsoul.info
+Preferred-Languages: en
+Canonical: https://bristolfutsalleague.uk/.well-known/security.txt

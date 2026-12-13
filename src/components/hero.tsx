@@ -39,8 +39,8 @@ export function Hero() {
       <img
         src="/photos/hero-home.jpg"
         alt="Futsoul. Bristol Futsal League. A player in a purple shirt runs with the ball as two players in orange chase."
-        width={2400}
-        height={1350}
+        width={1600}
+        height={900}
         className="absolute inset-0 h-full w-full origin-right scale-125 object-cover object-right sm:scale-150 lg:origin-center lg:scale-100 lg:object-center"
       />
       <div className="relative mx-auto flex max-w-7xl justify-center px-3 pb-4 pt-[34%] sm:pt-[22%] lg:absolute lg:inset-0 lg:items-center lg:justify-end lg:px-10 lg:py-6 xl:py-8">
@@ -53,10 +53,10 @@ export function Hero() {
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-white/70">Example card</p>
             <div className="relative mx-auto mt-2 aspect-[300/430] w-[14rem] overflow-hidden lg:w-[12.15rem] xl:w-[16.4rem]">
               <div className="absolute left-0 top-0 w-[22rem] origin-top-left scale-[0.6364] lg:scale-[0.5523] xl:scale-[0.7455]">
-                <PlayerCard player={showcase} featured kitImage="/example-green-gold.png" crestImage="/logo.png" level={1} />
+                <PlayerCard player={showcase} featured kitImage="/example-green-gold.webp" crestImage="/logo.webp" level={1} />
               </div>
             </div>
-            <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1.5">
+            <ul role="list" className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1.5">
               {includes.map((item) => (
                 <li key={item} className="flex items-start gap-1.5 text-xs font-semibold leading-4 text-white/90">
                   <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 h-3.5 w-3.5 shrink-0">

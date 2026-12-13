@@ -28,7 +28,8 @@ import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
   title: "Futsal 360 Seniors",
-  description: "Individual statistics for Futsal 360 men’s players.",
+  description: "Individual statistics for Futsal 360 senior players.",
+  robots: { index: false, follow: false },
 };
 
 export default function SeniorsPage({

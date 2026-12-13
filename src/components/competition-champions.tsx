@@ -40,7 +40,7 @@ export function CompetitionChampions() {
                         return (
                           <li key={team} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="flex items-center gap-2 text-lg font-black tracking-tight">
-                              {crest ? <img src={crest} alt="" className="h-8 w-8 shrink-0 object-contain" /> : null}
+                              {crest ? <img src={crest} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain" /> : null}
                               <span>{team}</span>
                               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" role="img" aria-label="Champions">
                                 <path

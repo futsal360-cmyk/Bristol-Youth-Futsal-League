@@ -11,16 +11,15 @@ import { DivisionName } from "@/components/division-name";
 import { SectionHeading } from "@/components/section-heading";
 import {
   differenceClass,
-  PointsMark,
-  PositionBadge,
+  pointsMarkHtml,
+  positionBadgeHtml,
   StandingsBoard,
   playoffNote,
   standingsCellClass,
-  standingsHeadClass,
+  standingsTableHtml,
   standingRowClass,
-  standingsTableClass,
+  teamCellHtml,
 } from "@/components/standings-board";
-import { TeamName } from "@/components/team-name";
 import { wonPlayoffFinal } from "@/data/previous-season";
 
 function formatDifference(value: number) {
@@ -51,6 +50,9 @@ export async function LeagueTable({
           Division
         </p>
         <DivisionChips selected={division} path={path} />
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-white/70">
+          {division} standings for the Bristol Youth Futsal League. Played, won, drawn, lost, goal difference, and points.
+        </p>
       </div>
 
         <div className="mt-6">
@@ -59,66 +61,30 @@ export async function LeagueTable({
             aside={<p className="text-sm text-white/55">Swipe sideways on small screens</p>}
             note={`P played, W won, D drawn, L lost, GD goal difference, Pts points.${hasResults ? ` ${playoffNote(division)}` : ""}`}
           >
-            <table className={standingsTableClass}>
-              <caption className="sr-only">
-                {divisionLabel(division)} league table for the Bristol Youth Futsal League
-              </caption>
-              <thead>
-                <tr className={standingsHeadClass}>
-                  {["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"].map((heading) => (
-                    <th
-                      key={heading}
-                      scope="col"
-                      className={`px-4 py-3 ${heading === "Team" ? "text-left" : "text-center"}`}
-                    >
-                      <span className="sr-only">
-                        {heading === "P"
-                          ? "Played"
-                          : heading === "W"
-                            ? "Won"
-                            : heading === "D"
-                              ? "Drawn"
-                              : heading === "L"
-                                ? "Lost"
-                                : heading === "GD"
-                                  ? "Goal difference"
-                                  : heading === "Pts"
-                                    ? "Points"
-                                    : heading === "Pos"
-                                      ? "Position"
-                                      : "Team"}
-                      </span>
-                      <span aria-hidden="true">{heading}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, index) => {
-                  const position = hasResults ? index + 1 : "–";
-                  return (
-                    <tr key={row.team} className={standingRowClass(position, division)}>
-                      <th scope="row" className="px-4 py-3 text-center">
-                        <PositionBadge position={position} />
-                      </th>
-                      <td className="px-4 py-3 font-semibold text-white">
-                        <TeamName name={row.team} champion={wonPlayoffFinal(row.team)} />
-                      </td>
-                      <td className={standingsCellClass}>{row.played}</td>
-                      <td className={standingsCellClass}>{row.won}</td>
-                      <td className={standingsCellClass}>{row.drawn}</td>
-                      <td className={standingsCellClass}>{row.lost}</td>
-                      <td className={differenceClass(goalDifference(row))}>
-                        {formatDifference(goalDifference(row))}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <PointsMark value={points(row)} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div
+              dangerouslySetInnerHTML={{
+                __html: standingsTableHtml({
+                  caption: `${divisionLabel(division)} league table for the Bristol Youth Futsal League`,
+                  columns: ["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"],
+                  rows: rows.map((row, index) => {
+                    const position = hasResults ? index + 1 : "–";
+                    return {
+                      className: standingRowClass(position, division),
+                      cells: [
+                        { html: positionBadgeHtml(position), className: "px-4 py-3 text-center" },
+                        { html: teamCellHtml(row.team, wonPlayoffFinal(row.team)), className: "px-4 py-3 font-semibold text-white" },
+                        { html: String(row.played), className: standingsCellClass },
+                        { html: String(row.won), className: standingsCellClass },
+                        { html: String(row.drawn), className: standingsCellClass },
+                        { html: String(row.lost), className: standingsCellClass },
+                        { html: formatDifference(goalDifference(row)), className: differenceClass(goalDifference(row)) },
+                        { html: pointsMarkHtml(points(row)), className: "px-4 py-3 text-center" },
+                      ],
+                    };
+                  }),
+                }),
+              }}
+            />
           </StandingsBoard>
         </div>
     </>

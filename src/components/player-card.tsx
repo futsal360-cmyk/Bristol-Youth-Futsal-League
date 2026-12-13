@@ -247,7 +247,7 @@ export function PlayerCard({
 }) {
   const tight = mini || compact;
   const rawId = useId().replace(/:/g, "");
-  const crest = crestImage ?? teamCrest(player.team) ?? "/logo.png";
+  const crest = crestImage ?? teamCrest(player.team) ?? "/logo.webp";
   const earned = levelForXp(playerXp(player));
   const honour = (teamOfTheWeek || Boolean(player.teamOfTheWeek)) && level === undefined;
   const shown = honour ? teamOfTheWeekTheme : themeFor(level ?? earned.level, featured);
@@ -476,6 +476,8 @@ export function PlayerCard({
             <img
               src={crest}
               alt=""
+              width={48}
+              height={48}
               className={`rounded-full bg-white object-contain p-0.5 ${
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
               } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}

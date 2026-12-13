@@ -1,4 +1,5 @@
 import { PageSkeleton } from "@/components/page-skeleton";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActionGallery } from "@/components/action-gallery";
 import { CompetitionChampions } from "@/components/competition-champions";
@@ -12,8 +13,17 @@ import { Venues } from "@/components/venues";
 import { loadRecordedResults, mvpAwardsFromResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { weeklyMvpAwards } from "@/data/weekly-mvps";
 import { selectedDivision } from "@/data/demo";
+import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 import { listPublicPlayers } from "@/lib/registrations";
 import { teamOfTheWeek, weekOf } from "@/lib/team-of-the-week";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}): Promise<Metadata> {
+  return divisionMetadata("/", (await searchParams).division, "home");
+}
 
 export default function Home({
   searchParams,
@@ -58,7 +68,9 @@ async function HomeDivision({
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
-  const division = selectedDivision((await searchParams).division);
+  const divisionValue = (await searchParams).division;
+  redirectDefaultDivision(divisionValue, "/");
+  const division = selectedDivision(divisionValue);
   return (
     <>
       <LeagueTable division={division} path="/" />

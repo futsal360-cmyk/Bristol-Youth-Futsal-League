@@ -14,7 +14,7 @@ export function TeamName({
   const crest = teamCrest(name);
   return (
     <span className={`inline-flex max-w-full items-center gap-2 ${className}`}>
-      {crest ? <img src={crest} alt="" className={`${crestClassName} shrink-0 object-contain`} /> : null}
+      {crest ? <img src={crest} alt="" width={32} height={32} className={`${crestClassName} shrink-0 object-contain`} /> : null}
       <span className="min-w-0">{name}</span>
       {champion ? (
         <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" role="img" aria-label="Playoff final winners">

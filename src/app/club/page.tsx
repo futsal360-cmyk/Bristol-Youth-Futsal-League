@@ -28,6 +28,7 @@ import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
 export const metadata: Metadata = {
   title: "Club",
   description: "Match centre for your club: next match, squad, fixtures, results, and tables.",
+  robots: { index: false, follow: false },
 };
 
 export default function ClubPage({

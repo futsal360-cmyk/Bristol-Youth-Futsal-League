@@ -295,13 +295,13 @@ export function SeniorProfileView({
         <SeniorLogo className="seniors-logo" />
         <div className={`grid items-end ${image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
           {image ? (
-            <img src={image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
+            <img src={image} alt="" width={320} height={384} className="mx-auto h-80 w-full max-w-xs object-contain object-bottom lg:h-[24rem] lg:max-w-none" />
           ) : null}
           <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">{profile?.name ?? name}</h1>
             {profile?.boots ? (
-              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-6 h-24 w-auto max-w-xs object-contain" />
+              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-6 h-24 w-auto max-w-xs object-contain" />
             ) : null}
           </div>
         </div>
@@ -387,7 +387,9 @@ export function SeniorProfileView({
           <table className="w-full min-w-[40rem] border-collapse text-center text-sm">
             <thead>
               <tr>
-                <th scope="col" className="pb-3 pr-3 text-left font-semibold text-brand" />
+                <th scope="col" className="pb-3 pr-3 text-left font-semibold text-brand">
+                  <span className="sr-only">Opponent</span>
+                </th>
                 {profile.matchColumns.map((column) => (
                   <th key={column} scope="col" className="px-2 pb-3 font-semibold text-brand">
                     {column}

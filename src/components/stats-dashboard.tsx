@@ -76,7 +76,7 @@ export function StatsDashboard({
       </div>
 
       <div id="stats-panel-team" role="tabpanel" aria-labelledby="stats-tab-team" hidden={tab !== "team"} className="mt-8">
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ul role="list" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Headline value={String(matches)} label="Scored matches" bar="bg-[#f0b45a]" />
             <Headline value={String(goals)} label="Goals scored" bar="bg-[#e89020]" />
             <Headline value={String(teams)} label="Teams" bar="bg-[#c4b5fd]" />
@@ -128,7 +128,7 @@ export function StatsDashboard({
 
           <section className="mt-6 rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
             <h2 className="text-2xl font-semibold tracking-tight text-white">Every team</h2>
-            <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul role="list" className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {[...visible]
                 .sort((a, b) => a.team.localeCompare(b.team, "en"))
                 .map((line) => {
@@ -190,7 +190,7 @@ function TeamDetail({ line, matches }: { line: TeamSeasonLine; matches: TeamMatc
       <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
         <TeamName name={line.team} crestClassName="h-8 w-8" />
       </h2>
-      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <ul role="list" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {stats.map(([label, value]) => (
           <li key={label} className="rounded-2xl bg-black/20 px-3 py-4">
             <p className="text-2xl font-semibold tabular-nums text-white">{value}</p>
@@ -198,7 +198,7 @@ function TeamDetail({ line, matches }: { line: TeamSeasonLine; matches: TeamMatc
           </li>
         ))}
       </ul>
-      <ol className="mt-6 divide-y divide-white/10">
+      <ol role="list" className="mt-6 divide-y divide-white/10">
         {matches.map((match) => {
           const outcome = match.goalsFor > match.goalsAgainst ? "W" : match.goalsFor === match.goalsAgainst ? "D" : "L";
           const tone = outcome === "W" ? "bg-[#f0b45a] text-[#1a1204]" : outcome === "D" ? "bg-white/15 text-white" : "bg-white/10 text-white/70";
@@ -278,7 +278,7 @@ function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; tea
                   {rows.length === 0 ? (
                     <p className="mt-5 text-base leading-7 text-white/60">{board.empty}</p>
                   ) : (
-                    <ol className="mt-4 divide-y divide-white/10">
+                    <ol role="list" className="mt-4 divide-y divide-white/10">
                       {rows.map((player, index) => (
                         <li key={player.id} className="flex items-center justify-between gap-4 py-3">
                           <div className="flex min-w-0 items-center gap-3">
@@ -316,7 +316,7 @@ function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; tea
             <h2 className="text-2xl font-semibold text-white">
               {group === "All" ? "All players" : <DivisionName division={group} />}
             </h2>
-            <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul role="list" className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {ranked.map((player) => {
                 const level = levelForXp(playerXp(player));
                 return (
@@ -404,7 +404,7 @@ function TeamRanking({
   return (
     <section className="rounded-[1.5rem] border border-white/10 bg-[#1c1428] p-6">
       <h2 className="text-2xl font-semibold tracking-tight text-white">{title}</h2>
-      <ol className="mt-5 divide-y divide-white/10">
+      <ol role="list" className="mt-5 divide-y divide-white/10">
         {rows.map((line, index) => {
           const id = teamKey(line.division, line.team);
           const active = selected === id;

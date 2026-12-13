@@ -5,10 +5,15 @@ import { LeaguePage } from "@/components/page-band";
 import { FixtureList } from "@/components/upcoming-fixtures";
 import { DivisionChips } from "@/components/division-chips";
 import { selectedDivision } from "@/data/demo";
+import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 
-export const metadata: Metadata = {
-  title: "Fixtures",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}): Promise<Metadata> {
+  return divisionMetadata("/fixtures", (await searchParams).division, "fixtures");
+}
 
 export default function FixturesPage({
   searchParams,
@@ -33,7 +38,9 @@ async function SelectedFixtures({
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
-  const division = selectedDivision((await searchParams).division);
+  const divisionValue = (await searchParams).division;
+  redirectDefaultDivision(divisionValue, "/fixtures");
+  const division = selectedDivision(divisionValue);
   return (
     <>
       <p className="text-sm font-semibold text-[#f0b45a]">Division</p>

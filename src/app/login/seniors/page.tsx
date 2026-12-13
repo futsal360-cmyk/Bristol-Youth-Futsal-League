@@ -34,7 +34,7 @@ async function SeniorLoginContent() {
         </div>
       </div>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
-        Sign up with your squad name. Futsal 360 approves the account, and then this login opens the men’s player statistics.
+        Sign up with your squad name. Futsal 360 approves the account, and then this login opens the senior player statistics.
       </p>
       <SeniorAuthForm />
     </PageBand>

@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...leagueLinks.map((link) => link.href),
     ...navLinks.filter((link) => link.href !== "/players").map((link) => link.href),
     "/privacy",
+    "/about",
+    "/contact",
   ];
   const unique = [...new Set(paths)];
   return unique.map((path) => ({

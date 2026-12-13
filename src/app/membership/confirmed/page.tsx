@@ -9,6 +9,7 @@ import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Membership payment",
+  robots: { index: false, follow: false },
 };
 
 export default function MembershipConfirmedPage({

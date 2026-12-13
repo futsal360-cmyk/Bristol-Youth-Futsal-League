@@ -13,10 +13,15 @@ import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn } from "@/lib/parents";
+import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 
-export const metadata: Metadata = {
-  title: "Results",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}): Promise<Metadata> {
+  return divisionMetadata("/results", (await searchParams).division, "results");
+}
 
 export default function ResultsPage({
   searchParams,
@@ -50,7 +55,9 @@ async function SelectedResults({
 }: {
   searchParams: Promise<{ division?: string | string[] }>;
 }) {
-  const division = selectedDivision((await searchParams).division);
+  const divisionValue = (await searchParams).division;
+  redirectDefaultDivision(divisionValue, "/results");
+  const division = selectedDivision(divisionValue);
   const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
   const canRecord = isSiteAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division);

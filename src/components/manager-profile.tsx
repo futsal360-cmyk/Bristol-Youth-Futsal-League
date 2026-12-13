@@ -61,7 +61,7 @@ export function ManagerProfile({
         <SeniorLogo className="seniors-logo" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">
           {image ? (
-            <img src={image} alt="" className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
+            <img src={image} alt="" width={320} height={384} className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
           ) : (
             <div />
           )}
@@ -69,7 +69,7 @@ export function ManagerProfile({
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{profile.name}</h1>
             {profile.boots ? (
-              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} className="mt-5 h-20 w-auto max-w-[16rem] object-contain sm:h-24" />
+              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-5 h-20 w-auto max-w-[16rem] object-contain sm:h-24" />
             ) : null}
             {season ? (
               <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">

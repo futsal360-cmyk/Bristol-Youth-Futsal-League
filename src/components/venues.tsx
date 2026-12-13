@@ -15,7 +15,7 @@ export function Venues() {
           Matches are played at three venues. Fixture dates will show which venue is used each week.
         </p>
       </div>
-      <ol className="mt-10 grid gap-4 md:grid-cols-3">
+      <ol role="list" className="mt-10 grid gap-4 md:grid-cols-3">
         {venues.map((venue, index) => {
           const query = encodeURIComponent(`${venue.name}, ${venue.postcode}`);
           return (

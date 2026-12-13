@@ -45,6 +45,7 @@ export function Sponsorship() {
               alt={sponsor.name}
               width={1596}
               height={591}
+              loading="lazy"
               className="h-auto w-full transition duration-500 group-hover:scale-[1.02]"
             />
           </a>

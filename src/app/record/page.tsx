@@ -15,6 +15,7 @@ import { listPublicPlayers } from "@/lib/registrations";
 
 export const metadata: Metadata = {
   title: "Who played",
+  robots: { index: false, follow: false },
 };
 
 export default function RecordPage({
