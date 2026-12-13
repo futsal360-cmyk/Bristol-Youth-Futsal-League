@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { OverallBadge } from "@/components/senior-attributes";
 import { radarMarks, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
@@ -160,10 +160,11 @@ function AttributeRadar({
   active: AttributeKey | null;
   onHover: (key: AttributeKey | null) => void;
 }) {
+  const uid = useId().replace(/:/g, "");
   const size = 440;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = 112;
+  const radius = 118;
   const count = ratingGroups.length;
 
   function at(index: number, distance: number) {
@@ -183,58 +184,89 @@ function AttributeRadar({
   }
 
   return (
-    <figure className="mt-3">
+    <figure className="mt-3 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,#1a2740_0%,#0c1118_68%)] px-2 pb-4 pt-2">
       <svg
         viewBox={`0 0 ${size} ${size}`}
         role="img"
         aria-label={squadShape ? `${name} attribute radar against the team average` : `${name} attribute radar out of 100`}
         className="mx-auto h-auto w-full max-w-sm"
       >
+        <defs>
+          <radialGradient id={`${uid}-field`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#24344a" />
+            <stop offset="100%" stopColor="#101820" />
+          </radialGradient>
+          <linearGradient id={`${uid}-player`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#d8ff8a" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#3ddc6a" stopOpacity="0.18" />
+          </linearGradient>
+          <filter id={`${uid}-glow`} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx={cx} cy={cy} r={radius + 6} fill={`url(#${uid}-field)`} />
         {radarMarks.map((mark) => (
-          <polygon
+          <circle
             key={mark}
-            points={ratingGroups.map((_, index) => at(index, radius * radarReach(mark)).join(",")).join(" ")}
+            cx={cx}
+            cy={cy}
+            r={radius * radarReach(mark)}
             fill="none"
-            stroke={mark === 75 ? "#e8b84a55" : "#2a3344"}
-            strokeWidth={mark === 75 ? 1.5 : 1}
+            stroke={mark === 75 ? "#e8b84a" : "#ffffff"}
+            strokeOpacity={mark === 75 ? 0.55 : 0.1}
+            strokeWidth={mark === 75 ? 1.25 : 1}
+            strokeDasharray={mark === 75 ? "2 5" : undefined}
           />
         ))}
-        {radarMarks.map((mark) => {
-          const [x, y] = at(0, radius * radarReach(mark));
-          return (
-            <text key={`ring-${mark}`} x={x + 6} y={y - 4} fill="#6d7b8a" fontSize="10" fontWeight="700">
-              {mark}
-            </text>
-          );
-        })}
         {ratingGroups.map((group, index) => {
           const [x, y] = at(index, radius);
           const on = active === group.key;
-          return <line key={group.key} x1={cx} y1={cy} x2={x} y2={y} stroke={on ? ratingBand(ratings[group.key]) : "#2a3344"} strokeWidth={on ? 2 : 1} />;
+          return (
+            <line
+              key={group.key}
+              x1={cx}
+              y1={cy}
+              x2={x}
+              y2={y}
+              stroke={on ? ratingBand(ratings[group.key]) : "#ffffff"}
+              strokeOpacity={on ? 0.9 : 0.12}
+              strokeWidth={on ? 2 : 1}
+            />
+          );
         })}
         {squadShape ? (
-          <g opacity={layer("team")}>
-            <polygon points={squadShape} fill="#e8b84a" fillOpacity={focus === "team" ? 0.28 : 0.16} stroke="#e8b84a" strokeWidth="2.5" strokeDasharray="6 4" />
+          <g opacity={layer("team")} strokeLinejoin="round">
+            <polygon points={squadShape} fill="#e8b84a" fillOpacity={focus === "team" ? 0.2 : 0.08} stroke="#e8b84a" strokeWidth="1.75" strokeDasharray="5 4" />
             {ratingGroups.map((group, index) => {
               const [x, y] = at(index, radius * radarReach(teamAverage ? teamAverage[group.key] : 0));
-              return <circle key={`${group.key}-team`} cx={x} cy={y} r="5" fill="#e8b84a" stroke="#141218" strokeWidth="2" />;
+              return <circle key={`${group.key}-team`} cx={x} cy={y} r="3.5" fill="#0c1118" stroke="#e8b84a" strokeWidth="2" />;
             })}
           </g>
         ) : null}
-        <g opacity={layer("player")}>
-          <polygon points={shape} fill="#3ddc6a" fillOpacity={focus === "player" ? 0.4 : 0.28} stroke="#8fd14f" strokeWidth="2.5" />
+        <g opacity={layer("player")} strokeLinejoin="round">
+          <polygon points={shape} fill={`url(#${uid}-player)`} stroke="#c6f57a" strokeWidth="2.25" filter={`url(#${uid}-glow)`} />
           {ratingGroups.map((group, index) => {
             const value = ratings[group.key];
             const [x, y] = at(index, radius * radarReach(value));
             const on = active === group.key;
             const color = ratingBand(value);
-            return <circle key={`${group.key}-dot`} cx={x} cy={y} r={on ? 9 : 6.5} fill={color} stroke="#141218" strokeWidth="2" />;
+            return (
+              <g key={`${group.key}-dot`}>
+                <circle cx={x} cy={y} r={on ? 12 : 8} fill={color} opacity={on ? 0.35 : 0.22} />
+                <circle cx={x} cy={y} r={on ? 5.5 : 4.25} fill={color} stroke="#081018" strokeWidth="2" />
+              </g>
+            );
           })}
         </g>
         {ratingGroups.map((group, index) => {
-          const [x, y] = at(index, radius + 28);
+          const [x, y] = at(index, radius + 34);
           const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
           const hovered = active === group.key;
+          const value = ratings[group.key];
           return (
             <text
               key={group.key}
@@ -242,22 +274,24 @@ function AttributeRadar({
               y={y}
               textAnchor={anchor}
               dominantBaseline="middle"
-              fill={hovered ? "#ffffff" : active === null ? "#c5d0dc" : "#5c6770"}
-              fontSize="12"
-              fontWeight="700"
               className="cursor-default"
               onMouseEnter={() => onHover(group.key)}
               onMouseLeave={() => onHover(null)}
             >
-              {group.short} {ratings[group.key]}
+              <tspan fill={hovered ? "#ffffff" : active === null ? "#d5deea" : "#66788c"} fontSize="11" fontWeight="700">
+                {group.short}
+              </tspan>
+              <tspan x={x} dy="14" fill={ratingBand(value)} fontSize="13" fontWeight="800">
+                {value}
+              </tspan>
             </text>
           );
         })}
       </svg>
-      <figcaption className="mt-1 flex flex-wrap justify-center gap-4 text-xs font-semibold text-[#c5d0dc]">
+      <figcaption className="mt-1 flex flex-wrap justify-center gap-2 text-xs font-semibold text-[#c5d0dc]">
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-full px-2 py-1 hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 hover:bg-white/10"
           onMouseEnter={() => setFocus("player")}
           onMouseLeave={() => setFocus(null)}
           onFocus={() => setFocus("player")}
@@ -269,7 +303,7 @@ function AttributeRadar({
         {squadShape ? (
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-[#e8b84a] hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-3 py-1.5 text-[#e8b84a] hover:bg-[#e8b84a]/20"
             onMouseEnter={() => setFocus("team")}
             onMouseLeave={() => setFocus(null)}
             onFocus={() => setFocus("team")}

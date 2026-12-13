@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { radarMarks, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
 
@@ -142,10 +142,11 @@ function Meter({ value, color }: { value: number; color: string }) {
 }
 
 function CompareRadar({ first, second }: { first: ComparePlayer; second: ComparePlayer }) {
+  const uid = useId().replace(/:/g, "");
   const size = 440;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = 112;
+  const radius = 118;
   const count = first.marks.length;
 
   function at(index: number, distance: number) {
@@ -158,30 +159,55 @@ function CompareRadar({ first, second }: { first: ComparePlayer; second: Compare
   }
 
   return (
-    <figure className="mt-3">
+    <figure className="mt-3 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,#1a2740_0%,#0c1118_68%)] px-2 pb-4 pt-2">
       <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${first.name} and ${second.name} attribute radar`} className="mx-auto h-auto w-full max-w-sm">
+        <defs>
+          <radialGradient id={`${uid}-field`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#24344a" />
+            <stop offset="100%" stopColor="#101820" />
+          </radialGradient>
+          <linearGradient id={`${uid}-first`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={firstColor} stopOpacity="0.55" />
+            <stop offset="100%" stopColor={firstColor} stopOpacity="0.12" />
+          </linearGradient>
+          <linearGradient id={`${uid}-second`} x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={secondColor} stopOpacity="0.5" />
+            <stop offset="100%" stopColor={secondColor} stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={radius + 6} fill={`url(#${uid}-field)`} />
         {radarMarks.map((mark) => (
-          <polygon key={mark} points={first.marks.map((_, index) => at(index, radius * radarReach(mark)).join(",")).join(" ")} fill="none" stroke={mark === 75 ? "#e8b84a55" : "#2a3344"} strokeWidth={mark === 75 ? 1.5 : 1} />
+          <circle key={mark} cx={cx} cy={cy} r={radius * radarReach(mark)} fill="none" stroke={mark === 75 ? "#e8b84a" : "#ffffff"} strokeOpacity={mark === 75 ? 0.55 : 0.1} strokeWidth={mark === 75 ? 1.25 : 1} strokeDasharray={mark === 75 ? "2 5" : undefined} />
         ))}
         {first.marks.map((_, index) => {
           const [x, y] = at(index, radius);
-          return <line key={index} x1={cx} y1={cy} x2={x} y2={y} stroke="#2a3344" />;
+          return <line key={index} x1={cx} y1={cy} x2={x} y2={y} stroke="#ffffff" strokeOpacity="0.12" />;
         })}
-        <polygon points={shape(second)} fill={secondColor} fillOpacity="0.22" stroke={secondColor} strokeWidth="2.5" />
+        <polygon points={shape(second)} fill={`url(#${uid}-second)`} stroke={secondColor} strokeWidth="2" strokeLinejoin="round" />
         {second.marks.map((item, index) => {
           const [x, y] = at(index, radius * radarReach(item.value));
-          return <circle key={`${item.key}-second`} cx={x} cy={y} r="5" fill={secondColor} stroke="#141218" strokeWidth="2" />;
+          return (
+            <g key={`${item.key}-second`}>
+              <circle cx={x} cy={y} r="8" fill={secondColor} opacity="0.22" />
+              <circle cx={x} cy={y} r="4" fill={secondColor} stroke="#081018" strokeWidth="2" />
+            </g>
+          );
         })}
-        <polygon points={shape(first)} fill={firstColor} fillOpacity="0.22" stroke={firstColor} strokeWidth="2.5" />
+        <polygon points={shape(first)} fill={`url(#${uid}-first)`} stroke={firstColor} strokeWidth="2.25" strokeLinejoin="round" />
         {first.marks.map((item, index) => {
           const [x, y] = at(index, radius * radarReach(item.value));
-          return <circle key={`${item.key}-first`} cx={x} cy={y} r="6.5" fill={firstColor} stroke="#141218" strokeWidth="2" />;
+          return (
+            <g key={`${item.key}-first`}>
+              <circle cx={x} cy={y} r="8" fill={firstColor} opacity="0.28" />
+              <circle cx={x} cy={y} r="4.25" fill={firstColor} stroke="#081018" strokeWidth="2" />
+            </g>
+          );
         })}
         {first.marks.map((item, index) => {
-          const [x, y] = at(index, radius + 28);
+          const [x, y] = at(index, radius + 34);
           const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
           return (
-            <text key={item.key} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#c5d0dc" fontSize="12" fontWeight="700">
+            <text key={item.key} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="#d5deea" fontSize="11" fontWeight="700">
               {item.short}
             </text>
           );
