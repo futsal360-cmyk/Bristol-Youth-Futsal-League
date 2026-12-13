@@ -99,14 +99,8 @@ async function SeniorsHome({
       ) : (
       <div className="mt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-white">{side}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-          Players with at least two games for {side}. A shorter run for this team is left out, and games for another team are not counted here. Comparisons use only this team’s games.
-        </p>
         {senior.staff ? (
           <>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#f0b45a]">
-              75 is the {side} average. Gaps from 75 are shown a little wider, so stronger and weaker players separate. Green is above it, amber is around it, and red is a gap. Shooting also moves by half a point for each goal above or below that average. Click a column heading to list the highest score first.
-            </p>
             <SeniorCompare
               side={side}
               players={players.flatMap((player) => {
@@ -124,12 +118,12 @@ async function SeniorsHome({
               : null
           }
           columns={[
-            ...(senior.staff
-              ? [{ key: "overall", label: "OVR", score: true }, ...ratingGroups.map((group) => ({ key: group.key, label: group.short, score: true }))]
-              : []),
             { key: "matches", label: "Matches", score: false },
             { key: "apps", label: side === "Seniors" ? "NFS Apps" : "NFL Apps", score: false },
             { key: "goals", label: side === "Seniors" ? "NFS Goals" : "NFL Goals", score: false },
+            ...(senior.staff
+              ? [{ key: "overall", label: "OVR", score: true }, ...ratingGroups.map((group) => ({ key: group.key, label: group.short, score: true }))]
+              : []),
           ]}
           rows={players.map((player) => {
             const official = officialSideRecord(player, side, squad, leagueSquad);

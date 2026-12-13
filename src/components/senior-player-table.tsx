@@ -70,8 +70,9 @@ export function SeniorPlayerTable({
   }
 
   return (
-    <div className="seniors-panel mt-4 overflow-x-auto card">
-      <table className={`${sortable ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm`}>
+    <div className="seniors-panel mt-4 card">
+      <div className="overflow-x-auto">
+      <table className={`${sortable ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm text-[#0b1016]`}>
         <thead className="bg-[#5c2d91] text-white">
           <tr>
             <th scope="col" className="px-4 py-3 font-semibold" aria-sort={sort ? "none" : "ascending"}>
@@ -152,6 +153,7 @@ export function SeniorPlayerTable({
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

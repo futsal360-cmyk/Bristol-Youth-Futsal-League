@@ -1,7 +1,5 @@
 import { DivisionName } from "@/components/division-name";
 import { teamCrest } from "@/components/futsal-shirt";
-import { ageGroups } from "@/data/demo";
-
 const winners: Record<string, string[]> = {
   "U9/10s": ["Bristol Futsal U10s"],
   U10s: ["Bristol Manor Farm U10s"],
@@ -11,7 +9,9 @@ const winners: Record<string, string[]> = {
   "U15.16s": ["Futsal 360 U15s"],
 };
 
-const honourDivisions = [...ageGroups, "U12"];
+const honourOrder = ["U9/10s", "U10s", "U11 Gold", "U12", "U12/13s Gold", "U12/13s Silver", "U12/13s Bronze", "U15.16s"];
+
+const honourDivisions = honourOrder.filter((division) => (winners[division]?.length ?? 0) > 0);
 
 export function CompetitionChampions() {
   return (
@@ -28,34 +28,30 @@ export function CompetitionChampions() {
               return (
                 <li
                   key={division}
-                  className={`grid gap-2 border-t border-[#f0c14a]/25 px-4 py-4 first:border-t-0 sm:grid-cols-[9rem_1fr] sm:items-center sm:gap-6 sm:px-6 ${honours.length > 0 ? "bg-[#f0c14a]/10" : ""}`}
+                  className="grid gap-2 border-t border-[#f0c14a]/25 bg-[#f0c14a]/10 px-4 py-4 first:border-t-0 sm:grid-cols-[9rem_1fr] sm:items-center sm:gap-6 sm:px-6"
                 >
                   <p className="text-sm font-bold uppercase tracking-[0.16em] text-warm">
                     <DivisionName division={division} />
                   </p>
-                  {honours.length > 0 ? (
-                    <ul className="space-y-3">
-                      {honours.map((team) => {
-                        const crest = teamCrest(team);
-                        return (
-                          <li key={team} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="flex items-center gap-2 text-lg font-black tracking-tight">
-                              {crest ? <img src={crest} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain" /> : null}
-                              <span>{team}</span>
-                              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" role="img" aria-label="Champions">
-                                <path
-                                  fill="#f0c14a"
-                                  d="M7 3h10v2h3.2A2.8 2.8 0 0 1 18 9.6 6.2 6.2 0 0 1 13.2 14H13a4 4 0 0 1-2 .8V17h4v2H9v-2h4v-2.2A4 4 0 0 1 11 14h-.2A6.2 6.2 0 0 1 6 9.6 2.8 2.8 0 0 1 3.8 5H7V3zm0 4H5.5A1.2 1.2 0 0 0 6.6 8.4c.3.5.7.8 1.2 1 .1-.7.2-1.5.2-2.4zm10 0c0 .9.1 1.7.2 2.4.5-.2.9-.5 1.2-1A1.2 1.2 0 0 0 18.5 7H17z"
-                                />
-                              </svg>
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <p className="text-base font-semibold text-white/55">Winner to be added</p>
-                  )}
+                  <ul className="space-y-3">
+                    {honours.map((team) => {
+                      const crest = teamCrest(team);
+                      return (
+                        <li key={team} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="flex items-center gap-2 text-lg font-black tracking-tight">
+                            {crest ? <img src={crest} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain" /> : null}
+                            <span>{team}</span>
+                            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" role="img" aria-label="Champions">
+                              <path
+                                fill="#f0c14a"
+                                d="M7 3h10v2h3.2A2.8 2.8 0 0 1 18 9.6 6.2 6.2 0 0 1 13.2 14H13a4 4 0 0 1-2 .8V17h4v2H9v-2h4v-2.2A4 4 0 0 1 11 14h-.2A6.2 6.2 0 0 1 6 9.6 2.8 2.8 0 0 1 3.8 5H7V3zm0 4H5.5A1.2 1.2 0 0 0 6.6 8.4c.3.5.7.8 1.2 1 .1-.7.2-1.5.2-2.4zm10 0c0 .9.1 1.7.2 2.4.5-.2.9-.5 1.2-1A1.2 1.2 0 0 0 18.5 7H17z"
+                              />
+                            </svg>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </li>
               );
             })}

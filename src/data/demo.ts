@@ -4,6 +4,7 @@ export const ageGroups = [
   "U11 Gold",
   "U12/13s Gold",
   "U12/13s Silver",
+  "U12/13s Bronze",
   "U15.16s",
 ] as const;
 
@@ -85,14 +86,17 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
   ],
   "U12/13s Silver": [
     entered("Futsal 360 u13 Blacks"),
-    entered("Bromley Heath u12"),
-    entered("Valley Futsal u12"),
     entered("Futsal Foxes u13"),
-    entered("Futsal 360 u12"),
     entered("Bristol Futsal U12s"),
     entered("Chilcompton U13s"),
     entered("Bradley Stoke U13s"),
+  ],
+  "U12/13s Bronze": [
+    entered("Bromley Heath u12"),
+    entered("Valley Futsal u12"),
+    entered("Futsal 360 u12"),
     entered("Futsal 360 U11"),
+    entered("Bristol Futsal U12"),
   ],
   "U15.16s": [
     entered("Futsal 360 U15s"),
@@ -137,6 +141,7 @@ export function currentTeamName(team: string) {
 const linkedTeams: readonly (readonly string[])[] = [
   ["Futsal 360 u11", "Futsal 360 U11"],
   ["Bristol Futsal u10", "Bristol Futsal U10s"],
+  ["Bristol Futsal U12", "Bristol Futsal U12s"],
 ];
 
 export function teamNamesForLookup(teams: string[]) {
@@ -193,13 +198,14 @@ export function selectedDivision(value: string | string[] | undefined): AgeGroup
 
 export function divisionLabel(division: string) {
   if (division === "U11 Gold") return "U11";
-  if (division === "U12/13s Gold" || division === "U12/13s Silver") return "U12/13s";
+  if (division === "U12/13s Gold" || division === "U12/13s Silver" || division === "U12/13s Bronze") return "U12/13s";
   return division;
 }
 
 export function divisionTone(division: string) {
   if (division.endsWith(" Gold")) return "gold" as const;
   if (division.endsWith(" Silver")) return "silver" as const;
+  if (division.endsWith(" Bronze")) return "bronze" as const;
   return null;
 }
 

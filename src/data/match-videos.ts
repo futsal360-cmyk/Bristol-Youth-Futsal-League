@@ -14,6 +14,7 @@ export function veoMatchUrl(value: unknown) {
 const matchVideos: Record<string, string> = {
   "45782333": "https://app.veo.co/matches/20261204-match-4-dec-2026-ve6eb99c/",
   "u10-playoff-final-20261204": "https://app.veo.co/matches/20261204-match-4-dec-2026-v3a93d01/",
+  "u15-playoff-final-20261211": "https://app.veo.co/matches/20261211-match-11-dec-2026-v5aed3d2/",
 };
 
 export function veoMatchPages() {
