@@ -202,6 +202,7 @@ export type PackingMatch = {
   date: string;
   opponent?: string;
   result?: MatchResult;
+  score?: string;
   order?: number;
   time: number;
   positive: number;
@@ -382,6 +383,14 @@ function sheetResult(value: string): MatchResult | undefined {
   return undefined;
 }
 
+function sheetScore(scored: string, conceded: string) {
+  if (scored.trim() === "" || conceded.trim() === "") return undefined;
+  const home = Number(scored);
+  const away = Number(conceded);
+  if (!Number.isFinite(home) || !Number.isFinite(away)) return undefined;
+  return `${home}–${away}`;
+}
+
 function sheetNumber(value: string) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -408,6 +417,8 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
   const shotCol = column("shot");
   const opponentCol = column("opponent");
   const resultCol = column("result");
+  const scoredCol = column("scored");
+  const concededCol = column("conceded");
   if ([teamCol, dateCol, playerCol, timeCol, ...statCols, ...weightedCols].some((index) => index < 0)) return null;
 
   const byName = new Map<string, PackingTotals>();
@@ -416,13 +427,14 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
     const name = sheetPlayerNames[(row[playerCol] ?? "").trim().toLowerCase()];
     const date = isoDate(row[dateCol] ?? "");
     if (!name || !date) continue;
-    const side = sideFromSheet(row[teamCol] ?? "", leagueCol >= 0 ? (row[leagueCol] ?? "") : "", name);
+    const opponent = opponentCol >= 0 ? (row[opponentCol] ?? "").trim() : "";
+    const side = sideFromSheet(row[teamCol] ?? "", leagueCol >= 0 ? (row[leagueCol] ?? "") : "", name, date, opponent);
     if (!side) continue;
     const [pp, pd, pr, pi, np, nd, nr, nt] = statCols.map((index) => sheetNumber(row[index] ?? ""));
     const [ppW, pdW, prW, piW, npW, ndW, nrW, ntW] = weightedCols.map((index) => sheetNumber(row[index] ?? ""));
     const shots = shotCol >= 0 ? sheetNumber(row[shotCol] ?? "") : 0;
-    const opponent = opponentCol >= 0 ? (row[opponentCol] ?? "").trim() : "";
     const result = resultCol >= 0 ? sheetResult(row[resultCol] ?? "") : undefined;
+    const score = scoredCol >= 0 && concededCol >= 0 ? sheetScore(row[scoredCol] ?? "", row[concededCol] ?? "") : undefined;
     const time = sheetNumber(row[timeCol] ?? "");
     matches.push({
       name,
@@ -430,6 +442,7 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
       date,
       opponent,
       result,
+      score,
       time,
       positive: pp + pd + pr + pi,
       negative: np + nd + nr + nt,

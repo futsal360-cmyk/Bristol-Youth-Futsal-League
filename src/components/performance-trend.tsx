@@ -7,6 +7,7 @@ type Point = {
   opponent: string;
   rating?: number;
   result?: MatchResult;
+  score?: string;
 };
 
 const width = 640;
@@ -25,13 +26,6 @@ function resultColor(result: MatchResult | undefined, dark: boolean) {
   if (result === "D") return dark ? "#e6c15a" : "#a16207";
   if (result === "L") return dark ? "#ff7a72" : "#b91c1c";
   return dark ? "#9aa6b6" : "#5c6770";
-}
-
-function resultName(result: MatchResult | undefined) {
-  if (result === "W") return "Win";
-  if (result === "D") return "Draw";
-  if (result === "L") return "Loss";
-  return "";
 }
 
 function yFor(rating: number) {
@@ -63,15 +57,14 @@ export function PerformanceTrend({
   const line = points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`).join(" ");
   const area = [`${xFor(0)},${yFor(low)}`, ...points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`), `${xFor(points.length - 1)},${yFor(low)}`].join(" ");
   const hovered = active == null ? null : points[active];
-  const outcome = hovered ? resultName(hovered.result) : "";
 
   return (
     <div className={className}>
       <div
         className={
           dark
-            ? "overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-4 pb-4 pt-4"
-            : "overflow-hidden rounded-3xl border border-black/10 bg-[linear-gradient(180deg,#f4faf6_0%,#ffffff_72%)] px-4 pb-4 pt-4"
+            ? "overflow-visible rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-4 pb-4 pt-4"
+            : "overflow-visible rounded-3xl border border-black/10 bg-[linear-gradient(180deg,#f4faf6_0%,#ffffff_72%)] px-4 pb-4 pt-4"
         }
       >
         <h3 className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-[#e8b84a]" : "text-brand"}`}>Performance trend</h3>
@@ -135,7 +128,7 @@ export function PerformanceTrend({
                     onBlur={() => setHover((current) => (current === index ? null : current))}
                     tabIndex={0}
                     role="img"
-                    aria-label={`${point.opponent}${resultName(point.result) ? `, ${resultName(point.result)}` : ""} ${point.rating.toFixed(1)}`}
+                    aria-label={`Vs ${point.opponent}${point.score ? `, ${point.score}` : ""}${point.result ? `, ${point.result}` : ""}, rating ${point.rating.toFixed(1)}`}
                   >
                     <title>{point.opponent}</title>
                   </circle>
@@ -146,17 +139,23 @@ export function PerformanceTrend({
           {hovered ? (
             <p
               role="tooltip"
-              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg ${dark ? "border-white/15 bg-[#0c1118] text-white" : "border-black/10 bg-white text-brand"}`}
+              className={`pointer-events-none absolute z-10 w-max max-w-[16rem] -translate-x-1/2 -translate-y-full rounded-2xl border px-3 py-2 text-left text-xs font-semibold leading-5 shadow-lg ${dark ? "border-white/15 bg-[#0c1118] text-white" : "border-black/10 bg-white text-brand"}`}
               style={{
                 left: `${(xFor(active ?? 0) / width) * 100}%`,
                 top: `${(yFor(hovered.rating) / height) * 100}%`,
-                marginTop: "-10px",
+                marginTop: "-12px",
               }}
             >
-              {hovered.opponent}
-              {outcome ? ` · ${outcome}` : ""}
-              {" · "}
-              <span style={{ color: resultColor(hovered.result, dark) }}>{hovered.rating.toFixed(1)}</span>
+              <span className="block">Vs {hovered.opponent}</span>
+              {hovered.score ? <span className="block text-sm font-black tracking-tight">{hovered.score}</span> : null}
+              {hovered.result ? (
+                <span className="block" style={{ color: resultColor(hovered.result, dark) }}>
+                  {hovered.result}
+                </span>
+              ) : null}
+              <span className="block">
+                Rating <span style={{ color: resultColor(hovered.result, dark) }}>{hovered.rating.toFixed(1)}</span>
+              </span>
             </p>
           ) : null}
         </div>
