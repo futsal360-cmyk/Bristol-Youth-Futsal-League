@@ -3,9 +3,9 @@ import type { SeniorFullGame } from "@/data/senior-veo";
 
 export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
   return (
-    <div className="mt-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">VEO Full games</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+    <div className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
+      <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">VEO Full games</h2>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
         Full match recordings. A public Goal or Save tag named after a player is added to that player’s profile.
       </p>
       {games.length === 0 ? (
@@ -57,9 +57,9 @@ export function SeniorProfileTabs({
   team?: string;
 }) {
   const item = (on: boolean) =>
-    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   return (
-    <nav className="mt-8 flex flex-wrap gap-2" aria-label="Player sections">
+    <nav className="mt-8 inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1" aria-label="Player sections">
       {manager ? (
         <Link href={playerHref(slug, "manager", team)} aria-current={view === "manager" ? "page" : undefined} className={item(view === "manager")}>
           Manager style
@@ -93,9 +93,9 @@ export function SeniorSideTabs({
   sides?: string[];
 }) {
   const item = (on: boolean) =>
-    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   return (
-    <nav className="mt-6 flex flex-wrap gap-2" aria-label="Teams">
+    <nav className="mt-4 inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1" aria-label="Teams">
       {sides.map((side) => (
         <Link key={side} href={hrefFor(side)} aria-current={current === side ? "page" : undefined} className={item(current === side)}>
           {side}

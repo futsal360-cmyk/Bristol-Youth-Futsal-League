@@ -43,8 +43,8 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
   if (!first || ordered.length < 2) return null;
 
   return (
-    <section className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
-      <div className="h-1.5 bg-[#e8b84a]" />
+    <section className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       <div className="p-5 sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Compare players</h2>
         <p className="mt-1 text-xs text-[#9aa6b6]">
@@ -59,7 +59,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
             <select
               value={first.name}
               onChange={(event) => setFirstName(event.target.value)}
-              className="mt-2 block w-full rounded-full border border-white/20 bg-white px-4 py-2 text-sm font-semibold text-brand"
+              className="mt-2 block w-full rounded-2xl border border-white/15 bg-[#0c1118] px-4 py-3 text-sm font-semibold text-white"
             >
               {ordered.map((player) => (
                 <option key={player.name} value={player.name}>
@@ -75,7 +75,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
             <select
               value={second?.name ?? ""}
               onChange={(event) => setSecondName(event.target.value)}
-              className="mt-2 block w-full rounded-full border border-white/20 bg-white px-4 py-2 text-sm font-semibold text-brand"
+              className="mt-2 block w-full rounded-2xl border border-white/15 bg-[#0c1118] px-4 py-3 text-sm font-semibold text-white"
             >
               <option value="">Choose a player</option>
               {ordered

@@ -58,13 +58,13 @@ export function ManagerProfile({
     ) ?? [];
 
   return (
-    <article className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
+    <article className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
       <header className="seniors-hero relative overflow-hidden">
-        <div className="h-1.5 bg-[#e8b84a]" />
+        <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
         <SeniorLogo className="seniors-logo" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">
           {image ? (
-            <img src={image} alt="" width={320} height={384} className="mx-auto h-80 w-full max-w-xs object-contain object-bottom sm:h-[24rem] sm:max-w-none" />
+            <img src={image} alt="" width={320} height={384} className="mx-auto h-80 w-full max-w-xs object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] sm:h-[24rem] sm:max-w-none" />
           ) : (
             <div />
           )}
@@ -72,12 +72,12 @@ export function ManagerProfile({
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{profile.name}</h1>
             {profile.boots ? (
-              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-5 h-20 w-auto max-w-[16rem] object-contain sm:h-24" />
+              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-5 h-20 w-auto max-w-[16rem] rounded-2xl bg-white object-contain px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.28)] sm:h-24" />
             ) : null}
             {season ? (
               <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {season.map(([label, value]) => (
-                  <div key={label} className="bg-black/25 px-3 py-2">
+                  <div key={label} className="rounded-2xl border border-white/10 bg-black/30 px-3 py-2.5 backdrop-blur-sm">
                     <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#f3d48a]">{label}</dt>
                     <dd className="mt-1 text-2xl font-black tabular-nums text-white">{value}</dd>
                   </div>
@@ -85,7 +85,7 @@ export function ManagerProfile({
               </dl>
             ) : null}
             {recordUnavailable ? (
-              <p className="mt-4 text-sm text-[#f3d48a]">The National Futsal Series record could not be loaded.</p>
+              <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-3 py-2 text-sm text-[#f3d48a]">The National Futsal Series record could not be loaded.</p>
             ) : null}
           </div>
         </div>
@@ -104,104 +104,102 @@ export function ManagerProfile({
       {profile.matches.length > 0 ? (
       <section className="p-5 sm:p-6">
         <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
-        <h2 className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Recent matches</h2>
-        <p className="mt-1 text-xs leading-5 text-[#9aa6b6]">
-          {profile.averageRating != null ? `Average match rating ${matchRatingText(profile.averageRating)}. ` : ""}
-          6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court.
-          {profile.matchNote ? ` ${profile.matchNote}` : ""}
-        </p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[36rem] border-collapse text-center text-sm">
-            <thead>
-              <tr className="text-[0.65rem] uppercase tracking-[0.12em] text-[#9aa6b6]">
-                <th scope="col" className="pb-2 pr-3 text-left font-bold">Opponent</th>
-                <th scope="col" className="px-1.5 pb-2 font-bold">Rating</th>
-                {profile.matchColumns.map((column) => (
-                  <th key={column} scope="col" className="px-1.5 pb-2 font-bold">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {profile.matches.map((match, matchIndex) => (
-                <tr key={`${match.opponent}-${matchIndex}`}>
-                  <th scope="row" className="py-1 pr-3 text-left text-sm font-semibold">
-                    {match.opponent}
-                  </th>
-                  <td className="p-1">
-                    <span className="flex h-9 items-center justify-center text-base font-black tabular-nums" style={{ color: match.rating == null ? undefined : matchRatingColor(match.rating) }}>
-                      {match.rating == null ? "—" : matchRatingText(match.rating)}
-                    </span>
-                  </td>
-                  {profile.matchColumns.map((column, index) => {
-                    const value = match.values[index];
-                    return (
-                      <td key={`${match.opponent}-${column}`} className="p-1">
-                        {value === undefined ? (
-                          <span className="flex h-9 items-center justify-center text-[#9aa6b6]">—</span>
-                        ) : (
-                          <span className={`flex h-9 items-center justify-center font-bold tabular-nums ${tone(value)}`}>
-                            {signed(value)}
-                          </span>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-              {profile.averageRating != null ? (
-                <tr>
-                  <th scope="row" className="py-2 pr-3 text-left text-sm font-bold">Average</th>
-                  <td className="p-1">
-                    <span className="flex h-9 items-center justify-center text-base font-black tabular-nums" style={{ color: matchRatingColor(profile.averageRating) }}>
-                      {matchRatingText(profile.averageRating)}
-                    </span>
-                  </td>
-                  {profile.matchColumns.map((column) => (
-                    <td key={`average-${column}`} />
-                  ))}
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      ) : null}
-      <section className="p-5 sm:p-6">
-        {leagueLines.length > 0 ? (
-          <div className="mt-6 overflow-x-auto">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#e8b84a]">National Futsal League</h3>
-            <table className="mt-3 w-full min-w-[32rem] border-collapse text-left text-sm">
+        <div className="mt-5 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-4 sm:p-5">
+          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Recent matches</h2>
+          <p className="mt-1 text-xs leading-5 text-[#9aa6b6]">
+            {profile.averageRating != null ? `Average match rating ${matchRatingText(profile.averageRating)}. ` : ""}
+            6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court.
+            {profile.matchNote ? ` ${profile.matchNote}` : ""}
+          </p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[36rem] border-collapse text-center text-sm">
               <thead>
-                <tr className="text-[0.65rem] uppercase tracking-[0.12em] text-[#9aa6b6]">
-                  {["Competition", "Apps", "Goals", "Yellows", "Reds"].map((heading) => (
-                    <th key={heading} scope="col" className="border-b border-[#2a3344] px-2 py-2 font-bold">
-                      {heading}
+                <tr className="text-[0.65rem] uppercase tracking-[0.12em] text-[#8ea0b5]">
+                  <th scope="col" className="pb-2 pr-3 text-left font-bold">Opponent</th>
+                  <th scope="col" className="px-1.5 pb-2 font-bold">Rating</th>
+                  {profile.matchColumns.map((column) => (
+                    <th key={column} scope="col" className="px-1.5 pb-2 font-bold">
+                      {column}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {leagueLines.map((line) => (
-                  <tr key={`${line.kind}-${line.competition}`} className="border-b border-[#2a3344]">
-                    <th scope="row" className="px-2 py-2 font-semibold">
-                      {line.club}
-                      <span className="mt-0.5 block text-[0.65rem] font-medium uppercase tracking-[0.12em] text-[#9aa6b6]">
-                        {line.kind === "cup" ? "Cup" : "League"} · {line.competition}
-                      </span>
+                {profile.matches.map((match, matchIndex) => (
+                  <tr key={`${match.opponent}-${matchIndex}`}>
+                    <th scope="row" className="py-1.5 pr-3 text-left text-sm font-semibold text-white">
+                      {match.opponent}
                     </th>
-                    <td className="px-2 py-2 tabular-nums">{line.appearances}</td>
-                    <td className="px-2 py-2 tabular-nums">{line.goals}</td>
-                    <td className="px-2 py-2 tabular-nums">{line.yellowCards}</td>
-                    <td className="px-2 py-2 tabular-nums">{line.straightReds + line.secondYellows}</td>
+                    <td className="p-1">
+                      <span className="flex h-10 items-center justify-center rounded-xl bg-black/35 text-base font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
+                        {match.rating == null ? "—" : matchRatingText(match.rating)}
+                      </span>
+                    </td>
+                    {profile.matchColumns.map((column, index) => {
+                      const value = match.values[index];
+                      return (
+                        <td key={`${match.opponent}-${column}`} className="p-1">
+                          {value === undefined ? (
+                            <span className="flex h-10 items-center justify-center rounded-xl bg-black/25 text-[#9aa6b6]">—</span>
+                          ) : (
+                            <span className={`flex h-10 items-center justify-center rounded-xl font-bold tabular-nums ${tone(value)}`}>
+                              {signed(value)}
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
+                {profile.averageRating != null ? (
+                  <tr>
+                    <th scope="row" className="py-2 pr-3 text-left text-sm font-bold text-[#f3d48a]">Average</th>
+                    <td className="p-1">
+                      <span className="flex h-10 items-center justify-center rounded-xl bg-black/35 text-base font-black tabular-nums" style={{ color: matchRatingColor(profile.averageRating) }}>
+                        {matchRatingText(profile.averageRating)}
+                      </span>
+                    </td>
+                    {profile.matchColumns.map((column) => (
+                      <td key={`average-${column}`} />
+                    ))}
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+      ) : null}
+      <section className="px-5 pb-2 sm:px-6">
+        {leagueLines.length > 0 ? (
+          <div className="overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-4 sm:p-5">
+            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#e8b84a]">National Futsal League</h3>
+            <ul className="mt-4 space-y-2">
+              {leagueLines.map((line) => (
+                <li key={`${line.kind}-${line.competition}`} className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
+                  <p className="font-semibold text-white">{line.club}</p>
+                  <p className="mt-0.5 text-[0.65rem] font-medium uppercase tracking-[0.12em] text-[#9aa6b6]">
+                    {line.kind === "cup" ? "Cup" : "League"} · {line.competition}
+                  </p>
+                  <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
+                    {[
+                      ["Apps", line.appearances],
+                      ["Goals", line.goals],
+                      ["Yellows", line.yellowCards],
+                      ["Reds", line.straightReds + line.secondYellows],
+                    ].map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-[#8ea0b5]">{label}</dt>
+                        <dd className="mt-1 text-lg font-black tabular-nums text-white">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
-        {leagueUnavailable ? <p className="mt-4 text-sm text-[#e6c15a]">The National Futsal League statistics could not be loaded.</p> : null}
+        {leagueUnavailable ? <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">The National Futsal League statistics could not be loaded.</p> : null}
       </section>
       <div className="px-5 pb-6 sm:px-6">
         <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} />
@@ -217,34 +215,36 @@ function ProfileNotes({
   strengths: { label: string; value: number }[];
   weaknesses: { label: string; value: number }[];
 }) {
+  if (strengths.length === 0 && weaknesses.length === 0) return null;
   return (
-    <>
-      <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Profile</h2>
-      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#74c06a]">Strengths</h3>
-          <ul className="mt-2 space-y-2">
+    <div className="mt-6 grid gap-3">
+      {strengths.length > 0 ? (
+        <div className="rounded-2xl border border-[#3ddc6a]/25 bg-[#3ddc6a]/10 p-4">
+          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#8fd14f]">Strengths</h3>
+          <ul className="mt-3 space-y-2">
             {strengths.map((row) => (
-              <li key={row.label} className="flex items-center justify-between gap-3 text-sm">
+              <li key={row.label} className="flex items-center justify-between gap-3 rounded-xl bg-black/30 px-3 py-2 text-sm">
                 <span>{row.label}</span>
-                <span className="font-bold tabular-nums text-[#74c06a]">{signed(row.value)}</span>
+                <span className="font-black tabular-nums text-[#8fd14f]">{signed(row.value)}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#e08a3c]">Weaknesses</h3>
-          <ul className="mt-2 space-y-2">
+      ) : null}
+      {weaknesses.length > 0 ? (
+        <div className="rounded-2xl border border-[#e08a3c]/30 bg-[#e08a3c]/10 p-4">
+          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0b45a]">Weaknesses</h3>
+          <ul className="mt-3 space-y-2">
             {weaknesses.map((row) => (
-              <li key={row.label} className="flex items-center justify-between gap-3 text-sm">
+              <li key={row.label} className="flex items-center justify-between gap-3 rounded-xl bg-black/30 px-3 py-2 text-sm">
                 <span>{row.label}</span>
-                <span className="font-bold tabular-nums text-[#e08a3c]">{signed(row.value)}</span>
+                <span className="font-black tabular-nums text-[#f0b45a]">{signed(row.value)}</span>
               </li>
             ))}
           </ul>
         </div>
-      </div>
-    </>
+      ) : null}
+    </div>
   );
 }
 

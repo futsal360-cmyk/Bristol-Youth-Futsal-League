@@ -121,14 +121,14 @@ async function SeniorPlayer({
   return (
     <section className="band-a seniors-stage">
       <div className="f360 mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/seniors" className="text-sm font-semibold text-[#f0b45a] underline-offset-4 hover:underline">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
+        <Link href="/seniors" className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">
           All seniors
         </Link>
         <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
           >
             Sign out
           </button>
@@ -149,12 +149,12 @@ async function SeniorPlayer({
         />
       ) : null}
       {side && requested && requested !== side ? (
-        <p className="mt-6 max-w-2xl text-sm leading-6 text-white/70">
+        <p className="mt-6 max-w-2xl rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm leading-6 text-[#f3d48a]">
           {requested} is not shown. This player needs two games for that team before those stats are counted. These figures are {side} games only.
         </p>
       ) : null}
       {!side ? (
-        <p className="mt-8 max-w-2xl text-sm leading-6 text-white/70">
+        <p className="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-6 text-white/70">
           Stats and comparisons start once a player has two games for one team. Games for a team they have played fewer times are not counted.
         </p>
       ) : null}
@@ -250,9 +250,9 @@ function ManagerRatings({
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
   return (
-    <article className="seniors-board mt-8 overflow-hidden rounded-lg border border-[#2a3344] text-[#e7edf4]">
+    <article className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
       <header className="seniors-hero relative overflow-hidden">
-        <div className="h-1.5 bg-[#e8b84a]" />
+        <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
         <div className="px-5 py-6 sm:px-8 sm:py-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
           <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{name}</h1>
@@ -261,9 +261,9 @@ function ManagerRatings({
       {ratings ? (
         <PlayerStatsBoard ratings={ratings} name={name} average={packingAverage} teamAverage={teamAverage} />
       ) : (
-        <section className="border-b border-[#2a3344] p-5 sm:p-6">
+        <section className="border-b border-white/10 p-5 sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-          <p className="mt-4 text-sm text-[#e6c15a]">No comparison yet. Attribute marks use only this team’s games, and only once there are three of them.</p>
+          <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">No comparison yet. Attribute marks use only this team’s games, and only once there are three of them.</p>
         </section>
       )}
       <div className="px-5 pb-6 sm:px-6">
