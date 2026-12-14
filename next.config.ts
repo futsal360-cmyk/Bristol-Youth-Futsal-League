@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               "connect-src 'self' https:",
+              "media-src 'self' blob: https://*.veocdn.com https://*.amazonaws.com",
               "frame-src 'self' https://checkout.stripe.com https://js.stripe.com https://hooks.stripe.com",
               "form-action 'self' https://checkout.stripe.com",
             ].join("; "),
