@@ -34,11 +34,11 @@ const divisionNames: Record<string, AgeGroup> = {
 
 // Friday 18 December 2026. The sheet builds a night from three teams, so this playoff list is written out match by match.
 const playoffFixtures: Fixture[] = [
-  { date: "18 Dec 2026", kickOff: "18:00", ageGroup: "U12/13s Gold", home: "Valley Futsal", away: "Bristol Futsal", round: "Semi-final" },
-  { date: "18 Dec 2026", kickOff: "18:15", ageGroup: "U12/13s Gold", home: "Futsal 360", away: "Futsal Foxes", round: "Semi-final" },
-  { date: "18 Dec 2026", kickOff: "18:30", ageGroup: "U12/13s Gold", home: "Bristol Futsal", away: "Futsal Foxes", round: "Semi-final" },
-  { date: "18 Dec 2026", kickOff: "18:45", ageGroup: "U12/13s Gold", home: "Futsal 360", away: "Valley Futsal", round: "Semi-final" },
-  { date: "18 Dec 2026", kickOff: "19:05", ageGroup: "U12/13s Gold", home: "1st Place", away: "Second Place", round: "Final" },
+  { date: "18 Dec 2026", kickOff: "18:00", venue: "Winterbourne Sports Village", ageGroup: "U12/13s Gold", home: "Valley Futsal", away: "Bristol Futsal", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "18:15", venue: "Winterbourne Sports Village", ageGroup: "U12/13s Gold", home: "Futsal 360", away: "Futsal Foxes", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "18:30", venue: "Winterbourne Sports Village", ageGroup: "U12/13s Gold", home: "Bristol Futsal", away: "Futsal Foxes", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "18:45", venue: "Winterbourne Sports Village", ageGroup: "U12/13s Gold", home: "Futsal 360", away: "Valley Futsal", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "19:05", venue: "Winterbourne Sports Village", ageGroup: "U12/13s Gold", home: "1st Place", away: "Second Place", round: "Final" },
 ];
 
 export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loaded: boolean }> {
