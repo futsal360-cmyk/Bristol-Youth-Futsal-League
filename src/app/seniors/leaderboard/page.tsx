@@ -1,6 +1,7 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
@@ -45,6 +46,7 @@ export async function generateMetadata({
       images: [{ url: "/photos/hero-home.jpg", width: 1600, height: 900, alt: "A Futsoul player in purple runs with the ball during a Bristol youth futsal match." }],
     },
     twitter: { card: "summary_large_image", title, description, images: ["/photos/hero-home.jpg"] },
+    robots: { index: false, follow: false },
   };
 }
 
@@ -79,13 +81,10 @@ async function Leaderboard({
   const params = await searchParams;
   const group: LeaderboardGroup = one(params.group) === "goalkeepers" ? "goalkeepers" : "outfield";
   const side = sideFromQuery(one(params.team)) ?? "Seniors";
-  const [senior, signedInHere, club, packing] = await Promise.all([
-    readSeniorAccess(),
-    readSeniorSession(),
-    readClubSession(),
-    loadPackingRecords(),
-  ]);
+  const [senior, signedInHere, club] = await Promise.all([readSeniorAccess(), readSeniorSession(), readClubSession()]);
   const admin = isLeagueAdmin(club);
+  if (!senior && !admin) redirect("/login/seniors");
+  const packing = await loadPackingRecords();
   const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
   const notice =
     squad === null || leagueSquad === null
