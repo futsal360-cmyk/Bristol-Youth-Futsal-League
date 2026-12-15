@@ -4,7 +4,7 @@ import { seniorPortrait } from "@/data/senior-profiles";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 import { seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import type { PlayerOfTheMonth } from "@/data/senior-teams";
-import type { BalanceRow, ImprovementRow, NegativeRow, RatingRow, TechniciaRow } from "@/data/senior-leaderboard";
+import type { BalanceRow, ConsistencyRow, ImprovementRow, NegativeRow, RatingRow, TechniciaRow } from "@/data/senior-leaderboard";
 
 const topPlaces = 5;
 
@@ -233,6 +233,37 @@ export function AverageRatingBoard({ rows, linked, team }: { rows: RatingRow[]; 
                   </p>
                 </div>
                 <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{matchRatingText(row.average)}</p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </Board>
+  );
+}
+
+export function ConsistentBoard({ rows, linked, team }: { rows: ConsistencyRow[]; linked: boolean; team?: string }) {
+  const shown = rows.slice(0, topPlaces);
+  return (
+    <Board kicker="Consistency" title="Mr Consistent">
+      {shown.length === 0 ? <p className="text-sm text-white/70">No player has two recorded matches yet.</p> : null}
+      {shown.length > 0 ? (
+        <ol role="list" className="grid gap-2">
+          {shown.map((row, index) => {
+            const rank = index + 1;
+            return (
+              <li key={row.name} className={`leaderboard-slot leaderboard-slot-${rank} flex items-center gap-3 rounded-2xl px-3 py-3`}>
+                <Place rank={rank} />
+                <Face name={row.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-black tracking-tight">
+                    <Name name={row.name} linked={linked} team={team} />
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
+                    {row.matches} {row.matches === 1 ? "game" : "games"}
+                  </p>
+                </div>
+                <p className="leaderboard-score px-2 py-2 text-2xl font-black tabular-nums text-[#ffe7a3]">{row.gap.toFixed(1)}</p>
               </li>
             );
           })}

@@ -1,6 +1,6 @@
 import { parseCsv } from "@/data/fixture-sheet";
 import type { MatchResult } from "@/data/senior-profiles";
-import { averagePackingRating, sideFromSheet, type SeniorSide } from "@/data/senior-teams";
+import { averagePackingRating, ratedPackingMatches, sideFromSheet, type SeniorSide } from "@/data/senior-teams";
 import type { SeniorPlayerName } from "@/data/seniors";
 import { connection } from "next/server";
 
@@ -173,6 +173,25 @@ export function averageRatingLeaderboard(matches: PackingMatch[], side: SeniorSi
       return [{ name, matches: played.length, average }];
     })
     .sort((left, right) => right.average - left.average || right.matches - left.matches || left.name.localeCompare(right.name, "en"));
+}
+
+export type ConsistencyRow = {
+  name: SeniorPlayerName;
+  matches: number;
+  gap: number;
+};
+
+export function consistencyLeaderboard(matches: PackingMatch[], side: SeniorSide, group: LeaderboardGroup = "outfield") {
+  const names = [...new Set(matches.filter((match) => match.side === side).map((match) => match.name))];
+  return names
+    .flatMap((name) => {
+      if (!inGroup(name, group)) return [];
+      const ratings = ratedPackingMatches(name, side, matches).flatMap((match) => (match.rating == null ? [] : [match.rating]));
+      if (ratings.length < minimumLeaderboardMatches) return [];
+      const gap = Math.round((Math.max(...ratings) - Math.min(...ratings)) * 10) / 10;
+      return [{ name, matches: ratings.length, gap }];
+    })
+    .sort((left, right) => left.gap - right.gap || right.matches - left.matches || left.name.localeCompare(right.name, "en"));
 }
 
 export function passingLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {

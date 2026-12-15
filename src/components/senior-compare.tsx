@@ -31,23 +31,38 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
   const partner = ordered.find((player) => player.name !== focused?.name);
   const [firstName, setFirstName] = useState(focused?.name ?? "");
   const [secondName, setSecondName] = useState(focus ? "" : partner?.name ?? "");
+  const [open, setOpen] = useState(false);
   const first = ordered.find((player) => player.name === firstName) ?? focused;
   const second = ordered.find((player) => player.name === secondName && player.name !== first?.name) ?? null;
   const { setPartner } = useTeamRadarScope();
 
   useEffect(() => {
-    setPartner(second?.name ?? "");
+    setPartner(open ? (second?.name ?? "") : "");
     return () => setPartner("");
-  }, [second?.name, setPartner]);
+  }, [open, second?.name, setPartner]);
 
   if (!first || ordered.length < 2) return null;
 
   return (
     <section className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
-      <div className="p-5 sm:p-6">
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Compare players</h2>
-        <p className="mt-1 text-xs text-[#9aa6b6]">
+      <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>
+          <span className="block text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Compare players</span>
+          <span className="mt-1 block text-sm text-[#9aa6b6]">{open ? "Hide the comparison" : "Open the attribute comparison"}</span>
+        </span>
+        <span aria-hidden="true" className="text-lg font-black text-white">
+          {open ? "–" : "+"}
+        </span>
+      </button>
+      {open ? (
+      <div className="border-t border-white/10 px-5 pb-6 sm:px-6">
+        <p className="pt-5 text-xs text-[#9aa6b6]">
           75 is the {side ? `${side} ` : ""}average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.
           {side ? ` The list is ${side} players only.` : ""}
         </p>
@@ -110,6 +125,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
           <p className="mt-4 text-sm text-[#9aa6b6]">Choose a second player to compare attributes and the radar.</p>
         )}
       </div>
+      ) : null}
     </section>
   );
 }

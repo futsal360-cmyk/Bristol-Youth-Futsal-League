@@ -6,10 +6,11 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
-import { AverageRatingBoard, BalanceBoard, FewestNegativesBoard, GoalBoard, MostImprovedBoard, PlayerOfTheMonthBoard, TechniciaBoard } from "@/components/senior-leaderboard";
+import { AverageRatingBoard, BalanceBoard, ConsistentBoard, FewestNegativesBoard, GoalBoard, MostImprovedBoard, PlayerOfTheMonthBoard, TechniciaBoard } from "@/components/senior-leaderboard";
 import { SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
 import {
   averageRatingLeaderboard,
+  consistencyLeaderboard,
   dribblingLeaderboard,
   fewestNegativesLeaderboard,
   isLeaderboardGoalkeeper,
@@ -158,6 +159,7 @@ async function Leaderboard({
         </div>
         <GoalBoard rows={goals} linked={Boolean(senior)} notice={notice} team={sideQuery(side)} />
         <AverageRatingBoard rows={averageRatingLeaderboard(sideMatches, side, group)} linked={Boolean(senior)} team={sideQuery(side)} />
+        <ConsistentBoard rows={consistencyLeaderboard(sideMatches, side, group)} linked={Boolean(senior)} team={sideQuery(side)} />
         <BalanceBoard title="Best dribblers" skill="dribbles" rows={dribblingLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
         <BalanceBoard title="Top passers" skill="passes" rows={passingLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
         <FewestNegativesBoard rows={fewestNegativesLeaderboard(sideTotals, group)} linked={Boolean(senior)} team={sideQuery(side)} />
