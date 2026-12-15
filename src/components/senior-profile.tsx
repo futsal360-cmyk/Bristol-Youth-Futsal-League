@@ -159,10 +159,6 @@ export function MatchRatingSummary({
     <section className={dark ? "p-5 sm:p-6" : "mt-8"}>
       <div className="overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-4 text-[#e7edf4] sm:p-5">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Match ratings</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
-          {average != null ? `Average ${matchRatingText(average)}. ` : ""}
-          6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court.
-        </p>
         <ul className="mt-4 space-y-2">
           {matches.map((match, index) => (
             <li key={`${match.opponent}-${index}`} className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm font-semibold">
@@ -410,11 +406,6 @@ export function SeniorProfileView({
       <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-5 text-[#e7edf4] sm:p-6">
         <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
         <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Each match</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
-          {profile.averageRating != null ? `Average match rating ${matchRatingText(profile.averageRating)}. ` : ""}
-          6.5 is a typical packing game for that role on this team. The rating rises when positive actions outweigh negative ones for the time on court. The other columns are the gap against the other outfield players in that match. Green is better, red is below them.
-          {profile.matchNote ? ` ${profile.matchNote}` : ""}
-        </p>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-center text-sm">
             <thead>
