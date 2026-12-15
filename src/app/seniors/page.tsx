@@ -10,18 +10,23 @@ import { SeniorSectionTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/
 import { loadSeniorFullGames } from "@/data/senior-veo";
 import { loadPackingRecords } from "@/data/senior-leaderboard";
 import { compareSnapshot, ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
+import type { MatchResult } from "@/data/senior-profiles";
 import { SeniorCompare } from "@/components/senior-compare";
 import { SeniorPlayerTable } from "@/components/senior-player-table";
+import { SeniorTeamSummary, type TeamSummary } from "@/components/senior-team-summary";
 import { seniorSlug } from "@/data/seniors";
 import {
   officialSideRecord,
   playersOnSide,
   averagePackingRating,
+  minimumSideGames,
+  ratedPackingMatches,
   profileForSide,
   sheetCountsFor,
   sideFromQuery,
   sideQuery,
   type SeniorSide,
+  type SideGame,
 } from "@/data/senior-teams";
 import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
@@ -51,6 +56,71 @@ function one(value: string | string[] | undefined) {
 
 function teamHref(side: SeniorSide) {
   return side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`;
+}
+
+function teamSummary(
+  side: SeniorSide,
+  players: string[],
+  matches: readonly SideGame[],
+  squad: Parameters<typeof officialSideRecord>[2],
+  leagueSquad: Parameters<typeof officialSideRecord>[3],
+): TeamSummary {
+  const fixtures = new Map<string, { date: string; opponent: string; result?: MatchResult }>();
+  for (const match of matches) {
+    if (match.side !== side) continue;
+    const key = `${match.date}|${match.opponent ?? ""}`;
+    const current = fixtures.get(key);
+    if (!current) fixtures.set(key, { date: match.date, opponent: match.opponent ?? "", result: match.result });
+    else if (!current.result && match.result) current.result = match.result;
+  }
+  const ordered = [...fixtures.values()].sort((left, right) => left.date.localeCompare(right.date) || left.opponent.localeCompare(right.opponent, "en"));
+  const results = ordered.flatMap((fixture) => (fixture.result ? [fixture.result] : []));
+  const ratings = players.flatMap((player) => {
+    const average = averagePackingRating(player, side, matches);
+    return average == null ? [] : [average];
+  });
+  const rating = ratings.length === 0 ? null : Math.round((ratings.reduce((sum, value) => sum + value, 0) / ratings.length) * 10) / 10;
+  const best = players
+    .flatMap((player) => {
+      const played = matches.filter((match) => match.side === side && match.name === player).length;
+      if (played < minimumSideGames) return [];
+      const average = averagePackingRating(player, side, matches);
+      if (average == null) return [];
+      return [{ name: player, href: `/seniors/${seniorSlug(player)}?team=${sideQuery(side)}`, rating: average, played }];
+    })
+    .sort((left, right) => right.rating - left.rating || right.played - left.played || left.name.localeCompare(right.name, "en"))[0];
+  const scorer = players
+    .flatMap((player) => {
+      const official = officialSideRecord(player, side, squad, leagueSquad);
+      const goals = official?.goals ?? 0;
+      if (goals <= 0) return [];
+      return [{ name: player, href: `/seniors/${seniorSlug(player)}?team=${sideQuery(side)}`, goals, appearances: official?.appearances ?? 0 }];
+    })
+    .sort((left, right) => right.goals - left.goals || right.appearances - left.appearances || left.name.localeCompare(right.name, "en"))[0];
+  const improved = players
+    .flatMap((player) => {
+      const rated = ratedPackingMatches(player, side, matches).flatMap((match) =>
+        match.rating == null || !match.date ? [] : [{ date: match.date, rating: match.rating }],
+      );
+      if (rated.length < minimumSideGames) return [];
+      const chronological = [...rated].sort((left, right) => left.date.localeCompare(right.date));
+      const half = Math.floor(chronological.length / 2);
+      const mean = (rows: { rating: number }[]) => rows.reduce((sum, row) => sum + row.rating, 0) / rows.length;
+      const change = Math.round((mean(chronological.slice(half)) - mean(chronological.slice(0, half))) * 10) / 10;
+      return [{ name: player, href: `/seniors/${seniorSlug(player)}?team=${sideQuery(side)}`, change }];
+    })
+    .sort((left, right) => right.change - left.change || left.name.localeCompare(right.name, "en"))[0];
+  return {
+    played: ordered.length,
+    won: results.filter((result) => result === "W").length,
+    drawn: results.filter((result) => result === "D").length,
+    lost: results.filter((result) => result === "L").length,
+    rating,
+    form: ordered.slice(-5).flatMap((fixture) => (fixture.result ? [fixture.result] : [])),
+    best: best ? { name: best.name, href: best.href, rating: best.rating } : null,
+    scorer: scorer ? { name: scorer.name, href: scorer.href, goals: scorer.goals } : null,
+    improved: improved ? { name: improved.name, href: improved.href, change: improved.change } : null,
+  };
 }
 
 async function SeniorsHome({
@@ -95,6 +165,7 @@ async function SeniorsHome({
 
       <SeniorSectionTabs current={games ? "games" : "stats"} statsHref={teamHref(side)} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
       {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide)} />}
+      {games ? null : <SeniorTeamSummary summary={teamSummary(side, players, packing.matches, squad, leagueSquad)} />}
       </div>
 
       {games ? (
