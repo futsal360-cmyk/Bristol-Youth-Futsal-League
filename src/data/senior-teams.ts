@@ -37,7 +37,17 @@ export function sideFromTeam(team: string): SeniorSide | null {
 // They play for Development, so those games stay with that side.
 const developmentDespiteReservesFixture = new Set(["Otto Wolff-Donitz", "Thiago Cataldi", "Oscar McNally", "Rudi Phillips"]);
 
+// Development players. Games already filed under a senior side count on Development
+// for their own stats. Youth rows stay out, and the same fixture stays on its own side for everyone else.
+const developmentOwnStats = new Set(["Issac Spencer", "Leo Young"]);
+
 export function sideFromSheet(team: string, league: string, player = "", date = "", opponent = ""): SeniorSide | null {
+  const side = fixtureSideFromSheet(team, league, player, date, opponent);
+  if (side && developmentOwnStats.has(player)) return "Development";
+  return side;
+}
+
+function fixtureSideFromSheet(team: string, league: string, player: string, date: string, opponent: string): SeniorSide | null {
   const name = team.trim().toLowerCase().replace(/\s+/g, " ");
   // The 25 Jan 2026 Aztecs fixture is marked T3.2 on the sheet, but it was a Reserves game.
   if (name === "b team" && date === "2026-01-25" && opponent.trim().toLowerCase() === "aztecs") return "Reserves";

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { seniorPortrait } from "@/data/senior-profiles";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
-import { seniorSlug, type SeniorPlayerName } from "@/data/seniors";
+import { seniorBySlug, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import type { BalanceRow, ConsistencyRow, ImprovementRow, NegativeRow, RatingRow, TechniciaRow } from "@/data/senior-leaderboard";
 
@@ -40,7 +40,7 @@ function Board({
 }
 
 function Name({ name, linked, team }: { name: string; linked: boolean; team?: string }) {
-  if (!linked) return <span className="text-white">{name}</span>;
+  if (!linked || !seniorBySlug(seniorSlug(name))) return <span className="text-white">{name}</span>;
   const href = team ? `/seniors/${seniorSlug(name)}?team=${team}` : `/seniors/${seniorSlug(name)}`;
   return (
     <Link href={href} className="text-white underline decoration-[#f0c14a]/50 underline-offset-4 hover:decoration-[#f0c14a]">
