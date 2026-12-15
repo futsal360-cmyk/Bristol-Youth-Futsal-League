@@ -105,6 +105,34 @@ export function SeniorSideTabs({
   );
 }
 
+export function SeniorPlayerHubTabs({
+  current,
+  profileHref,
+  teamHref,
+  awardsHref = "/seniors/leaderboard",
+}: {
+  current: "profile" | "team" | "awards";
+  profileHref: string;
+  teamHref: string;
+  awardsHref?: string;
+}) {
+  const item = (on: boolean) =>
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
+  return (
+    <nav className="mt-5 inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1" aria-label="Your seniors hub">
+      <Link href={profileHref} aria-current={current === "profile" ? "page" : undefined} className={item(current === "profile")}>
+        My profile
+      </Link>
+      <Link href={teamHref} aria-current={current === "team" ? "page" : undefined} className={item(current === "team")}>
+        Team stats
+      </Link>
+      <Link href={awardsHref} aria-current={current === "awards" ? "page" : undefined} className={item(current === "awards")}>
+        Awards
+      </Link>
+    </nav>
+  );
+}
+
 export function SeniorSectionTabs({
   current,
   statsHref,

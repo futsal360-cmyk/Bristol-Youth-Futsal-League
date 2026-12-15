@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist } from "next/font/google";
+import { SeniorsApp } from "@/components/seniors-app";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader, SiteHeaderFallback } from "@/components/site-header";
 import { viewerAccess } from "@/lib/parents";
@@ -38,6 +39,11 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     images: [shareImage.url],
   },
+  appleWebApp: {
+    capable: true,
+    title: "Futsal 360",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -46,7 +52,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+      </head>
       <body className="flex min-h-full flex-col bg-white font-sans text-foreground">
+        <SeniorsApp />
         <Suspense fallback={<SiteHeaderFallback />}>
           <SignedInHeader />
         </Suspense>

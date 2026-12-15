@@ -6,7 +6,8 @@ import { PageBand } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { SeniorAuthForm } from "@/components/senior-auth-form";
 import { SeniorLogo } from "@/components/senior-logo";
-import { readSeniorSession } from "@/lib/seniors";
+import { SeniorsInstallHint } from "@/components/seniors-app";
+import { readSeniorSession, seniorHome } from "@/lib/seniors";
 
 export const metadata: Metadata = {
   title: "Futsal 360 Seniors",
@@ -23,7 +24,7 @@ export default function SeniorLoginPage() {
 
 async function SeniorLoginContent() {
   const senior = await readSeniorSession();
-  if (senior) redirect("/seniors");
+  if (senior) redirect(seniorHome(senior));
 
   return (
     <PageBand width="max-w-3xl" className="seniors-stage">
@@ -34,6 +35,7 @@ async function SeniorLoginContent() {
             Sign up with your squad name. Futsal 360 approves the account, and then this login opens the senior player statistics.
           </PageHeading>
         </div>
+        <SeniorsInstallHint />
         <SeniorAuthForm />
       </StagePanel>
     </PageBand>

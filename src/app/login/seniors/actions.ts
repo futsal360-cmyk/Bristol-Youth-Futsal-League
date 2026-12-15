@@ -27,7 +27,7 @@ export async function signInSenior(
     typeof email === "string" ? email : "",
     typeof password === "string" ? password : "",
   );
-  if (result.ok) redirect("/seniors");
+  if (result.ok) redirect(result.home);
   if (result.reason === "pending") {
     return {
       status: "pending",

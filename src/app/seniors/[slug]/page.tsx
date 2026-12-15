@@ -13,7 +13,7 @@ import { SeniorCompare } from "@/components/senior-compare";
 import { AwardsCabinet } from "@/components/senior-awards";
 import { MonthAwards } from "@/components/senior-leaderboard";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
-import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { awardsCabinet, type CabinetAward } from "@/data/senior-awards";
 import { isLeaderboardGoalkeeper, loadPackingRecords } from "@/data/senior-leaderboard";
@@ -40,7 +40,7 @@ import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
 import { loadNationalLeague, nationalLeagueRecord, type NationalLeagueRecord } from "@/lib/national-league";
 import type { HighlightClip } from "@/data/veo-highlights";
-import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
+import { readSeniorAccess, readSeniorSession, seniorHome } from "@/lib/seniors";
 
 type PageParams = { slug: string };
 
@@ -89,6 +89,8 @@ async function SeniorPlayer({
   const query = await searchParams;
   const player = seniorBySlug(slug);
   if (!player) notFound();
+  const playerOnly = !senior.staff && Boolean(senior.player);
+  if (playerOnly && seniorSlug(senior.player ?? "") !== slug) redirect(seniorHome(senior));
   const view = query.view === "games" ? "games" : query.view === "profile" ? "profile" : "manager";
   const [squad, leagueSquad, clips, packing, games] = await Promise.all([
     loadFullTimeSquad(),
@@ -145,9 +147,13 @@ async function SeniorPlayer({
     <section className="band-a seniors-stage">
       <div className="f360 mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
-        <Link href="/seniors" className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">
-          All seniors
-        </Link>
+        {playerOnly ? (
+          <p className="text-sm font-semibold text-[#f3d48a]">Signed in as {senior.player}</p>
+        ) : (
+          <Link href="/seniors" className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">
+            All seniors
+          </Link>
+        )}
         <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
@@ -158,7 +164,16 @@ async function SeniorPlayer({
         </form>
       </div>
 
-      <SeniorProfileTabs slug={slug} view={view} manager team={team} />
+      {playerOnly ? (
+        <SeniorPlayerHubTabs
+          current="profile"
+          profileHref={seniorHome(senior)}
+          teamHref={side && side !== "Seniors" ? `/seniors?board=team&team=${sideQuery(side)}` : "/seniors?board=team"}
+          awardsHref={side && side !== "Seniors" ? `/seniors/leaderboard?team=${sideQuery(side)}` : "/seniors/leaderboard"}
+        />
+      ) : (
+        <SeniorProfileTabs slug={slug} view={view} manager team={team} />
+      )}
       {side && played.length > 1 ? (
         <SeniorSideTabs
           current={side}

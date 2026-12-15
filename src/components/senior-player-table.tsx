@@ -40,11 +40,13 @@ export function SeniorPlayerTable({
   rows,
   notice,
   sortable,
+  linked = true,
 }: {
   columns: SeniorTableColumn[];
   rows: SeniorTableRow[];
   notice: string | null;
   sortable: boolean;
+  linked?: boolean;
 }) {
   const [sort, setSort] = useState<Sort | null>(null);
   const ordered = [...rows];
@@ -129,12 +131,16 @@ export function SeniorPlayerTable({
               className={`border-t border-white/10 ${row.highlight ? "bg-[#e8b84a]/10" : "even:bg-white/[0.03]"}`}
             >
               <th scope="row" className="px-4 py-3 font-semibold text-white">
-                <Link
-                  href={row.href}
-                  className="text-white underline decoration-[#e8b84a]/50 underline-offset-4 hover:decoration-[#e8b84a]"
-                >
-                  {row.player}
-                </Link>
+                {linked ? (
+                  <Link
+                    href={row.href}
+                    className="text-white underline decoration-[#e8b84a]/50 underline-offset-4 hover:decoration-[#e8b84a]"
+                  >
+                    {row.player}
+                  </Link>
+                ) : (
+                  row.player
+                )}
               </th>
               {columns.map((column) => {
                 const value = row.values[column.key];

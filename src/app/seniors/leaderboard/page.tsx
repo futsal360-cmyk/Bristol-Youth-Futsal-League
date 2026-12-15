@@ -9,14 +9,14 @@ import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { AwardCard, AwardHub } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
-import { SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
+import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
 import { awardCategories, buildAwardBoards, monthLabel, monthsIn, totalPeriod } from "@/data/senior-awards";
 import { loadPackingRecords, type LeaderboardGroup } from "@/data/senior-leaderboard";
 import { officialSideRecord, playersOfTheMonth, playersOnSide, seniorSides, sideFromQuery, sideQuery, type SeniorSide } from "@/data/senior-teams";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
-import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
+import { readSeniorAccess, readSeniorSession, seniorHome } from "@/lib/seniors";
 
 function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -84,6 +84,8 @@ async function Leaderboard({
   const [senior, signedInHere, club] = await Promise.all([readSeniorAccess(), readSeniorSession(), readClubSession()]);
   const admin = isLeagueAdmin(club);
   if (!senior && !admin) redirect("/login/seniors");
+  const playerOnly = Boolean(senior && !senior.staff && senior.player);
+  const namesLinked = Boolean(senior?.staff) || admin;
   const packing = await loadPackingRecords();
   const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
   const notice =
@@ -140,7 +142,16 @@ async function Leaderboard({
         ) : null}
       </div>
 
-      {senior ? <SeniorSectionTabs current="leaderboard" statsHref={side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} /> : null}
+      {playerOnly && senior ? (
+        <SeniorPlayerHubTabs
+          current="awards"
+          profileHref={seniorHome(senior)}
+          teamHref={side === "Seniors" ? "/seniors?board=team" : `/seniors?board=team&team=${sideQuery(side)}`}
+          awardsHref={side === "Seniors" ? "/seniors/leaderboard" : `/seniors/leaderboard?team=${sideQuery(side)}`}
+        />
+      ) : senior ? (
+        <SeniorSectionTabs current="leaderboard" statsHref={side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
+      ) : null}
       <SeniorSideTabs current={side} hrefFor={(name) => leaderboardHref(name as SeniorSide, group, period, award, category?.id)} />
       <p className="mt-5 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
         {period === totalPeriod ? `All recorded ${side} games.` : `${monthLabel(period)} for ${side}.`} Choose a category to see those awards.
@@ -168,7 +179,7 @@ async function Leaderboard({
             {boards
               .filter((board) => board.category === category.id)
               .map((board) => (
-                <AwardCard key={board.id} board={board} linked={Boolean(senior)} team={sideQuery(side)} />
+                <AwardCard key={board.id} board={board} linked={namesLinked} team={sideQuery(side)} />
               ))}
           </div>
         </div>
@@ -181,11 +192,11 @@ async function Leaderboard({
             {showMonth ? (
               <PlayerOfTheMonthBoard
                 awards={playersOfTheMonth(side, packing.matches).filter((row) => period === totalPeriod || row.month === period)}
-                linked={Boolean(senior)}
+                linked={namesLinked}
                 team={sideQuery(side)}
               />
             ) : selected ? (
-              <AwardCard board={selected} linked={Boolean(senior)} team={sideQuery(side)} />
+              <AwardCard board={selected} linked={namesLinked} team={sideQuery(side)} />
             ) : null}
           </div>
         </div>
@@ -193,7 +204,7 @@ async function Leaderboard({
         <div className="mt-8">
           <AwardHub
             hrefFor={(id) => leaderboardHref(side, group, period, undefined, id)}
-            linked={Boolean(senior)}
+            linked={namesLinked}
             teams={seniorSides.map((name) => ({
               side: name,
               team: sideQuery(name),

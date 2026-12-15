@@ -202,6 +202,12 @@ body {
   z-index: 1;
 }
 
+@media (display-mode: standalone) {
+  .seniors-install-hint {
+    display: none;
+  }
+}
+
 .seniors-panel {
   position: relative;
   overflow: hidden;

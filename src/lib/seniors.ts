@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { isSeniorStaff } from "@/data/senior-staff";
-import { isSeniorPlayer, type SeniorPlayerName } from "@/data/seniors";
+import { isSeniorPlayer, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import { checkStoredPassword, hashClubPassword, readClubSession } from "@/lib/clubs";
 import { sendSeniorApprovalEmail } from "@/lib/senior-mail";
 
@@ -15,6 +15,11 @@ export type SeniorSession = {
   email: string;
   staff: boolean;
 };
+
+export function seniorHome(senior: SeniorSession) {
+  if (senior.staff || !senior.player) return "/seniors";
+  return `/seniors/${seniorSlug(senior.player)}`;
+}
 
 export type PendingSenior = {
   player: SeniorPlayerName;
@@ -339,7 +344,7 @@ export async function loginSenior(email: string, password: string) {
       : await checkStoredPassword(password, `scrypt$${"0".repeat(32)}$${"0".repeat(64)}`);
     if (staff && staffMatches) {
       if (!(await saveSession(staff.email, "senior-staff"))) return { ok: false as const, reason: "offline" as const };
-      return { ok: true as const };
+      return { ok: true as const, home: "/seniors" };
     }
   }
   const account = await readStored(normalised);
@@ -350,7 +355,7 @@ export async function loginSenior(email: string, password: string) {
   if (account.status === "pending") return { ok: false as const, reason: "pending" as const };
   if (account.status === "declined") return { ok: false as const, reason: "declined" as const };
   if (!(await saveSession(account.email))) return { ok: false as const, reason: "offline" as const };
-  return { ok: true as const };
+  return { ok: true as const, home: `/seniors/${seniorSlug(account.player)}` };
 }
 
 export async function listPendingSeniors(): Promise<PendingSenior[] | null> {

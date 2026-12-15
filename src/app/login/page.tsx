@@ -7,7 +7,7 @@ import { readClubSession } from "@/lib/clubs";
 import { readParentSession } from "@/lib/parents";
 import { PageBand } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
-import { readSeniorSession } from "@/lib/seniors";
+import { readSeniorSession, seniorHome } from "@/lib/seniors";
 
 export const metadata: Metadata = {
   title: "Login",
@@ -31,7 +31,7 @@ async function LoginContent() {
   ]);
   const signedIn = [club, parent, senior].filter(Boolean).length;
   if (signedIn === 1) {
-    if (senior) redirect("/seniors");
+    if (senior) redirect(seniorHome(senior));
     if (parent) redirect("/account");
     if (club) redirect("/club");
   }

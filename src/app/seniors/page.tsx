@@ -6,7 +6,8 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
-import { SeniorSectionTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { SeniorsInstallHint } from "@/components/seniors-app";
+import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { loadSeniorFullGames } from "@/data/senior-veo";
 import { loadPackingRecords } from "@/data/senior-leaderboard";
 import { compareSnapshot, ratingGroups, seniorGoalContext, seniorRatings } from "@/data/senior-ratings";
@@ -30,7 +31,7 @@ import {
 } from "@/data/senior-teams";
 import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
-import { readSeniorAccess, readSeniorSession } from "@/lib/seniors";
+import { readSeniorAccess, readSeniorSession, seniorHome } from "@/lib/seniors";
 
 export const metadata: Metadata = {
   title: "Futsal 360 Seniors",
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
 export default function SeniorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[]; team?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading seniors…" />}>
@@ -54,8 +55,12 @@ function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function teamHref(side: SeniorSide) {
-  return side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`;
+function teamHref(side: SeniorSide, player: boolean) {
+  const params = new URLSearchParams();
+  if (player) params.set("board", "team");
+  if (side !== "Seniors") params.set("team", sideQuery(side));
+  const query = params.toString();
+  return query ? `/seniors?${query}` : "/seniors";
 }
 
 function teamSummary(
@@ -126,12 +131,14 @@ function teamSummary(
 async function SeniorsHome({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[]; team?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[] }>;
 }) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
-  const signedInHere = await readSeniorSession();
   const params = await searchParams;
+  const playerOnly = !senior.staff && Boolean(senior.player);
+  if (playerOnly && one(params.board) !== "team" && one(params.tab) !== "veo") redirect(seniorHome(senior));
+  const signedInHere = await readSeniorSession();
   const games = one(params.tab) === "veo";
   const side = sideFromQuery(one(params.team)) ?? "Seniors";
   const [squad, leagueSquad, packing] = await Promise.all([loadFullTimeSquad(), loadNationalLeague(), loadPackingRecords()]);
@@ -151,6 +158,7 @@ async function SeniorsHome({
             <p className="mt-3 text-sm leading-6 text-[#9aa6b6]">
               Signed in as {senior.staff ? senior.email : senior.player}
             </p>
+            <SeniorsInstallHint />
           </div>
         </div>
         <form action={signedInHere ? signOutSenior : signOutClub}>
@@ -163,9 +171,13 @@ async function SeniorsHome({
         </form>
       </div>
 
-      <SeniorSectionTabs current={games ? "games" : "stats"} statsHref={teamHref(side)} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
-      {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide)} />}
-      {games ? null : <SeniorTeamSummary summary={teamSummary(side, players, packing.matches, squad, leagueSquad)} />}
+      {playerOnly ? (
+        <SeniorPlayerHubTabs current="team" profileHref={seniorHome(senior)} teamHref={teamHref(side, true)} awardsHref={side === "Seniors" ? "/seniors/leaderboard" : `/seniors/leaderboard?team=${sideQuery(side)}`} />
+      ) : (
+        <SeniorSectionTabs current={games ? "games" : "stats"} statsHref={teamHref(side, false)} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
+      )}
+      {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide, playerOnly)} />}
+      {games ? null : <SeniorTeamSummary summary={teamSummary(side, players, packing.matches, squad, leagueSquad)} linked={!playerOnly} />}
       </div>
 
       {games ? (
@@ -186,6 +198,7 @@ async function SeniorsHome({
           </>
         ) : null}
         <SeniorPlayerTable
+          linked={!playerOnly}
           sortable={senior.staff}
           notice={
             squad === null || leagueSquad === null
