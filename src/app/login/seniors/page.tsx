@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { SeniorAuthForm } from "@/components/senior-auth-form";
 import { SeniorLogo } from "@/components/senior-logo";
 import { readSeniorSession } from "@/lib/seniors";
@@ -25,18 +26,16 @@ async function SeniorLoginContent() {
   if (senior) redirect("/seniors");
 
   return (
-    <PageBand width="max-w-3xl">
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-        <SeniorLogo className="h-28 w-28 sm:h-32 sm:w-32" />
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Futsal 360 Seniors</h1>
+    <PageBand width="max-w-3xl" className="seniors-stage">
+      <StagePanel>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />
+          <PageHeading kicker="Futsal 360" title="Seniors">
+            Sign up with your squad name. Futsal 360 approves the account, and then this login opens the senior player statistics.
+          </PageHeading>
         </div>
-      </div>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
-        Sign up with your squad name. Futsal 360 approves the account, and then this login opens the senior player statistics.
-      </p>
-      <SeniorAuthForm />
+        <SeniorAuthForm />
+      </StagePanel>
     </PageBand>
   );
 }

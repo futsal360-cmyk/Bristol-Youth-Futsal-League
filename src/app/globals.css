@@ -45,16 +45,16 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  background: #5c2d91;
+  background: #ffffff;
   padding-inline: 1.5rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: white;
+  color: #1a1204;
   transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
   &:hover {
-    background: #3b1464;
+    background: #f3d48a;
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgb(59 20 100 / 0.35);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
   }
   &:active {
     transform: translateY(0);

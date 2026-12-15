@@ -34,8 +34,8 @@ export function PlayersExplorer({
 
   if (registered && players.length === 0) {
     return (
-      <div className="card px-6 py-8">
-        <p className="text-base leading-7 text-muted">
+      <div className="rounded-[1.5rem] border border-white/10 bg-[#101820] px-6 py-8">
+        <p className="text-sm leading-6 text-[#9aa6b6]">
           {emptyMessage ?? "No players have registered yet. After a parent signs up, the card here shows the child’s first name only."}
         </p>
         {emptyMessage ? null : (
@@ -54,7 +54,7 @@ export function PlayersExplorer({
       )}
 
       <div className="mt-8">
-        <p id="player-division-label" className="text-sm font-semibold text-[#f0b45a]">
+        <p id="player-division-label" className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">
           Division
         </p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="player-division-label">
@@ -71,22 +71,22 @@ export function PlayersExplorer({
                 }}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                   selectedGroup
-                    ? "bg-[#5c2d91] text-white"
-                    : "border border-line bg-white text-brand hover:border-brand"
+                    ? "bg-white text-[#1a1204]"
+                    : "border border-white/10 bg-[#101820] text-white hover:border-[#e8b84a]/50"
                 }`}
               >
-                {group === "All" ? "All" : <DivisionName division={group} surface={selectedGroup ? "dark" : "light"} />}
+                {group === "All" ? "All" : <DivisionName division={group} surface={selectedGroup ? "light" : "dark"} />}
               </button>
             );
           })}
         </div>
         {teams.length > 1 ? (
           <label className="mt-6 block max-w-sm">
-            <span className="text-sm font-semibold text-[#f0b45a]">Team</span>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Team</span>
             <select
               value={teamFilter}
               onChange={(event) => setTeam(event.target.value)}
-              className="mt-3 block w-full rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand"
+              className="mt-3 block w-full rounded-full border border-white/15 bg-[#101820] px-4 py-2 text-sm font-semibold text-white"
             >
               <option value="All">All teams</option>
               {teams.map((name) => (
@@ -104,12 +104,12 @@ export function PlayersExplorer({
           <PlayerProfilePanel player={selected} registered={registered} />
         </div>
       ) : (
-        <p className="mt-10 card px-6 py-8 text-base leading-7 text-muted">
+        <p className="mt-10 rounded-[1.5rem] border border-white/10 bg-[#101820] px-6 py-8 text-sm leading-6 text-[#9aa6b6]">
           {registered ? "No registered players in this division yet." : "No sample profiles in this division yet."}
         </p>
       )}
 
-      <h2 className="mt-12 text-2xl font-semibold tracking-tight text-brand">
+      <h2 className="mt-12 text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">
         {registered ? "Registered players" : "Sample squad"}
       </h2>
       {visible.length === 0 ? null : (

@@ -2,6 +2,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { StatsDashboard } from "@/components/stats-dashboard";
 import { TeamOfTheWeek } from "@/components/team-of-the-week";
 import { previousSeason } from "@/data/previous-season";
@@ -19,9 +20,10 @@ export const metadata: Metadata = {
 
 export default function StatsPage() {
   return (
-    <PageBand>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">{previousSeason.name}</p>
-      <h1 id="stats-heading" className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Statistics</h1>
+    <PageBand className="seniors-stage">
+      <StagePanel>
+        <PageHeading kicker={previousSeason.name} title="Statistics" />
+      </StagePanel>
       <div className="mt-10">
         <Suspense fallback={<PageSkeleton label="Loading stats…" />}>
           <Dashboard />

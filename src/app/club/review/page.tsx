@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { decideClubAccount } from "@/app/club/review/actions";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { clubSignupByToken } from "@/lib/club-signups";
 
 export const metadata: Metadata = {
@@ -36,26 +37,26 @@ async function Review({
   const signup = token ? await clubSignupByToken(token) : null;
 
   return (
-    <PageBand width="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Club</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Confirm a club account</h1>
+    <PageBand width="max-w-3xl" className="seniors-stage">
+      <StagePanel>
+      <PageHeading kicker="Club" title="Confirm a club account" />
       {done === "approved" ? (
-        <p className="mt-5 text-lg leading-8 text-white/70">This account is confirmed. They can sign in.</p>
+        <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">This account is confirmed. They can sign in.</p>
       ) : null}
       {done === "declined" ? <p className="mt-5 text-lg leading-8 text-white/70">This sign-up was declined.</p> : null}
       {done === "offline" ? (
-        <p className="mt-5 text-lg leading-8 text-white/70">The decision could not be saved. Try again in a moment.</p>
+        <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">The decision could not be saved. Try again in a moment.</p>
       ) : null}
       {done === "missing" ? <p className="mt-5 text-lg leading-8 text-white/70">This confirmation link is not valid.</p> : null}
       {!signup && done !== "approved" && done !== "declined" && done !== "missing" ? (
-        <p className="mt-5 text-lg leading-8 text-white/70">This confirmation link is not valid.</p>
+        <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">This confirmation link is not valid.</p>
       ) : null}
       {signup && signup.status === "pending" ? (
-        <div className="mt-8 card p-6 shadow-sm sm:p-8">
-          <p className="text-2xl font-semibold tracking-tight text-brand">{signup.name}</p>
-          <p className="mt-3 text-base text-muted">{signup.email}</p>
-          <p className="mt-2 text-base text-muted">Clubs: {signup.clubs.join(", ")}</p>
-          <p className="text-base text-muted">Kit colours: {signup.kitColours}</p>
+        <div className="mt-6 rounded-[1.5rem] border border-white/10 bg-[#101820] p-5">
+          <p className="text-2xl font-black tracking-tight text-white">{signup.name}</p>
+          <p className="mt-3 text-sm text-[#9aa6b6]">{signup.email}</p>
+          <p className="mt-2 text-sm text-[#9aa6b6]">Clubs: {signup.clubs.join(", ")}</p>
+          <p className="text-sm text-[#9aa6b6]">Kit colours: {signup.kitColours}</p>
           <form action={decideClubAccount} className="mt-6 flex flex-wrap gap-3">
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="next" value="/club/review" />
@@ -71,7 +72,7 @@ async function Review({
               type="submit"
               name="decision"
               value="declined"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-line px-6 text-base font-semibold text-brand transition hover:border-brand"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 px-6 text-sm font-semibold text-white transition hover:border-white"
             >
               Decline
             </button>
@@ -79,11 +80,12 @@ async function Review({
         </div>
       ) : null}
       {signup && signup.status === "approved" && done !== "approved" ? (
-        <p className="mt-5 text-lg leading-8 text-white/70">{signup.name} is already confirmed.</p>
+        <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">{signup.name} is already confirmed.</p>
       ) : null}
       {signup && signup.status === "declined" && done !== "declined" ? (
-        <p className="mt-5 text-lg leading-8 text-white/70">{signup.name} was already declined.</p>
+        <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">{signup.name} was already declined.</p>
       ) : null}
+      </StagePanel>
     </PageBand>
   );
 }

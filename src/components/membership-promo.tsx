@@ -18,19 +18,19 @@ export function MembershipPromo({ showButton = true, lead = false }: { showButto
   return (
     <section className={lead ? "" : "band-a"} aria-labelledby="membership-heading">
       <div className={lead ? "" : "mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20"}>
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#5c2d91] text-white shadow-[0_24px_60px_rgba(59,20,100,0.35)]">
-          <div className="h-1.5 bg-[#e89020]" />
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+          <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
           <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-[#e89020]/25 blur-2xl" />
           <div className="relative grid gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(16rem,22rem)] lg:grid-rows-[auto_auto_auto] lg:items-center">
             <div className="lg:col-start-1 lg:row-start-1">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">
                 {site.season}
               </p>
               <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-                <h2 id="membership-heading" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                <h2 id="membership-heading" className="text-4xl font-black uppercase tracking-tight sm:text-5xl">
                   Futsoul Registration
                 </h2>
-                <p className="rounded-full bg-[#f0b45a] px-4 py-2 text-xl font-semibold tracking-tight text-[#1a1204] sm:text-2xl">
+                <p className="rounded-full bg-[#e8b84a] px-4 py-2 text-xl font-black tracking-tight text-[#1a1204] sm:text-2xl">
                   {site.membershipPrice}
                 </p>
               </div>
@@ -48,7 +48,7 @@ export function MembershipPromo({ showButton = true, lead = false }: { showButto
                     className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm font-semibold leading-6"
                   >
                     <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 shrink-0">
-                      <circle cx="10" cy="10" r="10" className="fill-[#e89020]" />
+                      <circle cx="10" cy="10" r="10" className="fill-[#e8b84a]" />
                       <path
                         d="M5.8 10.3 8.5 13 14.2 7.2"
                         fill="none"

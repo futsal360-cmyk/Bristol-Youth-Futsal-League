@@ -182,8 +182,8 @@ async function ClubHome({
     <PageBand accent={accent}>
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Club</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{shown.name}</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--club,#f3d48a)]">Club</p>
+          <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">{shown.name}</h1>
           <p className="mt-3 text-base leading-7 text-white/70">
             {viewed
               ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played.`

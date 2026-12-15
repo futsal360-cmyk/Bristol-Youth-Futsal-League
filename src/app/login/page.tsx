@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { readClubSession } from "@/lib/clubs";
 import { readParentSession } from "@/lib/parents";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { readSeniorSession } from "@/lib/seniors";
 
 export const metadata: Metadata = {
@@ -36,29 +37,24 @@ async function LoginContent() {
   }
 
   return (
-    <PageBand width="max-w-5xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Login</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">How do you want to sign in?</h1>
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        <Link
-          href="/login/coach"
-          className="card p-6 shadow-sm transition hover:border-brand"
-        >
-          <h2 className="text-2xl font-semibold tracking-tight text-brand">Club login</h2>
-        </Link>
-        <Link
-          href="/login/player"
-          className="card p-6 shadow-sm transition hover:border-brand"
-        >
-          <h2 className="text-2xl font-semibold tracking-tight text-brand">Player login</h2>
-        </Link>
-        <Link
-          href="/login/seniors"
-          className="card p-6 shadow-sm transition hover:border-brand"
-        >
-          <h2 className="text-2xl font-semibold tracking-tight text-brand">Futsal 360 Seniors</h2>
-        </Link>
-      </div>
+    <PageBand width="max-w-5xl" className="seniors-stage">
+      <StagePanel>
+        <PageHeading kicker="Login" title="How do you want to sign in?" />
+        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          <Link href="/login/coach" className="rounded-[1.5rem] border border-white/10 bg-[#101820] px-5 py-6 transition hover:border-[#e8b84a]/50 hover:bg-[#1a2740]">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Clubs</p>
+            <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Club login</h2>
+          </Link>
+          <Link href="/login/player" className="rounded-[1.5rem] border border-white/10 bg-[#101820] px-5 py-6 transition hover:border-[#e8b84a]/50 hover:bg-[#1a2740]">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Parents</p>
+            <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Player login</h2>
+          </Link>
+          <Link href="/login/seniors" className="rounded-[1.5rem] border border-white/10 bg-[#101820] px-5 py-6 transition hover:border-[#e8b84a]/50 hover:bg-[#1a2740]">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Squad</p>
+            <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Futsal 360 Seniors</h2>
+          </Link>
+        </div>
+      </StagePanel>
     </PageBand>
   );
 }

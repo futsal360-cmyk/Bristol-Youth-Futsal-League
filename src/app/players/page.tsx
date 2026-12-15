@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { PlayersExplorer } from "@/components/players-explorer";
 import { teamNamesForLookup } from "@/data/demo";
 import { players } from "@/data/players";
@@ -48,7 +49,7 @@ async function PlayerDirectory({
   const clubTeams = new Set((club ? teamNamesForLookup(club.teams) : []).map((team) => team.toLowerCase()));
   const content =
     directory.source === "error" ? (
-      <p className="card px-6 py-8 text-base leading-7 text-muted">
+      <p className="rounded-[1.5rem] border border-white/10 bg-[#101820] px-6 py-8 text-sm leading-6 text-[#9aa6b6]">
         Registered players could not be loaded. Refresh the page to try again.
       </p>
     ) : directory.source === "sample" ? (
@@ -66,11 +67,10 @@ async function PlayerDirectory({
     );
 
   return (
-    <PageBand>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Players</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-        Player profiles
-      </h1>
+    <PageBand className="seniors-stage">
+      <StagePanel>
+        <PageHeading kicker="Players" title="Player profiles" />
+      </StagePanel>
       <div className="mt-8">{content}</div>
     </PageBand>
   );

@@ -52,8 +52,8 @@ async function ValleyPreview() {
     <PageBand accent={sharedKitAccent(teams)}>
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--club,#f0b45a)]">Preview</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Valley Futsal</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--club,#f3d48a)]">Preview</p>
+          <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white">Valley Futsal</h1>
           <p className="mt-3 text-base leading-7 text-white/70">
             This is the match centre for Valley Futsal u12 and Valley Futsal U13. A confirmed club also sees each player’s surname and parent contact on the squad list. Those are left off this preview.
           </p>

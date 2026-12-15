@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 
 export const metadata: Metadata = {
   title: "Rules",
@@ -39,18 +40,17 @@ const slides = [
 
 export default function RulesPage() {
   return (
-    <PageBand>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">
-        FUTSOUL
-      </p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Rules</h1>
-      <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+    <PageBand className="seniors-stage">
+      <StagePanel>
+      <PageHeading kicker="FUTSOUL" title="Rules" />
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {slides.map((slide) => (
-          <li key={slide.src} className="overflow-hidden card">
+          <li key={slide.src} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#101820]">
             <img src={slide.src} alt={slide.alt} width={1500} height={1500} loading="lazy" className="aspect-square w-full object-cover object-top" />
           </li>
         ))}
       </ul>
+      </StagePanel>
     </PageBand>
   );
 }

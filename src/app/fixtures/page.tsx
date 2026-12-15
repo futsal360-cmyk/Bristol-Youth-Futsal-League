@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { FixtureList } from "@/components/upcoming-fixtures";
 import { DivisionChips } from "@/components/division-chips";
 import { selectedDivision } from "@/data/demo";
@@ -22,8 +23,9 @@ export default function FixturesPage({
 }) {
   return (
     <LeaguePage>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Schedule</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Fixtures</h1>
+      <StagePanel>
+        <PageHeading kicker="Schedule" title="Fixtures" />
+      </StagePanel>
       <div className="mt-8">
         <Suspense fallback={<PageSkeleton label="Loading fixtures…" />}>
           <SelectedFixtures searchParams={searchParams} />
@@ -43,7 +45,7 @@ async function SelectedFixtures({
   const division = selectedDivision(divisionValue);
   return (
     <>
-      <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Division</p>
       <DivisionChips selected={division} path="/fixtures" />
       <div className="mt-8">
         <FixtureList division={division} />

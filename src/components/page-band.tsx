@@ -37,7 +37,7 @@ export function LeaguePage({
   return (
     <>
       <LeagueWordmark className="block w-full" />
-      <PageBand width={width}>{children}</PageBand>
+      <PageBand width={width} className="seniors-stage">{children}</PageBand>
     </>
   );
 }

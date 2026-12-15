@@ -46,7 +46,7 @@ export async function LeagueTable({
       ) : null}
 
       <div className={framed ? "mt-8" : ""}>
-        <p id="age-group-label" className="text-sm font-semibold text-[#f0b45a]">
+        <p id="age-group-label" className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">
           Division
         </p>
         <DivisionChips selected={division} path={path} />

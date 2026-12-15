@@ -320,18 +320,18 @@ function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; tea
               {ranked.map((player) => {
                 const level = levelForXp(playerXp(player));
                 return (
-                  <li key={player.id} className="card px-5 py-4">
+                  <li key={player.id} className="rounded-[1.5rem] border border-white/10 bg-[#101820] px-5 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-foreground">{player.name}</p>
-                        <p className="mt-1 truncate text-sm text-muted">
+                        <p className="truncate text-base font-semibold text-white">{player.name}</p>
+                        <p className="mt-1 truncate text-sm text-[#9aa6b6]">
                           <TeamName name={player.team} crestClassName="h-5 w-5" />
                         </p>
-                        {group === "All" ? <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted">{player.division}</p> : null}
+                        {group === "All" ? <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-[#9aa6b6]">{player.division}</p> : null}
                       </div>
                       <p className="text-right">
-                        <span className="block text-lg font-semibold tabular-nums text-brand">{playerXp(player)}</span>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Level {level.level}</span>
+                        <span className="block text-lg font-black tabular-nums text-[#f3d48a]">{playerXp(player)}</span>
+                        <span className="text-xs font-semibold uppercase tracking-wide text-[#9aa6b6]">Level {level.level}</span>
                       </p>
                     </div>
                     <dl className="mt-3 grid grid-cols-3 gap-2">
@@ -379,9 +379,9 @@ function PlayerDivisionTab({
 
 function PlayerStat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-xl bg-soft px-2 py-2 text-center">
-      <dt className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted">{label}</dt>
-      <dd className="mt-0.5 text-lg font-semibold tabular-nums text-brand">{value}</dd>
+    <div className="rounded-xl bg-black/35 px-2 py-2 text-center">
+      <dt className="text-[0.65rem] font-semibold uppercase tracking-wide text-[#9aa6b6]">{label}</dt>
+      <dd className="mt-0.5 text-lg font-black tabular-nums text-white">{value}</dd>
     </div>
   );
 }

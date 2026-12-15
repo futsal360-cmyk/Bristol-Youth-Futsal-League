@@ -3,40 +3,28 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { signInClub, type ClubLoginState } from "@/app/login/actions";
+import { fieldClass, formPanelClass, labelClass, noticeClass, okNoticeClass, textLinkClass } from "@/components/stage-panel";
 
 const idleClubLoginState: ClubLoginState = {
   status: "idle",
   message: "",
 };
 
-const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
-
 export function ClubLoginForm() {
   const [state, formAction, pending] = useActionState(signInClub, idleClubLoginState);
 
   return (
-    <form action={formAction} className="mt-8 max-w-xl card p-6 shadow-sm sm:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-brand">Club login</h2>
-      <p className="mt-3 text-base leading-7 text-muted">
+    <form action={formAction} className={`mt-8 ${formPanelClass}`}>
+      <h2 className="text-xl font-black tracking-tight text-white">Club login</h2>
+      <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
         Clubs sign in with their email. The league admin signs in with the login Admin.
       </p>
-      {state.message ? (
-        <p
-          className={`mt-6 rounded-2xl px-4 py-3 text-sm leading-6 ${
-            state.status === "pending"
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-950"
-              : "border border-amber-200 bg-amber-50 text-amber-950"
-          }`}
-        >
-          {state.message}
-        </p>
-      ) : null}
-      <label className="mt-6 block text-sm font-semibold text-brand">
+      {state.message ? <p className={state.status === "pending" ? okNoticeClass : noticeClass}>{state.message}</p> : null}
+      <label className={labelClass}>
         Email or login
         <input name="email" type="text" autoComplete="username" required className={fieldClass} />
       </label>
-      <label className="mt-4 block text-sm font-semibold text-brand">
+      <label className={labelClass}>
         Password
         <input name="password" type="password" autoComplete="current-password" required className={fieldClass} />
       </label>
@@ -48,9 +36,9 @@ export function ClubLoginForm() {
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <p className="mt-4 text-sm text-muted">
+      <p className="mt-4 text-sm text-[#9aa6b6]">
         No club account yet?{" "}
-        <Link href="/login/signup" className="font-semibold text-brand underline">
+        <Link href="/login/signup" className={textLinkClass}>
           Register a club, free
         </Link>
       </p>

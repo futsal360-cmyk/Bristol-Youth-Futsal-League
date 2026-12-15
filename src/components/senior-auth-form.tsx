@@ -2,24 +2,14 @@
 
 import { useActionState } from "react";
 import { signInSenior, signUpSenior, type SeniorLoginState } from "@/app/login/seniors/actions";
+import { fieldClass, formPanelClass, labelClass, noticeClass, okNoticeClass } from "@/components/stage-panel";
 import { seniorPlayers } from "@/data/seniors";
 
 const idle: SeniorLoginState = { status: "idle", message: "" };
 
-const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
-
 function Notice({ message, pending }: { message: string; pending: boolean }) {
   if (!message) return null;
-  return (
-    <p
-      className={`mt-6 rounded-2xl px-4 py-3 text-sm leading-6 ${
-        pending ? "border border-emerald-200 bg-emerald-50 text-emerald-950" : "border border-amber-200 bg-amber-50 text-amber-950"
-      }`}
-    >
-      {message}
-    </p>
-  );
+  return <p className={pending ? okNoticeClass : noticeClass}>{message}</p>;
 }
 
 export function SeniorAuthForm() {
@@ -27,18 +17,18 @@ export function SeniorAuthForm() {
   const [signUpState, signUpAction, signingUp] = useActionState(signUpSenior, idle);
 
   return (
-    <div className="mt-8 grid gap-6">
-      <form action={signInAction} className="card p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Sign in</h2>
-        <p className="mt-3 text-base leading-7 text-muted">
+    <div className="mt-8 grid gap-4">
+      <form action={signInAction} className={formPanelClass}>
+        <h2 className="text-xl font-black tracking-tight text-white">Sign in</h2>
+        <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
           Use the email and password from your Futsal 360 Seniors account. Sign-in opens after Futsal 360 approves it.
         </p>
         <Notice message={signInState.message} pending={signInState.status === "pending"} />
-        <label className="mt-6 block text-sm font-semibold text-brand">
+        <label className={labelClass}>
           Email
           <input name="email" type="email" autoComplete="username" required className={fieldClass} />
         </label>
-        <label className="mt-4 block text-sm font-semibold text-brand">
+        <label className={labelClass}>
           Password
           <input name="password" type="password" autoComplete="current-password" required className={fieldClass} />
         </label>
@@ -52,13 +42,13 @@ export function SeniorAuthForm() {
         </button>
       </form>
 
-      <form action={signUpAction} className="card p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand">Sign up</h2>
-        <p className="mt-3 text-base leading-7 text-muted">
+      <form action={signUpAction} className={formPanelClass}>
+        <h2 className="text-xl font-black tracking-tight text-white">Sign up</h2>
+        <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
           Choose your name from the squad list. Futsal 360 approves the account before you can sign in.
         </p>
         <Notice message={signUpState.message} pending={signUpState.status === "pending"} />
-        <label className="mt-6 block text-sm font-semibold text-brand">
+        <label className={labelClass}>
           Player
           <select name="player" required defaultValue="" className={fieldClass}>
             <option value="" disabled>
@@ -71,20 +61,20 @@ export function SeniorAuthForm() {
             ))}
           </select>
         </label>
-        <label className="mt-4 block text-sm font-semibold text-brand">
+        <label className={labelClass}>
           Email
           <input name="email" type="email" autoComplete="email" required maxLength={120} className={fieldClass} />
         </label>
-        <label className="mt-4 block text-sm font-semibold text-brand">
+        <label className={labelClass}>
           Phone
           <input name="phone" type="tel" autoComplete="tel" required maxLength={20} className={fieldClass} />
         </label>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-brand">
+          <label className={labelClass}>
             Password
             <input name="password" type="password" autoComplete="new-password" required minLength={8} className={fieldClass} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className={labelClass}>
             Confirm password
             <input name="confirm" type="password" autoComplete="new-password" required minLength={8} className={fieldClass} />
           </label>

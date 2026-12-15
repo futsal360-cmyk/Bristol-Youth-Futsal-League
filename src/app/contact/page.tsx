@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { site, socialLinks, venues } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -11,31 +12,30 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <PageBand width="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">FUTSOUL</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Contact</h1>
-      <p className="mt-5 text-lg leading-8 text-white/75">
+    <PageBand width="max-w-3xl" className="seniors-stage">
+      <StagePanel>
+      <PageHeading kicker="FUTSOUL" title="Contact">
         Futsal 360 runs the league. Use the email or phone below for membership, fixtures, and match-day questions.
-      </p>
-      <dl className="mt-10 space-y-6 text-base leading-7 text-white/80">
-        <div>
-          <dt className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Email</dt>
+      </PageHeading>
+      <dl className="mt-8 grid gap-3 text-sm leading-6 text-white">
+        <div className="rounded-2xl border border-white/10 bg-[#101820] px-4 py-4">
+          <dt className="text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">Email</dt>
           <dd className="mt-2">
             <a href={`mailto:${site.contact.email}`} className="font-semibold text-white underline-offset-4 hover:underline">
               {site.contact.email}
             </a>
           </dd>
         </div>
-        <div>
-          <dt className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Phone</dt>
+        <div className="rounded-2xl border border-white/10 bg-[#101820] px-4 py-4">
+          <dt className="text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">Phone</dt>
           <dd className="mt-2">
             <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="font-semibold text-white underline-offset-4 hover:underline">
               {site.contact.phone}
             </a>
           </dd>
         </div>
-        <div>
-          <dt className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Venues</dt>
+        <div className="rounded-2xl border border-white/10 bg-[#101820] px-4 py-4">
+          <dt className="text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">Venues</dt>
           <dd className="mt-2">
             <ul className="space-y-2">
               {venues.map((venue) => {
@@ -56,8 +56,8 @@ export default function ContactPage() {
             </ul>
           </dd>
         </div>
-        <div>
-          <dt className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f0b45a]">Social</dt>
+        <div className="rounded-2xl border border-white/10 bg-[#101820] px-4 py-4">
+          <dt className="text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">Social</dt>
           <dd className="mt-2">
             {socialLinks.map((link) => (
               <a key={link.href} href={link.href} className="underline-offset-4 hover:underline" target="_blank" rel="noopener noreferrer">
@@ -67,6 +67,7 @@ export default function ContactPage() {
           </dd>
         </div>
       </dl>
+      </StagePanel>
     </PageBand>
   );
 }

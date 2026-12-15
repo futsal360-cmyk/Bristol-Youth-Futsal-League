@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DivisionChips } from "@/components/division-chips";
 import { ResultTicket } from "@/components/match-ticket";
 import { LeaguePage } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { PreviousSeasonTables } from "@/components/previous-season-tables";
 import { WatchCamera } from "@/components/watch-camera";
 import { leagueTables, selectedDivision } from "@/data/demo";
@@ -30,14 +31,15 @@ export default function ResultsPage({
 }) {
   return (
     <LeaguePage>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Results</p>
-      <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">Results</h1>
+      <StagePanel>
+        <PageHeading kicker="Results" title="Results" />
+      </StagePanel>
       <Suspense fallback={<PageSkeleton label="Loading results…" />}>
         <SelectedResults searchParams={searchParams} />
       </Suspense>
       <div className="mt-16">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{previousSeason.name} tables</h2>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-white/70">
+        <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">{previousSeason.name} tables</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-[#9aa6b6]">
           The published tables, one autumn division at a time.
         </p>
         <div className="mt-8">
@@ -66,7 +68,7 @@ async function SelectedResults({
   return (
     <>
       <div className="mt-8">
-        <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Division</p>
         <DivisionChips selected={division} path="/results" />
       </div>
       {recorded.length > 0 ? (

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { DivisionChips } from "@/components/division-chips";
 import { saveMatchSquad } from "@/app/record/actions";
 import { fixtureWhen, selectedDivision } from "@/data/demo";
@@ -25,11 +26,11 @@ export default function RecordPage({
 }) {
   return (
     <LeaguePage width="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Match form</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Edit game</h1>
-      <p className="mt-5 text-lg leading-8 text-white/70">
-        Change the score, scorers, and MVP, then tick who was on the court. Only the league admin can save this.
-      </p>
+      <StagePanel>
+        <PageHeading kicker="Match form" title="Edit game">
+          Change the score, scorers, and MVP, then tick who was on the court. Only the league admin can save this.
+        </PageHeading>
+      </StagePanel>
       <Suspense fallback={<PageSkeleton label="Loading matches…" />}>
         <SquadPicker searchParams={searchParams} />
       </Suspense>

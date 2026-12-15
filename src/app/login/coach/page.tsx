@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClubLoginForm } from "@/components/club-login-form";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel, textLinkClass } from "@/components/stage-panel";
 import { readClubSession } from "@/lib/clubs";
 import { site } from "@/data/site";
 
@@ -26,17 +27,17 @@ async function CoachLoginContent() {
   if (club) redirect("/club");
 
   return (
-    <PageBand width="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Clubs</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Club login</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">
-        Registering a club is free. A parent registering a player pays {site.membershipPrice} from{" "}
-        <Link href="/membership" className="font-semibold text-[#f0b45a] underline">
-          New Membership
-        </Link>
-        .
-      </p>
-      <ClubLoginForm />
+    <PageBand width="max-w-3xl" className="seniors-stage">
+      <StagePanel>
+        <PageHeading kicker="Clubs" title="Club login">
+          Registering a club is free. A parent registering a player pays {site.membershipPrice} from{" "}
+          <Link href="/membership" className={textLinkClass}>
+            New Membership
+          </Link>
+          .
+        </PageHeading>
+        <ClubLoginForm />
+      </StagePanel>
     </PageBand>
   );
 }

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { registerPlayer } from "@/app/membership/actions";
+import { fieldClass, formPanelClass, noticeClass, okNoticeClass, textLinkClass } from "@/components/stage-panel";
 import { ageGroups, divisionLabel, leagueTables } from "@/data/demo";
 import { site } from "@/data/site";
 
@@ -13,9 +14,6 @@ const initialSignupState = {
 };
 
 const positions = ["Goalkeeper", "Outfielder"] as const;
-
-const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-line bg-white px-4 text-base text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function SignupForm({ connected, payments }: { connected: boolean; payments: boolean }) {
   const [state, formAction, pending] = useActionState(registerPlayer, initialSignupState);
@@ -32,18 +30,18 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
     <form
       action={formAction}
       onReset={(event) => event.preventDefault()}
-      className="card p-6 shadow-sm sm:p-10"
+      className={formPanelClass}
     >
-      <h2 className="text-2xl font-semibold tracking-tight text-brand">Register a player</h2>
+      <h2 className="text-xl font-black tracking-tight text-white">Register a player</h2>
 
       {payments ? null : (
-        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        <p className={noticeClass}>
           Card payment is not connected on this copy of the site yet. A player is not registered until the {site.membershipPrice} payment succeeds.
         </p>
       )}
 
       {connected ? null : (
-        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        <p className={noticeClass}>
           The form is ready, but this copy of the site is not connected to the database yet. A registration cannot be saved until that connection is added.
         </p>
       )}
@@ -51,9 +49,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
       {state.message ? (
         <p
           aria-live="polite"
-          className={`mt-6 rounded-2xl px-4 py-3 text-sm leading-6 ${
-            state.status === "success" ? "bg-accent/10 text-accent-deep" : "bg-red-50 text-red-800"
-          }`}
+          className={state.status === "success" ? okNoticeClass : "mt-5 rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm leading-6 text-red-100"}
         >
           {state.message}{" "}
           {state.status === "success" ? (
@@ -67,7 +63,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
       <fieldset className="mt-8">
         <legend className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">Parent or guardian</legend>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Name
             <input
               name="parentName"
@@ -80,7 +76,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
             <FieldError message={state.errors.parentName} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Email
             <input
               name="email"
@@ -94,7 +90,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
             <FieldError message={state.errors.email} />
           </label>
-          <label className="block text-sm font-semibold text-brand sm:col-span-2">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a] sm:col-span-2">
             Phone
             <input
               name="phone"
@@ -108,7 +104,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
             <FieldError message={state.errors.phone} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Password
             <input
               name="password"
@@ -120,7 +116,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
             <FieldError message={state.errors.password} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Confirm password
             <input
               name="confirm"
@@ -132,7 +128,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
           </label>
         </div>
-        <p className="mt-4 text-sm leading-6 text-muted">
+        <p className="mt-4 text-sm leading-6 text-[#9aa6b6]">
           This password is how you sign back in after payment. Player login then shows every child registered with this email.
         </p>
       </fieldset>
@@ -140,7 +136,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
       <fieldset className="mt-10">
         <legend className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">Player</legend>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-brand sm:col-span-2">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a] sm:col-span-2">
             Child’s full name
             <input
               name="childName"
@@ -153,7 +149,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             />
             <FieldError message={state.errors.childName} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Team
             <select name="team" required value={team} onChange={(event) => setTeam(event.target.value)} className={fieldClass}>
               <option value="" disabled>
@@ -171,7 +167,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             </select>
             <FieldError message={state.errors.team} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Position
             <select
               name="position"
@@ -191,7 +187,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
             </select>
             <FieldError message={state.errors.position} />
           </label>
-          <label className="block text-sm font-semibold text-brand">
+          <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">
             Shirt number
             <input
               name="number"
@@ -209,7 +205,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
         </div>
       </fieldset>
 
-      <label className="mt-8 flex items-start gap-3 text-sm leading-6 text-foreground">
+      <label className="mt-8 flex items-start gap-3 text-sm leading-6 text-white">
         <input
           name="consent"
           type="checkbox"
@@ -224,8 +220,8 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
           <FieldError message={state.errors.consent} />
         </span>
       </label>
-      <p className="mt-3 text-sm leading-6 text-muted">
-        <Link href="/privacy" className="font-semibold text-brand underline underline-offset-4">
+      <p className="mt-3 text-sm leading-6 text-[#9aa6b6]">
+        <Link href="/privacy" className={textLinkClass}>
           Privacy notice
         </Link>
       </p>
@@ -246,7 +242,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
         {pending ? "Opening payment…" : `Pay ${site.membershipPrice} and register`}
       </button>
       {state.status === "success" ? (
-        <p className="mt-4 text-sm leading-6 text-muted">
+        <p className="mt-4 text-sm leading-6 text-[#9aa6b6]">
           To register another child, change the player details and submit the form again.
         </p>
       ) : null}
@@ -256,5 +252,5 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <span className="mt-2 block text-sm font-medium text-red-700">{message}</span>;
+  return <span className="mt-2 block text-sm font-medium text-red-200">{message}</span>;
 }

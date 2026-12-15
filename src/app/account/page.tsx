@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { CardLevels } from "@/components/card-levels";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { WatchCamera } from "@/components/watch-camera";
@@ -50,13 +51,12 @@ async function AccountHome() {
   const pastResults = previousResultsForTeams(teams);
 
   return (
-    <PageBand>
+    <PageBand className="seniors-stage">
+      <StagePanel>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Parent</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">{parent.name}</h1>
-          <p className="mt-3 text-base leading-7 text-white/70">Signed in as {parent.email}</p>
-        </div>
+        <PageHeading kicker="Parent" title={parent.name}>
+          Signed in as {parent.email}
+        </PageHeading>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/membership"
@@ -74,6 +74,7 @@ async function AccountHome() {
           </form>
         </div>
       </div>
+      </StagePanel>
 
       <div className="mt-12">
         {players === null ? (

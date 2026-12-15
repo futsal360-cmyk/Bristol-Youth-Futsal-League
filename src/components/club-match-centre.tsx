@@ -67,7 +67,7 @@ export function ClubMatchCentre({
   return (
     <>
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Match centre</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Match centre</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           The next game and the latest result for {name}.
         </p>
@@ -125,7 +125,7 @@ export function ClubMatchCentre({
       <HighlightReel clips={highlights} />
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Squad</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Squad</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           {showContacts
             ? "Players registered to your teams. Open a profile for the card and stats. Parent contact details stay on this list."
@@ -143,7 +143,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Fixtures</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Fixtures</h2>
         {fixtures.length === 0 ? (
           <p className="mt-4 text-base text-white/70">No fixtures have been added for your teams yet.</p>
         ) : (
@@ -164,7 +164,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Recent results</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Recent results</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           Scores for your teams. The Veo link for a game sits on that result.
         </p>
@@ -248,7 +248,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">League tables</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">League tables</h2>
         {divisions.length === 0 ? (
           <p className="mt-4 text-base text-white/70">
             None of your teams are in the Winter League tables yet. The public tables are on the{" "}
@@ -273,7 +273,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Past positions</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Past positions</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           Finishing places from the {previousSeason.name} for the sides linked to this account. Older seasons are not on this site.
         </p>
@@ -311,7 +311,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Top goal scorers</h2>
+        <h2 className="text-xl font-black tracking-tight text-white">Top goal scorers</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           Goal totals for players at your teams. The {previousSeason.name} records team scores only, not who scored.
         </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -52,18 +53,18 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <PageBand width="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">FUTSOUL</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Privacy notice</h1>
-      <p className="mt-5 text-lg leading-8 text-white/70">10 December 2026</p>
-      <div className="mt-10 space-y-8">
-        {sections.map((section) => (
-          <section key={section.heading}>
-            <h2 className="text-2xl font-semibold tracking-tight text-white">{section.heading}</h2>
-            <p className="mt-3 text-base leading-7 text-white/75">{section.body}</p>
-          </section>
-        ))}
-      </div>
+    <PageBand width="max-w-3xl" className="seniors-stage">
+      <StagePanel>
+        <PageHeading kicker="FUTSOUL" title="Privacy notice">10 December 2026</PageHeading>
+        <div className="mt-8 space-y-6">
+          {sections.map((section) => (
+            <section key={section.heading} className="rounded-2xl border border-white/10 bg-[#101820] px-4 py-4">
+              <h2 className="text-lg font-black tracking-tight text-white">{section.heading}</h2>
+              <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">{section.body}</p>
+            </section>
+          ))}
+        </div>
+      </StagePanel>
     </PageBand>
   );
 }

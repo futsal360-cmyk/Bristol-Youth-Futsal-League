@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { PageBand } from "@/components/page-band";
+import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { ContinueToAccount } from "@/components/continue-to-account";
 import { completeMembershipPayment } from "@/lib/payments";
@@ -37,10 +38,9 @@ async function PaymentResult({
   const paid = result.status === "registered" || result.status === "already" || result.status === "number";
 
   return (
-    <PageBand width="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Membership</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Payment</h1>
-      <p className="mt-5 text-lg leading-8 text-white/70">{message}</p>
+    <PageBand width="max-w-3xl" className="seniors-stage">
+      <StagePanel>
+      <PageHeading kicker="Membership" title="Payment">{message}</PageHeading>
       {paid && sessionId ? <ContinueToAccount sessionId={sessionId} /> : null}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link
@@ -56,6 +56,7 @@ async function PaymentResult({
           Register another player
         </Link>
       </div>
+      </StagePanel>
     </PageBand>
   );
 }
