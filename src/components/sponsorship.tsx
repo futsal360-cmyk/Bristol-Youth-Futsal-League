@@ -10,20 +10,25 @@ export function Sponsorship() {
   return (
     <section className="band-b" aria-labelledby="partners-heading">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
-        <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#1a1224] shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
-          <div className="h-1.5 bg-[#e89020]" />
+        <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+          <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
           <div className="flex flex-col gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Partners</p>
-              <h2 id="partners-heading" className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Partners</p>
+              <h2 id="partners-heading" className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">
                 Futsoul
               </h2>
-              <p className="mt-4 text-lg leading-8 text-white/70">
+              <p className="mt-3 text-sm leading-6 text-[#9aa6b6]">
                 UK futsal shoe specialists. Futsal boots from the Futsoul shop.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a href={sponsor.href} target="_blank" rel="noopener noreferrer" className="btn">
+              <a
+                href={sponsor.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
+              >
                 Futsal Shoes Shop
               </a>
               <a

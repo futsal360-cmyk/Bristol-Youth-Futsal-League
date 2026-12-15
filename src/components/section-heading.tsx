@@ -13,14 +13,14 @@ export function SectionHeading({
 }) {
   return (
     <div className="max-w-2xl">
-      <p className={`text-sm font-semibold uppercase tracking-[0.18em] ${onDark ? "text-[#f0b45a]" : "text-accent-deep"}`}>
+      <p className={`font-bold uppercase ${onDark ? "text-xs tracking-[0.22em] text-[#f3d48a]" : "text-sm tracking-[0.18em] text-accent-deep"}`}>
         {eyebrow}
       </p>
-      <h2 id={id} className={`mt-3 text-3xl font-semibold tracking-tight sm:text-4xl ${onDark ? "text-white" : "text-brand"}`}>
+      <h2 id={id} className={`mt-2 tracking-tight ${onDark ? "text-4xl font-black uppercase text-white sm:text-5xl" : "mt-3 text-3xl font-semibold text-brand sm:text-4xl"}`}>
         {title}
       </h2>
       {description ? (
-        <p className={`mt-4 text-lg leading-8 ${onDark ? "text-white/70" : "text-muted"}`}>{description}</p>
+        <p className={onDark ? "mt-3 max-w-2xl text-sm leading-6 text-[#9aa6b6]" : "mt-4 text-lg leading-8 text-muted"}>{description}</p>
       ) : null}
     </div>
   );

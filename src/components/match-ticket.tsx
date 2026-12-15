@@ -10,8 +10,8 @@ function themeStyle(accent?: string | null): CSSProperties | undefined {
 
 export function MatchBoard({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[1.75rem] bg-[#171717] text-white shadow-xl shadow-black/15">
-      <div className="h-1.5 bg-[var(--club,#e89020)]" />
+    <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       {children}
     </div>
   );
@@ -52,8 +52,8 @@ export function FixtureTicket({
   round?: string;
 }) {
   return (
-    <li style={themeStyle(accent)} className="flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15">
-      <div className="h-1.5 bg-[var(--club,#e89020)]" />
+    <li style={themeStyle(accent)} className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
+      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
           <DivisionName division={ageGroup} />
@@ -118,10 +118,10 @@ export function ResultTicket({
       className={
         highlight
           ? "flex h-full min-h-56 flex-col overflow-hidden rounded-[1.5rem] bg-[#3a2c12] text-white shadow-[0_16px_40px_rgba(240,193,74,0.28)] ring-2 ring-[#f0c14a] lg:col-span-3"
-          : "flex h-full min-h-52 flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15"
+          : "flex h-full min-h-52 flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.28)]"
       }
     >
-      <div className={highlight ? "h-2 bg-[#f0c14a]" : "h-1.5 bg-[var(--club,#e89020)]"} />
+      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <p className={`text-[0.68rem] font-bold uppercase tracking-[0.16em] ${highlight ? "text-[#ffe7a3]" : "text-[var(--club,#f0b45a)]"}`}>
           <DivisionName division={division} />

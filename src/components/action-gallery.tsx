@@ -61,16 +61,19 @@ export function ActionGallery() {
   return (
     <section className="band-b" aria-labelledby="gallery-heading">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="gallery-heading" className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-          League Action Shots
-        </h2>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Gallery</p>
+          <h2 id="gallery-heading" className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">
+            League action
+          </h2>
+        </div>
         <div className="flex gap-2">
           <button
             type="button"
             aria-label="Previous photos"
             onClick={() => move(-1)}
-            className="btn h-10 w-10 px-0 text-lg"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg font-black text-[#1a1204] transition hover:bg-[#f3d48a]"
           >
             ‹
           </button>
@@ -78,7 +81,7 @@ export function ActionGallery() {
             type="button"
             aria-label="Next photos"
             onClick={() => move(1)}
-            className="btn h-10 w-10 px-0 text-lg"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg font-black text-[#1a1204] transition hover:bg-[#f3d48a]"
           >
             ›
           </button>
@@ -90,7 +93,7 @@ export function ActionGallery() {
         className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {photos.map((photo) => (
-          <li key={photo.src} className="aspect-[3/2] w-[78vw] max-w-sm shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 shadow-md sm:w-80">
+          <li key={photo.src} className="aspect-[3/2] w-[78vw] max-w-sm shrink-0 snap-start overflow-hidden rounded-[1.75rem] border border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.28)] sm:w-80">
             <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" className="h-full w-full object-cover object-center" />
           </li>
         ))}

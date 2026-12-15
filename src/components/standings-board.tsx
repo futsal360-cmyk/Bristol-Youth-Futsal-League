@@ -13,8 +13,8 @@ export function StandingsBoard({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-[1.75rem] bg-[#171717] text-white shadow-xl shadow-black/15">
-      <div className="h-1.5 bg-[var(--club,#e89020)]" />
+    <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       <div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-lg font-black uppercase tracking-wide">{title}</p>
         {aside}

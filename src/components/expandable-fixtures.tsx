@@ -20,7 +20,11 @@ export function ExpandableFixtures({
         {open ? later : null}
       </ul>
       {laterCount > 0 ? (
-        <button type="button" onClick={() => setOpen((current) => !current)} className="btn mt-6">
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
+        >
           {open ? "Show the next month" : `See ${laterCount} more ${laterCount === 1 ? "fixture" : "fixtures"}`}
         </button>
       ) : null}
