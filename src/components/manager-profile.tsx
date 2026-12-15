@@ -1,8 +1,10 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
+import { MonthAwards } from "@/components/senior-leaderboard";
 import { SeniorLogo } from "@/components/senior-logo";
 import { matchRatingColor, matchRatingText, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
+import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
@@ -36,6 +38,7 @@ export function ManagerProfile({
   goals = null,
   side = "Seniors",
   teamAverage = null,
+  awards = [],
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
@@ -46,6 +49,7 @@ export function ManagerProfile({
   goals?: GoalContext | null;
   side?: string;
   teamAverage?: SeniorRatings | null;
+  awards?: PlayerOfTheMonth[];
 }) {
   const ratings = seniorRatings(profile.name, goals, profile, false);
   const image = seniorPortrait(profile.name);
@@ -59,7 +63,7 @@ export function ManagerProfile({
 
   return (
     <article className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <header className="seniors-hero relative overflow-hidden">
+      <header className="seniors-hero relative overflow-visible">
         <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
         <SeniorLogo className="seniors-logo" />
         <div className="grid items-end sm:grid-cols-[16rem_1fr]">
@@ -71,6 +75,7 @@ export function ManagerProfile({
           <div className="px-5 pb-6 pr-24 pt-5 sm:px-8 sm:pb-8 sm:pr-40 sm:pt-8">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{profile.name}</h1>
+            <MonthAwards awards={awards} />
             {profile.boots ? (
               <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-5 h-20 w-auto max-w-[16rem] rounded-2xl bg-white object-contain px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.28)] sm:h-24" />
             ) : null}

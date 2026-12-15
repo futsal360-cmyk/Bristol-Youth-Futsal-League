@@ -1,6 +1,6 @@
 import { parseCsv } from "@/data/fixture-sheet";
 import type { MatchResult } from "@/data/senior-profiles";
-import { sideFromSheet, type SeniorSide } from "@/data/senior-teams";
+import { averagePackingRating, sideFromSheet, type SeniorSide } from "@/data/senior-teams";
 import type { SeniorPlayerName } from "@/data/seniors";
 import { connection } from "next/server";
 
@@ -153,6 +153,26 @@ function balanceRows(
       return { name: row.name, matches: row.matches, positive: plus, negative: minus, balance: plus - minus };
     })
     .sort(byBalance);
+}
+
+export type RatingRow = {
+  name: SeniorPlayerName;
+  matches: number;
+  average: number;
+};
+
+export function averageRatingLeaderboard(matches: PackingMatch[], side: SeniorSide, group: LeaderboardGroup = "outfield") {
+  const names = [...new Set(matches.filter((match) => match.side === side).map((match) => match.name))];
+  return names
+    .flatMap((name) => {
+      if (!inGroup(name, group)) return [];
+      const played = matches.filter((match) => match.name === name && match.side === side);
+      if (played.length < minimumLeaderboardMatches) return [];
+      const average = averagePackingRating(name, side, matches);
+      if (average == null) return [];
+      return [{ name, matches: played.length, average }];
+    })
+    .sort((left, right) => right.average - left.average || right.matches - left.matches || left.name.localeCompare(right.name, "en"));
 }
 
 export function passingLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {

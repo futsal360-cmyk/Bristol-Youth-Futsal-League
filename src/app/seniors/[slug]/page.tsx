@@ -10,6 +10,7 @@ import { ManagerProfile } from "@/components/manager-profile";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
+import { MonthAwards } from "@/components/senior-leaderboard";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
@@ -19,6 +20,8 @@ import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
 import {
   chosenSide,
   averageMatchRating,
+  playersOfTheMonth,
+  type PlayerOfTheMonth,
   leagueRecordForSide,
   playersOnSide,
   profileForSide,
@@ -117,6 +120,7 @@ async function SeniorPlayer({
       )
     : null;
   const team = side ? sideQuery(side) : undefined;
+  const awards = side ? playersOfTheMonth(side, packing.matches).filter((award) => award.name === player) : [];
 
   return (
     <section className="band-a seniors-stage">
@@ -183,6 +187,7 @@ async function SeniorPlayer({
           goals={goals}
           side={side}
           teamAverage={teamAverage}
+          awards={awards}
         />
       ) : view === "profile" ? (
         <SeniorProfileView
@@ -198,6 +203,7 @@ async function SeniorPlayer({
           packingMatches={packingRows}
           averageRating={packingAverage}
           teamAverage={teamAverage}
+          awards={awards}
         />
       ) : (
         <ManagerRatings
@@ -213,6 +219,7 @@ async function SeniorPlayer({
           packingMatches={packingRows}
           packingAverage={packingAverage}
           teamAverage={teamAverage}
+          awards={awards}
         />
       )}
       </TeamRadarProvider>
@@ -234,6 +241,7 @@ function ManagerRatings({
   packingMatches,
   packingAverage,
   teamAverage,
+  awards,
 }: {
   name: string;
   side: SeniorSide;
@@ -247,15 +255,17 @@ function ManagerRatings({
   packingMatches: { opponent: string; rating?: number }[];
   packingAverage: number | null;
   teamAverage: SeniorRatings | null;
+  awards: PlayerOfTheMonth[];
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
   return (
     <article className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <header className="seniors-hero relative overflow-hidden">
+      <header className="seniors-hero relative overflow-visible">
         <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
         <div className="px-5 py-6 sm:px-8 sm:py-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
           <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{name}</h1>
+          <MonthAwards awards={awards} />
         </div>
       </header>
       {ratings ? (

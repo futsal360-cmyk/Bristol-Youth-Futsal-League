@@ -1,9 +1,11 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
+import { MonthAwards } from "@/components/senior-leaderboard";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 import { SeniorLogo } from "@/components/senior-logo";
 import type { SeniorRatings } from "@/data/senior-ratings";
+import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { seniorPortrait, type SeniorAttribute, type SeniorDevelopment, type SeniorDifference, type SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
@@ -311,6 +313,7 @@ export function SeniorProfileView({
   packingMatches = [],
   averageRating = null,
   teamAverage = null,
+  awards = [],
 }: {
   name: string;
   profile: SeniorProfile | null;
@@ -324,12 +327,13 @@ export function SeniorProfileView({
   packingMatches?: { opponent: string; rating?: number }[];
   averageRating?: number | null;
   teamAverage?: SeniorRatings | null;
+  awards?: PlayerOfTheMonth[];
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
   return (
     <article className="mt-8">
-      <div className="seniors-hero relative overflow-hidden rounded-[2rem] border border-white/10 text-white shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="seniors-hero relative overflow-visible rounded-[2rem] border border-white/10 text-white shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
         <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
         <SeniorLogo className="seniors-logo" />
         <div className={`grid items-end ${image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
@@ -339,6 +343,7 @@ export function SeniorProfileView({
           <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
             <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight sm:text-6xl">{profile?.name ?? name}</h1>
+            <MonthAwards awards={awards} />
             {profile?.boots ? (
               <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-5 h-24 w-auto max-w-xs rounded-2xl bg-white object-contain px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.28)]" />
             ) : null}

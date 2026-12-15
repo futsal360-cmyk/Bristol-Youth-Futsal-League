@@ -20,6 +20,7 @@ export type SeniorMatch = {
   rating?: number;
   result?: MatchResult;
   score?: string;
+  date?: string;
 };
 
 export type SeniorDevelopmentRow = {

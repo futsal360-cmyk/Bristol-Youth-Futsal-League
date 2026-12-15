@@ -308,7 +308,7 @@ function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame
     const opponent = game.opponent || game.date;
     const label = repeated.has(opponent) ? `${opponent} · ${matchDate(game.date)}` : opponent;
     const rating = matchRating(game, baseline);
-    if (peers.length === 0 || game.positivePasses === undefined) return { opponent: label, values: [], rating, result: game.result, score: game.score };
+    if (peers.length === 0 || game.positivePasses === undefined) return { opponent: label, values: [], rating, result: game.result, score: game.score, date: game.date };
     const gap = (player: number, average: number, lower: boolean) => Number((lower ? average - player : player - average).toFixed(2));
     const mean = (value: (row: SideGame) => number) => peers.reduce((sum, row) => sum + value(row), 0) / peers.length;
     const rate = (row: SideGame, value: (row: SideGame) => number) => value(row) / row.time;
@@ -319,7 +319,7 @@ function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame
       gap(rate(game, (row) => row.positiveInvolvement ?? 0), mean((row) => rate(row, (item) => item.positiveInvolvement ?? 0)), false),
       gap(rate(game, (row) => row.negativeTackles ?? 0), mean((row) => rate(row, (item) => item.negativeTackles ?? 0)), true),
     ];
-    return { opponent: label, values, rating, result: game.result, score: game.score };
+    return { opponent: label, values, rating, result: game.result, score: game.score, date: game.date };
   });
 }
 
@@ -330,6 +330,64 @@ function matchNoteFor(matches: { opponent: string; rating?: number }[]) {
   const weakest = [...rated].sort((left, right) => (left.rating ?? 0) - (right.rating ?? 0))[0];
   if (!strongest || !weakest || strongest.opponent === weakest.opponent) return undefined;
   return `${strongest.opponent} is the highest match rating. ${weakest.opponent} is the lowest.`;
+}
+
+export type PlayerOfTheMonth = {
+  name: string;
+  month: string;
+  label: string;
+  games: number;
+  average: number;
+  matches: { opponent: string; rating: number; score?: string; result?: MatchResult }[];
+};
+
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function monthLabel(month: string) {
+  const [year, part] = month.split("-");
+  const name = monthNames[Number(part) - 1];
+  return name ? `${name} ${year}` : month;
+}
+
+// A finished month only. The current month can still change, so it is not awarded yet.
+export function playersOfTheMonth(side: SeniorSide, games: readonly SideGame[], now = new Date()): PlayerOfTheMonth[] {
+  const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const names = [...new Set(games.filter((game) => game.side === side).map((game) => game.name))];
+  const winners = new Map<string, PlayerOfTheMonth>();
+  for (const name of names) {
+    const byMonth = new Map<string, ReturnType<typeof matchesForSide>>();
+    for (const match of matchesForSide(name, side, games)) {
+      const month = match.date?.slice(0, 7) ?? "";
+      if (!month || month >= current || match.rating == null) continue;
+      const rows = byMonth.get(month) ?? [];
+      rows.push(match);
+      byMonth.set(month, rows);
+    }
+    for (const [month, rows] of byMonth) {
+      if (rows.length < minimumSideGames) continue;
+      const average = averageMatchRating(rows);
+      if (average == null) continue;
+      const ordered = [...rows].sort((left, right) => (left.date ?? "").localeCompare(right.date ?? ""));
+      const next = {
+        name,
+        month,
+        label: monthLabel(month),
+        games: ordered.length,
+        average,
+        matches: ordered.flatMap((row) =>
+          row.rating == null ? [] : [{ opponent: row.opponent, rating: row.rating, score: row.score, result: row.result }],
+        ),
+      };
+      const currentWinner = winners.get(month);
+      const better =
+        !currentWinner ||
+        next.average > currentWinner.average ||
+        (next.average === currentWinner.average &&
+          (next.games > currentWinner.games || (next.games === currentWinner.games && next.name.localeCompare(currentWinner.name, "en") < 0)));
+      if (better) winners.set(month, next);
+    }
+  }
+  return [...winners.values()].sort((left, right) => right.month.localeCompare(left.month));
 }
 
 function matchDate(date: string) {
