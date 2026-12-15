@@ -115,9 +115,9 @@ export function SeniorSectionTabs({
   gamesHref: string;
 }) {
   const item = (on: boolean) =>
-    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   return (
-    <nav className="mt-8 flex flex-wrap gap-2" aria-label="Seniors sections">
+    <nav className="mt-5 inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1" aria-label="Seniors sections">
       <Link href={statsHref} aria-current={current === "stats" ? "page" : undefined} className={item(current === "stats")}>
         Player statistics
       </Link>

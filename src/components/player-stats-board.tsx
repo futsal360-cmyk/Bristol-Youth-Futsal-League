@@ -13,12 +13,14 @@ export function PlayerStatsBoard({
   name,
   average,
   teamAverage = null,
+  averageLabel = "Team average",
   children,
 }: {
   ratings: SeniorRatings;
   name: string;
   average?: number | null;
   teamAverage?: SeniorRatings | null;
+  averageLabel?: string;
   children?: ReactNode;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
@@ -84,7 +86,7 @@ export function PlayerStatsBoard({
       </section>
       <section className="border-b border-white/10 p-5 sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h2>
-        <AttributeRadar ratings={ratings} name={name} teamAverage={squadAverage} active={active} onHover={setActive} />
+        <AttributeRadar ratings={ratings} name={name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setActive} />
         {children}
       </section>
     </div>
@@ -151,12 +153,14 @@ function AttributeRadar({
   ratings,
   name,
   teamAverage,
+  averageLabel,
   active,
   onHover,
 }: {
   ratings: SeniorRatings;
   name: string;
   teamAverage: SeniorRatings | null;
+  averageLabel: string;
   active: AttributeKey | null;
   onHover: (key: AttributeKey | null) => void;
 }) {
@@ -188,7 +192,7 @@ function AttributeRadar({
       <svg
         viewBox={`0 0 ${size} ${size}`}
         role="img"
-        aria-label={squadShape ? `${name} attribute radar against the team average` : `${name} attribute radar out of 100`}
+        aria-label={squadShape ? `${name} attribute radar against the ${averageLabel.toLowerCase()}` : `${name} attribute radar out of 100`}
         className="mx-auto h-auto w-full max-w-sm"
       >
         <defs>
@@ -310,7 +314,7 @@ function AttributeRadar({
             onBlur={() => setFocus(null)}
           >
             <span className="h-0.5 w-4 border-t-2 border-dashed border-[#e8b84a]" />
-            Team average
+            {averageLabel}
           </button>
         ) : null}
       </figcaption>

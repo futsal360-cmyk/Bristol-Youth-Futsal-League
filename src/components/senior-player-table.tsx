@@ -72,12 +72,13 @@ export function SeniorPlayerTable({
   }
 
   return (
-    <div className="seniors-panel mt-4 card">
+    <div className="mt-4 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       <div className="overflow-x-auto">
-      <table className={`${sortable ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm text-[#0b1016]`}>
-        <thead className="bg-[#5c2d91] text-white">
-          <tr>
-            <th scope="col" className="px-4 py-3 font-semibold" aria-sort={sort ? "none" : "ascending"}>
+      <table className={`${sortable ? "min-w-[1080px]" : "min-w-[760px]"} w-full border-collapse text-left text-sm text-[#e7edf4]`}>
+        <thead className="text-[0.65rem] uppercase tracking-[0.14em] text-[#8ea0b5]">
+          <tr className="border-b border-white/10">
+            <th scope="col" className="px-4 py-3 font-bold" aria-sort={sort ? "none" : "ascending"}>
               Player
             </th>
             {columns.map((column) => {
@@ -87,14 +88,14 @@ export function SeniorPlayerTable({
                 <th
                   key={column.key}
                   scope="col"
-                  className="px-4 py-3 font-semibold"
+                  className="px-4 py-3 font-bold"
                   aria-sort={active ? (sort.direction === "desc" ? "descending" : "ascending") : "none"}
                 >
                   {sortable ? (
                     <button
                       type="button"
                       onClick={() => choose(column.key)}
-                      className={`inline-flex items-center gap-1 text-left font-semibold ${active ? "text-[#f0b45a]" : "text-white"}`}
+                      className={`inline-flex items-center gap-1 text-left font-bold ${active ? "text-[#f3d48a]" : "text-[#8ea0b5] hover:text-white"}`}
                       aria-label={
                         active && sort.direction === "desc"
                           ? `${label}, highest first. Show the lowest first`
@@ -117,7 +118,7 @@ export function SeniorPlayerTable({
         <tbody>
           {notice ? (
             <tr>
-              <td colSpan={columns.length + 1} className="px-4 py-4 text-amber-950">
+              <td colSpan={columns.length + 1} className="px-4 py-4 text-[#f3d48a]">
                 {notice}
               </td>
             </tr>
@@ -125,12 +126,12 @@ export function SeniorPlayerTable({
           {ordered.map((row) => (
             <tr
               key={row.player}
-              className={`border-t border-[#5c2d91]/15 ${row.highlight ? "bg-[#5c2d91]/10" : "even:bg-white/35"}`}
+              className={`border-t border-white/10 ${row.highlight ? "bg-[#e8b84a]/10" : "even:bg-white/[0.03]"}`}
             >
-              <th scope="row" className="px-4 py-3 font-semibold text-foreground">
+              <th scope="row" className="px-4 py-3 font-semibold text-white">
                 <Link
                   href={row.href}
-                  className="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+                  className="text-white underline decoration-[#e8b84a]/50 underline-offset-4 hover:decoration-[#e8b84a]"
                 >
                   {row.player}
                 </Link>

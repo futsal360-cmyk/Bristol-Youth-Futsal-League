@@ -134,10 +134,10 @@ export function MonthAwards({ awards }: { awards: PlayerOfTheMonth[] }) {
   return (
     <ul className="mt-4 flex flex-wrap gap-2">
       {awards.map((award) => (
-        <li key={award.month} className="group relative">
+        <li key={award.month} className="group relative z-30">
           <div
             tabIndex={0}
-            className="flex items-center gap-2 rounded-2xl border border-[#e8b84a]/40 bg-[radial-gradient(circle_at_left,#4a3514_0%,rgba(0,0,0,0.35)_58%)] py-1.5 pl-1.5 pr-4 shadow-[0_10px_24px_rgba(0,0,0,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#e8b84a]"
+            className="flex items-center gap-2 rounded-2xl border border-[#e8b84a]/40 bg-[#24180c] py-1.5 pl-1.5 pr-4 shadow-[0_10px_24px_rgba(0,0,0,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#e8b84a]"
             aria-label={`Player of the month ${award.label}. ${award.matches.map((match) => `${match.opponent} ${matchRatingText(match.rating)}`).join(", ")}`}
           >
             <MonthMedal id={`potm-${award.month}`} />
@@ -147,7 +147,7 @@ export function MonthAwards({ awards }: { awards: PlayerOfTheMonth[] }) {
             </span>
             <span className="ml-2 text-lg font-black tabular-nums text-[#ffe7a3]">{matchRatingText(award.average)}</span>
           </div>
-          <div className="pointer-events-none absolute left-0 top-full z-30 mt-2 hidden w-72 rounded-2xl border border-white/10 bg-[#0c1118] p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] group-hover:block group-focus-within:block">
+          <div className="potm-games pointer-events-none absolute left-0 top-full z-50 mt-2 hidden w-72 rounded-2xl border border-white/15 p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.55)] group-hover:block group-focus-within:block">
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Games that month</p>
             <ul className="mt-2 space-y-2">
               {award.matches.map((match) => (

@@ -38,6 +38,7 @@ export function ManagerProfile({
   goals = null,
   side = "Seniors",
   teamAverage = null,
+  averageLabel = "Team average",
   awards = [],
 }: {
   profile: SeniorProfile;
@@ -49,6 +50,7 @@ export function ManagerProfile({
   goals?: GoalContext | null;
   side?: string;
   teamAverage?: SeniorRatings | null;
+  averageLabel?: string;
   awards?: PlayerOfTheMonth[];
 }) {
   const ratings = seniorRatings(profile.name, goals, profile, false);
@@ -97,7 +99,7 @@ export function ManagerProfile({
       </header>
 
       {ratings ? (
-        <PlayerStatsBoard ratings={ratings} name={profile.shortName} average={profile.averageRating} teamAverage={teamAverage}>
+        <PlayerStatsBoard ratings={ratings} name={profile.shortName} average={profile.averageRating} teamAverage={teamAverage} averageLabel={averageLabel}>
           <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
         </PlayerStatsBoard>
       ) : (

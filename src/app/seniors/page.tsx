@@ -71,13 +71,14 @@ async function SeniorsHome({
 
   return (
     <PageBand className="seniors-stage">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-6 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-          <SeniorLogo className="h-24 w-24 sm:h-28 sm:w-28" />
+          <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f0b45a]">Futsal 360</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">Seniors</h1>
-            <p className="mt-3 text-base leading-7 text-white/70">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360</p>
+            <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">Seniors</h1>
+            <p className="mt-3 text-sm leading-6 text-[#9aa6b6]">
               Signed in as {senior.staff ? senior.email : senior.player}
             </p>
           </div>
@@ -85,7 +86,7 @@ async function SeniorsHome({
         <form action={signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
           >
             Sign out
           </button>
@@ -94,12 +95,14 @@ async function SeniorsHome({
 
       <SeniorSectionTabs current={games ? "games" : "stats"} statsHref={teamHref(side)} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
       {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide)} />}
+      </div>
 
       {games ? (
         <SeniorVeoGames games={await loadSeniorFullGames()} />
       ) : (
       <div className="mt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">{side}</h2>
+        <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Squad</p>
+        <h2 className="mt-2 text-3xl font-black tracking-tight text-white">{side}</h2>
         {senior.staff ? (
           <>
             <SeniorCompare

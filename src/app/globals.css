@@ -241,6 +241,8 @@ body {
 }
 
 .seniors-hero {
+  position: relative;
+  z-index: 20;
   background:
     radial-gradient(68% 80% at 88% 0%, rgb(232 184 74 / 0.32), transparent 52%),
     radial-gradient(46% 70% at 0% 100%, rgb(0 0 0 / 0.28), transparent 58%),
@@ -315,6 +317,10 @@ body {
   z-index: 1;
 }
 
+.seniors-board > .seniors-hero {
+  z-index: 20;
+}
+
 .seniors-game {
   position: relative;
   overflow: hidden;
@@ -384,18 +390,30 @@ body {
 
 .leaderboard-slot {
   border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(0 0 0 / 0.3);
+  background: #101820;
   transition: border-color 160ms ease, background 160ms ease;
 }
 
 .leaderboard-slot:hover {
-  border-color: rgb(255 255 255 / 0.2);
-  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.22);
+  background: #1a2433;
 }
 
 .leaderboard-slot-1 {
   border-color: rgb(232 184 74 / 0.45);
-  background: rgb(232 184 74 / 0.1);
+  background: #2a2416;
+}
+
+.leaderboard-slot-1:hover {
+  border-color: rgb(232 184 74 / 0.75);
+  background: #3a3018;
+}
+
+.potm-games {
+  background-color: #101820;
+  isolation: isolate;
+  mix-blend-mode: normal;
+  opacity: 1;
 }
 
 .leaderboard-slot-2 {

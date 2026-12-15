@@ -313,6 +313,7 @@ export function SeniorProfileView({
   packingMatches = [],
   averageRating = null,
   teamAverage = null,
+  averageLabel = "Team average",
   awards = [],
 }: {
   name: string;
@@ -327,6 +328,7 @@ export function SeniorProfileView({
   packingMatches?: { opponent: string; rating?: number }[];
   averageRating?: number | null;
   teamAverage?: SeniorRatings | null;
+  averageLabel?: string;
   awards?: PlayerOfTheMonth[];
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
@@ -354,7 +356,7 @@ export function SeniorProfileView({
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
       {ratings ? (
         <div className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-          <PlayerStatsBoard ratings={ratings} name={shortName} average={profile?.averageRating ?? averageRating} teamAverage={teamAverage} />
+          <PlayerStatsBoard ratings={ratings} name={shortName} average={profile?.averageRating ?? averageRating} teamAverage={teamAverage} averageLabel={averageLabel} />
         </div>
       ) : null}
 

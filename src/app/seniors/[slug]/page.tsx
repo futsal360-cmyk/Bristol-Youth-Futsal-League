@@ -14,7 +14,7 @@ import { MonthAwards } from "@/components/senior-leaderboard";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
-import { loadPackingRecords } from "@/data/senior-leaderboard";
+import { isLeaderboardGoalkeeper, loadPackingRecords } from "@/data/senior-leaderboard";
 import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
 import {
@@ -105,10 +105,11 @@ async function SeniorPlayer({
   const record = side === "Seniors" ? fullTimeRecord(squad, player) : null;
   const league = side ? leagueRecordForSide(nationalLeagueRecord(leagueSquad, player), side) : null;
   const goals = side ? seniorGoalContext(squad, leagueSquad, player, roster, side) : null;
+  const keeper = isLeaderboardGoalkeeper(player);
   const teamAverage = side
     ? averageSeniorRatings(
         roster.flatMap((name) => {
-          if (name === player) return [];
+          if (name === player || (keeper && !isLeaderboardGoalkeeper(name))) return [];
           const ratings = seniorRatings(
             name,
             seniorGoalContext(squad, leagueSquad, name, roster, side),
@@ -119,6 +120,7 @@ async function SeniorPlayer({
         }),
       )
     : null;
+  const averageLabel = keeper ? "Other keepers" : "Team average";
   const team = side ? sideQuery(side) : undefined;
   const awards = side ? playersOfTheMonth(side, packing.matches).filter((award) => award.name === player) : [];
 
@@ -187,6 +189,7 @@ async function SeniorPlayer({
           goals={goals}
           side={side}
           teamAverage={teamAverage}
+          averageLabel={averageLabel}
           awards={awards}
         />
       ) : view === "profile" ? (
@@ -203,6 +206,7 @@ async function SeniorPlayer({
           packingMatches={packingRows}
           averageRating={packingAverage}
           teamAverage={teamAverage}
+          averageLabel={averageLabel}
           awards={awards}
         />
       ) : (
@@ -219,6 +223,7 @@ async function SeniorPlayer({
           packingMatches={packingRows}
           packingAverage={packingAverage}
           teamAverage={teamAverage}
+          averageLabel={averageLabel}
           awards={awards}
         />
       )}
@@ -241,6 +246,7 @@ function ManagerRatings({
   packingMatches,
   packingAverage,
   teamAverage,
+  averageLabel,
   awards,
 }: {
   name: string;
@@ -255,6 +261,7 @@ function ManagerRatings({
   packingMatches: { opponent: string; rating?: number }[];
   packingAverage: number | null;
   teamAverage: SeniorRatings | null;
+  averageLabel: string;
   awards: PlayerOfTheMonth[];
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
@@ -269,7 +276,7 @@ function ManagerRatings({
         </div>
       </header>
       {ratings ? (
-        <PlayerStatsBoard ratings={ratings} name={name} average={packingAverage} teamAverage={teamAverage} />
+        <PlayerStatsBoard ratings={ratings} name={name} average={packingAverage} teamAverage={teamAverage} averageLabel={averageLabel} />
       ) : (
         <section className="border-b border-white/10 p-5 sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
