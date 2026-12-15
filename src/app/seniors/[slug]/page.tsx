@@ -10,15 +10,18 @@ import { ManagerProfile } from "@/components/manager-profile";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
+import { AwardsCabinet } from "@/components/senior-awards";
 import { MonthAwards } from "@/components/senior-leaderboard";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
+import { awardsCabinet, type CabinetAward } from "@/data/senior-awards";
 import { isLeaderboardGoalkeeper, loadPackingRecords } from "@/data/senior-leaderboard";
 import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
 import {
   chosenSide,
+  officialSideRecord,
   averageMatchRating,
   playersOfTheMonth,
   type PlayerOfTheMonth,
@@ -123,6 +126,20 @@ async function SeniorPlayer({
   const averageLabel = keeper ? "Other keepers" : "Team average";
   const team = side ? sideQuery(side) : undefined;
   const awards = side ? playersOfTheMonth(side, packing.matches).filter((award) => award.name === player) : [];
+  const cabinet = side
+    ? awardsCabinet({
+        name: player,
+        side,
+        matches: packing.matches,
+        official:
+          (side === "Seniors" ? squad !== null : leagueSquad !== null)
+            ? roster.flatMap((name) => {
+                const record = officialSideRecord(name, side, squad, leagueSquad);
+                return record ? [{ name, appearances: record.appearances, goals: record.goals }] : [];
+              })
+            : null,
+      })
+    : null;
 
   return (
     <section className="band-a seniors-stage">
@@ -191,6 +208,7 @@ async function SeniorPlayer({
           teamAverage={teamAverage}
           averageLabel={averageLabel}
           awards={awards}
+          cabinet={cabinet}
         />
       ) : view === "profile" ? (
         <SeniorProfileView
@@ -208,6 +226,7 @@ async function SeniorPlayer({
           teamAverage={teamAverage}
           averageLabel={averageLabel}
           awards={awards}
+          cabinet={cabinet}
         />
       ) : (
         <ManagerRatings
@@ -225,6 +244,7 @@ async function SeniorPlayer({
           teamAverage={teamAverage}
           averageLabel={averageLabel}
           awards={awards}
+          cabinet={cabinet}
         />
       )}
       </TeamRadarProvider>
@@ -248,6 +268,7 @@ function ManagerRatings({
   teamAverage,
   averageLabel,
   awards,
+  cabinet,
 }: {
   name: string;
   side: SeniorSide;
@@ -263,6 +284,7 @@ function ManagerRatings({
   teamAverage: SeniorRatings | null;
   averageLabel: string;
   awards: PlayerOfTheMonth[];
+  cabinet: { awards: CabinetAward[]; highest: CabinetAward[] } | null;
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
   return (
@@ -276,11 +298,19 @@ function ManagerRatings({
         </div>
       </header>
       {ratings ? (
-        <PlayerStatsBoard ratings={ratings} name={name} average={packingAverage} teamAverage={teamAverage} averageLabel={averageLabel} />
+        <PlayerStatsBoard
+          ratings={ratings}
+          name={name}
+          average={packingAverage}
+          teamAverage={teamAverage}
+          averageLabel={averageLabel}
+          afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+        />
       ) : (
         <section className="border-b border-white/10 p-5 sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
           <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">No comparison yet. Attribute marks use only this team’s games, and only once there are three of them.</p>
+          {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
         </section>
       )}
       <div className="px-5 pb-6 sm:px-6">

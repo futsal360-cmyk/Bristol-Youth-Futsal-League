@@ -153,17 +153,26 @@ export type ConsistencyRow = {
   gap: number;
 };
 
+export const minimumConsistencyMatches = 4;
+
+// Sample standard deviation. A smaller spread is a steadier player, so the sort is ascending.
+function sampleDeviation(values: number[]) {
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1);
+  return Math.sqrt(variance);
+}
+
 export function consistencyLeaderboard(matches: PackingMatch[], side: SeniorSide, group: LeaderboardGroup = "outfield") {
   const names = [...new Set(matches.filter((match) => match.side === side).map((match) => match.name))];
   return names
     .flatMap((name) => {
       if (!inGroup(name, group)) return [];
       const ratings = ratedPackingMatches(name, side, matches).flatMap((match) => (match.rating == null ? [] : [match.rating]));
-      if (ratings.length < minimumLeaderboardMatches) return [];
-      const gap = Math.round((Math.max(...ratings) - Math.min(...ratings)) * 10) / 10;
+      if (ratings.length < minimumConsistencyMatches) return [];
+      const gap = Math.round(sampleDeviation(ratings) * 100) / 100;
       return [{ name, matches: ratings.length, gap }];
     })
-    .sort((left, right) => left.gap - right.gap || right.matches - left.matches || left.name.localeCompare(right.name, "en"));
+    .sort((left, right) => left.gap - right.gap || left.name.localeCompare(right.name, "en"));
 }
 
 export function passingLeaderboard(totals: PackingTotals[], group: LeaderboardGroup = "outfield") {
@@ -225,6 +234,9 @@ export type PackingMatch = {
   positiveReceiving?: number;
   positiveInvolvement?: number;
   negativeTackles?: number;
+  negativeRuns?: number;
+  // Weighted net for this match: the sheet's W columns, positive minus negative.
+  weighted?: number;
 };
 
 export type ImprovementRow = {
@@ -357,6 +369,8 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
       positiveReceiving: pr,
       positiveInvolvement: pi,
       negativeTackles: nt,
+      negativeRuns: nr,
+      weighted: ppW + pdW + prW + piW - (npW + ndW + nrW + ntW),
     });
     const key = `${side}\u0000${name}`;
     const current = byName.get(key) ?? {

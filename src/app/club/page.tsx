@@ -337,7 +337,7 @@ function AdminTabs({ current }: { current: "club" | "players" | "fees" }) {
         Match fees
       </Link>
       <Link href="/seniors/leaderboard" className={item(false)}>
-        Leaderboard
+        Awards cabinet
       </Link>
     </nav>
   );

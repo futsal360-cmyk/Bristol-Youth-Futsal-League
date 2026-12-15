@@ -15,6 +15,7 @@ export function PlayerStatsBoard({
   teamAverage = null,
   averageLabel = "Team average",
   children,
+  afterAverage,
 }: {
   ratings: SeniorRatings;
   name: string;
@@ -22,6 +23,7 @@ export function PlayerStatsBoard({
   teamAverage?: SeniorRatings | null;
   averageLabel?: string;
   children?: ReactNode;
+  afterAverage?: ReactNode;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
@@ -83,6 +85,7 @@ export function PlayerStatsBoard({
             </p>
           </div>
         ) : null}
+        {afterAverage}
       </section>
       <section className="border-b border-white/10 p-5 sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h2>

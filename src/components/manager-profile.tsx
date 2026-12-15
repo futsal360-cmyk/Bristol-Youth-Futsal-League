@@ -1,9 +1,11 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
+import { AwardsCabinet } from "@/components/senior-awards";
 import { MonthAwards } from "@/components/senior-leaderboard";
 import { SeniorLogo } from "@/components/senior-logo";
 import { matchRatingColor, matchRatingText, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
+import type { CabinetAward } from "@/data/senior-awards";
 import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
@@ -40,6 +42,7 @@ export function ManagerProfile({
   teamAverage = null,
   averageLabel = "Team average",
   awards = [],
+  cabinet = null,
 }: {
   profile: SeniorProfile;
   record: FullTimeRecord | null;
@@ -52,6 +55,7 @@ export function ManagerProfile({
   teamAverage?: SeniorRatings | null;
   averageLabel?: string;
   awards?: PlayerOfTheMonth[];
+  cabinet?: { awards: CabinetAward[]; highest: CabinetAward[] } | null;
 }) {
   const ratings = seniorRatings(profile.name, goals, profile, false);
   const image = seniorPortrait(profile.name);
@@ -97,14 +101,21 @@ export function ManagerProfile({
           </div>
         </div>
       </header>
-
       {ratings ? (
-        <PlayerStatsBoard ratings={ratings} name={profile.shortName} average={profile.averageRating} teamAverage={teamAverage} averageLabel={averageLabel}>
+        <PlayerStatsBoard
+          ratings={ratings}
+          name={profile.shortName}
+          average={profile.averageRating}
+          teamAverage={teamAverage}
+          averageLabel={averageLabel}
+          afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+        >
           <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
         </PlayerStatsBoard>
       ) : (
         <section className="border-b border-[#2a3344] p-5 sm:p-6">
           <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
+          {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
         </section>
       )}
 

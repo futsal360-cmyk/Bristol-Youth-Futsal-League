@@ -1,10 +1,12 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
+import { AwardsCabinet } from "@/components/senior-awards";
 import { MonthAwards } from "@/components/senior-leaderboard";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 import { SeniorLogo } from "@/components/senior-logo";
 import type { SeniorRatings } from "@/data/senior-ratings";
+import type { CabinetAward } from "@/data/senior-awards";
 import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { seniorPortrait, type SeniorAttribute, type SeniorDevelopment, type SeniorDifference, type SeniorProfile } from "@/data/senior-profiles";
@@ -311,6 +313,7 @@ export function SeniorProfileView({
   teamAverage = null,
   averageLabel = "Team average",
   awards = [],
+  cabinet = null,
 }: {
   name: string;
   profile: SeniorProfile | null;
@@ -326,6 +329,7 @@ export function SeniorProfileView({
   teamAverage?: SeniorRatings | null;
   averageLabel?: string;
   awards?: PlayerOfTheMonth[];
+  cabinet?: { awards: CabinetAward[]; highest: CabinetAward[] } | null;
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
@@ -352,7 +356,18 @@ export function SeniorProfileView({
       <LeagueRecord record={league} unavailable={leagueUnavailable} />
       {ratings ? (
         <div className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-          <PlayerStatsBoard ratings={ratings} name={shortName} average={profile?.averageRating ?? averageRating} teamAverage={teamAverage} averageLabel={averageLabel} />
+          <PlayerStatsBoard
+            ratings={ratings}
+            name={shortName}
+            average={profile?.averageRating ?? averageRating}
+            teamAverage={teamAverage}
+            averageLabel={averageLabel}
+            afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+          />
+        </div>
+      ) : cabinet ? (
+        <div className="mt-8 rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-5 text-[#e7edf4] sm:px-6">
+          <AwardsCabinet awards={cabinet.awards} />
         </div>
       ) : null}
 

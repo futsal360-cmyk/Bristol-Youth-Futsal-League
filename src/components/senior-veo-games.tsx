@@ -125,7 +125,7 @@ export function SeniorSectionTabs({
         VEO Full games
       </Link>
       <Link href="/seniors/leaderboard" aria-current={current === "leaderboard" ? "page" : undefined} className={item(current === "leaderboard")}>
-        Leaderboard
+        Awards cabinet
       </Link>
     </nav>
   );

@@ -115,16 +115,16 @@ function MonthMedal({ id }: { id: string }) {
     <svg viewBox="0 0 48 52" className="h-12 w-11 shrink-0" aria-hidden="true">
       <defs>
         <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff6d2" />
-          <stop offset="42%" stopColor="#e8b84a" />
-          <stop offset="100%" stopColor="#8a5a12" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="40%" stopColor="#9aefff" />
+          <stop offset="100%" stopColor="#3b6dff" />
         </linearGradient>
       </defs>
-      <path d="M16 28 L11 50 L24 42 L37 50 L32 28" fill="#5c2d91" />
-      <circle cx="24" cy="20" r="15" fill="#2a1a08" />
+      <path d="M16 28 L11 50 L24 42 L37 50 L32 28" fill="#1d4ed8" />
+      <circle cx="24" cy="20" r="15" fill="#0b1c33" />
       <circle cx="24" cy="20" r="13.5" fill={`url(#${gold})`} />
-      <circle cx="24" cy="20" r="10.5" fill="none" stroke="#fff6d8" strokeOpacity="0.75" />
-      <path d="M24 12.2 L26.1 16.8 L31.1 17.3 L27.3 20.6 L28.4 25.5 L24 23 L19.6 25.5 L20.7 20.6 L16.9 17.3 L21.9 16.8 Z" fill="#3b2410" />
+      <circle cx="24" cy="20" r="10.5" fill="none" stroke="#ffffff" strokeOpacity="0.8" />
+      <path d="M24 12.2 L26.1 16.8 L31.1 17.3 L27.3 20.6 L28.4 25.5 L24 23 L19.6 25.5 L20.7 20.6 L16.9 17.3 L21.9 16.8 Z" fill="#ffffff" />
     </svg>
   );
 }
@@ -137,15 +137,15 @@ export function MonthAwards({ awards }: { awards: PlayerOfTheMonth[] }) {
         <li key={award.month} className="group relative z-30">
           <div
             tabIndex={0}
-            className="flex items-center gap-2 rounded-2xl border border-[#e8b84a]/40 bg-[#24180c] py-1.5 pl-1.5 pr-4 shadow-[0_10px_24px_rgba(0,0,0,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#e8b84a]"
+            className="flex items-center gap-2 rounded-2xl border border-[#7ad7ff]/45 bg-[#0c1c2e] py-1.5 pl-1.5 pr-4 shadow-[0_10px_24px_rgba(59,109,255,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#7ad7ff]"
             aria-label={`Player of the month ${award.label}. ${award.matches.map((match) => `${match.opponent} ${matchRatingText(match.rating)}`).join(", ")}`}
           >
             <MonthMedal id={`potm-${award.month}`} />
             <span>
-              <span className="block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#f3d48a]">Player of the month</span>
+              <span className="block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#9aefff]">Player of the month</span>
               <span className="mt-0.5 block text-sm font-black tracking-tight text-white">{award.label}</span>
             </span>
-            <span className="ml-2 text-lg font-black tabular-nums text-[#ffe7a3]">{matchRatingText(award.average)}</span>
+            <span className="ml-2 text-lg font-black tabular-nums text-[#e7f8ff]">{matchRatingText(award.average)}</span>
           </div>
           <div className="potm-games pointer-events-none absolute left-0 top-full z-50 mt-2 hidden w-72 rounded-2xl border border-white/15 p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.55)] group-hover:block group-focus-within:block">
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Games that month</p>
