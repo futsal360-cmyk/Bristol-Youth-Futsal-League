@@ -1,14 +1,29 @@
-import { fixtureWhen, type AgeGroup } from "@/data/demo";
+import { divisionLabel, fixtureWhen, type AgeGroup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey, homepageFixtureVisibility, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { ExpandableFixtures } from "@/components/expandable-fixtures";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
 
-export async function FixtureList({ division, nextMonthOnly = false }: { division?: AgeGroup; nextMonthOnly?: boolean } = {}) {
+function listedForDivision(fixture: Fixture, division?: AgeGroup, includeRounds = false) {
+  if (!division) return true;
+  if (includeRounds && fixture.round) return true;
+  if (fixture.ageGroup === division) return true;
+  return Boolean(fixture.round) && divisionLabel(fixture.ageGroup) === divisionLabel(division);
+}
+
+export async function FixtureList({
+  division,
+  nextMonthOnly = false,
+  includeRounds = false,
+}: {
+  division?: AgeGroup;
+  nextMonthOnly?: boolean;
+  includeRounds?: boolean;
+} = {}) {
   const [loadedFixtures, club] = await Promise.all([loadUpcomingFixtures(), readClubSession()]);
   const canRecord = isSiteAdmin(club);
-  const fixtures = division ? loadedFixtures.fixtures.filter((fixture) => fixture.ageGroup === division) : loadedFixtures.fixtures;
+  const fixtures = loadedFixtures.fixtures.filter((fixture) => listedForDivision(fixture, division, includeRounds));
   const loaded = loadedFixtures.loaded;
   if (!loaded) {
     return (
@@ -38,10 +53,11 @@ export async function FixtureList({ division, nextMonthOnly = false }: { divisio
   const tickets = fixtures.map((fixture, index) => (
     <FixtureTicket
       key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}-${index}`}
-      ageGroup={fixture.ageGroup}
+      ageGroup={fixture.round ? divisionLabel(fixture.ageGroup) : fixture.ageGroup}
       home={fixture.home}
       away={fixture.away}
       when={fixtureWhen(fixture)}
+      round={fixture.round}
       recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
     />
   ));
@@ -80,7 +96,7 @@ export function UpcomingFixtures({ division }: { division?: AgeGroup }) {
         onDark
       />
       <div className="mt-8">
-        <FixtureList division={division} nextMonthOnly />
+        <FixtureList division={division} nextMonthOnly includeRounds />
       </div>
       </div>
     </section>

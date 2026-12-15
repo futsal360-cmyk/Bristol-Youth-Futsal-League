@@ -27,6 +27,7 @@ export type Fixture = {
   date: string;
   kickOff: string;
   venue?: string;
+  round?: string;
 };
 
 export type Result = {
@@ -174,8 +175,13 @@ export function fixtureWhen(fixture: Fixture) {
 export const latestResults: Result[] = [];
 
 export function fixturesForTeams(teams: string[], fixtures: Fixture[]) {
-  const names = new Set(teamNamesForLookup(teams));
-  return fixtures.filter((fixture) => names.has(fixture.home) || names.has(fixture.away));
+  const names = new Set(teamNamesForLookup(teams).map((team) => team.toLowerCase()));
+  const named = (side: string) => {
+    const key = side.toLowerCase();
+    if (names.has(key)) return true;
+    return [...names].some((team) => team === key || team.startsWith(`${key} `));
+  };
+  return fixtures.filter((fixture) => named(fixture.home) || named(fixture.away));
 }
 
 export function resultsForTeams(teams: string[]) {

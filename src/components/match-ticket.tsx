@@ -41,6 +41,7 @@ export function FixtureTicket({
   when,
   recordHref,
   accent,
+  round,
 }: {
   ageGroup: string;
   home: string;
@@ -48,6 +49,7 @@ export function FixtureTicket({
   when: string;
   recordHref?: string;
   accent?: string | null;
+  round?: string;
 }) {
   return (
     <li style={themeStyle(accent)} className="flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-[#171717] text-white shadow-lg shadow-black/15">
@@ -56,7 +58,7 @@ export function FixtureTicket({
         <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
           <DivisionName division={ageGroup} />
         </p>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">Fixture</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">{round ?? "Fixture"}</p>
       </div>
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 py-5">
         <p className="flex justify-end text-base font-semibold">

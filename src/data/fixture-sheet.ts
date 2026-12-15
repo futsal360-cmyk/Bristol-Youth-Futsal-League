@@ -32,6 +32,15 @@ const divisionNames: Record<string, AgeGroup> = {
   "u15/16s": "U15.16s",
 };
 
+// Friday 18 December 2026. The sheet builds a night from three teams, so this playoff list is written out match by match.
+const playoffFixtures: Fixture[] = [
+  { date: "18 Dec 2026", kickOff: "18:00", ageGroup: "U12/13s Gold", home: "Valley Futsal", away: "Bristol Futsal", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "18:15", ageGroup: "U12/13s Gold", home: "Futsal 360", away: "Futsal Foxes", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "18:30", ageGroup: "U12/13s Gold", home: "Bristol Futsal", away: "Futsal Foxes", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "18:45", ageGroup: "U12/13s Gold", home: "Futsal 360", away: "Valley Futsal", round: "Semi-final" },
+  { date: "18 Dec 2026", kickOff: "19:05", ageGroup: "U12/13s Gold", home: "1st Place", away: "Second Place", round: "Final" },
+];
+
 export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loaded: boolean }> {
   await connection();
   try {
@@ -39,10 +48,23 @@ export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loa
     if (!response.ok) return { fixtures: [], loaded: false };
     const text = await response.text();
     if (!text.toLowerCase().includes("team 1")) return { fixtures: [], loaded: false };
-    return { fixtures: fixturesFromSheet(text), loaded: true };
+    const playoffs = playoffsStillListed() ? playoffFixtures : [];
+    return { fixtures: [...fixturesFromSheet(text), ...playoffs].sort(byKickOff), loaded: true };
   } catch {
     return { fixtures: [], loaded: false };
   }
+}
+
+function playoffsStillListed(now = new Date()) {
+  const today = londonToday(now);
+  const friday = new Date(2026, 11, 18);
+  return today.getTime() <= friday.getTime();
+}
+
+function byKickOff(left: Fixture, right: Fixture) {
+  const leftDay = fixtureDay(left.date)?.getTime() ?? 0;
+  const rightDay = fixtureDay(right.date)?.getTime() ?? 0;
+  return leftDay - rightDay || left.kickOff.localeCompare(right.kickOff) || left.home.localeCompare(right.home);
 }
 
 export function fixturesFromSheet(text: string): Fixture[] {
