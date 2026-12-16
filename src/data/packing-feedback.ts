@@ -58,6 +58,15 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     value: (row) => row.positiveDribbles,
   },
   {
+    stat: "Movement",
+    standsOut: "the way you move to receive",
+    focus: "showing for the ball and timing your run",
+    positive: "You show for the ball and get into positions where a teammate can pass to you.",
+    development: "You can check your shoulder, step off your marker, and time the run so the passer has a target.",
+    step: "In your next match, check your shoulder and move off your marker before the pass is played.",
+    value: (row) => row.positiveReceiving ?? 0,
+  },
+  {
     stat: "Positive Interceptions",
     standsOut: "the way you read the pass and step in",
     focus: "getting your body in the path of the pass",
@@ -139,7 +148,7 @@ export function packingCoachReport(
       step: item.step,
       standsOut: item.standsOut,
       focus: item.focus,
-      gap: behind / Math.max(Math.abs(average), 0.25),
+      gap: behind,
     };
   });
   const goal = goalsLine(goals);
@@ -188,6 +197,6 @@ function goalsLine(goals: GoalContext | null): CoachFeedbackLine | null {
     step: goalsFeedback.step,
     standsOut: goalsFeedback.standsOut,
     focus: goalsFeedback.focus,
-    gap: ahead ? 0 : behind / Math.max(goals.average, 1),
+    gap: behind,
   };
 }
