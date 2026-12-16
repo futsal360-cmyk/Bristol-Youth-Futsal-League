@@ -69,7 +69,11 @@ export function SeniorCoachReport({
       </div>
 
       <ReportSection kicker="Overview" title="General Overview of performance" tone="gold">
-        <p className="text-base leading-7 text-[#e7edf4]">{report.overview}</p>
+        <div className="grid gap-3 text-base leading-7 text-[#e7edf4]">
+          {report.overview.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
       </ReportSection>
       <ReportSection kicker="Work on" title="Things to Improve!" tone="amber">
         <PointList points={report.improve} tone="amber" />
