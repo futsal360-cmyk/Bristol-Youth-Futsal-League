@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { SeniorLogo } from "@/components/senior-logo";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
-import { packingCoachFeedback } from "@/data/packing-feedback";
+import { packingCoachReport } from "@/data/packing-feedback";
 import type { PackingTotals } from "@/data/senior-leaderboard";
 import type { GoalContext } from "@/data/senior-ratings";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
@@ -19,7 +20,7 @@ export function SeniorCoachReport({
   side: SeniorSide;
   packing: readonly PackingTotals[];
 }) {
-  const lines = packingCoachFeedback(name, side, packing, goals);
+  const report = packingCoachReport(name, side, packing, goals);
   const image = seniorPortrait(name);
   return (
     <article className="mt-8">
@@ -35,24 +36,46 @@ export function SeniorCoachReport({
             <img src={image} alt="" width={160} height={192} className="h-24 w-20 shrink-0 object-contain object-bottom sm:h-32 sm:w-24" />
           ) : null}
         </div>
-        {lines.length === 0 ? (
-          <p className="mt-8 text-base leading-7 text-[#c5d0dc]">There is not enough packing data for this side to write feedback yet.</p>
+        {report ? (
+          <div className="mt-8 space-y-8">
+            <ReportSection kicker="Overview" title="Overview" tone="gold">
+              {report.overview}
+            </ReportSection>
+            <ReportSection kicker="Keep" title="Strength" tone="green">
+              {report.strength}
+            </ReportSection>
+            <ReportSection kicker="Work on" title="Development" tone="amber">
+              {report.development}
+            </ReportSection>
+            <ReportSection kicker="Next" title="Next Step" tone="sky">
+              {report.nextStep}
+            </ReportSection>
+          </div>
         ) : (
-          <ul className="mt-8 grid gap-3">
-            {lines.map((line) => (
-              <li key={line.stat} className="rounded-2xl border border-white/10 bg-black/25 px-4 py-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-black tracking-tight text-white">{line.stat}</h2>
-                  <p className={`text-[0.65rem] font-bold uppercase tracking-[0.16em] ${line.tone === "positive" ? "text-[#8fd14f]" : "text-[#f0b45a]"}`}>
-                    {line.tone === "positive" ? "Positive" : "Development"}
-                  </p>
-                </div>
-                <p className="mt-2 text-base leading-7 text-[#c5d0dc]">{line.text}</p>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-8 text-base leading-7 text-[#c5d0dc]">There is not enough packing data for this side to write feedback yet.</p>
         )}
       </StagePanel>
     </article>
+  );
+}
+
+function ReportSection({
+  kicker,
+  title,
+  tone,
+  children,
+}: {
+  kicker: string;
+  title: string;
+  tone: "gold" | "amber" | "green" | "sky";
+  children: ReactNode;
+}) {
+  const kickerClass = tone === "green" ? "text-[#8fd14f]" : tone === "amber" ? "text-[#f0b45a]" : tone === "sky" ? "text-[#8eb7ff]" : "text-[#e8b84a]";
+  return (
+    <section>
+      <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${kickerClass}`}>{kicker}</p>
+      <h2 className="mt-2 text-xl font-black tracking-tight text-white">{title}</h2>
+      <p className="mt-3 text-base leading-7 text-[#c5d0dc]">{children}</p>
+    </section>
   );
 }

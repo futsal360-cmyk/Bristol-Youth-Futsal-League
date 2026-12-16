@@ -67,6 +67,14 @@ export type CoachFeedbackLine = {
   stat: string;
   tone: "positive" | "development";
   text: string;
+  gap: number;
+};
+
+export type PackingCoachReport = {
+  overview: string;
+  strength: string;
+  development: string;
+  nextStep: string;
 };
 
 export const goalsFeedback = {
@@ -75,40 +83,66 @@ export const goalsFeedback = {
   development: "Look to be more involved in attacking areas, make more forward runs and take opportunities to get shots away.",
 };
 
-export function packingCoachFeedback(
+export function packingCoachReport(
   name: string,
   side: SeniorSide,
   totals: readonly PackingTotals[],
   goals: GoalContext | null,
-): CoachFeedbackLine[] {
+): PackingCoachReport | null {
   const keeper = isLeaderboardGoalkeeper(name);
   const squad = totals.filter(
     (row) => row.side === side && row.matches >= minimumSideGames && row.time > 0 && isLeaderboardGoalkeeper(row.name) === keeper,
   );
   const player = squad.find((row) => row.name === name);
-  if (!player || squad.length < 2) return goalsLine(goals);
+  if (!player || squad.length < 2) return null;
   const lines = packingFeedbackLibrary.map((item) => {
     const rate = (row: PackingTotals) => item.value(row) / row.time;
     const playerRate = rate(player);
     const average = squad.reduce((sum, row) => sum + rate(row), 0) / squad.length;
-    const ahead = item.lowerIsBetter ? playerRate <= average : playerRate >= average;
+    const behind = item.lowerIsBetter ? playerRate - average : average - playerRate;
+    const ahead = behind <= 0;
     return {
       stat: item.stat,
       tone: ahead ? ("positive" as const) : ("development" as const),
       text: ahead ? item.positive : item.development,
+      gap: behind / Math.max(Math.abs(average), 0.25),
     };
   });
-  return [...lines, ...goalsLine(goals)];
+  const goal = goalsLine(goals);
+  const all = goal ? [...lines, goal] : lines;
+  const strengths = all.filter((line) => line.tone === "positive").sort((left, right) => left.gap - right.gap);
+  const developing = all.filter((line) => line.tone === "development").sort((left, right) => right.gap - left.gap);
+  const next = developing[0];
+  const rest = developing.slice(1);
+  const leadStrength = strengths[0]?.stat.toLowerCase();
+  const overview = [
+    `This report looks at your ${side} games, set against the other ${keeper ? "goalkeepers" : "outfield players"} on that side.`,
+    leadStrength ? `The strongest part of this packing is ${leadStrength}.` : "None of these packing areas sit ahead of the group yet.",
+    next ? `The next step is ${next.stat.toLowerCase()}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return {
+    overview,
+    strength: strengths.length > 0 ? strengths.map((line) => line.text).join(" ") : "None of these packing areas sit ahead of the group yet.",
+    development:
+      rest.length > 0
+        ? rest.map((line) => line.text).join(" ")
+        : next
+          ? "The area to develop is the next step."
+          : "Nothing in these packing areas sits behind the group.",
+    nextStep: next?.text ?? "Hold this level, and pick one action in the next match to make sharper.",
+  };
 }
 
-function goalsLine(goals: GoalContext | null): CoachFeedbackLine[] {
-  if (!goals) return [];
-  const ahead = goals.total >= goals.average;
-  return [
-    {
-      stat: goalsFeedback.stat,
-      tone: ahead ? "positive" : "development",
-      text: ahead ? goalsFeedback.positive : goalsFeedback.development,
-    },
-  ];
+function goalsLine(goals: GoalContext | null): CoachFeedbackLine | null {
+  if (!goals) return null;
+  const behind = goals.average - goals.total;
+  const ahead = behind <= 0;
+  return {
+    stat: goalsFeedback.stat,
+    tone: ahead ? "positive" : "development",
+    text: ahead ? goalsFeedback.positive : goalsFeedback.development,
+    gap: ahead ? 0 : behind / Math.max(goals.average, 1),
+  };
 }
