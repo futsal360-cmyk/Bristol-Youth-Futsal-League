@@ -34,7 +34,7 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     focus: "choosing a pass that keeps the attack alive",
     positive: "You look after the ball and keep it when a forward pass is not on.",
     development: "You can look after the ball more, and cut out the dangerous passes that result in our team losing possession.",
-    step: "In your next match, check the forward pass first, and only go square or back when that pass is not on.",
+    step: "You can look after the ball more, and cut out the dangerous passes that result in our team losing possession.",
     value: (row) => row.negativePasses,
   },
   {
