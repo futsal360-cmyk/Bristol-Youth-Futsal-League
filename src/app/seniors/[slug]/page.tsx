@@ -214,17 +214,9 @@ async function SeniorPlayer({
         <SeniorCoachReport
           name={player}
           profile={profile}
-          ratings={seniorRatings(player, goals, profile, false)}
-          teamAverage={teamAverage}
-          averageLabel={averageLabel}
-          record={record}
-          recordUnavailable={side === "Seniors" && squad === null}
-          league={league}
-          leagueUnavailable={leagueSquad === null}
           goals={goals}
           side={side}
-          matchRating={profile?.averageRating ?? packingAverage}
-          awards={awards}
+          packing={packing.totals}
         />
       ) : profile && view === "manager" ? (
         <ManagerProfile
