@@ -1,3 +1,4 @@
+import { PageBand } from "@/components/page-band";
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -145,8 +146,7 @@ async function SeniorPlayer({
     : null;
 
   return (
-    <section className="band-a seniors-stage">
-      <div className="f360 mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+    <PageBand width="max-w-5xl" className="seniors-stage">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
         {playerOnly ? (
           <p className="text-sm font-semibold text-[#f3d48a]">Signed in as {senior.player}</p>
@@ -279,8 +279,7 @@ async function SeniorPlayer({
         />
       )}
       </TeamRadarProvider>
-      </div>
-    </section>
+    </PageBand>
   );
 }
 
