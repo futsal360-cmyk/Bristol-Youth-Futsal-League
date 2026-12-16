@@ -40,25 +40,16 @@ const coaching: Record<string, { low: string; high: string }> = {
   },
 };
 
-function points(value: number) {
-  return Math.abs(value).toFixed(2);
-}
-
 function setting(profile: SeniorProfile | null, side: string) {
   if (!profile?.context) return `This report is about your ${side} games.`;
-  const games = profile.context.match(/from (\d+)/);
-  const peers = profile.context.match(/Compared with (\d+)/);
-  const gameText = games ? `your ${games[1]} ${side} games` : `your ${side} games`;
-  const peerText = peers ? `${peers[1]} other outfield players` : "the other outfield players";
-  return `This report looks at ${gameText}, set against ${peerText} in the same side. A short appearance is judged the same way as a full game, per 20 minutes.`;
+  return `This report looks at your ${side} games, set against the other outfield players in the same side. A short appearance is judged the same way as a full game.`;
 }
 
 function ratingSentence(value: number) {
-  const mark = value.toFixed(1);
-  if (value >= 8) return `Your match rating averages ${mark}. That is a high level. Keep the habits from those games.`;
-  if (value >= 7) return `Your match rating averages ${mark}. That is a good level across these games.`;
-  if (value >= 6) return `Your match rating averages ${mark}. There is a base here. The notes below are where the next gains are.`;
-  return `Your match rating averages ${mark}. These games are below where they can be. The work below is how you climb.`;
+  if (value >= 8) return "Your match rating is at a high level. Keep the habits from those games.";
+  if (value >= 7) return "Your match rating is at a good level across these games.";
+  if (value >= 6) return "Your match rating gives you a base. The notes below are where the next gains are.";
+  return "Your match rating is below where it can be. The work below is how you climb.";
 }
 
 export function coachReport({
@@ -93,22 +84,21 @@ export function coachReport({
   if (ratings && teamAverage) {
     const gap = ratings.overall - teamAverage.overall;
     const place = gap >= 3 ? "ahead of" : gap <= -3 ? "behind" : "close to";
-    overviewParts.push(`Your all-round mark is ${ratings.overall}, ${place} the ${averageLabel.toLowerCase()} of ${teamAverage.overall}.`);
+    overviewParts.push(`Your all-round game is ${place} the ${averageLabel.toLowerCase()}.`);
   } else if (ratings) {
-    overviewParts.push(`Your all-round mark is ${ratings.overall}.`);
+    overviewParts.push("Your all-round game is on the record for these matches.");
   }
 
   const competition: string[] = [];
   if (!recordUnavailable && record && record.appearances > 0) {
-    const assists = record.assists > 0 ? ` and ${record.assists} assists` : "";
-    competition.push(`In the National Futsal Series you have played ${record.appearances} times, with ${record.goals} goals${assists}.`);
+    competition.push(record.goals > 0 ? "You have been scoring in the National Futsal Series." : "You have been playing in the National Futsal Series.");
   }
   if (!leagueUnavailable && league) {
     const lines = league.lines.filter((line) => line.appearances > 0 || line.goals > 0);
     const appearances = lines.reduce((sum, line) => sum + line.appearances, 0);
     const scored = lines.reduce((sum, line) => sum + line.goals, 0);
     if (appearances > 0 || scored > 0) {
-      competition.push(`In the National Futsal League you have played ${appearances} times and scored ${scored}.`);
+      competition.push(scored > 0 ? "You have been scoring in the National Futsal League." : "You have been playing in the National Futsal League.");
     }
   }
   if (competition.length > 0) overviewParts.push(competition.join(" "));
@@ -128,28 +118,24 @@ export function coachReport({
   const improve = writeParagraph(
     "improve",
     weak,
-    side,
-    averageLabel,
     behindGoals && !weak.some((row) => row.label === "Shots")
-      ? `The goals are the other piece. You are behind the group average of ${goals?.average.toFixed(1)}. Arrive in the box earlier, and finish the first chance.`
+      ? "The goals are the other piece. You are behind the players around you. Arrive in the box earlier, and finish the first chance."
       : behindGoals
-        ? `The goal return follows that. You are behind the group average of ${goals?.average.toFixed(1)}.`
+        ? "The goal return follows that. You are behind the players around you."
         : "",
     disciplineSentence(record, recordUnavailable, league, leagueUnavailable, weak.some((row) => row.label === "Defence")),
   );
   const awardSentence =
     awards.length === 0
       ? ""
-      : `You were player of the month for ${awards.map((award) => award.label).join(" and ")}. Take the same decisions into the next games.`;
+      : `You were player of the month for ${awards.map((award) => award.label.replace(/\s+\d{4}$/, "")).join(" and ")}. Take the same decisions into the next games.`;
   const strengths = writeParagraph(
     "keep",
     strong,
-    side,
-    averageLabel,
     aheadGoals && !strong.some((row) => row.label === "Shots")
-      ? `The goals back that up. You are ahead of the group average of ${goals?.average.toFixed(1)}. Keep attacking the spaces those goals came from.`
+      ? "The goals back that up. You are ahead of the players around you. Keep attacking the spaces those goals came from."
       : aheadGoals
-        ? `Those shots are counting. You are ahead of the group average of ${goals?.average.toFixed(1)}.`
+        ? "Those shots are counting. You are ahead of the players around you."
         : "",
     awardSentence,
   );
@@ -174,8 +160,8 @@ function nearestDifference(rows: { label: string; value: number }[], direction: 
   return [];
 }
 
-function writeParagraph(kind: "improve" | "keep", gaps: Gap[], side: string, averageLabel: string, extra: string, closing: string) {
-  const sentences = gaps.map((gap, index) => gapSentence(kind, gap, index === 0, side, averageLabel));
+function writeParagraph(kind: "improve" | "keep", gaps: Gap[], extra: string, closing: string) {
+  const sentences = gaps.map((gap, index) => gapSentence(kind, gap, index === 0));
   if (extra) sentences.push(extra);
   if (closing) sentences.push(closing);
   if (sentences.length === 0) {
@@ -186,15 +172,12 @@ function writeParagraph(kind: "improve" | "keep", gaps: Gap[], side: string, ave
   return sentences.join(" ");
 }
 
-function gapSentence(kind: "improve" | "keep", gap: Gap, first: boolean, side: string, averageLabel: string) {
+function gapSentence(kind: "improve" | "keep", gap: Gap, first: boolean) {
   const behind = gap.value < 0;
   const advice = coaching[gap.label];
   const body = advice ? (behind ? advice.low : advice.high) : behind ? "This part of your game is behind the players around you." : "This part of your game is ahead of the players around you.";
   const lead = first ? "" : kind === "improve" ? `Also look at your ${gap.label.toLowerCase()}. ` : gap.label === "Shots" ? "Shots are another strength. " : `Your ${gap.label.toLowerCase()} is another strength. `;
-  const figure = gap.mark
-    ? `Your mark is ${gap.player}, against ${averageLabel.toLowerCase()} of ${gap.average}.`
-    : `That is ${points(gap.value)} per 20 minutes ${behind ? "behind" : "ahead of"} the other ${side} outfield players.`;
-  return `${lead}${body} ${figure}`;
+  return `${lead}${body}`;
 }
 
 const recentKeep: Record<string, string> = {
@@ -237,9 +220,7 @@ function recentDevelopment(profile: SeniorProfile | null) {
     const verb = improved.length === 1 ? "is" : "are";
     sentences.push(`In your last two games, against ${opponents}, your ${list} ${verb} up on the games before them.`);
     const lead = improved[0];
-    if (lead && improved.length > 1) {
-      sentences.push(`${lead.label} is the clearest step, up ${lead.change.toFixed(2)} per 20 minutes on those earlier games.`);
-    }
+    if (lead && improved.length > 1) sentences.push(`${lead.label} is the clearest step.`);
     for (const row of improved) {
       if ((profile.differences ?? []).some((difference) => difference.label === row.label && difference.value >= clearGap)) continue;
       const keep = recentKeep[row.label];
@@ -275,8 +256,7 @@ function disciplineSentence(
     }
   }
   if (cards.yellow < 2 && cards.red === 0) return "";
-  const yellows = cards.yellow === 1 ? "1 yellow card" : `${cards.yellow} yellow cards`;
-  const reds = cards.red === 1 ? "1 red card" : `${cards.red} red cards`;
-  if (defenceAlreadyCovered) return `The official record also shows ${yellows} and ${reds}, so those defensive moments need to stay clean.`;
-  return `The official record also shows ${yellows} and ${reds}. Stay on your feet in the tackle, and keep your arms down when you are tight to an opponent.`;
+  const shown = cards.red > 0 ? "Yellow and red cards are showing up in the official record." : "Yellow cards are showing up in the official record.";
+  if (defenceAlreadyCovered) return `${shown} Those defensive moments need to stay clean.`;
+  return `${shown} Stay on your feet in the tackle, and keep your arms down when you are tight to an opponent.`;
 }
