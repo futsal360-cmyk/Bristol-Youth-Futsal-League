@@ -12,6 +12,7 @@ import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings
 import { SeniorCompare } from "@/components/senior-compare";
 import { AwardsCabinet } from "@/components/senior-awards";
 import { MonthAwards } from "@/components/senior-leaderboard";
+import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
@@ -91,7 +92,7 @@ async function SeniorPlayer({
   if (!player) notFound();
   const playerOnly = !senior.staff && Boolean(senior.player);
   if (playerOnly && seniorSlug(senior.player ?? "") !== slug) redirect(seniorHome(senior));
-  const view = query.view === "games" ? "games" : query.view === "profile" ? "profile" : "manager";
+  const view = query.view === "games" ? "games" : query.view === "reports" ? "reports" : query.view === "profile" ? "profile" : "manager";
   const [squad, leagueSquad, clips, packing, games] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),
@@ -171,9 +172,8 @@ async function SeniorPlayer({
           teamHref={side && side !== "Seniors" ? `/seniors?board=team&team=${sideQuery(side)}` : "/seniors?board=team"}
           awardsHref={side && side !== "Seniors" ? `/seniors/leaderboard?team=${sideQuery(side)}` : "/seniors/leaderboard"}
         />
-      ) : (
-        <SeniorProfileTabs slug={slug} view={view} manager team={team} />
-      )}
+      ) : null}
+      <SeniorProfileTabs slug={slug} view={view} manager={senior.staff} team={team} />
       {side && played.length > 1 ? (
         <SeniorSideTabs
           current={side}
@@ -210,7 +210,23 @@ async function SeniorPlayer({
       ) : null}
       {view === "games" ? (
         <SeniorVeoGames games={games} />
-      ) : !side ? null : profile && view === "manager" ? (
+      ) : !side ? null : view === "reports" ? (
+        <SeniorCoachReport
+          name={player}
+          profile={profile}
+          ratings={seniorRatings(player, goals, profile, false)}
+          teamAverage={teamAverage}
+          averageLabel={averageLabel}
+          record={record}
+          recordUnavailable={side === "Seniors" && squad === null}
+          league={league}
+          leagueUnavailable={leagueSquad === null}
+          goals={goals}
+          side={side}
+          matchRating={profile?.averageRating ?? packingAverage}
+          awards={awards}
+        />
+      ) : profile && view === "manager" ? (
         <ManagerProfile
           profile={profile}
           record={record}

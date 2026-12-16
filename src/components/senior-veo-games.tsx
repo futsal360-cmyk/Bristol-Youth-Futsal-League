@@ -36,10 +36,11 @@ export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
   );
 }
 
-function playerHref(slug: string, view: "profile" | "manager" | "games", team?: string) {
+function playerHref(slug: string, view: "profile" | "manager" | "games" | "reports", team?: string) {
   const params = new URLSearchParams();
   if (view === "profile") params.set("view", "profile");
   if (view === "games") params.set("view", "games");
+  if (view === "reports") params.set("view", "reports");
   if (team) params.set("team", team);
   const query = params.toString();
   return query ? `/seniors/${slug}?${query}` : `/seniors/${slug}`;
@@ -52,7 +53,7 @@ export function SeniorProfileTabs({
   team,
 }: {
   slug: string;
-  view: "profile" | "manager" | "games";
+  view: "profile" | "manager" | "games" | "reports";
   manager: boolean;
   team?: string;
 }) {
@@ -71,6 +72,13 @@ export function SeniorProfileTabs({
         className={item(view === "profile")}
       >
         Current profile
+      </Link>
+      <Link
+        href={playerHref(slug, "reports", team)}
+        aria-current={view === "reports" ? "page" : undefined}
+        className={item(view === "reports")}
+      >
+        Coaches reports
       </Link>
       <Link
         href={playerHref(slug, "games", team)}
