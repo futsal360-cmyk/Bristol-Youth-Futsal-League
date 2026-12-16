@@ -4,15 +4,11 @@ import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import type { FullTimeRecord } from "@/lib/fulltime";
 import type { NationalLeagueRecord } from "@/lib/national-league";
 
-export type CoachPoint = {
-  title: string;
-  detail: string;
-};
-
 export type CoachReport = {
-  overview: string[];
-  improve: CoachPoint[];
-  strengths: CoachPoint[];
+  overview: string;
+  improve: string;
+  strengths: string;
+  development: string | null;
 };
 
 const clearGap = 1;
@@ -48,20 +44,6 @@ function points(value: number) {
   return Math.abs(value).toFixed(2);
 }
 
-function packingSentence(label: string, value: number, side: string) {
-  const behind = value < 0;
-  const advice = coaching[label];
-  const body = advice
-    ? behind
-      ? advice.low
-      : advice.high
-    : behind
-      ? "This part of your game is behind the players around you."
-      : "This part of your game is ahead of the players around you.";
-  const place = behind ? "behind" : "ahead of";
-  return `${body} That is ${points(value)} per 20 minutes ${place} the other ${side} outfield players.`;
-}
-
 function setting(profile: SeniorProfile | null, side: string) {
   if (!profile?.context) return `This report is about your ${side} games.`;
   const games = profile.context.match(/from (\d+)/);
@@ -69,13 +51,6 @@ function setting(profile: SeniorProfile | null, side: string) {
   const gameText = games ? `your ${games[1]} ${side} games` : `your ${side} games`;
   const peerText = peers ? `${peers[1]} other outfield players` : "the other outfield players";
   return `This report looks at ${gameText}, set against ${peerText} in the same side. A short appearance is judged the same way as a full game, per 20 minutes.`;
-}
-
-function focus(note: string) {
-  const advantage = note.match(/^(.*) is the largest advantage/i);
-  const gap = note.match(/\. (.*) is the largest gap/i);
-  if (!advantage?.[1] || !gap?.[1]) return null;
-  return `The strongest part of your game is your ${advantage[1].toLowerCase()}. The part to work on first is your ${gap[1].toLowerCase()}.`;
 }
 
 function ratingSentence(value: number) {
@@ -113,18 +88,14 @@ export function coachReport({
   matchRating: number | null;
   awards: PlayerOfTheMonth[];
 }): CoachReport {
-  const overview: string[] = [setting(profile, side)];
-  const lead = profile?.differenceNote ? focus(profile.differenceNote) : null;
-  if (lead) overview.push(lead);
-  if (matchRating != null) overview.push(ratingSentence(matchRating));
+  const overviewParts = [setting(profile, side)];
+  if (matchRating != null) overviewParts.push(ratingSentence(matchRating));
   if (ratings && teamAverage) {
     const gap = ratings.overall - teamAverage.overall;
     const place = gap >= 3 ? "ahead of" : gap <= -3 ? "behind" : "close to";
-    overview.push(
-      `Your all-round mark is ${ratings.overall}, ${place} the ${averageLabel.toLowerCase()} of ${teamAverage.overall}.`,
-    );
+    overviewParts.push(`Your all-round mark is ${ratings.overall}, ${place} the ${averageLabel.toLowerCase()} of ${teamAverage.overall}.`);
   } else if (ratings) {
-    overview.push(`Your all-round mark is ${ratings.overall}.`);
+    overviewParts.push(`Your all-round mark is ${ratings.overall}.`);
   }
 
   const competition: string[] = [];
@@ -140,82 +111,158 @@ export function coachReport({
       competition.push(`In the National Futsal League you have played ${appearances} times and scored ${scored}.`);
     }
   }
-  if (competition.length > 0) overview.push(competition.join(" "));
-  if (goals && goals.average > 0) {
-    const place = goals.total > goals.average + 0.05 ? "ahead of" : goals.total + 0.05 < goals.average ? "behind" : "level with";
-    overview.push(`You have scored ${goals.total} in the official games counted here, ${place} the group average of ${goals.average.toFixed(1)}.`);
-  }
-  if (awards.length > 0) {
-    const months = awards.map((award) => award.label).join(" and ");
-    overview.push(`You were player of the month for ${months}. That is the level to take into the next games.`);
-  }
-  if (profile?.development?.note) overview.push(profile.development.note);
+  if (competition.length > 0) overviewParts.push(competition.join(" "));
 
-  const improve: CoachPoint[] = [];
-  const strengths: CoachPoint[] = [];
-  const differences = profile?.differences ?? [];
-  for (const row of [...differences].sort((left, right) => left.value - right.value)) {
-    if (row.value <= -clearGap) improve.push({ title: row.label, detail: packingSentence(row.label, row.value, side) });
-  }
-  for (const row of [...differences].sort((left, right) => right.value - left.value)) {
-    if (row.value >= clearGap) strengths.push({ title: row.label, detail: packingSentence(row.label, row.value, side) });
-  }
-  if (differences.length > 0 && improve.length === 0 && strengths.length === 0) {
-    const lowest = [...differences].sort((left, right) => left.value - right.value)[0];
-    const highest = [...differences].sort((left, right) => right.value - left.value)[0];
-    if (lowest && lowest.value < 0) improve.push({ title: lowest.label, detail: packingSentence(lowest.label, lowest.value, side) });
-    if (highest && highest.value > 0) strengths.push({ title: highest.label, detail: packingSentence(highest.label, highest.value, side) });
-  }
-
+  const behindGoals = Boolean(goals && goals.total + 0.05 < goals.average);
+  const aheadGoals = Boolean(goals && goals.total > goals.average + 0.05);
+  const weak = selectDifferences(profile?.differences ?? [], "low");
+  const strong = selectDifferences(profile?.differences ?? [], "high");
   if (!profile && ratings && teamAverage) {
     for (const group of ratingGroups) {
       const gap = ratings[group.key] - teamAverage[group.key];
-      const behind = gap < 0;
-      const advice = coaching[group.label];
-      const body = advice
-        ? behind
-          ? advice.low
-          : advice.high
-        : behind
-          ? "This part of your game is behind the players around you."
-          : "This part of your game is ahead of the players around you.";
-      const detail = `${body} Your mark is ${ratings[group.key]}, against ${averageLabel.toLowerCase()} of ${teamAverage[group.key]}.`;
-      if (gap <= -5) improve.push({ title: group.label, detail });
-      if (gap >= 5) strengths.push({ title: group.label, detail });
+      if (gap <= -5) weak.push({ label: group.label, value: gap, mark: true, player: ratings[group.key], average: teamAverage[group.key] });
+      if (gap >= 5) strong.push({ label: group.label, value: gap, mark: true, player: ratings[group.key], average: teamAverage[group.key] });
     }
   }
 
-  if (profile?.development) {
-    for (const row of profile.development.rows) {
-      const from = row.first.toFixed(2);
-      const to = row.latest.toFixed(2);
-      if (row.improved) {
-        strengths.push({
-          title: row.label,
-          detail: `Your ${row.label.toLowerCase()} has climbed from ${from} to ${to}. Keep the work that caused that change.`,
-        });
-      } else {
-        improve.push({
-          title: row.label,
-          detail: `Your ${row.label.toLowerCase()} has dropped from ${from} to ${to}. Go back to what you were doing in the earlier games.`,
-        });
-      }
+  const improve = writeParagraph(
+    "improve",
+    weak,
+    side,
+    averageLabel,
+    behindGoals && !weak.some((row) => row.label === "Shots")
+      ? `The goals are the other piece. You are behind the group average of ${goals?.average.toFixed(1)}. Arrive in the box earlier, and finish the first chance.`
+      : behindGoals
+        ? `The goal return follows that. You are behind the group average of ${goals?.average.toFixed(1)}.`
+        : "",
+    disciplineSentence(record, recordUnavailable, league, leagueUnavailable, weak.some((row) => row.label === "Defence")),
+  );
+  const awardSentence =
+    awards.length === 0
+      ? ""
+      : `You were player of the month for ${awards.map((award) => award.label).join(" and ")}. Take the same decisions into the next games.`;
+  const strengths = writeParagraph(
+    "keep",
+    strong,
+    side,
+    averageLabel,
+    aheadGoals && !strong.some((row) => row.label === "Shots")
+      ? `The goals back that up. You are ahead of the group average of ${goals?.average.toFixed(1)}. Keep attacking the spaces those goals came from.`
+      : aheadGoals
+        ? `Those shots are counting. You are ahead of the group average of ${goals?.average.toFixed(1)}.`
+        : "",
+    awardSentence,
+  );
+
+  return { overview: overviewParts.join(" "), improve, strengths, development: recentDevelopment(profile) };
+}
+
+type Gap = { label: string; value: number; mark?: boolean; player?: number; average?: number };
+
+function selectDifferences(rows: { label: string; value: number }[], direction: "low" | "high"): Gap[] {
+  const clear = rows.filter((row) => (direction === "low" ? row.value <= -clearGap : row.value >= clearGap));
+  const chosen = clear.length > 0 ? clear : nearestDifference(rows, direction);
+  return [...chosen].sort((left, right) => (direction === "low" ? left.value - right.value : right.value - left.value));
+}
+
+function nearestDifference(rows: { label: string; value: number }[], direction: "low" | "high"): Gap[] {
+  const sorted = [...rows].sort((left, right) => (direction === "low" ? left.value - right.value : right.value - left.value));
+  const nearest = sorted[0];
+  if (!nearest) return [];
+  if (direction === "low" && nearest.value < 0) return [nearest];
+  if (direction === "high" && nearest.value > 0) return [nearest];
+  return [];
+}
+
+function writeParagraph(kind: "improve" | "keep", gaps: Gap[], side: string, averageLabel: string, extra: string, closing: string) {
+  const sentences = gaps.map((gap, index) => gapSentence(kind, gap, index === 0, side, averageLabel));
+  if (extra) sentences.push(extra);
+  if (closing) sentences.push(closing);
+  if (sentences.length === 0) {
+    return kind === "improve"
+      ? "Nothing in these games sits clearly behind the group. Hold that level, and pick one action each match to make sharper."
+      : "Nothing in these games sits clearly ahead of the group yet. Pick one area from your recent matches and turn it into a habit.";
+  }
+  return sentences.join(" ");
+}
+
+function gapSentence(kind: "improve" | "keep", gap: Gap, first: boolean, side: string, averageLabel: string) {
+  const behind = gap.value < 0;
+  const advice = coaching[gap.label];
+  const body = advice ? (behind ? advice.low : advice.high) : behind ? "This part of your game is behind the players around you." : "This part of your game is ahead of the players around you.";
+  const lead = first ? "" : kind === "improve" ? `Also look at your ${gap.label.toLowerCase()}. ` : `Your ${gap.label.toLowerCase()} is another strength. `;
+  const figure = gap.mark
+    ? `Your mark is ${gap.player}, against ${averageLabel.toLowerCase()} of ${gap.average}.`
+    : `That is ${points(gap.value)} per 20 minutes ${behind ? "behind" : "ahead of"} the other ${side} outfield players.`;
+  return `${lead}${body} ${figure}`;
+}
+
+const recentKeep: Record<string, string> = {
+  Passing: "Keep playing the pass early, the way you did in those games.",
+  Dribbling: "Take the dribble on when the space is there, as you did in those games.",
+  Movement: "Keep making the runs that got you on the ball in those games.",
+  "Ball winning": "Keep arriving to win the ball and join the attack, as you did in those games.",
+  Defence: "Keep the cleaner defending from those games.",
+  Shots: "Keep taking the shot when the goal is open, as you did in those games.",
+};
+
+function recentDevelopment(profile: SeniorProfile | null) {
+  if (!profile) return null;
+  const columns = profile.matchColumns;
+  const played = profile.matches.filter((match) => match.values.length === columns.length);
+  const ordered = played.every((match) => match.date)
+    ? [...played].sort((left, right) => (left.date ?? "").localeCompare(right.date ?? "") || left.opponent.localeCompare(right.opponent))
+    : played;
+  if (ordered.length < 3) return null;
+  const recent = ordered.slice(-2);
+  const earlier = ordered.slice(0, -2);
+  const mean = (rows: typeof ordered, index: number) => rows.reduce((sum, row) => sum + (row.values[index] ?? 0), 0) / rows.length;
+  const improved = columns.flatMap((label, index) => {
+    const change = mean(recent, index) - mean(earlier, index);
+    return change >= 0.5 ? [{ label, change }] : [];
+  });
+  improved.sort((left, right) => right.change - left.change);
+  const recentRatings = recent.flatMap((match) => (match.rating == null ? [] : [match.rating]));
+  const earlierRatings = earlier.flatMap((match) => (match.rating == null ? [] : [match.rating]));
+  const ratingUp =
+    recentRatings.length === recent.length &&
+    earlierRatings.length > 0 &&
+    recentRatings.reduce((sum, value) => sum + value, 0) / recentRatings.length - earlierRatings.reduce((sum, value) => sum + value, 0) / earlierRatings.length >= 0.3;
+  if (improved.length === 0 && !ratingUp) return null;
+  const opponents = recent.map((match) => match.opponent).join(" and ");
+  const sentences: string[] = [];
+  if (improved.length > 0) {
+    const names = improved.map((row) => row.label.toLowerCase());
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+    const verb = improved.length === 1 ? "is" : "are";
+    sentences.push(`In your last two games, against ${opponents}, your ${list} ${verb} up on the games before them.`);
+    const lead = improved[0];
+    if (lead && improved.length > 1) {
+      sentences.push(`${lead.label} is the clearest step, up ${lead.change.toFixed(2)} per 20 minutes on those earlier games.`);
+    }
+    for (const row of improved) {
+      if ((profile.differences ?? []).some((difference) => difference.label === row.label && difference.value >= clearGap)) continue;
+      const keep = recentKeep[row.label];
+      if (keep) sentences.push(keep);
     }
   }
-
-  if (goals && goals.total + 0.05 < goals.average) {
-    improve.push({
-      title: "Goals",
-      detail: `You have scored ${goals.total}, behind the group average of ${goals.average.toFixed(1)}. Arrive in the box earlier, and finish the first chance instead of taking another touch.`,
-    });
+  if (ratingUp) {
+    sentences.push(
+      improved.length > 0
+        ? "Your match rating in those two games is higher as well."
+        : `In your last two games, against ${opponents}, your match rating is up on the games before them. Keep the decisions from those matches.`,
+    );
   }
-  if (goals && goals.total > goals.average + 0.05) {
-    strengths.push({
-      title: "Goals",
-      detail: `You have scored ${goals.total}, ahead of the group average of ${goals.average.toFixed(1)}. Keep attacking the spaces those goals came from.`,
-    });
-  }
+  return sentences.join(" ");
+}
 
+function disciplineSentence(
+  record: FullTimeRecord | null,
+  recordUnavailable: boolean,
+  league: NationalLeagueRecord | null,
+  leagueUnavailable: boolean,
+  defenceAlreadyCovered: boolean,
+) {
   const cards = { yellow: 0, red: 0 };
   if (!recordUnavailable && record) {
     cards.yellow += record.yellow;
@@ -227,34 +274,9 @@ export function coachReport({
       cards.red += line.secondYellows + line.straightReds;
     }
   }
-  if (cards.yellow >= 2 || cards.red > 0) {
-    const yellows = cards.yellow === 1 ? "1 yellow card" : `${cards.yellow} yellow cards`;
-    const reds = cards.red === 1 ? "1 red card" : `${cards.red} red cards`;
-    improve.push({
-      title: "Discipline",
-      detail: `The official record shows ${yellows} and ${reds}. Stay on your feet in the tackle, and keep your arms down when you are tight to an opponent. A card takes you out of the game you are trying to affect.`,
-    });
-  }
-
-  for (const award of awards) {
-    strengths.push({
-      title: award.label,
-      detail: `You were player of the month from ${award.games} games, with a match rating of ${award.average.toFixed(1)}. Play the next month with the same decisions.`,
-    });
-  }
-
-  if (improve.length === 0) {
-    improve.push({
-      title: "Keep the level",
-      detail: "Nothing in these games sits clearly behind the group. Hold that level, and pick one action each match to make sharper.",
-    });
-  }
-  if (strengths.length === 0) {
-    strengths.push({
-      title: "Build a lead",
-      detail: "Nothing in these games sits clearly ahead of the group yet. The overview shows where you are level. Turn one of those areas into a habit.",
-    });
-  }
-
-  return { overview, improve, strengths };
+  if (cards.yellow < 2 && cards.red === 0) return "";
+  const yellows = cards.yellow === 1 ? "1 yellow card" : `${cards.yellow} yellow cards`;
+  const reds = cards.red === 1 ? "1 red card" : `${cards.red} red cards`;
+  if (defenceAlreadyCovered) return `The official record also shows ${yellows} and ${reds}, so those defensive moments need to stay clean.`;
+  return `The official record also shows ${yellows} and ${reds}. Stay on your feet in the tackle, and keep your arms down when you are tight to an opponent.`;
 }

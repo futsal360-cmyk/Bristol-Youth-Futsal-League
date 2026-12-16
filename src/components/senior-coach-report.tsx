@@ -69,17 +69,18 @@ export function SeniorCoachReport({
       </div>
 
       <ReportSection kicker="Overview" title="General Overview of performance" tone="gold">
-        <div className="grid gap-3 text-base leading-7 text-[#e7edf4]">
-          {report.overview.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+        <p className="text-base leading-7 text-[#e7edf4]">{report.overview}</p>
       </ReportSection>
+      {report.development ? (
+        <ReportSection kicker="Recent games" title="Development" tone="sky">
+          <p className="text-base leading-7 text-[#e7edf4]">{report.development}</p>
+        </ReportSection>
+      ) : null}
       <ReportSection kicker="Work on" title="Things to Improve!" tone="amber">
-        <PointList points={report.improve} tone="amber" />
+        <p className="text-base leading-7 text-[#e7edf4]">{report.improve}</p>
       </ReportSection>
       <ReportSection kicker="Keep" title="Things you do well" tone="green">
-        <PointList points={report.strengths} tone="green" />
+        <p className="text-base leading-7 text-[#e7edf4]">{report.strengths}</p>
       </ReportSection>
     </article>
   );
@@ -93,10 +94,10 @@ function ReportSection({
 }: {
   kicker: string;
   title: string;
-  tone: "gold" | "amber" | "green";
+  tone: "gold" | "amber" | "green" | "sky";
   children: ReactNode;
 }) {
-  const kickerClass = tone === "green" ? "text-[#8fd14f]" : tone === "amber" ? "text-[#f0b45a]" : "text-[#e8b84a]";
+  const kickerClass = tone === "green" ? "text-[#8fd14f]" : tone === "amber" ? "text-[#f0b45a]" : tone === "sky" ? "text-[#8eb7ff]" : "text-[#e8b84a]";
   return (
     <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-5 text-[#e7edf4] sm:p-6">
       <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${kickerClass}`}>{kicker}</p>
@@ -106,17 +107,3 @@ function ReportSection({
   );
 }
 
-function PointList({ points, tone }: { points: { title: string; detail: string }[]; tone: "amber" | "green" }) {
-  const border = tone === "green" ? "border-[#3ddc6a]/25" : "border-[#e08a3c]/30";
-  const title = tone === "green" ? "text-[#8fd14f]" : "text-[#f0b45a]";
-  return (
-    <ul className="grid gap-3">
-      {points.map((point) => (
-        <li key={`${point.title}-${point.detail}`} className={`rounded-2xl border ${border} bg-black/30 px-4 py-3`}>
-          <p className={`text-sm font-black ${title}`}>{point.title}</p>
-          <p className="mt-1 text-sm leading-6 text-[#e7edf4]">{point.detail}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
