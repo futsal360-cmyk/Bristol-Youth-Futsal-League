@@ -1,4 +1,5 @@
 import { HighlightReel } from "@/components/highlight-reel";
+import { StagePanel } from "@/components/stage-panel";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { AwardsCabinet } from "@/components/senior-awards";
@@ -285,7 +286,13 @@ function developmentPoint(rows: { label: string; value: number }[]) {
 }
 
 function DevelopmentPoint({ text }: { text: string }) {
-  return <p className="mt-5 text-sm leading-6 text-[#c5d0dc]">{text}</p>;
+  return (
+    <StagePanel className="mt-5">
+      <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#f0b45a]">Develop</p>
+      <h2 className="mt-2 text-xl font-black tracking-tight text-white">One thing to improve</h2>
+      <p className="mt-3 text-base leading-7 text-[#c5d0dc]">{text}</p>
+    </StagePanel>
+  );
 }
 
 function seasonTiles(record: FullTimeRecord | null) {
