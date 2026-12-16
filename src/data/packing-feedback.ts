@@ -57,12 +57,12 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     value: (row) => row.positiveDribbles,
   },
   {
-    stat: "Movement",
-    standsOut: "the way you move to receive",
-    focus: "showing for the ball and timing your run",
-    positive: "You show for the ball and get into positions where a teammate can pass to you.",
-    development: "You can check your shoulder, step off your marker, and time the run so the passer has a target.",
-    step: "In your next match, check your shoulder and move off your marker before the pass is played.",
+    stat: "Positive Receives",
+    standsOut: "the way you find space to receive",
+    focus: "moving off the ball to give teammates a pass",
+    positive: "You find space to receive, which gives teammates a passing option and helps the team move the ball on.",
+    development: "You can move off the ball to create a better angle, find space, and give teammates more passing options.",
+    step: "In your next match, move off the ball to find space and give a teammate a passing option.",
     value: (row) => row.positiveReceiving ?? 0,
   },
   {
