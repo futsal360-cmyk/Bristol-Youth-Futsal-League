@@ -24,7 +24,7 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     focus: "playing the pass that breaks the line",
     positive: "You look to play forward and break the line, rather than keeping every pass safe.",
     development: "You can play more passes that break the line, instead of the safe one every time.",
-    step: "In your next match, look up before you receive and play the pass that breaks the line.",
+    step: "You can play more passes that break the line, instead of the safe one every time.",
     value: (row) => row.positivePasses,
   },
   {
