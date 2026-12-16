@@ -1,5 +1,5 @@
 import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
-import { officialSideRecord, type SeniorSide } from "@/data/senior-teams";
+import { isSeniorGoalkeeper, officialSideRecord, type SeniorSide } from "@/data/senior-teams";
 import { seniorPlayers, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import { fullTimeRecord, type FullTimeSquad } from "@/lib/fulltime";
 import { leagueTotal, nationalLeagueRecord, type NationalLeagueSquad } from "@/lib/national-league";
@@ -11,6 +11,7 @@ export type SeniorRatings = {
   movement: number;
   ballWinning: number;
   defence: number;
+  decisionMaking: number | null;
   overall: number;
   basis: "comparison" | "series" | "estimate";
 };
@@ -39,10 +40,12 @@ function finish(
   movement: number,
   ballWinning: number,
   defence: number,
+  decisionMaking: number | null,
   basis: SeniorRatings["basis"],
 ): SeniorRatings {
-  const overall = Math.round((passing + dribbling + shooting + movement + ballWinning + defence) / 6);
-  return { passing, dribbling, shooting, movement, ballWinning, defence, overall, basis };
+  const scores = [passing, dribbling, shooting, movement, ballWinning, defence, decisionMaking].filter((value) => value != null);
+  const overall = Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length);
+  return { passing, dribbling, shooting, movement, ballWinning, defence, decisionMaking, overall, basis };
 }
 
 function rate(
@@ -52,6 +55,7 @@ function rate(
   ballWinning: number,
   defence: number,
   basis: SeniorRatings["basis"],
+  decisionMaking = averageScore,
 ): SeniorRatings {
   return finish(
     spreadFromAverage(passing),
@@ -60,6 +64,7 @@ function rate(
     spreadFromAverage(movement),
     spreadFromAverage(ballWinning),
     spreadFromAverage(defence),
+    spreadFromAverage(decisionMaking),
     basis,
   );
 }
@@ -117,6 +122,7 @@ export const ratingGroups = [
   { key: "movement", label: "Movement", short: "MOV" },
   { key: "ballWinning", label: "Ball winning", short: "WIN" },
   { key: "defence", label: "Defence", short: "DEF" },
+  { key: "decisionMaking", label: "Decision making", short: "DEC" },
 ] as const;
 
 function comparisonRatings(name: string, override?: SeniorProfile | null, useStored = true): SeniorRatings | null {
@@ -136,15 +142,25 @@ function comparisonRatings(name: string, override?: SeniorProfile | null, useSto
     againstAverage(advantage("Movement")),
     againstAverage(advantage("Ball winning")),
     againstAverage(advantage("Defence")),
+    profile.attributes.some((row) => row.label === "Decision making") && !isSeniorGoalkeeper(profile.name)
+      ? againstAverage(advantage("Decision making"))
+      : null,
     "comparison",
   );
 }
 
 export function averageSeniorRatings(rows: SeniorRatings[]): SeniorRatings | null {
   if (rows.length === 0) return null;
-  const mean = (key: (typeof ratingGroups)[number]["key"]) =>
-    Math.round((rows.reduce((sum, row) => sum + row[key], 0) / rows.length) * 10) / 10;
-  return finish(mean("passing"), mean("dribbling"), mean("shooting"), mean("movement"), mean("ballWinning"), mean("defence"), "comparison");
+  const mean = (key: (typeof ratingGroups)[number]["key"]) => {
+    const values = rows.flatMap((row) => {
+      const value = row[key];
+      return value == null ? [] : [value];
+    });
+    if (values.length === 0) return null;
+    return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
+  };
+  const score = (key: Exclude<(typeof ratingGroups)[number]["key"], "decisionMaking">) => mean(key) ?? averageScore;
+  return finish(score("passing"), score("dribbling"), score("shooting"), score("movement"), score("ballWinning"), score("defence"), mean("decisionMaking"), "comparison");
 }
 
 export function compareSnapshot(name: string, goals: GoalContext | null = null, profile?: SeniorProfile | null, useStored = true) {
@@ -153,12 +169,10 @@ export function compareSnapshot(name: string, goals: GoalContext | null = null, 
   return {
     name,
     overall: ratings.overall,
-    marks: ratingGroups.map((group) => ({
-      key: group.key,
-      label: group.label,
-      short: group.short,
-      value: ratings[group.key],
-    })),
+    marks: ratingGroups.flatMap((group) => {
+      const value = ratings[group.key];
+      return value == null ? [] : [{ key: group.key, label: group.label, short: group.short, value }];
+    }),
   };
 }
 
@@ -171,7 +185,7 @@ export function seniorRatings(
   const base = comparisonRatings(name, profile, useStored) ?? (useStored ? (sheets[name as SeniorPlayerName] ?? null) : null);
   if (!base || !goals) return base;
   const shooting = clamp(Math.round((base.shooting + (goals.total - goals.average) * pointsPerGoal) * 10) / 10);
-  return finish(base.passing, base.dribbling, shooting, base.movement, base.ballWinning, base.defence, base.basis);
+  return finish(base.passing, base.dribbling, shooting, base.movement, base.ballWinning, base.defence, base.decisionMaking, base.basis);
 }
 
 function goalTotal(squad: FullTimeSquad | null, leagueSquad: NationalLeagueSquad | null, name: string, side?: SeniorSide) {

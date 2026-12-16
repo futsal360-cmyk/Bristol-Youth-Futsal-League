@@ -27,6 +27,10 @@ export type SideRecord = {
 
 const goalkeepers = new Set<string>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
 
+export function isSeniorGoalkeeper(name: string) {
+  return goalkeepers.has(name);
+}
+
 export function sideFromTeam(team: string): SeniorSide | null {
   const name = team.trim().toLowerCase().replace(/\s+/g, " ");
   const side = teamSides[name as keyof typeof teamSides];
@@ -163,6 +167,7 @@ export type SideGame = {
   negativeDribbles?: number;
   positiveReceiving?: number;
   positiveInvolvement?: number;
+  negativeRuns?: number;
   negativeTackles?: number;
 };
 
@@ -177,9 +182,21 @@ export type SidePacking = {
   negativeDribbles: number;
   positiveReceiving?: number;
   positiveInvolvement?: number;
+  negativeRuns?: number;
   negativeTackles?: number;
   shots?: number;
 };
+
+// Every negative action from every game, per 20 minutes. A lower rate is a better decision.
+function negativeActionsPerTwenty(row: {
+  time: number;
+  negativePasses?: number;
+  negativeDribbles?: number;
+  negativeRuns?: number;
+  negativeTackles?: number;
+}) {
+  return ((row.negativePasses ?? 0) + (row.negativeDribbles ?? 0) + (row.negativeRuns ?? 0) + (row.negativeTackles ?? 0)) / row.time;
+}
 
 // Rates come only from the rows stored for this side. A game recorded for
 // another side is a different row and is not included.
@@ -203,6 +220,8 @@ export function profileForSide(
     { label: "Movement", lower: false, value: (row) => (row.positiveReceiving ?? 0) / row.time },
     { label: "Ball winning", lower: false, value: (row) => (row.positiveInvolvement ?? 0) / row.time },
     { label: "Defence", lower: true, value: (row) => (row.negativeTackles ?? 0) / row.time },
+    // Goalkeepers are not part of decision making, so their games do not get a score or a squad average.
+    ...(goalkeepers.has(name) ? [] : [{ label: "Decision making", lower: true, value: (row: SidePacking) => negativeActionsPerTwenty(row) }]),
   ];
   const round = (value: number) => Number(value.toFixed(2));
   const attributes = measures.map((measure) => {
@@ -328,6 +347,7 @@ function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame
       gap(rate(game, (row) => row.positiveReceiving ?? 0), mean((row) => rate(row, (item) => item.positiveReceiving ?? 0)), false),
       gap(rate(game, (row) => row.positiveInvolvement ?? 0), mean((row) => rate(row, (item) => item.positiveInvolvement ?? 0)), false),
       gap(rate(game, (row) => row.negativeTackles ?? 0), mean((row) => rate(row, (item) => item.negativeTackles ?? 0)), true),
+      ...(goalkeepers.has(name) ? [] : [gap(negativeActionsPerTwenty(game), mean((row) => negativeActionsPerTwenty(row)), true)]),
     ];
     return { opponent: label, values, rating, result: game.result, score: game.score, date: game.date };
   });
