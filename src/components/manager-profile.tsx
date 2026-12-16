@@ -66,7 +66,7 @@ export function ManagerProfile({
   const image = seniorPortrait(profile.name);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
-  const development = packingCoachReport(profile.name, side, packing, goals)?.nextStep ?? null;
+  const development = packingCoachReport(profile.name, side, packing)?.nextStep ?? null;
   const season = seasonTiles(record);
   const leagueLines =
     league?.lines.filter((line) =>

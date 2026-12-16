@@ -214,7 +214,6 @@ async function SeniorPlayer({
         <SeniorCoachReport
           name={player}
           profile={profile}
-          goals={goals}
           side={side}
           packing={packing.totals}
         />

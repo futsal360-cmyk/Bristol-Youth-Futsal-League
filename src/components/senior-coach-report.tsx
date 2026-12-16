@@ -3,24 +3,21 @@ import { SeniorLogo } from "@/components/senior-logo";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { packingCoachReport } from "@/data/packing-feedback";
 import type { PackingTotals } from "@/data/senior-leaderboard";
-import type { GoalContext } from "@/data/senior-ratings";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
 import type { SeniorSide } from "@/data/senior-teams";
 
 export function SeniorCoachReport({
   name,
   profile,
-  goals,
   side,
   packing,
 }: {
   name: string;
   profile: SeniorProfile | null;
-  goals: GoalContext | null;
   side: SeniorSide;
   packing: readonly PackingTotals[];
 }) {
-  const report = packingCoachReport(name, side, packing, goals);
+  const report = packingCoachReport(name, side, packing);
   const image = seniorPortrait(name);
   return (
     <article className="mt-8">

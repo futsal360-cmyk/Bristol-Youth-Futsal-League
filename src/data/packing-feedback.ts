@@ -1,6 +1,5 @@
 import { isLeaderboardGoalkeeper, type PackingTotals } from "@/data/senior-leaderboard";
 import { minimumSideGames, type SeniorSide } from "@/data/senior-teams";
-import type { GoalContext } from "@/data/senior-ratings";
 
 // Coaches can edit the wording for each stat. The report uses at most three
 // ideas in a section and joins them into sentences for the player.
@@ -114,21 +113,7 @@ export type PackingCoachReport = {
   nextStep: string;
 };
 
-export const goalsFeedback = {
-  stat: "Goals",
-  standsOut: "the way you get into scoring positions",
-  focus: "arriving in the box and finishing the chance",
-  positive: "You get into scoring positions and you take the chance to finish.",
-  development: "You can get into the attacking areas more often and take the shot when it is there.",
-  step: "In your next match, arrive in the box earlier and shoot when the goal is open.",
-};
-
-export function packingCoachReport(
-  name: string,
-  side: SeniorSide,
-  totals: readonly PackingTotals[],
-  goals: GoalContext | null,
-): PackingCoachReport | null {
+export function packingCoachReport(name: string, side: SeniorSide, totals: readonly PackingTotals[]): PackingCoachReport | null {
   const keeper = isLeaderboardGoalkeeper(name);
   const squad = totals.filter(
     (row) => row.side === side && row.matches >= minimumSideGames && row.time > 0 && isLeaderboardGoalkeeper(row.name) === keeper,
@@ -151,10 +136,8 @@ export function packingCoachReport(
       gap: behind,
     };
   });
-  const goal = goalsLine(goals);
-  const all = goal ? [...lines, goal] : lines;
-  const strengths = all.filter((line) => line.tone === "positive").sort((left, right) => left.gap - right.gap).slice(0, 3);
-  const developing = all.filter((line) => line.tone === "development").sort((left, right) => right.gap - left.gap);
+  const strengths = lines.filter((line) => line.tone === "positive").sort((left, right) => left.gap - right.gap).slice(0, 3);
+  const developing = lines.filter((line) => line.tone === "development").sort((left, right) => right.gap - left.gap);
   const next = developing[0];
   const rest = developing.slice(1, 4);
   const group = keeper ? "goalkeepers" : "outfield players";
@@ -184,19 +167,4 @@ function prose(lines: string[]) {
 
 function lowerFirst(line: string) {
   return line.charAt(0).toLowerCase() + line.slice(1);
-}
-
-function goalsLine(goals: GoalContext | null): CoachFeedbackLine | null {
-  if (!goals) return null;
-  const behind = goals.average - goals.total;
-  const ahead = behind <= 0;
-  return {
-    stat: goalsFeedback.stat,
-    tone: ahead ? "positive" : "development",
-    text: ahead ? goalsFeedback.positive : goalsFeedback.development,
-    step: goalsFeedback.step,
-    standsOut: goalsFeedback.standsOut,
-    focus: goalsFeedback.focus,
-    gap: behind,
-  };
 }
