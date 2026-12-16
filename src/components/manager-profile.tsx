@@ -61,6 +61,7 @@ export function ManagerProfile({
   const image = seniorPortrait(profile.name);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
+  const development = developmentPoint(profile.differences);
   const season = seasonTiles(record);
   const leagueLines =
     league?.lines.filter((line) =>
@@ -108,7 +109,12 @@ export function ManagerProfile({
           average={profile.averageRating}
           teamAverage={teamAverage}
           averageLabel={averageLabel}
-          afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+          afterAverage={
+            <>
+              {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+              {development ? <DevelopmentPoint text={development} /> : null}
+            </>
+          }
         >
           <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
         </PlayerStatsBoard>
@@ -116,6 +122,7 @@ export function ManagerProfile({
         <section className="border-b border-[#2a3344] p-5 sm:p-6">
           <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
           {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+          {development ? <DevelopmentPoint text={development} /> : null}
         </section>
       )}
 
@@ -259,6 +266,26 @@ function ProfileNotes({
       ) : null}
     </div>
   );
+}
+
+const developmentLines: Record<string, string> = {
+  Passing: "See the teammate before the ball arrives, and play the simple pass when closed down.",
+  Dribbling: "Take a player on only when there is space, and protect the ball when two defenders are close.",
+  Movement: "Check your shoulder, step off your marker, and time the run so the passer has a target.",
+  "Ball winning": "Close the space as soon as the team loses the ball, then support the player who wins it.",
+  Defence: "Stay on your feet, delay the attacker, and step in only when the ball can be won.",
+  Shots: "Strike the ball when the goal is open, instead of taking another touch.",
+  "Net weighting": "Choose the action that changes the attack, not the safe one that only keeps the ball.",
+};
+
+function developmentPoint(rows: { label: string; value: number }[]) {
+  const weakest = [...rows].sort((left, right) => left.value - right.value)[0];
+  if (!weakest || weakest.value >= 0) return null;
+  return developmentLines[weakest.label] ?? `Work on ${weakest.label.toLowerCase()} before the other parts of the game.`;
+}
+
+function DevelopmentPoint({ text }: { text: string }) {
+  return <p className="mt-5 text-sm leading-6 text-[#c5d0dc]">{text}</p>;
 }
 
 function seasonTiles(record: FullTimeRecord | null) {
