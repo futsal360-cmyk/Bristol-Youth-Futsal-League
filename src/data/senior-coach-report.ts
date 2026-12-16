@@ -190,7 +190,7 @@ function gapSentence(kind: "improve" | "keep", gap: Gap, first: boolean, side: s
   const behind = gap.value < 0;
   const advice = coaching[gap.label];
   const body = advice ? (behind ? advice.low : advice.high) : behind ? "This part of your game is behind the players around you." : "This part of your game is ahead of the players around you.";
-  const lead = first ? "" : kind === "improve" ? `Also look at your ${gap.label.toLowerCase()}. ` : `Your ${gap.label.toLowerCase()} is another strength. `;
+  const lead = first ? "" : kind === "improve" ? `Also look at your ${gap.label.toLowerCase()}. ` : gap.label === "Shots" ? "Shots are another strength. " : `Your ${gap.label.toLowerCase()} is another strength. `;
   const figure = gap.mark
     ? `Your mark is ${gap.player}, against ${averageLabel.toLowerCase()} of ${gap.average}.`
     : `That is ${points(gap.value)} per 20 minutes ${behind ? "behind" : "ahead of"} the other ${side} outfield players.`;
