@@ -1,5 +1,7 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { StagePanel } from "@/components/stage-panel";
+import { packingCoachReport } from "@/data/packing-feedback";
+import type { PackingTotals } from "@/data/senior-leaderboard";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { AwardsCabinet } from "@/components/senior-awards";
@@ -7,7 +9,7 @@ import { MonthAwards } from "@/components/senior-leaderboard";
 import { SeniorLogo } from "@/components/senior-logo";
 import { matchRatingColor, matchRatingText, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import type { CabinetAward } from "@/data/senior-awards";
-import type { PlayerOfTheMonth } from "@/data/senior-teams";
+import type { PlayerOfTheMonth, SeniorSide } from "@/data/senior-teams";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
@@ -40,6 +42,7 @@ export function ManagerProfile({
   clips = [],
   goals = null,
   side = "Seniors",
+  packing = [],
   teamAverage = null,
   averageLabel = "Team average",
   awards = [],
@@ -52,7 +55,8 @@ export function ManagerProfile({
   leagueUnavailable: boolean;
   clips?: HighlightClip[];
   goals?: GoalContext | null;
-  side?: string;
+  side?: SeniorSide;
+  packing?: readonly PackingTotals[];
   teamAverage?: SeniorRatings | null;
   averageLabel?: string;
   awards?: PlayerOfTheMonth[];
@@ -62,7 +66,7 @@ export function ManagerProfile({
   const image = seniorPortrait(profile.name);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
-  const development = developmentPoint(profile.differences);
+  const development = packingCoachReport(profile.name, side, packing, goals)?.nextStep ?? null;
   const season = seasonTiles(record);
   const leagueLines =
     league?.lines.filter((line) =>
@@ -269,27 +273,11 @@ function ProfileNotes({
   );
 }
 
-const developmentLines: Record<string, string> = {
-  Passing: "See the teammate before the ball arrives, and play the simple pass when closed down.",
-  Dribbling: "Take a player on only when there is space, and protect the ball when two defenders are close.",
-  Movement: "Check your shoulder, step off your marker, and time the run so the passer has a target.",
-  "Ball winning": "Close the space as soon as the team loses the ball, then support the player who wins it.",
-  Defence: "Stay on your feet, delay the attacker, and step in only when the ball can be won.",
-  Shots: "Strike the ball when the goal is open, instead of taking another touch.",
-  "Net weighting": "Choose the action that changes the attack, not the safe one that only keeps the ball.",
-};
-
-function developmentPoint(rows: { label: string; value: number }[]) {
-  const weakest = [...rows].sort((left, right) => left.value - right.value)[0];
-  if (!weakest || weakest.value >= 0) return null;
-  return developmentLines[weakest.label] ?? `Work on ${weakest.label.toLowerCase()} before the other parts of the game.`;
-}
-
 function DevelopmentPoint({ text }: { text: string }) {
   return (
     <StagePanel className="mt-5">
-      <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#f0b45a]">Develop</p>
-      <h2 className="mt-2 text-xl font-black tracking-tight text-white">One thing to improve</h2>
+      <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#f0b45a]">Next</p>
+      <h2 className="mt-2 text-xl font-black tracking-tight text-white">Next step</h2>
       <p className="mt-3 text-base leading-7 text-[#c5d0dc]">{text}</p>
     </StagePanel>
   );

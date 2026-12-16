@@ -228,6 +228,7 @@ async function SeniorPlayer({
           clips={highlights}
           goals={goals}
           side={side}
+          packing={packing.totals}
           teamAverage={teamAverage}
           averageLabel={averageLabel}
           awards={awards}
