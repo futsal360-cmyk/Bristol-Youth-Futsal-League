@@ -235,6 +235,8 @@ export type PackingMatch = {
   positiveInvolvement?: number;
   negativeTackles?: number;
   negativeRuns?: number;
+  // Competition code from the csv output league column, such as T2S.
+  league?: string;
   // Weighted net for this match: the sheet's W columns, positive minus negative.
   weighted?: number;
 };
@@ -344,7 +346,8 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
     const date = isoDate(row[dateCol] ?? "");
     if (!name || !date) continue;
     const opponent = opponentCol >= 0 ? (row[opponentCol] ?? "").trim() : "";
-    const side = sideFromSheet(row[teamCol] ?? "", leagueCol >= 0 ? (row[leagueCol] ?? "") : "", name, date, opponent);
+    const league = leagueCol >= 0 ? (row[leagueCol] ?? "").trim() : "";
+    const side = sideFromSheet(row[teamCol] ?? "", league, name, date, opponent);
     if (!side) continue;
     const [pp, pd, pr, pi, np, nd, nr, nt] = statCols.map((index) => sheetNumber(row[index] ?? ""));
     const [ppW, pdW, prW, piW, npW, ndW, nrW, ntW] = weightedCols.map((index) => sheetNumber(row[index] ?? ""));
@@ -370,6 +373,7 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
       positiveInvolvement: pi,
       negativeTackles: nt,
       negativeRuns: nr,
+      league: league || undefined,
       weighted: ppW + pdW + prW + piW - (npW + ndW + nrW + ntW),
     });
     const key = `${side}\u0000${name}`;

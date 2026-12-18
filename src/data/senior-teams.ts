@@ -169,6 +169,7 @@ export type SideGame = {
   positiveInvolvement?: number;
   negativeRuns?: number;
   negativeTackles?: number;
+  league?: string;
 };
 
 export type SidePacking = {
