@@ -179,24 +179,17 @@ function rateOf(rows: readonly FixturePack[], pick: (fixture: FixturePack) => nu
   return rows.reduce((sum, fixture) => sum + pick(fixture), 0) / rows.length;
 }
 
-// The current view is compared with the same number of earlier matches.
-// Those matches come from before the current dates when they exist. Otherwise the view itself is split into two equal blocks.
-// Both blocks need at least two matches, and a percentage is omitted when the earlier average is zero.
-export function equivalentPeriods(current: readonly FixturePack[], wider: readonly FixturePack[]) {
+// Both blocks are taken from the matches already in this view, in date order.
+// They are the same length, at least two matches each. Nothing outside the active filters is added.
+export function equivalentPeriods(current: readonly FixturePack[]) {
   const recorded = recordedFixtures(current);
-  if (recorded.length < 2) return null;
-  const keys = new Set(recorded.map((fixture) => fixture.key));
-  const first = recorded[0]?.date ?? "";
-  const before = recordedFixtures(wider).filter((fixture) => !keys.has(fixture.key) && fixture.date < first);
-  const prior = before.slice(-recorded.length);
-  if (prior.length === recorded.length && recorded.length >= 2) return { earlier: prior, latest: recorded };
-  if (recorded.length < 4) return null;
   const count = Math.floor(recorded.length / 2);
+  if (count < 2) return null;
   return { earlier: recorded.slice(recorded.length - count * 2, recorded.length - count), latest: recorded.slice(-count) };
 }
 
-export function periodChange(current: readonly FixturePack[], wider: readonly FixturePack[], pick: (fixture: FixturePack) => number): PeriodChange | null {
-  const periods = equivalentPeriods(current, wider);
+export function periodChange(current: readonly FixturePack[], pick: (fixture: FixturePack) => number): PeriodChange | null {
+  const periods = equivalentPeriods(current);
   if (!periods) return null;
   const earlier = rateOf(periods.earlier, pick);
   const latest = rateOf(periods.latest, pick);
@@ -216,7 +209,7 @@ export type PackingStat = {
   matches: { date: string; opponent: string; value: number }[];
 };
 
-function stat(label: string, fixtures: readonly FixturePack[], wider: readonly FixturePack[], pick: (fixture: FixturePack) => number, negative: boolean): PackingStat {
+function stat(label: string, fixtures: readonly FixturePack[], pick: (fixture: FixturePack) => number, negative: boolean): PackingStat {
   const recorded = recordedFixtures(fixtures);
   const total = recorded.reduce((sum, fixture) => sum + pick(fixture), 0);
   return {
@@ -225,30 +218,30 @@ function stat(label: string, fixtures: readonly FixturePack[], wider: readonly F
     matchCount: recorded.length,
     perMatch: recorded.length === 0 ? null : total / recorded.length,
     negative,
-    change: periodChange(fixtures, wider, pick),
+    change: periodChange(fixtures, pick),
     matches: recorded.map((fixture) => ({ date: fixture.date, opponent: fixture.opponent, value: pick(fixture) })),
   };
 }
 
-export function attackingStats(fixtures: readonly FixturePack[], wider: readonly FixturePack[] = fixtures): PackingStat[] {
+export function attackingStats(fixtures: readonly FixturePack[]): PackingStat[] {
   return [
-    stat("Positive passes", fixtures, wider, (fixture) => fixture.positivePasses, false),
-    stat("Negative passes", fixtures, wider, (fixture) => fixture.negativePasses, true),
-    stat("Positive dribbles", fixtures, wider, (fixture) => fixture.positiveDribbles, false),
-    stat("Negative dribbles", fixtures, wider, (fixture) => fixture.negativeDribbles, true),
-    stat("Positive receives", fixtures, wider, (fixture) => fixture.positiveReceiving, false),
+    stat("Positive passes", fixtures, (fixture) => fixture.positivePasses, false),
+    stat("Negative passes", fixtures, (fixture) => fixture.negativePasses, true),
+    stat("Positive dribbles", fixtures, (fixture) => fixture.positiveDribbles, false),
+    stat("Negative dribbles", fixtures, (fixture) => fixture.negativeDribbles, true),
+    stat("Positive receives", fixtures, (fixture) => fixture.positiveReceiving, false),
   ];
 }
 
-export function defensiveStats(fixtures: readonly FixturePack[], wider: readonly FixturePack[] = fixtures): PackingStat[] {
+export function defensiveStats(fixtures: readonly FixturePack[]): PackingStat[] {
   return [
-    stat("Positive interceptions", fixtures, wider, (fixture) => fixture.positiveInvolvement, false),
-    stat("Negative tackles", fixtures, wider, (fixture) => fixture.negativeTackles, true),
-    stat("Negative following runners", fixtures, wider, (fixture) => fixture.negativeRuns, true),
+    stat("Positive interceptions", fixtures, (fixture) => fixture.positiveInvolvement, false),
+    stat("Negative tackles", fixtures, (fixture) => fixture.negativeTackles, true),
+    stat("Negative following runners", fixtures, (fixture) => fixture.negativeRuns, true),
   ];
 }
 
-export function teamTotals(fixtures: readonly FixturePack[], wider: readonly FixturePack[] = fixtures) {
+export function teamTotals(fixtures: readonly FixturePack[]) {
   const total = sumRecorded(fixtures);
   const games = recordedFixtures(fixtures).length;
   return {
@@ -257,9 +250,9 @@ export function teamTotals(fixtures: readonly FixturePack[], wider: readonly Fix
     net: total.positive - total.negative,
     perMatch: games === 0 ? null : (total.positive - total.negative) / games,
     games,
-    netChange: periodChange(fixtures, wider, (fixture) => fixture.positive - fixture.negative),
-    positiveChange: periodChange(fixtures, wider, (fixture) => fixture.positive),
-    negativeChange: periodChange(fixtures, wider, (fixture) => fixture.negative),
+    netChange: periodChange(fixtures, (fixture) => fixture.positive - fixture.negative),
+    positiveChange: periodChange(fixtures, (fixture) => fixture.positive),
+    negativeChange: periodChange(fixtures, (fixture) => fixture.negative),
   };
 }
 
@@ -278,7 +271,11 @@ type CoachingArea = {
   negativeText: string;
 };
 
-export type CoachingInsight = { strengths: string[]; weaknesses: string[]; priorities: string[]; receives: string };
+export type TrainingArea = "Passing" | "Dribbling" | "Defence";
+
+export type TrainingPriority = { area: TrainingArea; text: string };
+
+export type CoachingInsight = { strengths: string[]; weaknesses: string[]; priorities: TrainingPriority[]; receives: string };
 
 export function coachingInsight(fixtures: readonly FixturePack[]): CoachingInsight | null {
   const recorded = recordedFixtures(fixtures);
@@ -347,7 +344,10 @@ export function coachingInsight(fixtures: readonly FixturePack[]): CoachingInsig
             : "Positive actions still lead in this category. It is listed here because it has the largest share of negative actions inside its own category.";
           return `${describe(area)} ${reason}${defenceDetail(area)}`;
         }),
-    priorities: watched.map((area) => `Work on ${area.name.toLowerCase()}. The negative actions are ${area.negativeText}, set against ${area.positiveText}, ${across}.`),
+    priorities: watched.flatMap((area) => {
+      if (area.name !== "Passing" && area.name !== "Dribbling" && area.name !== "Defence") return [];
+      return [{ area: area.name, text: `Work on ${area.name.toLowerCase()}. The negative actions are ${area.negativeText}, set against ${area.positiveText}, ${across}.` }];
+    }),
     receives: `Positive receives are ${oneDecimal(receives)} per match, ${across} (${whole(receiveTotal)} in total). The sheet has no negative receiving action, so receives are reported on their own.`,
   };
 }
@@ -401,15 +401,38 @@ function focusCount(game: SideGame, focus: PackingFocus) {
   return { positive: game.positive ?? 0, negative: game.negative ?? 0 };
 }
 
+export type SampleStatus = "established" | "developing" | "limited";
+
+export function sampleStatus(appearances: number): SampleStatus {
+  if (appearances >= 4) return "established";
+  if (appearances >= 2) return "developing";
+  return "limited";
+}
+
+export const sampleStatusLabel: Record<SampleStatus, string> = {
+  established: "Established",
+  developing: "Developing sample",
+  limited: "Limited data",
+};
+
 export type SquadPackingRow = {
   name: string;
   appearances: number;
+  status: SampleStatus;
   contribution: number | null;
   positive: number | null;
   negative: number | null;
   rating: number | null;
   trend: number | null;
 };
+
+function periodRate(rows: readonly { positive: number; negative: number | null; time: number }[]) {
+  if (rows.length < minimumSideGames) return null;
+  const minutes = rows.reduce((sum, row) => sum + row.time, 0);
+  if (minutes <= 0) return null;
+  const net = rows.reduce((sum, row) => sum + row.positive - (row.negative ?? 0), 0);
+  return net / minutes;
+}
 
 export function squadPacking(games: readonly SideGame[], side: SeniorSide, focus: PackingFocus): SquadPackingRow[] {
   const names = [...new Set(games.filter((game) => game.side === side && game.time > 0).map((game) => game.name))];
@@ -432,22 +455,14 @@ export function squadPacking(games: readonly SideGame[], side: SeniorSide, focus
     const negative = negativeValues.length === 0 ? null : negativeValues.reduce((sum, value) => sum + value, 0);
     const contribution = time > 0 ? (positive - (negative ?? 0)) / time : null;
     const ordered = [...fixtures].sort((left, right) => left.date.localeCompare(right.date));
-    let trend: number | null = null;
-    if (ordered.length >= minimumSideGames) {
-      const half = Math.floor(ordered.length / 2);
-      const rate = (rows: typeof ordered) => {
-        const minutes = rows.reduce((sum, fixture) => sum + fixture.time, 0);
-        if (minutes <= 0) return null;
-        const net = rows.reduce((sum, fixture) => sum + fixture.positive - (fixture.negative ?? 0), 0);
-        return net / minutes;
-      };
-      const earlier = rate(ordered.slice(0, half));
-      const latest = rate(ordered.slice(half));
-      if (earlier !== null && latest !== null) trend = latest - earlier;
-    }
+    const count = Math.floor(ordered.length / 2);
+    const earlier = count < minimumSideGames ? null : periodRate(ordered.slice(ordered.length - count * 2, ordered.length - count));
+    const latest = count < minimumSideGames ? null : periodRate(ordered.slice(ordered.length - count));
+    const trend = earlier == null || latest == null ? null : latest - earlier;
     return {
       name,
       appearances: fixtures.length,
+      status: sampleStatus(fixtures.length),
       contribution,
       positive: time > 0 ? positive / time : null,
       negative: time > 0 && negative !== null ? negative / time : null,
@@ -487,6 +502,29 @@ function comparison(label: string, note: string, games: readonly SideGame[], sid
   };
 }
 
+export type DevelopmentOpportunity = {
+  name: string;
+  appearances: number;
+  rate: number;
+  gap: number;
+  positive: number | null;
+  negative: number | null;
+};
+
+export function developmentOpportunities(games: readonly SideGame[], side: SeniorSide, area: TrainingArea) {
+  const focus: PackingFocus = area === "Passing" ? "passing" : area === "Dribbling" ? "dribbling" : "defensive";
+  const established = squadPacking(games, side, focus).filter((row) => row.status === "established" && row.contribution != null);
+  if (established.length === 0) return null;
+  const average = established.reduce((sum, row) => sum + (row.contribution ?? 0), 0) / established.length;
+  const players = established.flatMap((row) => {
+    const rate = row.contribution ?? 0;
+    const gap = average - rate;
+    if (gap <= 0) return [];
+    return [{ name: row.name, appearances: row.appearances, rate, gap, positive: row.positive, negative: row.negative }];
+  }).sort((left, right) => right.gap - left.gap || left.name.localeCompare(right.name, "en"));
+  return { average, players };
+}
+
 export function comparisonBoards(games: readonly SideGame[], side: SeniorSide) {
   return [
     comparison("Packing contribution", "Positive actions minus negative actions, per 20 minutes. Players with fewer than two appearances are left out.", games, side, (game) => (game.positive ?? 0) - (game.negative ?? 0)),
@@ -498,10 +536,11 @@ export function comparisonBoards(games: readonly SideGame[], side: SeniorSide) {
 }
 
 export function signed(value: number) {
-  const text = oneDecimal(Math.abs(value));
-  if (value > 0) return `+${text}`;
-  if (value < 0) return `-${text}`;
-  return text;
+  const rounded = Math.round(value * 10) / 10;
+  const text = Math.abs(rounded) % 1 === 0 ? String(Math.abs(Math.trunc(rounded))) : oneDecimal(Math.abs(value));
+  if (rounded > 0) return `+${text}`;
+  if (rounded < 0) return `-${text}`;
+  return "0";
 }
 
 export function oneDecimal(value: number) {

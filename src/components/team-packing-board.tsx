@@ -10,6 +10,7 @@ import {
   comparisonBoards,
   competitionChoices,
   defensiveStats,
+  developmentOpportunities,
   filterSideGames,
   fixturesFrom,
   focusChoices,
@@ -17,6 +18,7 @@ import {
   oneDecimal,
   percentText,
   recordedFixtures,
+  sampleStatusLabel,
   seasonChoices,
   signed,
   squadPacking,
@@ -27,6 +29,8 @@ import {
   type FixturePack,
   type PackingFocus,
   type PackingStat,
+  type SampleStatus,
+  type TrainingArea,
   type TeamPackingFilters,
   type TrendMetric,
   type TrendMode,
@@ -52,15 +56,14 @@ export function TeamPackingBoard({
   const [metric, setMetric] = useState<TrendMetric>("net");
   const [mode, setMode] = useState<TrendMode>("match");
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" }>({ key: "contribution", direction: "desc" });
+  const [openPriority, setOpenPriority] = useState<TrainingArea | null>(null);
   const seasons = seasonChoices(games, side);
   const competitions = competitionChoices(games, side, filters.season);
   const filtered = useMemo(() => filterSideGames(games, side, filters), [games, side, filters]);
-  const scoped = useMemo(() => filterSideGames(games, side, { ...filters, from: "", to: "" }), [games, side, filters]);
   const fixtures = useMemo(() => fixturesFrom(filtered), [filtered]);
-  const wider = useMemo(() => fixturesFrom(scoped), [scoped]);
-  const totals = teamTotals(fixtures, wider);
-  const attack = attackingStats(fixtures, wider);
-  const defence = defensiveStats(fixtures, wider);
+  const totals = teamTotals(fixtures);
+  const attack = attackingStats(fixtures);
+  const defence = defensiveStats(fixtures);
   const insight = coachingInsight(fixtures);
   const recorded = recordedFixtures(fixtures);
   const points = trendSeries(fixtures, metric, mode);
@@ -68,7 +71,9 @@ export function TeamPackingBoard({
   const rows = useMemo(() => squadPacking(filtered, side, focus), [filtered, side, focus]);
   const comparisons = useMemo(() => comparisonBoards(filtered, side), [filtered, side]);
   const summary = useMemo(() => buildSummary(filtered, side, scorer), [filtered, side, scorer]);
-  const narrowed = filters.season !== "all" || filters.competition !== "all" || filters.from !== "" || filters.to !== "";
+  const datesActive = filters.from !== "" || filters.to !== "";
+  const narrowed = filters.season !== "all" || filters.competition !== "all" || datesActive;
+  const opportunities = openPriority ? developmentOpportunities(filtered, side, openPriority) : null;
 
   function setFilter(patch: Partial<TeamPackingFilters>) {
     setFilters((current) => {
@@ -106,9 +111,15 @@ export function TeamPackingBoard({
             <Filter label="To" value={filters.to} onChange={(to) => setFilter({ to })} type="date" />
           </div>
         </div>
-        {narrowed ? (
-          <button type="button" className="mt-3 text-xs font-semibold text-[#f3d48a] underline-offset-4 hover:underline" onClick={() => setFilters(emptyFilters)}>
-            Clear filters
+        <p className="mt-3 text-xs leading-5 text-[#9aa6b6]">{viewDescription(filters, recorded)}</p>
+        {datesActive ? (
+          <button type="button" className="mt-3 mr-4 text-xs font-semibold text-[#f3d48a] underline-offset-4 hover:underline" onClick={() => setFilter({ from: "", to: "" })}>
+            Clear dates
+          </button>
+        ) : null}
+        {filters.season !== "all" || filters.competition !== "all" ? (
+          <button type="button" className="mt-3 text-xs font-semibold text-[#f3d48a] underline-offset-4 hover:underline" onClick={() => setFilter({ season: "all", competition: "all" })}>
+            Clear season and competition
           </button>
         ) : null}
         <SeniorTeamSummary summary={summary} linked={linked} />
@@ -122,8 +133,8 @@ export function TeamPackingBoard({
           <PackTile label="Net per match" value={totals.perMatch == null ? "—" : signed(totals.perMatch)} change={null} negative={false} signedValue={totals.perMatch} />
         </div>
         <p className="mt-3 text-xs leading-5 text-[#9aa6b6]">
-          Net packing stays as the name because the sheet already treats it as positive actions minus negative actions. There is no separate team packing rating, so the team rating above stays the existing match rating. Averages use matches that have a recorded court time.
-          {totals.netChange ? ` The percentage compares this view with the previous ${totals.netChange.matches} matches.` : " A percentage is shown when an equivalent earlier block of at least two matches exists, and the earlier average is not zero."}
+          Net packing is positive actions minus negative actions. Averages divide by the matches in this view that have a recorded court time.
+          {totals.netChange ? ` The percentage compares the latest ${totals.netChange.matches} matches in this view with the previous ${totals.netChange.matches}.` : " A percentage needs two equal blocks of at least two matches inside this view, and an earlier average that is not zero."}
         </p>
       </section>
 
@@ -139,7 +150,25 @@ export function TeamPackingBoard({
           <div className="grid gap-4">
             <InsightBlock title="Strengths" lines={insight.strengths} />
             <InsightBlock title="Weaknesses" lines={insight.weaknesses} />
-            <InsightBlock title="Recommended training priorities" lines={insight.priorities} />
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Recommended training priorities</h3>
+              <div className="mt-2 grid gap-3">
+                {insight.priorities.map((item) => (
+                  <div key={item.area}>
+                    <p className="text-sm leading-6 text-[#e7edf4]">{item.text}</p>
+                    <button
+                      type="button"
+                      aria-expanded={openPriority === item.area}
+                      className="mt-1 text-xs font-semibold text-[#c4b5fd] underline-offset-4 hover:underline"
+                      onClick={() => setOpenPriority((current) => (current === item.area ? null : item.area))}
+                    >
+                      {openPriority === item.area ? "Hide players" : "Players with room to develop"}
+                    </button>
+                    {openPriority === item.area ? <DevelopmentList area={item.area} opportunities={opportunities} linked={linked} side={side} /> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
             <p className="text-sm leading-6 text-[#e7edf4]">{insight.receives}</p>
           </div>
         ) : (
@@ -192,7 +221,7 @@ export function TeamPackingBoard({
             ))}
           </div>
         </div>
-        <TrendChart points={points} negative={metricMeta?.negative ?? false} mode={mode} label={metricMeta?.label ?? "Packing"} />
+        <TrendChart points={points} metric={metric} negative={metricMeta?.negative ?? false} mode={mode} label={metricMeta?.label ?? "Packing"} />
       </Fold>
 
       <Fold title="Squad">
@@ -209,7 +238,9 @@ export function TeamPackingBoard({
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-5 text-[#9aa6b6]">Rates are per 20 minutes. Receiving has no negative action on the sheet. Trend compares the later appearances with the earlier ones and needs at least two games.</p>
+        <p className="mt-3 text-xs leading-5 text-[#9aa6b6]">
+          The table leads with established players, then the developing sample, then limited data. Established is 4 or more appearances, developing sample is 2 or 3, and limited data is 1. Contribution, positive and negative are per 20 minutes of recorded court time. Trend is the latest appearances minus the same number of earlier appearances, using that same per-20-minute contribution. Each period needs at least {minimumSideGames} appearances. A higher trend is an improvement: fewer negative actions raise it, and fewer positive actions lower it. Receiving has no negative action on the sheet.
+        </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-left text-sm text-[#e7edf4]">
             <thead>
@@ -238,6 +269,7 @@ export function TeamPackingBoard({
                   <tr key={row.name} className="border-t border-white/10">
                     <th scope="row" className="py-2 pr-3 font-semibold text-white">
                       {linked ? <Link href={href} className="underline decoration-[#e8b84a]/50 underline-offset-4 hover:decoration-[#e8b84a]">{row.name}</Link> : row.name}
+                      <span className="mt-0.5 block text-[0.65rem] font-bold uppercase tracking-[0.12em]" style={{ color: statusColor(row.status) }}>{sampleStatusLabel[row.status]}</span>
                     </th>
                     <td className="px-2 py-2 text-right tabular-nums">{row.appearances}</td>
                     <td className="px-2 py-2 text-right tabular-nums" style={{ color: tone(row.contribution) }}>{rateText(row.contribution)}</td>
@@ -255,7 +287,9 @@ export function TeamPackingBoard({
       </Fold>
 
       <Fold title="Against the team average">
-        <p className="text-xs leading-5 text-[#9aa6b6]">Players need at least {minimumSideGames} appearances. The average is those players only.</p>
+        <p className="text-xs leading-5 text-[#9aa6b6]">
+          The average uses established players and the developing sample. Limited data is left out. Every figure is per 20 minutes of that player’s own court time.
+        </p>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {comparisons.map((board) => (
             <article key={board.label} className="rounded-2xl border border-white/10 bg-black/25 p-3">
@@ -337,9 +371,14 @@ function Filter({
   const field = "h-10 w-full rounded-xl border border-white/15 bg-black/40 px-2 text-sm text-white";
   return (
     <label className="grid gap-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#c4b5fd]">
-      {label}
+      {label}{type === "date" && value ? " · Active" : ""}
       {type === "date" ? (
-        <input type="date" value={value} className={field} onChange={(event) => onChange(event.target.value)} />
+        <span className="relative block">
+          <input type="date" value={value} aria-label={value ? `${label} ${formatMatchDate(value)}` : `${label}, no date selected`} className={`${field} ${value ? "text-white" : "text-transparent"}`} onChange={(event) => onChange(event.target.value)} />
+          {value ? null : (
+            <span className="pointer-events-none absolute inset-0 flex items-center rounded-xl bg-[#100c16] px-2 text-sm font-semibold normal-case tracking-normal text-[#f3d48a]">{label === "From" ? "Any start date" : "Any end date"}</span>
+          )}
+        </span>
       ) : (
         <select value={value} className={field} onChange={(event) => onChange(event.target.value)}>
           {children}
@@ -485,7 +524,7 @@ function MatchBreakdown({
   );
 }
 
-function TrendChart({ points, negative, mode, label }: { points: { date: string; opponent: string; value: number; window: number }[]; negative: boolean; mode: TrendMode; label: string }) {
+function TrendChart({ points, metric, negative, mode, label }: { points: { date: string; opponent: string; value: number; window: number }[]; metric: TrendMetric; negative: boolean; mode: TrendMode; label: string }) {
   const [active, setActive] = useState<number | null>(null);
   if (points.length === 0) return <p className="mt-4 text-sm text-[#9aa6b6]">No matches with packing in this view. Matches without a recorded time are left out, not plotted as zero.</p>;
   const width = 720;
@@ -511,7 +550,8 @@ function TrendChart({ points, negative, mode, label }: { points: { date: string;
           : mode === "season"
             ? "Season average: each point averages every recorded match from the first date in this view up to that match."
             : "Each point is the total for that match."}
-        {negative ? " A lower number is an improvement." : " A higher number is an improvement."} Green is an improvement on the previous point. Red is a decline. The vertical axis is the {axisName.toLowerCase()}. The horizontal axis is the match date.
+        {` ${movementSentence(metric)} `}
+        Green is an improvement on the previous point. Red is a decline. The first point has no earlier point, so it stays gold. The vertical axis is the {axisName.toLowerCase()}. The horizontal axis is the match date.
       </p>
       <div className="relative">
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${label} ${axisName}`} className="h-auto w-full" onMouseLeave={() => setActive(null)}>
@@ -528,15 +568,22 @@ function TrendChart({ points, negative, mode, label }: { points: { date: string;
             const delta = point.value - prior.value;
             const better = negative ? delta < 0 : delta > 0;
             const stroke = delta === 0 ? "#e6c15a" : better ? "#3ddc6a" : "#e05a4f";
-            return <line key={`${point.date}-segment`} x1={x(index)} y1={y(prior.value)} x2={x(index + 1)} y2={y(point.value)} stroke={stroke} strokeWidth="2.5" />;
+            const midX = (x(index) + x(index + 1)) / 2;
+            const midY = (y(prior.value) + y(point.value)) / 2;
+            return (
+              <g key={`${point.date}-segment`}>
+                <line x1={x(index)} y1={y(prior.value)} x2={x(index + 1)} y2={y(point.value)} stroke={stroke} strokeWidth="2.5" />
+                <text x={midX} y={midY - 8} textAnchor="middle" fill={stroke} fontSize="10">{signed(delta)}</text>
+              </g>
+            );
           })}
           {points.map((point, index) => {
             const shortDate = formatMatchDate(point.date).replace(/ \d{4}$/, "");
             const valueY = y(point.value) < pad.top + 16 ? y(point.value) + 16 : y(point.value) - 10;
             return (
               <g key={`${point.date}-${point.opponent}`}>
-                <text x={x(index)} y={valueY} textAnchor="middle" fill="#e7edf4" fontSize="10">{mode === "match" ? whole(point.value) : oneDecimal(point.value)}</text>
-                <circle cx={x(index)} cy={y(point.value)} r={active === index ? 6 : 4} fill={point.value < 0 ? "#e05a4f" : "#3ddc6a"} />
+                <text x={x(index)} y={valueY} textAnchor="middle" fill={changeTone(points, index, negative)} fontSize="10">{mode === "match" ? whole(point.value) : oneDecimal(point.value)}</text>
+                <circle cx={x(index)} cy={y(point.value)} r={active === index ? 6 : 4} fill={changeTone(points, index, negative)} />
                 <rect x={x(index) - 16} y={pad.top} width="32" height={height - pad.top - 28} fill="transparent" onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)} />
                 <text transform={`rotate(-40 ${x(index)} ${height - 16})`} x={x(index)} y={height - 16} textAnchor="end" fill="#c5d0dc" fontSize="10">{shortDate}</text>
                 <title>{`${formatMatchDate(point.date)} vs ${point.opponent}: ${oneDecimal(point.value)}`}</title>
@@ -554,7 +601,7 @@ function TrendChart({ points, negative, mode, label }: { points: { date: string;
             <p className="text-[#c4b5fd]">{mode === "rolling" ? `Rolling average of ${hovered.window} ${hovered.window === 1 ? "match" : "matches"}` : mode === "season" ? `Season average of ${hovered.window} ${hovered.window === 1 ? "match" : "matches"}` : "Match total"}</p>
             {movement == null ? null : (
               <p style={{ color: improved ? "#3ddc6a" : movement === 0 ? "#e6c15a" : "#e05a4f" }}>
-                {movement === 0 ? "No change" : `${improved ? "Improvement" : "Decline"} of ${oneDecimal(Math.abs(movement))} on the previous point`}
+                {movement === 0 ? "No change on the previous point" : `${signed(movement)} on the previous point. ${improved ? "Improvement" : "Decline"}.`}
               </p>
             )}
           </div>
@@ -562,6 +609,41 @@ function TrendChart({ points, negative, mode, label }: { points: { date: string;
       </div>
     </div>
   );
+}
+
+function movementSentence(metric: TrendMetric) {
+  if (metric === "net") return "Net packing rises when positive actions rise or negative actions fall, so a higher number is an improvement and a lower number is a decline.";
+  const item = trendMetrics.find((entry) => entry.id === metric);
+  if (item?.negative) return "This counts a negative action, so a lower number is an improvement and a higher number is a decline.";
+  return "This counts a positive action, so a higher number is an improvement and a lower number is a decline.";
+}
+
+function viewDescription(filters: TeamPackingFilters, recorded: FixturePack[]) {
+  const first = recorded[0];
+  const last = recorded[recorded.length - 1];
+  const season = filters.season === "all" ? "All seasons" : filters.season;
+  const competition = filters.competition === "all" ? "all competitions" : filters.competition;
+  const dates = filters.from || filters.to
+    ? `Date filter active: ${filters.from ? formatMatchDate(filters.from) : "any start"} to ${filters.to ? formatMatchDate(filters.to) : "any end"}. An end date on its own keeps every earlier match. Clearing dates keeps the selected season and competition.`
+    : "No date filter. Empty boxes say Any start date and Any end date, so they are not today.";
+  const span = first && last ? ` Every section below uses these ${recorded.length} matches, from ${formatMatchDate(first.date)} to ${formatMatchDate(last.date)}.` : " No matches with packing are in this view.";
+  return `${season}, ${competition}. ${dates}${span}`;
+}
+
+function changeTone(points: { value: number }[], index: number, negative: boolean) {
+  const current = points[index];
+  const previous = points[index - 1];
+  if (!current || !previous) return "#e6c15a";
+  const delta = current.value - previous.value;
+  if (delta === 0) return "#e6c15a";
+  const improved = negative ? delta < 0 : delta > 0;
+  return improved ? "#3ddc6a" : "#e05a4f";
+}
+
+function statusRank(status: SampleStatus) {
+  if (status === "established") return 0;
+  if (status === "developing") return 1;
+  return 2;
 }
 
 function tone(value: number | null) {
@@ -575,11 +657,57 @@ function rateText(value: number | null) {
   return value == null ? "—" : oneDecimal(value);
 }
 
+function statusColor(status: SampleStatus) {
+  if (status === "established") return "#8fd14f";
+  if (status === "developing") return "#e8b84a";
+  return "#e6c15a";
+}
+
+function DevelopmentList({
+  area,
+  opportunities,
+  linked,
+  side,
+}: {
+  area: TrainingArea;
+  opportunities: ReturnType<typeof developmentOpportunities>;
+  linked: boolean;
+  side: SeniorSide;
+}) {
+  return (
+    <div className="mt-2 rounded-2xl border border-white/10 bg-black/25 p-3">
+      <p className="text-xs leading-5 text-[#9aa6b6]">
+        Established players below the established average for {area.toLowerCase()}, per 20 minutes. This is an area to develop. It uses the positive and negative actions in this area together, so one action does not decide it.
+      </p>
+      {opportunities == null || opportunities.players.length === 0 ? (
+        <p className="mt-2 text-sm text-[#e7edf4]">No established player is below the average in this area.</p>
+      ) : (
+        <ul className="mt-2 grid gap-2">
+          {opportunities.players.map((player) => {
+            const href = `/seniors/${seniorSlug(player.name)}?team=${sideQuery(side)}`;
+            return (
+              <li key={player.name} className="text-sm leading-6 text-[#e7edf4]">
+                {linked ? <Link href={href} className="font-semibold text-white underline decoration-[#e8b84a]/50 underline-offset-4 hover:decoration-[#e8b84a]">{player.name}</Link> : <span className="font-semibold text-white">{player.name}</span>}
+                {` is ${oneDecimal(player.gap)} per 20 minutes below the established average of ${oneDecimal(opportunities.average)}. The rate is ${oneDecimal(player.rate)}`}
+                {player.positive != null ? `, from ${oneDecimal(player.positive)} positive` : ""}
+                {player.negative != null ? ` and ${oneDecimal(player.negative)} negative actions per 20 minutes` : ""}
+                {`, across ${player.appearances} appearances.`}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function compareRows(
-  left: { name: string; appearances: number; contribution: number | null; positive: number | null; negative: number | null; rating: number | null; trend: number | null },
+  left: { name: string; appearances: number; status: SampleStatus; contribution: number | null; positive: number | null; negative: number | null; rating: number | null; trend: number | null },
   right: typeof left,
   sort: { key: string; direction: "asc" | "desc" },
 ) {
+  const statusOrder = statusRank(left.status) - statusRank(right.status);
+  if (statusOrder !== 0) return statusOrder;
   const pick = (row: typeof left) => {
     if (sort.key === "appearances") return row.appearances;
     if (sort.key === "positive") return row.positive;
