@@ -475,7 +475,7 @@ export function PlayerCard({
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
               } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
             />
-            <p className={`mt-1 font-black tabular-nums tracking-wide ${mini ? "text-[0.55rem]" : compact ? "text-[0.65rem]" : "text-sm"}`} style={{ color: shown.accent }}>
+            <p className={`mt-1 font-black tabular-nums tracking-wide ${mini ? "text-[0.7rem]" : compact ? "text-sm" : "text-lg"}`} style={{ color: cardGold, textShadow: "0 1px 2px rgba(0, 0, 0, 0.55)" }}>
               {playerXp(player)} XP
             </p>
             <p className="sr-only">Shirt number {player.number}.</p>
@@ -518,8 +518,8 @@ export function PlayerCard({
         </p>
         {honour ? null : (
           <p
-            className={`mt-1 truncate text-center font-bold uppercase tracking-[0.16em] ${mini ? "text-[0.42rem]" : compact ? "text-[0.55rem]" : "text-[0.7rem]"}`}
-            style={{ color: cardGold, textShadow: shown.ink === "#ffffff" ? undefined : "0 1px 1px rgba(15, 23, 42, 0.55)" }}
+            className={`mx-auto mt-1.5 w-fit max-w-full truncate rounded-full border border-[#f5c518]/80 bg-black/55 text-center font-black uppercase tracking-[0.12em] ${mini ? "px-1.5 py-0.5 text-[0.5rem]" : compact ? "px-2 py-0.5 text-[0.68rem]" : "px-3 py-1 text-[0.85rem]"}`}
+            style={{ color: cardGold, textShadow: "0 1px 1px rgba(0, 0, 0, 0.45)" }}
           >
             Level {level ?? earned.level} · {shown.name}
           </p>
