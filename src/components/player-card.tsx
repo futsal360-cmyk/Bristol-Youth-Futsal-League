@@ -13,14 +13,8 @@ const headlineStats = [
   { key: "mvp", label: "MVPs" },
 ] as const;
 
-const standardOuter =
-  "M20 12h260c12 0 16 8 16 20v286c0 30-26 50-86 74l-48 26c-8 6-20 6-28 0l-48-26c-60-24-86-44-86-74V32c0-12 4-20 16-20z";
-const standardInner =
-  "M30 22h240c8 0 12 6 12 14v280c0 24-22 40-74 62l-44 22c-6 4-16 4-22 0l-44-22c-52-22-74-38-74-62V36c0-8 4-14 12-14z";
-const obsidianOuter =
-  "M92 14H208Q254 14 268 38Q286 58 286 78V286Q286 332 228 362Q190 392 150 418Q110 392 72 362Q14 332 14 286V78Q14 58 32 38Q46 14 92 14Z";
-const obsidianInner =
-  "M100 26H200Q238 26 250 46Q270 64 270 82V278Q270 318 220 344Q186 370 150 396Q114 370 80 344Q30 318 30 278V82Q30 64 50 46Q62 26 100 26Z";
+const cardOuter = "M28 10 H272 Q290 10 290 28 V402 Q290 420 272 420 H28 Q10 420 10 402 V28 Q10 10 28 10 Z";
+const cardInner = "M36 20 H264 Q280 20 280 36 V394 Q280 410 264 410 H36 Q20 410 20 394 V36 Q20 20 36 20 Z";
 
 type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember" | "bolt";
 type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames" | "glint";
@@ -193,6 +187,8 @@ const grains: Record<Pattern, { type: "fractalNoise" | "turbulence"; frequency: 
 };
 
 const foilRest = { x: 78, y: 52 };
+const cardGold = "#f5c518";
+const patternKeep = 0.32;
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -251,9 +247,8 @@ export function PlayerCard({
   const earned = levelForXp(playerXp(player));
   const honour = (teamOfTheWeek || Boolean(player.teamOfTheWeek)) && level === undefined;
   const shown = honour ? teamOfTheWeekTheme : themeFor(level ?? earned.level, featured);
-  const obsidian = shown.shape === "obsidian";
-  const outer = obsidian ? obsidianOuter : standardOuter;
-  const inner = shown.shape === "obsidian" ? obsidianInner : standardInner;
+  const outer = cardOuter;
+  const inner = cardInner;
   const [spot, setSpot] = useState({ x: 150, y: 140 });
   const [foil, setFoil] = useState(foilRest);
   const [celebrate, setCelebrate] = useState(false);
@@ -280,21 +275,7 @@ export function PlayerCard({
     const timer = window.setTimeout(() => setCelebrate(false), 1200);
     return () => window.clearTimeout(timer);
   }, [interactive, level, honour, reduced, player.id, earned.level]);
-  const shirtClass = shown.largerFigure
-      ? mini
-        ? "w-16"
-        : compact
-          ? "w-28"
-          : featured
-            ? "w-52"
-            : "w-48"
-      : mini
-        ? "w-14"
-        : compact
-          ? "w-24"
-          : featured
-            ? "w-44"
-            : "w-40";
+  const shirtClass = shown.largerFigure ? "h-full w-auto max-w-[98%]" : "h-full w-auto max-w-[92%]";
 
   const card = (
     <article
@@ -357,6 +338,16 @@ export function PlayerCard({
             <stop offset="48%" stopColor={shown.face[1]} />
             <stop offset="100%" stopColor={shown.face[2]} />
           </linearGradient>
+          <linearGradient id={`${rawId}-purple`} x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0%" stopColor="#3b1768" stopOpacity={shown.ink === "#ffffff" ? "0.42" : "0.16"} />
+            <stop offset="48%" stopColor="#1a0b33" stopOpacity={shown.ink === "#ffffff" ? "0.18" : "0.08"} />
+            <stop offset="100%" stopColor="#2c1254" stopOpacity={shown.ink === "#ffffff" ? "0.46" : "0.18"} />
+          </linearGradient>
+          <radialGradient id={`${rawId}-shirt-glow`} cx="150" cy="198" r="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#c084fc" stopOpacity="0.42" />
+            <stop offset="46%" stopColor="#7c3aed" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#6d28d9" stopOpacity="0" />
+          </radialGradient>
           <linearGradient id={`${rawId}-shine`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity={shown.foil ? "0.42" : "0.28"} />
             <stop offset="42%" stopColor="#ffffff" stopOpacity="0" />
@@ -414,16 +405,18 @@ export function PlayerCard({
         <path d={outer} fill="none" stroke="#ffffff" strokeOpacity="0.82" strokeWidth="1.6" />
         <path d={inner} fill={`url(#${rawId}-face)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.15" />
         <g clipPath={`url(#${rawId}-clip)`}>
-          <rect x="0" y="0" width="300" height="430" fill={`url(#${rawId}-tex)`} />
+          <path d={inner} fill={`url(#${rawId}-purple)`} />
+          <rect x="0" y="0" width="300" height="430" fill={`url(#${rawId}-tex)`} opacity={patternKeep} />
           <rect
             x="0"
             y="0"
             width="300"
             height="430"
             filter={`url(#${rawId}-grain)`}
-            opacity={grains[shown.pattern].opacity}
+            opacity={grains[shown.pattern].opacity * patternKeep}
             style={{ mixBlendMode: "overlay" }}
           />
+          <ellipse cx="150" cy="198" rx="92" ry="108" fill={`url(#${rawId}-shirt-glow)`} />
           {shown.pattern === "crystal" ? <CrystalPattern /> : null}
           {shown.pattern === "geo" ? <GeoPattern /> : null}
           {shown.pattern === "cracks" ? <CrackPattern /> : null}
@@ -467,7 +460,7 @@ export function PlayerCard({
         ) : null}
         {shown.crown ? <Crown /> : null}
       </svg>
-      <div className={`absolute flex flex-col ${obsidian ? "inset-x-[12%] top-[9%] bottom-[22%]" : "inset-x-[11%] top-[7%] bottom-[20%]"}`}>
+      <div className="absolute inset-x-[8%] top-[5.5%] bottom-[5.5%] flex flex-col">
         <p className="sr-only">
           {player.name}. {honour ? "Team Of The Week." : `Level ${level ?? earned.level}, ${shown.name}.`}
         </p>
@@ -497,9 +490,13 @@ export function PlayerCard({
             {!honour && player.mvp > 0 ? <MvpStars count={player.mvp} mini={mini} compact={compact} featured={featured} /> : null}
           </div>
         </div>
-        <div className="relative mt-1 flex justify-center">
+        <div className={`relative flex min-h-0 flex-1 items-center justify-center ${mini ? "py-1" : "py-2"}`}>
+          <span
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(192,132,252,0.42)_0%,rgba(109,40,217,0.16)_46%,transparent_72%)] blur-md"
+            aria-hidden="true"
+          />
           {shown.motion === "flames" ? <Flames /> : null}
-          <div className="relative" style={shown.pictureGlow ? { filter: `drop-shadow(0 0 14px ${shown.pictureGlow})` } : undefined}>
+          <div className="relative z-10 flex h-full w-full items-center justify-center" style={shown.pictureGlow ? { filter: `drop-shadow(0 0 14px ${shown.pictureGlow})` } : undefined}>
             {shown.diamondFrame ? (
               <span className="pointer-events-none absolute left-1/2 top-1/2 h-[86%] w-[72%] -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-white shadow-[0_0_14px_rgba(255,255,255,0.85)]" />
             ) : null}
@@ -513,10 +510,24 @@ export function PlayerCard({
             />
           </div>
         </div>
+        <p
+          className={`mt-1 truncate text-center font-black uppercase leading-none tracking-wide ${mini ? "text-[0.72rem]" : compact ? "text-base" : featured ? "text-[1.65rem]" : "text-2xl"}`}
+          style={{ color: shown.ink }}
+        >
+          {player.name}
+        </p>
+        {honour ? null : (
+          <p
+            className={`mt-1 truncate text-center font-bold uppercase tracking-[0.16em] ${mini ? "text-[0.42rem]" : compact ? "text-[0.55rem]" : "text-[0.7rem]"}`}
+            style={{ color: cardGold, textShadow: shown.ink === "#ffffff" ? undefined : "0 1px 1px rgba(15, 23, 42, 0.55)" }}
+          >
+            Level {level ?? earned.level} · {shown.name}
+          </p>
+        )}
         {player.team ? (
           <p
-            className={`mt-1 truncate text-center font-semibold uppercase tracking-wide ${mini ? "text-[0.45rem]" : compact ? "text-[0.55rem]" : "text-[0.7rem]"}`}
-            style={{ color: shown.ink, opacity: 0.82 }}
+            className={`mt-0.5 truncate text-center font-semibold uppercase tracking-wide ${mini ? "text-[0.38rem]" : compact ? "text-[0.48rem]" : "text-[0.62rem]"}`}
+            style={{ color: shown.ink, opacity: 0.72 }}
           >
             {player.team}
           </p>
@@ -530,13 +541,17 @@ export function PlayerCard({
           </p>
         ) : null}
         {honour ? null : (
-        <dl className={`grid grid-cols-4 ${tight ? "mt-1 pt-1" : "mt-3 pt-2"}`} style={{ borderTop: `1px solid ${shown.accent}` }}>
+        <dl className={`grid grid-cols-4 ${mini ? "mt-1 gap-0.5" : compact ? "mt-1.5 gap-1" : "mt-2.5 gap-1.5"}`}>
           {headlineStats.map((stat) => (
-            <div key={stat.key} className="text-center">
-              <dd className={`font-black leading-none tabular-nums ${mini ? "text-xs" : compact ? "text-base" : featured ? "text-3xl" : "text-2xl"}`} style={{ color: shown.ink }}>
+            <div
+              key={stat.key}
+              className={`min-w-0 rounded-md border border-[#f5c518]/30 bg-black/35 text-center ${mini ? "px-0.5 py-1" : compact ? "px-0.5 py-1.5" : "px-1 py-2"}`}
+            >
+              <StatIcon kind={stat.key} className={`mx-auto ${mini ? "h-2.5 w-2.5" : compact ? "h-3 w-3" : "h-4 w-4"}`} />
+              <dd className={`mt-0.5 font-black leading-none tabular-nums text-white ${mini ? "text-sm" : compact ? "text-lg" : featured ? "text-[1.85rem]" : "text-2xl"}`}>
                 {player[stat.key]}
               </dd>
-              <dt className={`font-bold uppercase tracking-wide ${mini ? "text-[0.4rem]" : compact ? "mt-0.5 text-[0.5rem]" : "mt-1 text-[0.65rem]"}`} style={{ color: shown.accent }}>
+              <dt className={`font-bold uppercase tracking-wide ${mini ? "mt-0.5 text-[0.38rem]" : compact ? "mt-0.5 text-[0.48rem]" : "mt-1 text-[0.62rem]"}`} style={{ color: cardGold }}>
                 {stat.label}
               </dt>
             </div>
@@ -645,11 +660,43 @@ function TexturePattern({ kind, id }: { kind: Pattern; id: string }) {
   );
 }
 
+function StatIcon({ kind, className }: { kind: (typeof headlineStats)[number]["key"]; className: string }) {
+  if (kind === "games") {
+    return (
+      <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
+        <rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke={cardGold} strokeWidth="1.6" />
+        <path d="M3 8h14M7 3v3M13 3v3" fill="none" stroke={cardGold} strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "goals") {
+    return (
+      <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
+        <circle cx="10" cy="10" r="7" fill="none" stroke={cardGold} strokeWidth="1.6" />
+        <path d="M10 5.2 12.4 7l-.9 2.8H8.5L7.6 7 10 5.2Zm-4.2 4.2 1.8 1.2-.4 2.4-2.2.4M14.2 9.4l-1.8 1.2.4 2.4 2.2.4M8.2 14.6h3.6" fill="none" stroke={cardGold} strokeWidth="1.2" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "wins") {
+    return (
+      <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
+        <path d="M6 4h8v3.2c0 2.4-1.7 4.3-4 4.3S6 9.6 6 7.2V4Z" fill="none" stroke={cardGold} strokeWidth="1.5" />
+        <path d="M6 5.2H4.2c0 2 1 3.2 2.4 3.4M14 5.2h1.8c0 2-1 3.2-2.4 3.4M8 14.2h4M10 11.5v2.7" fill="none" stroke={cardGold} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
+      <path fill={cardGold} d="M10 2.2 12.1 7l5.2.4-4 3.4 1.3 5-4.6-2.8-4.6 2.8 1.3-5-4-3.4 5.2-.4L10 2.2Z" />
+    </svg>
+  );
+}
+
 function MvpStars({ count, mini, compact, featured }: { count: number; mini: boolean; compact: boolean; featured: boolean }) {
   const shown = Math.min(count, 8);
-  const size = mini ? "h-3.5 w-3.5" : compact ? "h-5 w-5" : featured ? "h-8 w-8" : "h-7 w-7";
+  const size = mini ? "h-2.5 w-2.5" : compact ? "h-3.5 w-3.5" : featured ? "h-5 w-5" : "h-4 w-4";
   return (
-    <ul className={`absolute left-1/2 top-full z-10 flex -translate-x-1/2 flex-col items-center ${mini ? "mt-0.5 gap-0.5" : "mt-1 gap-1"}`} aria-label={`${count} MVP ${count === 1 ? "award" : "awards"}`}>
+    <ul className={`mt-1 flex max-w-[5.5rem] flex-row flex-wrap justify-end ${mini ? "gap-0.5" : "gap-1"}`} aria-label={`${count} MVP ${count === 1 ? "award" : "awards"}`}>
       {Array.from({ length: shown }, (_, index) => (
         <li key={index}>
           <svg viewBox="0 0 20 20" className={`${size} drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]`} aria-hidden="true">
@@ -669,7 +716,7 @@ function MvpStars({ count, mini, compact, featured }: { count: number; mini: boo
 
 function CrystalPattern() {
   return (
-    <g fill="#7dd3fc" opacity="0.34">
+    <g fill="#7dd3fc" opacity="0.12">
       <polygon points="70,70 110,48 150,92 96,120" />
       <polygon points="180,60 230,80 214,130 160,108" />
       <polygon points="48,180 90,160 120,210 62,230" />
@@ -681,7 +728,7 @@ function CrystalPattern() {
 
 function GeoPattern() {
   return (
-    <g fill="none" stroke="#e9d5ff" strokeOpacity="0.42" strokeWidth="1">
+    <g fill="none" stroke="#e9d5ff" strokeOpacity="0.15" strokeWidth="1">
       <path d="M40 40 L260 390 M260 40 L40 390 M150 30 V400 M40 215 H260" />
       <path d="M150 90 l28 16 v32 l-28 16 l-28-16 v-32 z" />
       <path d="M150 250 l22 13 v26 l-22 13 l-22-13 v-26 z" />
@@ -691,7 +738,7 @@ function GeoPattern() {
 
 function CrackPattern() {
   return (
-    <g fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.2">
+    <g fill="none" stroke="#ffffff" strokeOpacity="0.24" strokeWidth="1.2">
       <path d="M78 54 l18 36 l-12 8 l22 40" />
       <path d="M210 70 l-16 28 l20 12 l-8 34" />
       <path d="M60 240 l24 -10 l8 28 l18 -6" />
@@ -704,17 +751,17 @@ function CrackPattern() {
 function NeonPattern() {
   return (
     <g fill="none" strokeWidth="1.4">
-      <path d="M48 48 H250 M48 382 H250" stroke="#22d3ee" strokeOpacity="0.8" />
-      <path d="M48 64 H232 M64 366 H250" stroke="#a855f7" strokeOpacity="0.7" />
-      <path d="M54 90 V330" stroke="#22d3ee" strokeOpacity="0.45" />
-      <path d="M246 90 V330" stroke="#a855f7" strokeOpacity="0.45" />
+      <path d="M48 48 H250 M48 382 H250" stroke="#22d3ee" strokeOpacity="0.28" />
+      <path d="M48 64 H232 M64 366 H250" stroke="#a855f7" strokeOpacity="0.24" />
+      <path d="M54 90 V330" stroke="#22d3ee" strokeOpacity="0.16" />
+      <path d="M246 90 V330" stroke="#a855f7" strokeOpacity="0.16" />
     </g>
   );
 }
 
 function Beams() {
   return (
-    <g fill="#ffffff" opacity="0.28">
+    <g fill="#ffffff" opacity="0.1">
       <polygon points="36,36 150,200 70,36" />
       <polygon points="264,36 150,200 230,36" />
       <polygon points="48,360 150,210 90,372" />
