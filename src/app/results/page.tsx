@@ -9,7 +9,7 @@ import { PreviousSeasonTables } from "@/components/previous-season-tables";
 import { WatchCamera } from "@/components/watch-camera";
 import { leagueTables, selectedDivision } from "@/data/demo";
 import { veoUrlFor, veoUrlsForMember } from "@/data/match-videos";
-import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { previousResultsForDivision, previousSeason } from "@/data/previous-season";
 import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
@@ -63,7 +63,7 @@ async function SelectedResults({
   const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
   const canRecord = isSiteAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division);
-  const results = previousResultsForTeams(leagueTables[division].map((row) => row.team));
+  const results = previousResultsForDivision(division, leagueTables[division].map((row) => row.team));
 
   return (
     <>

@@ -21,6 +21,11 @@ export function mvpNote(result: PreviousResult) {
 }
 
 export const previousResults: PreviousResult[] = [
+  { id: "u12-silver-playoff-20261218-foxes-360", division: "U12/13s Silver Playoff", date: "2026-12-18", displayDate: "18 Dec 2026", time: "", home: "Futsal Foxes", away: "Futsal 360 U12s", homeScore: 0, awayScore: 2, note: "score" },
+  { id: "u12-silver-playoff-20261218-bristol-foxes", division: "U12/13s Silver Playoff", date: "2026-12-18", displayDate: "18 Dec 2026", time: "", home: "Bristol Futsal", away: "Futsal Foxes", homeScore: 0, awayScore: 2, note: "score" },
+  { id: "u12-silver-playoff-20261218-360-valley", division: "U12/13s Silver Playoff", date: "2026-12-18", displayDate: "18 Dec 2026", time: "", home: "Futsal 360", away: "Valley Futsal", homeScore: 1, awayScore: 3, note: "score" },
+  { id: "u12-silver-playoff-20261218-360-bristol", division: "U12/13s Silver Playoff", date: "2026-12-18", displayDate: "18 Dec 2026", time: "", home: "Futsal 360", away: "Bristol Futsal", homeScore: 2, awayScore: 0, note: "score" },
+  { id: "u12-silver-playoff-20261218-valley-foxes", division: "U12/13s Silver Playoff", date: "2026-12-18", displayDate: "18 Dec 2026", time: "", home: "Valley Futsal U12s", away: "Futsal Foxes", homeScore: 4, awayScore: 4, note: "score" },
   { id: "u15-playoff-final-20261211", division: "U15/16s Playoff", date: "2026-12-11", displayDate: "11 Dec 2026", time: "", home: "Futsal 360 U15s", away: "Yate Futsal U16", homeScore: 11, awayScore: 9, note: "score", stage: "final", mvp: "Toby" },
   { id: "u10-playoff-final-20261204", division: "U10s Playoff", date: "2026-12-04", displayDate: "4 Dec 2026", time: "", home: "Bristol Manor Farm", away: "Develop FC", homeScore: 4, awayScore: 2, note: "score", stage: "final", hasVideo: true },
   { id: "45782333", division: "U12s", date: "2026-12-04", displayDate: "4 Dec 2026", time: "18:00", home: "Bristol Futsal u12s", away: "Futsal 360 u11s", homeScore: 11, awayScore: 19, note: "score", stage: "final", hasVideo: true },

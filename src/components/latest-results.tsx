@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { latestResults, leagueTables, type AgeGroup } from "@/data/demo";
 import { veoUrlFor } from "@/data/match-videos";
-import { playoffFinals, previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { playoffFinals, previousResultsForDivision, previousSeason } from "@/data/previous-season";
 import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { ResultTicket } from "@/components/match-ticket";
@@ -16,7 +16,7 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division).slice(0, 6);
   const finals = playoffFinals();
   const finalIds = new Set(finals.map((result) => result.id));
-  const divisionResults = previousResultsForTeams(leagueTables[division].map((row) => row.team))
+  const divisionResults = previousResultsForDivision(division, leagueTables[division].map((row) => row.team))
     .filter((result) => !finalIds.has(result.id))
     .slice(0, 6);
 

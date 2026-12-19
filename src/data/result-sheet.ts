@@ -45,7 +45,7 @@ export async function loadRecordedResults(): Promise<SheetResult[]> {
   } catch {
     sheetResults = [];
   }
-  return withAdminEdits(sheetResults, lineups, upcoming.fixtures, removed);
+  return withAdminEdits(sheetResults, lineups, upcoming.fixtures, removed).filter((result) => result.displayDate !== "18 Dec 2026");
 }
 
 function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, SavedLineup>, fixtures: Fixture[], removed: Set<string>) {

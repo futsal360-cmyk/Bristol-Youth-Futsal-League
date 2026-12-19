@@ -6,6 +6,7 @@ const winners: Record<string, string[]> = {
   "U11 Gold": ["Futsal 360 U11s"],
   U12: ["Futsal 360 U11s"],
   "U12/13s Gold": ["Futsal 360 U13s"],
+  "U12/13s Silver": ["Futsal 360 U12s"],
   "U15.16s": ["Futsal 360 U15s"],
 };
 

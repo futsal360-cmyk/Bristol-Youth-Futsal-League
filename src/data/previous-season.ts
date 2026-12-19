@@ -293,6 +293,18 @@ export function previousResultsForTeams(teams: string[]) {
     .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
 }
 
+export function previousResultsForDivision(division: string, teams: string[]) {
+  const playoff = `${division} Playoff`;
+  const seen = new Set<string>();
+  return [...previousResults.filter((result) => result.division === playoff), ...previousResultsForTeams(teams)]
+    .filter((result) => {
+      if (seen.has(result.id)) return false;
+      seen.add(result.id);
+      return true;
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
+}
+
 export function previousScorersForTeams(teams: string[]) {
   const wanted = keysForTeams(teams);
   return previousScorers
