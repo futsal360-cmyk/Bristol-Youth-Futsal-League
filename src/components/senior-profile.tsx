@@ -359,6 +359,7 @@ export function SeniorProfileView({
           <PlayerStatsBoard
             ratings={ratings}
             name={shortName}
+            headlineName={profile?.name ?? name}
             average={profile?.averageRating ?? averageRating}
             teamAverage={teamAverage}
             averageLabel={averageLabel}

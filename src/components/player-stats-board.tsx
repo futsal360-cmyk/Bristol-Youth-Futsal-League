@@ -18,6 +18,7 @@ export function PlayerStatsBoard({
   average,
   teamAverage = null,
   averageLabel = "Team average",
+  headlineName,
   children,
   afterAverage,
 }: {
@@ -26,12 +27,15 @@ export function PlayerStatsBoard({
   average?: number | null;
   teamAverage?: SeniorRatings | null;
   averageLabel?: string;
+  headlineName?: string;
   children?: ReactNode;
   afterAverage?: ReactNode;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
-  const [active, setActive] = useState<AttributeKey | null>(null);
+  const [hover, setHover] = useState<AttributeKey | null>(null);
+  const [pinned, setPinned] = useState<AttributeKey | null>(null);
+  const active = pinned ?? hover;
   const groups = ratingGroups.filter((group) => ratings[group.key] != null);
 
   return (
@@ -50,15 +54,15 @@ export function PlayerStatsBoard({
                 <li
                   key={group.key}
                   className={`relative grid grid-cols-[9rem_1fr_2.2rem] items-center gap-3 rounded-lg px-2 py-1.5 hover:z-30 focus-within:z-30 ${on ? "bg-white/10" : ""}`}
-                  onMouseEnter={() => setActive(group.key)}
-                  onMouseLeave={() => setActive((current) => (current === group.key ? null : current))}
+                  onMouseEnter={() => setHover(group.key)}
+                  onMouseLeave={() => setHover((current) => (current === group.key ? null : current))}
                 >
                   <AttributeLabel
                     label={group.label}
                     note={attributeNotes[group.key]}
                     place={group.key === "defence" || group.key === "ballWinning" || group.key === "decisionMaking" ? "above" : "below"}
-                    onFocus={() => setActive(group.key)}
-                    onBlur={() => setActive((current) => (current === group.key ? null : current))}
+                    onFocus={() => setHover(group.key)}
+                    onBlur={() => setHover((current) => (current === group.key ? null : current))}
                   />
                   <span className="relative h-2.5 overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]">
                     <span
@@ -92,9 +96,9 @@ export function PlayerStatsBoard({
         ) : null}
         {afterAverage}
       </section>
-      <section className="border-b border-white/10 p-5 sm:p-6">
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h2>
-        <AttributeRadar ratings={ratings} groups={groups} name={name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setActive} />
+      <section id="radial-bars" className="scroll-mt-36 border-b border-white/10 p-3 sm:p-4">
+        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>
+        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} />
         {children}
       </section>
     </div>
@@ -151,6 +155,17 @@ function AttributeLabel({
   );
 }
 
+function formatScore(value: number) {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function signedGap(value: number) {
+  const rounded = Math.round(value * 10) / 10;
+  if (rounded > 0) return `+${formatScore(rounded)}`;
+  return formatScore(rounded);
+}
+
 function formLine(average: number) {
   const gap = Math.round((average - 6.5) * 10) / 10;
   if (gap >= 0.1) return `${gap.toFixed(1)} above a typical game`;
@@ -158,7 +173,7 @@ function formLine(average: number) {
   return "In line with a typical game";
 }
 
-function AttributeRadar({
+function AttributeRadialBars({
   ratings,
   groups,
   name,
@@ -166,6 +181,7 @@ function AttributeRadar({
   averageLabel,
   active,
   onHover,
+  onSelect,
 }: {
   ratings: SeniorRatings;
   groups: readonly (typeof ratingGroups)[number][];
@@ -174,160 +190,375 @@ function AttributeRadar({
   averageLabel: string;
   active: AttributeKey | null;
   onHover: (key: AttributeKey | null) => void;
+  onSelect: (key: AttributeKey | null) => void;
 }) {
   const uid = useId().replace(/:/g, "");
-  const size = 440;
+  const size = 620;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = 118;
-  const count = groups.length;
+  const radius = 228;
+  const inner = 22;
+  const count = Math.max(groups.length, 1);
+  const slice = (Math.PI * 2) / count;
+  const gap = 0.046;
+  const [focus, setFocus] = useState<"player" | "team" | null>(null);
+  const [showComparison, setShowComparison] = useState(true);
+  const comparison = showComparison ? teamAverage : null;
+  const activeGroup = groups.find((group) => group.key === active) ?? null;
+  const activeValue = activeGroup ? shownScore(ratings, activeGroup.key) : null;
+  const activeTeam = activeGroup && comparison ? shownScore(comparison, activeGroup.key) : null;
+  const chartLabels: Record<AttributeKey, string> = {
+    passing: "Passing",
+    dribbling: "Dribbling",
+    shooting: "Shooting",
+    movement: "Movement",
+    ballWinning: "Ball Winning",
+    defence: "Defence",
+    decisionMaking: "Decision Making",
+  };
 
-  function at(index: number, distance: number) {
-    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
+  function layer(which: "player" | "team") {
+    if (!comparison || focus === null || focus === which) return 1;
+    return 0.16;
+  }
+
+  function reachLength(reach: number) {
+    return inner + (radius - inner) * Math.min(1, Math.max(0, reach));
+  }
+
+  function point(angle: number, distance: number) {
     return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance] as const;
   }
 
-  const [focus, setFocus] = useState<"player" | "team" | null>(null);
-  const shape = groups.map((group, index) => at(index, radius * radarReach(shownScore(ratings, group.key))).join(",")).join(" ");
-  const squadShape = teamAverage
-    ? groups.map((group, index) => at(index, radius * radarReach(shownScore(teamAverage, group.key))).join(",")).join(" ")
-    : null;
+  const segments = 8;
+  const ringGap = 3.5;
 
-  function layer(which: "player" | "team") {
-    if (!squadShape || focus === null || focus === which) return 1;
-    return 0.08;
+  function ringBounds(step: number) {
+    const span = (radius - inner) / segments;
+    const start = inner + step * span + ringGap / 2;
+    const end = inner + (step + 1) * span - ringGap / 2;
+    return [start, end] as const;
   }
 
+  function ringSlice(index: number, innerR: number, outerR: number) {
+    const start = -Math.PI / 2 + index * slice + gap;
+    const end = -Math.PI / 2 + (index + 1) * slice - gap;
+    const [x1, y1] = point(start, outerR);
+    const [x2, y2] = point(end, outerR);
+    const [ix1, iy1] = point(start, innerR);
+    const [ix2, iy2] = point(end, innerR);
+    return `M ${ix1} ${iy1} L ${x1} ${y1} A ${outerR} ${outerR} 0 0 1 ${x2} ${y2} L ${ix2} ${iy2} A ${innerR} ${innerR} 0 0 0 ${ix1} ${iy1} Z`;
+  }
+
+  function teamArc(index: number, reach: number) {
+    const inset = 0.055;
+    const start = -Math.PI / 2 + index * slice + gap + inset;
+    const end = -Math.PI / 2 + (index + 1) * slice - gap - inset;
+    const outer = Math.max(inner + 10, reachLength(reach));
+    const [x1, y1] = point(start, outer);
+    const [x2, y2] = point(end, outer);
+    return `M ${x1} ${y1} A ${outer} ${outer} 0 0 1 ${x2} ${y2}`;
+  }
+
+  function at(index: number, distance: number) {
+    const angle = -Math.PI / 2 + index * slice + slice / 2;
+    return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance, angle] as const;
+  }
+
+  function labelLines(key: AttributeKey) {
+    if (key === "decisionMaking") return ["Decision", "Making"];
+    if (key === "ballWinning") return ["Ball", "Winning"];
+    return [chartLabels[key]];
+  }
+
+  function choose(key: AttributeKey) {
+    onSelect(key);
+    onHover(key);
+  }
+
+  const viewX = 0;
+  const viewY = 52;
+  const viewW = 620;
+  const viewH = 536;
+  const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
+  const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
+  const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
+  const tooltipLeft = tooltipAnchor ? Math.min(82, Math.max(18, ((tooltipAnchor[0] - viewX) / viewW) * 100)) : 50;
+
   return (
-    <figure className="mt-3 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,#1a2740_0%,#0c1118_68%)] px-2 pb-4 pt-2">
+    <figure className="relative mt-2 w-full overflow-visible rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] px-1.5 pb-3 pt-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:px-3">
+      <div className="flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1.5" aria-label="Chart legend">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.68rem] font-semibold text-[#d5deea]">
+            <span className="h-2 w-2 rounded-full bg-[#8fd14f]" />
+            Player score
+          </span>
+          {teamAverage ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8b84a]/25 bg-[#e8b84a]/10 px-2.5 py-1 text-[0.68rem] font-semibold text-[#e8b84a]">
+              <span className="h-2 w-2 rounded-full border border-[#e8b84a]" />
+              {averageLabel}
+            </span>
+          ) : null}
+        </div>
+        {teamAverage ? (
+          <button
+            type="button"
+            aria-pressed={showComparison}
+            className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#e8b84a]/35 bg-[#e8b84a]/10 px-3 text-[0.72rem] font-semibold text-[#f3d48a] hover:bg-[#e8b84a]/20"
+            onClick={() => setShowComparison((current) => !current)}
+          >
+            {showComparison ? "Hide team comparison" : "Show team comparison"}
+          </button>
+        ) : null}
+      </div>
+      <div className="relative mt-1">
       <svg
-        viewBox={`0 0 ${size} ${size}`}
+        viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
         role="img"
-        aria-label={squadShape ? `${name} attribute radar against the ${averageLabel.toLowerCase()}` : `${name} attribute radar out of 100`}
-        className="mx-auto h-auto w-full max-w-sm"
+        aria-label={comparison ? `${name} radial bars against the ${averageLabel.toLowerCase()}` : `${name} radial bars out of 100`}
+        className="mx-auto block h-auto w-full max-w-full"
       >
         <defs>
-          <radialGradient id={`${uid}-field`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#24344a" />
-            <stop offset="100%" stopColor="#101820" />
+          <radialGradient id={`${uid}-field`} cx="50%" cy="46%" r="58%">
+            <stop offset="0%" stopColor="#24344c" />
+            <stop offset="100%" stopColor="#0c121a" />
           </radialGradient>
-          <linearGradient id={`${uid}-player`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#d8ff8a" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#3ddc6a" stopOpacity="0.18" />
-          </linearGradient>
-          <filter id={`${uid}-glow`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3.5" result="blur" />
+          {groups.map((group) => {
+            const color = ratingBand(shownScore(ratings, group.key));
+            return (
+              <linearGradient key={group.key} id={`${uid}-${group.key}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={color} stopOpacity="1" />
+                <stop offset="100%" stopColor={color} stopOpacity="0.72" />
+              </linearGradient>
+            );
+          })}
+          <filter id={`${uid}-glow`} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
         </defs>
-        <circle cx={cx} cy={cy} r={radius + 6} fill={`url(#${uid}-field)`} />
-        {radarMarks.map((mark) => (
-          <circle
-            key={mark}
-            cx={cx}
-            cy={cy}
-            r={radius * radarReach(mark)}
-            fill="none"
-            stroke={mark === 75 ? "#e8b84a" : "#ffffff"}
-            strokeOpacity={mark === 75 ? 0.55 : 0.1}
-            strokeWidth={mark === 75 ? 1.25 : 1}
-            strokeDasharray={mark === 75 ? "2 5" : undefined}
-          />
-        ))}
-        {groups.map((group, index) => {
-          const [x, y] = at(index, radius);
-          const on = active === group.key;
+        <circle cx={cx} cy={cy} r={radius + 4} fill={`url(#${uid}-field)`} />
+        {radarMarks.map((mark) => {
+          const ring = reachLength(radarReach(mark));
           return (
-            <line
-              key={group.key}
-              x1={cx}
-              y1={cy}
-              x2={x}
-              y2={y}
-              stroke={on ? ratingBand(shownScore(ratings, group.key)) : "#ffffff"}
-              strokeOpacity={on ? 0.9 : 0.12}
-              strokeWidth={on ? 2 : 1}
+            <circle
+              key={mark}
+              cx={cx}
+              cy={cy}
+              r={ring}
+              fill="none"
+              stroke="#ffffff"
+              strokeOpacity={mark === 75 ? 0.16 : 0.07}
+              strokeWidth={mark === 75 ? 1.1 : 1}
+              strokeDasharray={mark === 75 ? "2 6" : undefined}
             />
           );
         })}
-        {squadShape ? (
-          <g opacity={layer("team")} strokeLinejoin="round">
-            <polygon points={squadShape} fill="#e8b84a" fillOpacity={focus === "team" ? 0.2 : 0.08} stroke="#e8b84a" strokeWidth="1.75" strokeDasharray="5 4" />
-            {groups.map((group, index) => {
-              const [x, y] = at(index, radius * radarReach(teamAverage ? shownScore(teamAverage, group.key) : 0));
-              return <circle key={`${group.key}-team`} cx={x} cy={y} r="3.5" fill="#0c1118" stroke="#e8b84a" strokeWidth="2" />;
-            })}
-          </g>
-        ) : null}
-        <g opacity={layer("player")} strokeLinejoin="round">
-          <polygon points={shape} fill={`url(#${uid}-player)`} stroke="#c6f57a" strokeWidth="2.25" filter={`url(#${uid}-glow)`} />
-          {groups.map((group, index) => {
-            const value = shownScore(ratings, group.key);
-            const [x, y] = at(index, radius * radarReach(value));
-            const on = active === group.key;
-            const color = ratingBand(value);
-            return (
-              <g key={`${group.key}-dot`}>
-                <circle cx={x} cy={y} r={on ? 12 : 8} fill={color} opacity={on ? 0.35 : 0.22} />
-                <circle cx={x} cy={y} r={on ? 5.5 : 4.25} fill={color} stroke="#081018" strokeWidth="2" />
-              </g>
-            );
-          })}
-        </g>
         {groups.map((group, index) => {
-          const [x, y] = at(index, radius + 34);
-          const anchor = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
-          const hovered = active === group.key;
           const value = shownScore(ratings, group.key);
+          const teamValue = comparison ? shownScore(comparison, group.key) : null;
+          const on = active === group.key;
+          const color = ratingBand(value);
+          const filled = radarReach(value) * segments;
+          const outer = Math.max(inner + 10, reachLength(radarReach(value)));
+          const [scoreX, scoreY] = at(index, radius - 16);
           return (
-            <text
+            <g
               key={group.key}
-              x={x}
-              y={y}
-              textAnchor={anchor}
-              dominantBaseline="middle"
-              className="cursor-default"
+              role="button"
+              tabIndex={0}
+              aria-pressed={on}
+              aria-label={`${chartLabels[group.key]} ${formatScore(value)}`}
               onMouseEnter={() => onHover(group.key)}
               onMouseLeave={() => onHover(null)}
+              onClick={() => choose(group.key)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  choose(group.key);
+                }
+              }}
+              className="cursor-pointer"
             >
-              <tspan fill={hovered ? "#ffffff" : active === null ? "#d5deea" : "#66788c"} fontSize="11" fontWeight="700">
-                {group.short}
-              </tspan>
-              <tspan x={x} dy="14" fill={ratingBand(value)} fontSize="13" fontWeight="800">
+              <path d={ringSlice(index, inner, radius)} fill="transparent" />
+              {Array.from({ length: segments }, (_, step) => {
+                const [ringInner, ringOuter] = ringBounds(step);
+                const fill = Math.min(1, Math.max(0, filled - step));
+                return (
+                  <g key={step} opacity={layer("player")}>
+                    <path d={ringSlice(index, ringInner, ringOuter)} fill="#070b12" fillOpacity="0.94" />
+                    {fill > 0 ? (
+                      <path
+                        d={ringSlice(index, ringInner, ringInner + (ringOuter - ringInner) * fill)}
+                        fill={color}
+                        fillOpacity={on ? 0.98 : 0.88}
+                        filter={on ? `url(#${uid}-glow)` : undefined}
+                      />
+                    ) : null}
+                  </g>
+                );
+              })}
+              {teamValue != null ? (
+                <>
+                  <path
+                    d={teamArc(index, radarReach(teamValue))}
+                    fill="none"
+                    stroke="#1a1208"
+                    strokeWidth={on || focus === "team" ? 7 : 6}
+                    strokeLinecap="round"
+                    opacity={layer("team")}
+                  />
+                  <path
+                    d={teamArc(index, radarReach(teamValue))}
+                    fill="none"
+                    stroke="#ffd978"
+                    strokeWidth={on || focus === "team" ? 3.8 : 3.2}
+                    strokeLinecap="round"
+                    opacity={layer("team")}
+                  />
+                </>
+              ) : null}
+              <text
+                x={scoreX}
+                y={scoreY}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fill="#ffffff"
+                fontSize="13"
+                fontWeight="800"
+                style={{ paintOrder: "stroke", stroke: "rgba(8,12,18,0.7)", strokeWidth: 3 }}
+              >
                 {value}
-              </tspan>
+              </text>
+            </g>
+          );
+        })}
+        <circle cx={cx} cy={cy} r={inner - 6} fill="#0b121a" />
+        <circle cx={cx} cy={cy} r={inner - 6} fill="none" stroke="#ffffff" strokeOpacity="0.12" />
+        {groups.map((group, index) => {
+          const [, , angle] = at(index, radius);
+          const side = Math.cos(angle);
+          const vertical = Math.sin(angle);
+          const distance = radius + (Math.abs(side) > 0.45 ? 11 : 13);
+          const [x, y] = at(index, distance);
+          const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
+          const lines = labelLines(group.key);
+          const on = active === group.key;
+          const shift = lines.length > 1 ? -6 : 0;
+          const topNudge = vertical < -0.7 ? -4 : vertical > 0.7 ? 6 : 0;
+          return (
+            <text
+              key={`${group.key}-label`}
+              x={x}
+              y={y + topNudge + shift}
+              textAnchor={anchor}
+              dominantBaseline="middle"
+              fill={on ? "#ffffff" : "#e7eef6"}
+              fontSize="14"
+              fontWeight="800"
+              className="cursor-pointer"
+              style={{ paintOrder: "stroke", stroke: "rgba(8,10,16,0.88)", strokeWidth: 4 }}
+              onMouseEnter={() => onHover(group.key)}
+              onMouseLeave={() => onHover(null)}
+              onClick={() => choose(group.key)}
+            >
+              {lines.map((line, lineIndex) => (
+                <tspan key={line} x={x} dy={lineIndex === 0 ? 0 : 14}>
+                  {line}
+                </tspan>
+              ))}
             </text>
           );
         })}
       </svg>
-      <figcaption className="mt-1 flex flex-wrap justify-center gap-2 text-xs font-semibold text-[#c5d0dc]">
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 hover:bg-white/10"
-          onMouseEnter={() => setFocus("player")}
-          onMouseLeave={() => setFocus(null)}
-          onFocus={() => setFocus("player")}
-          onBlur={() => setFocus(null)}
+      {activeGroup && activeValue != null && tooltipAnchor ? (
+        <div
+          role="tooltip"
+          className={`pointer-events-none absolute z-20 w-[9.6rem] rounded-2xl border border-white/15 bg-[#0b121a]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.5)] ${tooltipBelow ? "-translate-x-1/2 translate-y-3" : "-translate-x-1/2 -translate-y-[calc(100%+12px)]"}`}
+          style={{
+            left: `${tooltipLeft}%`,
+            top: `${((tooltipAnchor[1] - viewY) / viewH) * 100}%`,
+          }}
         >
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#8fd14f]" />
-          {name}
-        </button>
-        {squadShape ? (
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 rounded-full border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-3 py-1.5 text-[#e8b84a] hover:bg-[#e8b84a]/20"
-            onMouseEnter={() => setFocus("team")}
-            onMouseLeave={() => setFocus(null)}
-            onFocus={() => setFocus("team")}
-            onBlur={() => setFocus(null)}
-          >
-            <span className="h-0.5 w-4 border-t-2 border-dashed border-[#e8b84a]" />
-            {averageLabel}
-          </button>
-        ) : null}
+          <p className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#9aa6b6]">{chartLabels[activeGroup.key]}</p>
+          <div className="mt-1.5 grid gap-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[0.68rem] font-semibold text-[#d5deea]">Player</span>
+              <span className="text-sm font-black tabular-nums" style={{ color: ratingBand(activeValue) }}>{formatScore(activeValue)}</span>
+            </div>
+            {activeTeam != null ? (
+              <>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[0.68rem] font-semibold text-[#e8b84a]">Team average</span>
+                  <span className="text-sm font-black tabular-nums text-[#f3d48a]">{formatScore(activeTeam)}</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[0.68rem] font-semibold text-[#9aa6b6]">Difference</span>
+                  <span className={`text-sm font-black tabular-nums ${activeValue - activeTeam > 0 ? "text-[#8fd14f]" : activeValue - activeTeam < 0 ? "text-[#f0a0a0]" : "text-[#e8b84a]"}`}>
+                    {signedGap(activeValue - activeTeam)}
+                  </span>
+                </div>
+              </>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      </div>
+      <details className="group mt-2 px-1">
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-[#d5deea] hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+          <span>{comparison ? "Team comparison" : "Attribute scores"}</span>
+          <span className="text-[#e8b84a] group-open:hidden">Show</span>
+          <span className="hidden text-[#e8b84a] group-open:inline">Hide</span>
+        </summary>
+        <ul className="mt-1 grid gap-1">
+          {groups.map((group) => {
+            const value = shownScore(ratings, group.key);
+            const teamValue = comparison ? shownScore(comparison, group.key) : null;
+            const gapToTeam = teamValue == null ? null : value - teamValue;
+            const on = active === group.key;
+            const color = ratingBand(value);
+            return (
+              <li key={group.key}>
+                <button
+                  type="button"
+                  className={`grid w-full grid-cols-[7.4rem_1fr_auto] items-center gap-2 rounded-2xl px-2 py-2 text-left transition sm:gap-3 sm:px-2.5 ${on ? "bg-white/10" : "hover:bg-white/5"}`}
+                  onMouseEnter={() => onHover(group.key)}
+                  onMouseLeave={() => onHover(null)}
+                  onFocus={() => onHover(group.key)}
+                  onBlur={() => onHover(null)}
+                  onClick={() => choose(group.key)}
+                >
+                  <span className="truncate text-xs font-semibold text-[#d5deea]">{chartLabels[group.key]}</span>
+                  <span className="relative h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(6, value)}%`, background: color }} />
+                    {teamValue != null ? (
+                      <span
+                        className="absolute top-1/2 h-2.5 w-0.5 -translate-y-1/2 rounded-full bg-[#f6e2a8]"
+                        style={{ left: `calc(${Math.min(98, Math.max(2, teamValue))}% - 1px)` }}
+                      />
+                    ) : null}
+                  </span>
+                  <span className="flex min-w-[5.5rem] items-baseline justify-end gap-2 tabular-nums">
+                    <span className="text-sm font-black" style={{ color }}>
+                      {value}
+                    </span>
+                    {gapToTeam != null ? (
+                      <span className={`w-9 text-right text-[0.68rem] font-bold ${gapToTeam > 0 ? "text-[#8fd14f]" : gapToTeam < 0 ? "text-[#f0a0a0]" : "text-[#e8b84a]"}`}>
+                        {signedGap(gapToTeam)}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+      <figcaption className="mt-2 px-2 text-center text-[0.68rem] leading-5 text-[#8ea0b5]">
+        Each bar fills from 55 to 95.{comparison ? ` The gold arc is the ${averageLabel.toLowerCase()}.` : ""}
       </figcaption>
     </figure>
   );

@@ -111,6 +111,7 @@ export function ManagerProfile({
         <PlayerStatsBoard
           ratings={ratings}
           name={profile.shortName}
+          headlineName={profile.name}
           average={profile.averageRating}
           teamAverage={teamAverage}
           averageLabel={averageLabel}
