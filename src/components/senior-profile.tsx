@@ -2,9 +2,8 @@ import { HighlightReel } from "@/components/highlight-reel";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { AwardsCabinet } from "@/components/senior-awards";
-import { MonthAwards } from "@/components/senior-leaderboard";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
-import { SeniorLogo } from "@/components/senior-logo";
+import { PlayerIdentity } from "@/components/player-header-name";
 import type { SeniorRatings } from "@/data/senior-ratings";
 import type { CabinetAward } from "@/data/senior-awards";
 import type { PlayerOfTheMonth } from "@/data/senior-teams";
@@ -184,6 +183,19 @@ export function MatchRatingSummary({
   );
 }
 
+function profileSeasonFacts(record: FullTimeRecord | null) {
+  if (!record || [record.appearances, record.goals, record.assists, record.yellow, record.captain].every((value) => value === 0)) {
+    return null;
+  }
+  return [
+    ["Apps", record.appearances],
+    ["Goals", record.goals],
+    ["Assists", record.assists],
+    ["Yellows", record.yellow],
+    ["Captain", record.captain],
+  ] as const;
+}
+
 function heatClass(value: number) {
   if (value >= 0.1) return "bg-[#2f9e44] text-white";
   if (value <= -0.1) return "bg-[#d64545] text-white";
@@ -333,29 +345,23 @@ export function SeniorProfileView({
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
+  const season = profileSeasonFacts(record);
   return (
     <article className="mt-8">
-      <div className="seniors-hero relative overflow-visible rounded-[2rem] border border-white/10 text-white shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-        <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
-        <SeniorLogo className="seniors-logo" />
-        <div className={`grid items-end ${image ? "lg:grid-cols-[18rem_1fr]" : ""}`}>
-          {image ? (
-            <img src={image} alt="" width={320} height={384} className="mx-auto h-80 w-full max-w-xs object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] lg:h-[24rem] lg:max-w-none" />
-          ) : null}
-          <div className="px-6 py-6 pr-24 sm:px-8 sm:py-8 sm:pr-40">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
-            <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight sm:text-6xl">{profile?.name ?? name}</h1>
-            <MonthAwards awards={awards} />
-            {profile?.boots ? (
-              <img src={profile.boots} alt={`${profile.name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-5 h-24 w-auto max-w-xs rounded-2xl bg-white object-contain px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.28)]" />
-            ) : null}
-          </div>
-        </div>
-      </div>
-      <SeasonRecord record={record} unavailable={recordUnavailable} />
-      <LeagueRecord record={league} unavailable={leagueUnavailable} />
-      {ratings ? (
-        <div className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="player-dashboard seniors-board overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="hidden h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:block" />
+      <div className="xl:grid xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start">
+        <PlayerIdentity
+          name={profile?.name ?? name}
+          side={side}
+          image={image}
+          overall={ratings?.overall}
+          awards={awards}
+          boots={profile?.boots}
+          facts={season}
+          note={recordUnavailable ? "The National Futsal Series record could not be loaded." : null}
+        />
+        {ratings ? (
           <PlayerStatsBoard
             ratings={ratings}
             name={shortName}
@@ -363,14 +369,17 @@ export function SeniorProfileView({
             average={profile?.averageRating ?? averageRating}
             teamAverage={teamAverage}
             averageLabel={averageLabel}
+            chartFirst
             afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
           />
-        </div>
-      ) : cabinet ? (
-        <div className="mt-8 rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-5 text-[#e7edf4] sm:px-6">
-          <AwardsCabinet awards={cabinet.awards} />
-        </div>
-      ) : null}
+        ) : cabinet ? (
+          <div className="px-5 py-5 sm:px-6">
+            <AwardsCabinet awards={cabinet.awards} />
+          </div>
+        ) : null}
+      </div>
+      </div>
+      <LeagueRecord record={league} unavailable={leagueUnavailable} />
 
       {profile ? (
       <>

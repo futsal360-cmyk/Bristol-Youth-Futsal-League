@@ -8,11 +8,11 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
+import { PlayerIdentity } from "@/components/player-header-name";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
 import { AwardsCabinet } from "@/components/senior-awards";
-import { MonthAwards } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
@@ -146,7 +146,7 @@ async function SeniorPlayer({
     : null;
 
   return (
-    <PageBand width="max-w-5xl" className="seniors-stage">
+    <PageBand width="max-w-7xl" className="seniors-stage player-profile-stage">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
         {playerOnly ? (
           <p className="text-sm font-semibold text-[#f3d48a]">Signed in as {senior.player}</p>
@@ -310,31 +310,29 @@ function ManagerRatings({
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
   return (
-    <article className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <header className="seniors-hero relative overflow-visible">
-        <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
-        <div className="px-5 py-6 sm:px-8 sm:py-8">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
-          <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight text-white sm:text-6xl">{name}</h1>
-          <MonthAwards awards={awards} />
-        </div>
-      </header>
-      {ratings ? (
-        <PlayerStatsBoard
-          ratings={ratings}
-          name={name}
-          average={packingAverage}
-          teamAverage={teamAverage}
-          averageLabel={averageLabel}
-          afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
-        />
-      ) : (
+    <article className="player-dashboard seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="hidden h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:block" />
+      <div className={ratings ? "xl:grid xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start" : ""}>
+        <PlayerIdentity name={name} side={side} overall={ratings?.overall} awards={awards} />
+        {ratings ? (
+          <PlayerStatsBoard
+            ratings={ratings}
+            name={name}
+            average={packingAverage}
+            teamAverage={teamAverage}
+            averageLabel={averageLabel}
+            chartFirst
+            afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
+          />
+        ) : null}
+      </div>
+      {!ratings ? (
         <section className="border-b border-white/10 p-5 sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
           <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">No comparison yet. Attribute marks use only this team’s games, and only once there are three of them.</p>
           {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
         </section>
-      )}
+      ) : null}
       <div className="px-5 pb-6 sm:px-6">
         <MatchRatingSummary matches={packingMatches} average={packingAverage} dark />
         <SeasonRecord record={record} unavailable={unavailable} />

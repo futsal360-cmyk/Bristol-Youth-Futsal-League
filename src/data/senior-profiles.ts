@@ -191,7 +191,6 @@ const p_henrique_zangiacomi: SeniorProfile = {
   name: "Henrique Zangiacomi",
   shortName: "Henrique",
   image: "/seniors/henrique-zangiacomi.webp",
-  boots: "/seniors/henrique-boots.png",
   summary: "Passing, dribbling, ball winning and defence compare favourably. Movement trails the average.",
   attributes: [
     { label: "Passing", player: 20.57, average: 5.76 },
