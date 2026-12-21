@@ -61,13 +61,16 @@ export function SeniorTeamSummary({ summary, linked = true }: { summary: TeamSum
           <span style={{ color: resultColor.L }}>{summary.lost}</span>
         </p>
       </Tile>
+      <div className="col-span-2 min-w-0 md:col-span-1">
       <Tile label="Team rating">
         <p className="text-2xl font-black tabular-nums leading-none" style={{ color: summary.rating == null ? "#9aa6b6" : matchRatingColor(summary.rating) }}>
           {summary.rating == null ? "—" : matchRatingText(summary.rating)}
         </p>
       </Tile>
+      </div>
+      <div className="col-span-2 min-w-0 md:col-span-1">
       <Tile label="Form">
-        <p className="flex items-center gap-1" aria-label={`Last 5 matches, latest on the right. ${formLabel}`}>
+        <p className="flex flex-wrap items-center gap-1" aria-label={`Last 5 matches, latest on the right. ${formLabel}`}>
           {summary.form.length === 0 ? (
             <span className="text-2xl font-black leading-none text-[#9aa6b6]">—</span>
           ) : (
@@ -83,9 +86,10 @@ export function SeniorTeamSummary({ summary, linked = true }: { summary: TeamSum
           )}
         </p>
       </Tile>
+      </div>
       <Tile label="Best player">
         {summary.best ? (
-          <p className="truncate text-sm font-black leading-tight">
+          <p className="break-words text-sm font-black leading-tight">
             <Person name={summary.best.name} href={summary.best.href} linked={linked} />
             <span className="mt-1 block text-lg tabular-nums leading-none" style={{ color: matchRatingColor(summary.best.rating) }}>
               {matchRatingText(summary.best.rating)}
@@ -97,7 +101,7 @@ export function SeniorTeamSummary({ summary, linked = true }: { summary: TeamSum
       </Tile>
       <Tile label="Top scorer">
         {summary.scorer ? (
-          <p className="truncate text-sm font-black leading-tight">
+          <p className="break-words text-sm font-black leading-tight">
             <Person name={summary.scorer.name} href={summary.scorer.href} linked={linked} />
             <span className="mt-1 block text-lg tabular-nums leading-none text-[#ffe7a3]">{summary.scorer.goals}</span>
           </p>
@@ -107,7 +111,7 @@ export function SeniorTeamSummary({ summary, linked = true }: { summary: TeamSum
       </Tile>
       <Tile label="Most improved">
         {summary.improved ? (
-          <p className="truncate text-sm font-black leading-tight">
+          <p className="break-words text-sm font-black leading-tight">
             <Person name={summary.improved.name} href={summary.improved.href} linked={linked} />
             <span
               className="mt-1 block text-lg tabular-nums leading-none"
