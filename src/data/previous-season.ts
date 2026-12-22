@@ -1,4 +1,4 @@
-import { teamNamesForLookup } from "@/data/demo";
+import { currentTeamName, pairedTeams, teamNamesForLookup } from "@/data/demo";
 import { previousResults } from "@/data/previous-results";
 
 export type PreviousStanding = {
@@ -154,23 +154,29 @@ export const previousScorers: PreviousScorer[] = [];
 // Winter League names that no longer match the Autumn League spelling.
 // The bare Autumn name "Futsal 360" is matched separately: its short key is the same as the girls side "Futsal360".
 const previousNamesByTeam: Record<string, readonly string[]> = {
-  "Manor Farm Girls u10": ["Bristol manor farm u10s Girls"],
-  "Bristol Manor Farm U10s": ["Bristol manor farm u10s"],
+  "Manor Farm Girls u10": ["Bristol manor farm u10s Girls", "Manor Farm girls u10"],
   "F360 u10s": ["F360 u10s Purple"],
-  "Bristol Manor Farm u10": ["Bristol Manor Farm u10s A", "Bristol Manor Farm"],
+  "Bristol Manor Farm U9s": ["Manor Farm u9"],
+  "Futsal 360 U9s": ["Futsal 360 u9 Purples", "Futsal 360 u9 Purple", "Futsal 360 u9 Black"],
+  "Bristol Manor Farm u10": ["Bristol Manor Farm u10s A", "Bristol Manor Farm", "Manor Farm u10"],
+  "Bristol Manor Farm U10s": ["Bristol manor farm u10s", "Manor Farm 10s B"],
   "Develop fc u10": ["Develop u10s", "Develop FC"],
   "Bristol Futsal U10s": ["Bristol Futsal u10.", "Bristol futsal u10", "Bristol Futsal u10s"],
-  "Futsal 360 u11": ["Futsal 360 u11s", "F360 u11"],
+  "Bristol Futsal u10": ["Bristol Futsal u10s"],
+  "Futsal 360 u11": ["Futsal 360 u11s", "F360 u11", "Futsal 360 u11 A"],
+  "Bristol Futsal U12": ["Bristol Futsal u12s", "Bristol futsal u12"],
+  "Bristol Futsal U12s": ["Bristol Futsal", "Bristol futsal u12", "Bristol Futsal u12s"],
+  "Futsal 360 U11": ["Futsal 360 u11s"],
+  "Futsal 360 u12": ["Futsal 360 12s", "Futsal 360 u12 A", "Futsal 360 U12s"],
+  "Valley Futsal u12": ["Futsal Valley Wales u12", "Valley Futsal", "Valley Futsal U12s"],
   "Tidenham U11/12s": ["Tidenham FC"],
   "F360 Winterborne U11": ["Futsal360 Winterbourne"],
   "Bristol Manor Farm U11": ["Bristol Manor Farm u11s"],
   "Cheltenham Girls U12s": ["Cheltenham Town Girls U12"],
   "Clevedon U11s": ["Clevedon United u11s"],
   "Futsal 360 u13 Blacks": ["Futsal 360 u13s Black"],
-  "Valley Futsal u12": ["Futsal Valley Wales u12"],
   "Futsal Foxes u13": ["FUTSAL FOXES"],
-  "Futsal 360 u12": ["Futsal 360 12s"],
-  "Futsal 360 U13": ["Futsal 360 u13s Purple"],
+  "Futsal 360 U13": ["Futsal 360 u13s Purple", "Futsal 360 u13 A"],
   "Bristol Globetrotters U12": ["BRISTOL GLOBETROTTERS"],
   "Valley Futsal U13": ["Futsal Valley Wales u13"],
   "Boco U13": ["BOCO", "BOCO u13s"],
@@ -234,16 +240,62 @@ export function wonPlayoffFinal(name: string) {
   return teamNamesForLookup([name]).some((candidate) => playoffChampionNames.has(candidate));
 }
 
-function namesForTeams(teams: string[]) {
-  return teamNamesForLookup(teams).flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
+export function previousDivisionLabel(division: string) {
+  if (division === "Under 11 Gold") return "U10s";
+  return division;
 }
 
-function keysForTeams(teams: string[]) {
-  return new Set(namesForTeams(teams).map(teamKey));
+function namesForTeams(teams: string[], includeLinked: boolean) {
+  const expanded = new Set<string>();
+  for (const team of teams) {
+    const current = currentTeamName(team);
+    expanded.add(team);
+    expanded.add(current);
+    if (!includeLinked) continue;
+    for (const linked of pairedTeams(current)) expanded.add(linked);
+  }
+  return [...expanded].flatMap((team) => [team, ...(previousNamesByTeam[team] ?? [])]);
 }
 
-function tableTeamsFor(teams: string[]) {
-  return new Set(teamNamesForLookup(teams).flatMap((team) => previousTableTeamsByTeam[team] ?? []));
+function resultMatchesTeams(result: { division: string; home: string; away: string }, teams: string[], includeLinked: boolean) {
+  const wanted = keysForTeams(teams, includeLinked);
+  const exact = tableTeamsFor(teams, includeLinked);
+  const named =
+    wanted.has(teamKey(result.home)) ||
+    wanted.has(teamKey(result.away)) ||
+    exact.has(result.home) ||
+    exact.has(result.away);
+  const bronzePlayoff =
+    teams.some((team) => currentTeamName(team) === "Futsal 360 u12") &&
+    result.division.includes("Playoff") &&
+    (result.home === "Futsal 360" || result.away === "Futsal 360");
+  if (bronzePlayoff) return true;
+  if (!named) return false;
+  if ((exact.has(result.home) || exact.has(result.away)) && result.division !== "Under 11 Green") return false;
+  return true;
+}
+
+function playoffDivision(division: string) {
+  if (division === "U15.16s") return "U15/16s Playoff";
+  return `${division} Playoff`;
+}
+
+const autumnDivisions: Record<string, readonly string[]> = {
+  "U9/10s": ["Under 9/10s"],
+  U10s: ["Under 11 Gold", "U10s Playoff"],
+  "U11 Gold": ["Under 11 Green", "Under 12s"],
+  "U12/13s Gold": ["Under 13 Green"],
+  "U12/13s Silver": ["Under 12/13s Gold", "U12/13s Silver Playoff"],
+  "U12/13s Bronze": ["Under 12s", "Under 12/13s Gold", "U12s"],
+  "U15.16s": ["U15/16s", "U15/16s Playoff"],
+};
+
+function keysForTeams(teams: string[], includeLinked = true) {
+  return new Set(namesForTeams(teams, includeLinked).map(teamKey));
+}
+
+function tableTeamsFor(teams: string[], includeLinked = true) {
+  return new Set(namesForTeams(teams, includeLinked).flatMap((team) => previousTableTeamsByTeam[team] ?? []));
 }
 
 export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {
@@ -259,7 +311,7 @@ export function previousPositionsForTeams(teams: string[]): PreviousPosition[] {
       seen.add(`${division.name}:${standing.team}`);
       positions.push({
         season: previousSeason.name,
-        division: division.name,
+        division: previousDivisionLabel(division.name),
         team: standing.team,
         position: index + 1,
         played: standing.played,
@@ -279,24 +331,17 @@ export function playoffFinals() {
 }
 
 export function previousResultsForTeams(teams: string[]) {
-  const wanted = keysForTeams(teams);
-  const exact = tableTeamsFor(teams);
   return previousResults
-    .filter(
-      (result) =>
-        wanted.has(teamKey(result.home)) ||
-        wanted.has(teamKey(result.away)) ||
-        exact.has(result.home) ||
-        exact.has(result.away),
-    )
+    .filter((result) => resultMatchesTeams(result, teams, true))
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
 }
 
 export function previousResultsForDivision(division: string, teams: string[]) {
-  const playoff = `${division} Playoff`;
+  const playoff = playoffDivision(division);
+  const allowed = new Set(autumnDivisions[division] ?? []);
   const seen = new Set<string>();
-  return [...previousResults.filter((result) => result.division === playoff), ...previousResultsForTeams(teams)]
+  return [...previousResults.filter((result) => result.division === playoff || (allowed.has(result.division) && resultMatchesTeams(result, teams, true)))]
     .filter((result) => {
       if (seen.has(result.id)) return false;
       seen.add(result.id);

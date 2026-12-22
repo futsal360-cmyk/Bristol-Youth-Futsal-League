@@ -1,4 +1,4 @@
-import { previousDivisions } from "@/data/previous-season";
+import { previousDivisionLabel, previousDivisions } from "@/data/previous-season";
 import { previousResults } from "@/data/previous-results";
 
 export type TeamSeasonLine = {
@@ -44,9 +44,10 @@ export function autumnTeamTotals(): AutumnTeamTotals {
     if (result.homeScore === null || result.awayScore === null) continue;
     matches += 1;
     goals += result.homeScore + result.awayScore;
-    addSide(lines, result.division, result.home, result.homeScore, result.awayScore);
-    addSide(lines, result.division, result.away, result.awayScore, result.homeScore);
-    addMatch(matchesByTeam, result.division, result.home, {
+    const division = previousDivisionLabel(result.division);
+    addSide(lines, division, result.home, result.homeScore, result.awayScore);
+    addSide(lines, division, result.away, result.awayScore, result.homeScore);
+    addMatch(matchesByTeam, division, result.home, {
       id: `${result.id}-home`,
       displayDate: result.displayDate,
       date: result.date,
@@ -54,7 +55,7 @@ export function autumnTeamTotals(): AutumnTeamTotals {
       goalsFor: result.homeScore,
       goalsAgainst: result.awayScore,
     });
-    addMatch(matchesByTeam, result.division, result.away, {
+    addMatch(matchesByTeam, division, result.away, {
       id: `${result.id}-away`,
       displayDate: result.displayDate,
       date: result.date,
@@ -65,7 +66,7 @@ export function autumnTeamTotals(): AutumnTeamTotals {
   }
 
   const rows = [...lines.values()].sort((a, b) => a.team.localeCompare(b.team, "en"));
-  const known = previousDivisions.map((division) => division.name);
+  const known = previousDivisions.map((division) => previousDivisionLabel(division.name));
   const divisions = [
     ...known.filter((name) => rows.some((row) => row.division === name)),
     ...[...new Set(rows.map((row) => row.division))].filter((name) => !known.includes(name)),

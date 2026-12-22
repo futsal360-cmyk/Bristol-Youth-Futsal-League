@@ -92,7 +92,7 @@ export function UpcomingFixtures({ division }: { division?: AgeGroup }) {
         id="fixtures-heading"
         eyebrow="Schedule"
         title="Upcoming fixtures"
-        description="The next month from the fixture sheet."
+        description="The next month from the fixture sheet, across every division."
         onDark
       />
       <div className="mt-8">

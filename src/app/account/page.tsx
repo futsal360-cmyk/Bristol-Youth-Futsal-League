@@ -16,7 +16,7 @@ import { isSiteAdmin, readClubSession } from "@/lib/clubs";
 import { registeredPlayerProfile } from "@/data/players";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { mvpNote } from "@/data/previous-results";
-import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
+import { previousDivisionLabel, previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { loadYouthPacking, youthPlayerForName } from "@/data/youth-packing";
@@ -219,7 +219,7 @@ async function AccountHome({
               return (
                 <ResultTicket
                   key={result.id}
-                  division={result.division}
+                  division={previousDivisionLabel(result.division)}
                   status={result.stage === "final" ? "Final" : played ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
                   home={result.home}
                   away={result.away}

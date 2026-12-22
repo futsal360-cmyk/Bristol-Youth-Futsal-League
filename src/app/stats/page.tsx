@@ -28,7 +28,9 @@ export default function StatsPage({
   return (
     <PageBand className="seniors-stage">
       <StagePanel>
-        <PageHeading kicker={previousSeason.name} title="Statistics" />
+        <PageHeading kicker={previousSeason.name} title="Statistics">
+          Winter League stats will appear here once those results are recorded.
+        </PageHeading>
       </StagePanel>
       <Suspense fallback={<PageSkeleton label="Loading stats…" />}>
         <StatsBody searchParams={searchParams} />

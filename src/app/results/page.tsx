@@ -10,7 +10,7 @@ import { PreviousSeasonTables } from "@/components/previous-season-tables";
 import { WatchCamera } from "@/components/watch-camera";
 import { leagueTables, selectedDivision } from "@/data/demo";
 import { veoUrlFor, veoUrlsForMember } from "@/data/match-videos";
-import { previousResultsForDivision, previousSeason } from "@/data/previous-season";
+import { previousDivisionLabel, previousResultsForDivision, previousSeason } from "@/data/previous-season";
 import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
 import { isSiteAdmin, readClubSession } from "@/lib/clubs";
@@ -99,7 +99,9 @@ async function SelectedResults({
       {results.length === 0 && recorded.length === 0 ? (
         <p className="mt-8 text-base text-white/70">No results for this division yet.</p>
       ) : results.length > 0 ? (
-        <ul className="mt-8 grid gap-4 lg:grid-cols-2">
+        <>
+        <h2 className="mt-8 text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">{previousSeason.name} results</h2>
+        <ul className="mt-4 grid gap-4 lg:grid-cols-2">
           {results.map((result) => {
             const played = result.note === "score";
             const video = veoUrlFor(result.id);
@@ -107,7 +109,7 @@ async function SelectedResults({
             return (
               <ResultTicket
                 key={result.id}
-                division={result.division}
+                division={previousDivisionLabel(result.division)}
                 status={result.stage === "final" ? "Final" : played ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
                 home={result.home}
                 away={result.away}
@@ -133,6 +135,7 @@ async function SelectedResults({
             );
           })}
         </ul>
+        </>
       ) : null}
     </>
   );

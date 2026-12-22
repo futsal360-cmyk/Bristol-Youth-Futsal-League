@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { previousDivisions, previousSeason, wonPlayoffFinal } from "@/data/previous-season";
+import { previousDivisionLabel, previousDivisions, previousSeason, wonPlayoffFinal } from "@/data/previous-season";
 import { resultsForDivision, type PreviousResult } from "@/data/previous-results";
 import {
   differenceClass,
@@ -62,7 +62,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
                     : "border border-line bg-white text-brand hover:border-[#e89020]"
                 }`}
               >
-                {item.name}
+                {previousDivisionLabel(item.name)}
               </button>
             );
           })}
@@ -71,7 +71,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
 
       <div className="mt-6">
         <StandingsBoard
-          title={division.name}
+          title={previousDivisionLabel(division.name)}
           aside={
             <a
               href={division.sourceUrl}
@@ -84,7 +84,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
         >
           <table className={standingsTableClass}>
             <caption className="sr-only">
-              {previousSeason.name} {division.name} table from {previousSeason.sourceName}
+              {previousSeason.name} {previousDivisionLabel(division.name)} table from {previousSeason.sourceName}
             </caption>
             <thead>
               <StandingsHead columns={["Pos", "Team", "P", "W", "D", "L", "GD", "Pts"]} />

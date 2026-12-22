@@ -15,7 +15,7 @@ export async function generateMetadata({
   const found = teamBySlug(division, team);
   if (!found) return { title: "Team" };
   return {
-    title: found.team,
+    title: `${found.team}, ${found.division}`,
     description: `${found.team} kit, table, fixtures, results, and top scorers in the ${found.division} of the Bristol Youth Futsal League.`,
   };
 }

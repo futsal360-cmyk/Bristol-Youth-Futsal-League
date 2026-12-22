@@ -44,9 +44,9 @@ export default function RulesPage() {
       <StagePanel>
       <PageHeading kicker="FUTSOUL" title="Rules" />
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-        {slides.map((slide) => (
+        {slides.map((slide, index) => (
           <li key={slide.src} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#101820]">
-            <img src={slide.src} alt={slide.alt} width={1500} height={1500} loading="lazy" className="aspect-square w-full object-cover object-top" />
+            <img src={slide.src} alt={slide.alt} width={1500} height={1500} loading={index < 2 ? "eager" : "lazy"} className="aspect-square w-full object-cover object-top" />
           </li>
         ))}
       </ul>

@@ -15,8 +15,15 @@ const divisionNames: Record<string, AgeGroup> = {
   u9s: "U9/10s",
   u11: "U11 Gold",
   "u11 gold": "U11 Gold",
+  "u11 a": "U11 Gold",
+  u11a: "U11 Gold",
+  "11 a": "U11 Gold",
+  "11a": "U11 Gold",
+  "u11 b": "U10s",
   "u12/13s gold": "U12/13s Gold",
   "u12/13 gold": "U12/13s Gold",
+  u13: "U12/13s Gold",
+  "u13s": "U12/13s Gold",
   "u13 a": "U12/13s Gold",
   "u13 gold": "U12/13s Gold",
   "u12/13s silver": "U12/13s Silver",
@@ -138,6 +145,7 @@ function matchName(query: string, teams: string[]) {
 function matchSpelling(wanted: string, teams: string[]) {
   const exact = teams.filter((team) => team.toLowerCase() === wanted);
   if (exact.length === 1) return exact[0];
+  if (exact.length > 1) return undefined;
   const stem = wanted.endsWith("s") ? wanted.slice(0, -1) : `${wanted}s`;
   const stemmed = teams.filter((team) => team.toLowerCase() === stem);
   if (stemmed.length === 1) return stemmed[0];

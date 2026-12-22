@@ -113,7 +113,7 @@ const renamedTeams: Record<string, string> = {
   "Manor Farm u9": "Bristol Manor Farm U9s",
   "Manor Farm girls u10": "Manor Farm Girls u10",
   "Manor Farm 10s B": "Bristol Manor Farm U10s",
-  "Bristol Futsal": "Bristol Futsal U10s",
+  "Bristol Futsal": "Bristol Futsal U12s",
   "Manor Farm u10": "Bristol Manor Farm u10",
   "Futsal 360 u11 A": "Futsal 360 u11",
   Tidenham: "Tidenham U11/12s",

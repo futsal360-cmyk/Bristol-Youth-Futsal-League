@@ -20,7 +20,7 @@ import { fixtureWhen, goalDifference, points, sortedStandings, teamNamesForLooku
 import { fixtureRecordKey } from "@/data/fixture-sheet";
 import { veoUrlFor } from "@/data/match-videos";
 import { mvpNote, type PreviousResult } from "@/data/previous-results";
-import { previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
+import { previousDivisionLabel, previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
 import { resultNote, standingsWithResults, type SheetResult } from "@/data/result-sheet";
 import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
 import type { HighlightClip } from "@/data/veo-highlights";
@@ -230,7 +230,7 @@ export function ClubMatchCentre({
               return (
                 <ResultTicket
                   key={result.id}
-                  division={result.division}
+                  division={previousDivisionLabel(result.division)}
                   status={result.stage === "final" ? "Final" : played ? "Full time" : result.note === "cancelled" ? "Cancelled" : "Walkover"}
                   home={result.home}
                   away={result.away}
@@ -308,7 +308,7 @@ export function ClubMatchCentre({
                       <td className="px-4 py-3 font-semibold text-white">
                         <TeamName name={place.team} champion={wonPlayoffFinal(place.team)} />
                       </td>
-                      <td className="px-4 py-3 text-white/75">{place.division}</td>
+                      <td className="px-4 py-3 text-white/75">{previousDivisionLabel(place.division)}</td>
                       <td className={standingsCellClass}>{place.played}</td>
                       <td className={differenceClass(place.goalDifference)}>{formatDifference(place.goalDifference)}</td>
                       <td className="px-4 py-3 text-center">

@@ -4,13 +4,13 @@ const winners: Record<string, string[]> = {
   "U9/10s": ["Bristol Futsal U10s"],
   U10s: ["Bristol Manor Farm U10s"],
   "U11 Gold": ["Futsal 360 U11s"],
-  U12: ["Futsal 360 U11s"],
+  "U12s": ["Futsal 360 U11s"],
   "U12/13s Gold": ["Futsal 360 U13s"],
   "U12/13s Silver": ["Futsal 360 U12s"],
   "U15.16s": ["Futsal 360 U15s"],
 };
 
-const honourOrder = ["U9/10s", "U10s", "U11 Gold", "U12", "U12/13s Gold", "U12/13s Silver", "U12/13s Bronze", "U15.16s"];
+const honourOrder = ["U9/10s", "U10s", "U11 Gold", "U12s", "U12/13s Gold", "U12/13s Silver", "U12/13s Bronze", "U15.16s"];
 
 const honourDivisions = honourOrder.filter((division) => (winners[division]?.length ?? 0) > 0);
 
@@ -19,7 +19,7 @@ export function CompetitionChampions() {
       <div className="champions-panel relative h-full overflow-hidden rounded-[2rem] text-white">
         <div className="h-2 bg-gradient-to-r from-[#8a5a12] via-[#f0c14a] to-[#8a5a12]" />
         <div className="relative px-6 py-8 sm:px-10 sm:py-10">
-          <p className="text-sm font-bold uppercase tracking-[0.22em] text-warm">Honours</p>
+          <p className="text-sm font-bold uppercase tracking-[0.22em] text-warm">Autumn League honours</p>
           <h2 id="champions-heading" className="mt-2 text-3xl font-black tracking-tight sm:text-5xl">
             Hall of Champions
           </h2>
