@@ -67,8 +67,9 @@ export async function FixtureList({
   }
 
   const visibility = homepageFixtureVisibility(fixtures.map((fixture) => fixture.date));
-  const soon = tickets.filter((_, index) => visibility[index] === "show");
-  const later = tickets.filter((_, index) => visibility[index] === "more");
+  const listed = tickets.filter((_, index) => visibility[index] !== "hide");
+  const soon = listed.slice(0, 6);
+  const later = listed.slice(6);
   if (soon.length === 0 && later.length === 0) {
     return (
       <MatchBoard>
@@ -92,7 +93,7 @@ export function UpcomingFixtures({ division }: { division?: AgeGroup }) {
         id="fixtures-heading"
         eyebrow="Schedule"
         title="Upcoming fixtures"
-        description="The next month from the fixture sheet, across every division."
+        description="The next few fixtures from the sheet, across every division."
         onDark
       />
       <div className="mt-8">

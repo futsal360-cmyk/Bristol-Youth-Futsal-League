@@ -133,7 +133,10 @@ async function ClubHome({
     const everyone = await allRegisteredPlayers(true);
     return (
       <PageBand>
-        <AdminHeading name="Players" detail="Every player registered in the league. Choose a team to see just that squad." />
+        <AdminHeading
+          name="Players"
+          detail="Every player registered in the league. Choose a team to see just that squad, or edit a player’s name, team, position, shirt number, and parent contact."
+        />
         <AdminTabs current="players" />
         <div className="mt-8">
           {everyone === null ? (
@@ -143,7 +146,7 @@ async function ClubHome({
           ) : everyone.length === 0 ? (
             <p className="text-base text-white/70">No players are registered yet.</p>
           ) : (
-            <SquadDirectory players={everyone} showContacts accent={null} filterByTeam />
+            <SquadDirectory players={everyone} showContacts accent={null} filterByTeam canEdit />
           )}
         </div>
       </PageBand>

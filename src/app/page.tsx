@@ -33,9 +33,6 @@ export default function Home({
   return (
     <>
       <Hero />
-      <Suspense fallback={<PageSkeleton label="Loading the division…" />}>
-        <HomeDivision searchParams={searchParams} />
-      </Suspense>
       <ActionGallery />
       <section className="band-a" aria-label="Honours and Team of the Week">
         <div className="mx-auto grid max-w-7xl items-stretch gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-2">
@@ -47,6 +44,9 @@ export default function Home({
           </div>
         </div>
       </section>
+      <Suspense fallback={<PageSkeleton label="Loading the division…" />}>
+        <HomeDivision searchParams={searchParams} />
+      </Suspense>
       <Venues />
       <Sponsorship />
     </>

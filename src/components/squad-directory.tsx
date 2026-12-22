@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AdminPlayerEditor } from "@/components/admin-player-editor";
 import { TeamName } from "@/components/team-name";
 import { kitAccent } from "@/data/team-kits";
 import type { ClubPlayer } from "@/lib/clubs";
@@ -11,11 +12,13 @@ export function SquadDirectory({
   showContacts,
   accent,
   filterByTeam,
+  canEdit = false,
 }: {
   players: ClubPlayer[];
   showContacts: boolean;
   accent: string | null;
   filterByTeam: boolean;
+  canEdit?: boolean;
 }) {
   const [team, setTeam] = useState("All");
   const teams = [...new Set(players.map((player) => player.team))].sort((a, b) => a.localeCompare(b, "en"));
@@ -84,6 +87,7 @@ export function SquadDirectory({
             <Link href={`/players?player=${encodeURIComponent(player.id)}`} className="text-sm font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
               Profile
             </Link>
+            {canEdit ? <AdminPlayerEditor player={player} /> : null}
           </li>
         ))}
       </ul>

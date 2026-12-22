@@ -344,15 +344,12 @@ export function buildAwardBoards({
         .map((row) => ({ name: row.name, appearances: row.matches, rate: (row.positiveInvolvement ?? 0) / row.time }))
         .sort((left, right) => right.rate - left.rate || byName(left.name, right.name))
     : null;
-  const wall = totals
-    .filter((row) => row.matches >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group))
-    .map((row) => {
-      const interceptions = (row.positiveInvolvement ?? 0) / row.time;
-      const tackles = (row.negativeTackles ?? 0) / row.time;
-      const runs = row.negativeRuns / row.time;
-      return { name: row.name, appearances: row.matches, rate: interceptions - tackles - runs, interceptions };
-    })
-    .sort((left, right) => right.rate - left.rate || right.interceptions - left.interceptions || byName(left.name, right.name));
+  const wall = recorded(played, (match) => match.negativeTackles ?? 0)
+    ? totals
+        .filter((row) => row.matches >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group))
+        .map((row) => ({ name: row.name, appearances: row.matches, rate: (row.negativeTackles ?? 0) / row.time }))
+        .sort((left, right) => left.rate - right.rate || right.appearances - left.appearances || byName(left.name, right.name))
+    : null;
 
   const sheetApps = new Map<string, number>();
   for (const match of played) sheetApps.set(match.name, (sheetApps.get(match.name) ?? 0) + 1);
@@ -509,13 +506,21 @@ export function buildAwardBoards({
           "Most goals scored.",
           goalsReason ?? "Official goals are kept for the competition as a whole, so Golden Boot is on the Total tab.",
         ),
-    ready(
-      "defensive-wall",
-      "skills",
-      "Defensive Wall",
-      "Positive interceptions minus negative tackles and negative runs, per 20 minutes. A higher balance ranks higher. A tie goes to the player with more positive interceptions.",
-      podium(wall, (row) => signed(row.rate), dated("Defence balance per 20 min")),
-    ),
+    wall
+      ? ready(
+          "defensive-wall",
+          "skills",
+          "Defensive Wall",
+          "Fewest negative tackles per 20 minutes. A lower number ranks higher. A tie goes to the player with more appearances.",
+          podium(wall, (row) => points(row.rate), dated("Negative tackles per 20 min")),
+        )
+      : missing(
+          "defensive-wall",
+          "skills",
+          "Defensive Wall",
+          "Fewest negative tackles.",
+          `No negative tackles are recorded for this team in ${scope}.`,
+        ),
     ballWinning
       ? ready(
           "ball-winner",

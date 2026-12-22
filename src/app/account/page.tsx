@@ -8,6 +8,7 @@ import { PageBand } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { CardLevels } from "@/components/card-levels";
 import { PlayerProfilePanel } from "@/components/player-profile";
+import { ParentDetailsEditor, PlayerProfileEditor } from "@/components/profile-editors";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
@@ -102,6 +103,10 @@ async function AccountHome({
       </div>
       </StagePanel>
 
+      <div className="mt-8">
+        <ParentDetailsEditor name={parent.name} phone={parent.phone} />
+      </div>
+
       <div className="mt-12">
         {players === null ? (
           <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -150,6 +155,7 @@ async function AccountHome({
                         registered
                         clips={clipsForPlayer(highlights, source?.fullName ?? "")}
                       />
+                      {source ? <PlayerProfileEditor player={source} /> : null}
                     </>
                   ) : source ? (
                     <MembershipPackingProfiles framed view={shown} players={[source]} />

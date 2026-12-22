@@ -2,6 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { checkStoredPassword, hashClubPassword, readClubSession } from "@/lib/clubs";
+import { updateOwnedParentContact } from "@/lib/registrations";
 
 const cookieName = "byfl_parent";
 const sessionDays = 14;
@@ -217,6 +218,38 @@ export async function openParentSession(email: string) {
 export async function logoutParent() {
   const jar = await cookies();
   jar.delete(cookieName);
+}
+
+function parentContact(input: { name: string; phone: string }) {
+  const name = input.name.trim().replace(/\s+/g, " ");
+  const phone = input.phone.trim().replace(/[^\d+]/g, "");
+  if (name.length < 2 || name.length > 80) return { ok: false as const, reason: "name" as const };
+  if (!/^\+?\d{10,15}$/.test(phone)) return { ok: false as const, reason: "phone" as const };
+  return { ok: true as const, name, phone };
+}
+
+export async function updateParentProfile(email: string, input: { name: string; phone: string }) {
+  const contact = parentContact(input);
+  if (!contact.ok) return contact;
+  const existing = await readStored(email);
+  if (!existing) return { ok: false as const, reason: "missing" as const };
+  const saved = await writeStored({ ...existing, name: contact.name, phone: contact.phone });
+  if (!saved) return { ok: false as const, reason: "offline" as const };
+  const players = await updateOwnedParentContact(normalEmail(email), contact.name, contact.phone);
+  if (!players) return { ok: false as const, reason: "players" as const };
+  return { ok: true as const };
+}
+
+export async function syncParentContact(email: string, input: { name: string; phone: string }) {
+  const contact = parentContact(input);
+  if (!contact.ok) return contact;
+  const players = await updateOwnedParentContact(normalEmail(email), contact.name, contact.phone);
+  if (!players) return { ok: false as const, reason: "players" as const };
+  const existing = await readStored(email);
+  if (!existing) return { ok: true as const };
+  const saved = await writeStored({ ...existing, name: contact.name, phone: contact.phone });
+  if (!saved) return { ok: false as const, reason: "account" as const };
+  return { ok: true as const };
 }
 
 export async function ensureParentAccount(input: {

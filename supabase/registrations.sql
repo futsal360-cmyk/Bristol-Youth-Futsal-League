@@ -26,7 +26,10 @@ create unique index if not exists registrations_team_child_idx
 alter table public.registrations enable row level security;
 
 revoke all on table public.registrations from anon, authenticated;
-grant select, insert on table public.registrations to service_role;
+grant select, insert, update on table public.registrations to service_role;
+
+-- Existing projects: parents can correct a player from their account.
+grant update on table public.registrations to service_role;
 
 -- Existing projects: allow the simpler position, and keep older rows valid.
 alter table public.registrations drop constraint if exists registrations_position_check;
