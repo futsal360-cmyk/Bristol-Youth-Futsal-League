@@ -117,20 +117,59 @@ function isPosition(value: string): value is FutsalPosition {
   return positions.some((position) => position === value);
 }
 
-export function prepareRegistration(
+export type PlayerDetails = {
+  child_full_name: string;
+  child_first_name: string;
+  team: string;
+  division: AgeGroup;
+  position: FutsalPosition;
+  shirt_number: number;
+};
+
+type WritablePlayer = Omit<PlayerDetails, "position"> & { position: string };
+
+export function readPlayerFields(
   formData: FormData,
-): { ok: true; registration: PreparedRegistration } | { ok: false; state: SignupState } {
+): { ok: true; player: PlayerDetails } | { ok: false; message: string; errors: SignupState["errors"] } {
+  const errors: SignupState["errors"] = {};
+  const childName = text(formData, "childName");
+  const team = text(formData, "team");
+  const position = text(formData, "position");
+  const number = Number(text(formData, "number"));
+  const childParts = childName.split(" ");
+  const division = teamDivision(team);
+
+  if (childParts.length < 2 || childName.length > 80 || childParts.some((part) => part.length > 40)) {
+    errors.childName = "Enter the child’s first and last name. Only the first name is shown publicly.";
+  }
+  if (!division) errors.team = "Choose the team this child will play for.";
+  if (!isPosition(position)) errors.position = "Choose a position.";
+  if (!Number.isInteger(number) || number < 1 || number > 99) {
+    errors.number = "Choose a shirt number from 1 to 99.";
+  }
+
+  if (Object.keys(errors).length > 0 || !division || !isPosition(position)) {
+    return { ok: false, message: "Check the highlighted fields and try again.", errors };
+  }
+
+  return {
+    ok: true,
+    player: {
+      child_full_name: childName,
+      child_first_name: childParts[0],
+      team,
+      division,
+      position,
+      shirt_number: number,
+    },
+  };
+}
+
+function parentContactFromForm(formData: FormData) {
   const errors: SignupState["errors"] = {};
   const parentName = text(formData, "parentName");
   const email = text(formData, "email").toLowerCase();
   const phone = text(formData, "phone").replace(/[^\d+]/g, "");
-  const childName = text(formData, "childName");
-  const team = text(formData, "team");
-  const position = text(formData, "position");
-  const numberText = text(formData, "number");
-  const number = Number(numberText);
-  const childParts = childName.split(" ");
-  const division = teamDivision(team);
 
   if (parentName.length < 2 || parentName.length > 80) {
     errors.parentName = "Enter the parent or guardian’s name.";
@@ -141,19 +180,27 @@ export function prepareRegistration(
   if (!/^\+?\d{10,15}$/.test(phone)) {
     errors.phone = "Enter a phone number, including the dialling code if it is not a UK number.";
   }
-  if (childParts.length < 2 || childName.length > 80 || childParts.some((part) => part.length > 40)) {
-    errors.childName = "Enter the child’s first and last name. Only the first name is shown publicly.";
+
+  if (Object.keys(errors).length > 0) {
+    return { ok: false as const, message: "Check the highlighted fields and try again.", errors };
   }
-  if (!division) errors.team = "Choose the team this child will play for.";
-  if (!isPosition(position)) errors.position = "Choose a position.";
-  if (!Number.isInteger(number) || number < 1 || number > 99) {
-    errors.number = "Choose a shirt number from 1 to 99.";
-  }
+  return { ok: true as const, parentName, email, phone };
+}
+
+export function prepareRegistration(
+  formData: FormData,
+): { ok: true; registration: PreparedRegistration } | { ok: false; state: SignupState } {
+  const contact = parentContactFromForm(formData);
+  const player = readPlayerFields(formData);
+  const errors: SignupState["errors"] = {
+    ...(contact.ok ? {} : contact.errors),
+    ...(player.ok ? {} : player.errors),
+  };
   if (formData.get("consent") !== "yes") {
     errors.consent = "Confirm that the public page may show the child’s first name.";
   }
 
-  if (Object.keys(errors).length > 0 || !division || !isPosition(position)) {
+  if (!contact.ok || !player.ok || Object.keys(errors).length > 0) {
     return {
       ok: false,
       state: {
@@ -167,18 +214,15 @@ export function prepareRegistration(
   return {
     ok: true,
     registration: {
-      parent_name: parentName,
-      parent_email: email,
-      parent_phone: phone,
-      child_full_name: childName,
-      child_first_name: childParts[0],
-      team,
-      division,
-      position,
-      shirt_number: number,
+      parent_name: contact.parentName,
+      parent_email: contact.email,
+      parent_phone: contact.phone,
+      ...player.player,
     },
   };
 }
+
+const playerIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function duplicateMessage(body: string): SignupState {
   if (body.includes("registrations_team_number")) {
@@ -278,6 +322,187 @@ export async function insertRegistration(registration: PreparedRegistration): Pr
   };
 }
 
+export async function updateOwnedRegistration(
+  email: string,
+  id: string,
+  player: WritablePlayer,
+): Promise<SignupState> {
+  if (!playerIdPattern.test(id)) {
+    return {
+      status: "error",
+      message: "That player could not be found on this account.",
+      errors: {},
+    };
+  }
+
+  const supabase = config();
+  if (!supabase || !databaseHostOk(supabase.url)) {
+    return {
+      status: "error",
+      message: "The profile could not be saved. Try again in a moment.",
+      errors: {},
+    };
+  }
+
+  const saved = await patchRegistration(supabase, id, player, email);
+  if (saved.ok) {
+    return {
+      status: "success",
+      message: `${player.child_first_name}’s profile is updated.`,
+      errors: {},
+      firstName: player.child_first_name,
+    };
+  }
+  if (saved.denied && player.position === "Outfielder") {
+    return updateOwnedRegistration(email, id, { ...player, position: "Ala" });
+  }
+  return saved.state;
+}
+
+export async function updateRegistrationById(id: string, player: WritablePlayer): Promise<
+  | { ok: true; email: string; state: SignupState }
+  | { ok: false; state: SignupState }
+> {
+  if (!playerIdPattern.test(id)) {
+    return {
+      ok: false,
+      state: {
+        status: "error",
+        message: "That player could not be found.",
+        errors: {},
+      },
+    };
+  }
+  const supabase = config();
+  if (!supabase || !databaseHostOk(supabase.url)) {
+    return {
+      ok: false,
+      state: {
+        status: "error",
+        message: "The profile could not be saved. Try again in a moment.",
+        errors: {},
+      },
+    };
+  }
+  const saved = await patchRegistration(supabase, id, player);
+  if (saved.ok) {
+    return {
+      ok: true,
+      email: saved.email,
+      state: {
+        status: "success",
+        message: `${player.child_first_name}’s profile is updated.`,
+        errors: {},
+        firstName: player.child_first_name,
+      },
+    };
+  }
+  if (saved.denied && player.position === "Outfielder") {
+    return updateRegistrationById(id, { ...player, position: "Ala" });
+  }
+  return { ok: false, state: saved.state };
+}
+
+async function patchRegistration(
+  supabase: { url: string; key: string },
+  id: string,
+  player: WritablePlayer,
+  email?: string,
+): Promise<{ ok: true; email: string } | { ok: false; denied: boolean; state: SignupState }> {
+  const filter = email ? `id=eq.${id}&parent_email=eq.${encodeURIComponent(email)}` : `id=eq.${id}`;
+  let response: Response;
+  try {
+    response = await fetch(`${supabase.url}/rest/v1/registrations?${filter}`, {
+      method: "PATCH",
+      headers: supabaseHeaders(supabase.key, {
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      }),
+      body: JSON.stringify(player),
+      cache: "no-store",
+    });
+  } catch (error) {
+    console.error("Registration update failed", failureReason(error));
+    return {
+      ok: false,
+      denied: false,
+      state: {
+        status: "error",
+        message: "The profile could not be saved. Try again in a moment.",
+        errors: {},
+      },
+    };
+  }
+
+  if (response.ok) {
+    const rows = (await response.json()) as unknown;
+    const savedEmail = Array.isArray(rows)
+      ? (rows[0] as { parent_email?: string } | undefined)?.parent_email?.trim().toLowerCase()
+      : "";
+    if (savedEmail) return { ok: true, email: savedEmail };
+    return {
+      ok: false,
+      denied: false,
+      state: {
+        status: "error",
+        message: email ? "That player could not be found on this account." : "That player could not be found.",
+        errors: {},
+      },
+    };
+  }
+
+  const body = await response.text();
+  if (response.status === 401 || response.status === 403) {
+    return {
+      ok: false,
+      denied: false,
+      state: {
+        status: "error",
+        message: "Saving profile changes is not allowed by the database yet.",
+        errors: {},
+      },
+    };
+  }
+  const denied = player.position === "Outfielder" && body.toLowerCase().includes("position");
+  if (denied) return { ok: false, denied: true, state: duplicateMessage(body) };
+  if (response.status === 409 || body.includes("23505") || body.includes("duplicate key")) {
+    return { ok: false, denied: false, state: duplicateMessage(body) };
+  }
+  console.error("Registration update failed", response.status, body.replace(/\s+/g, " ").slice(0, 180));
+  return {
+    ok: false,
+    denied: false,
+    state: {
+      status: "error",
+      message: "The profile could not be saved. Try again in a moment.",
+      errors: {},
+    },
+  };
+}
+
+export async function updateOwnedParentContact(email: string, name: string, phone: string) {
+  const supabase = config();
+  if (!supabase || !databaseHostOk(supabase.url)) return false;
+  try {
+    const response = await fetch(
+      `${supabase.url}/rest/v1/registrations?parent_email=eq.${encodeURIComponent(email)}`,
+      {
+        method: "PATCH",
+        headers: supabaseHeaders(supabase.key, {
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        }),
+        body: JSON.stringify({ parent_name: name, parent_phone: phone }),
+        cache: "no-store",
+      },
+    );
+    return response.ok;
+  } catch (error) {
+    console.error("Parent contact update failed", failureReason(error));
+    return false;
+  }
+}
+
 function publicPlayer(row: RegistrationRow): PlayerProfile | null {
   if (!row.position?.trim()) return null;
   if (!Number.isInteger(row.shirt_number) || row.shirt_number < 1 || row.shirt_number > 99) return null;
@@ -301,6 +526,51 @@ function publicPlayer(row: RegistrationRow): PlayerProfile | null {
     cleanSheets: 0,
     form: [],
   };
+}
+
+export async function registrationIdentity(id: string): Promise<{
+  id: string;
+  fullName: string;
+  firstName: string;
+  team: string;
+  division: string;
+  position: string;
+  number: number;
+  parentEmail: string;
+} | null> {
+  const supabase = config();
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  try {
+    const response = await fetch(
+      `${supabase.url}/rest/v1/registrations?id=eq.${encodeURIComponent(id)}&select=id,child_full_name,child_first_name,team,division,position,shirt_number,parent_email&limit=1`,
+      { headers: supabaseHeaders(supabase.key), cache: "no-store" },
+    );
+    if (!response.ok) return null;
+    const rows = (await response.json()) as {
+      id?: string;
+      child_full_name?: string;
+      child_first_name?: string;
+      team?: string;
+      division?: string;
+      position?: string;
+      shirt_number?: number;
+      parent_email?: string;
+    }[];
+    const row = rows[0];
+    if (!row?.id || !row.child_full_name || !row.team || !row.parent_email) return null;
+    return {
+      id: row.id,
+      fullName: row.child_full_name,
+      firstName: row.child_first_name?.trim().split(/\s+/)[0] || row.child_full_name,
+      team: row.team,
+      division: row.division ?? "",
+      position: row.position ?? "",
+      number: row.shirt_number ?? 0,
+      parentEmail: row.parent_email,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function listPublicPlayers(): Promise<

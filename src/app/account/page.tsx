@@ -19,6 +19,9 @@ import { mvpNote } from "@/data/previous-results";
 import { previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
+import { loadYouthPacking, youthPlayerForName } from "@/data/youth-packing";
+import { MemberProfileTabs, type MemberProfileView } from "@/components/member-profile-tabs";
+import { MembershipPackingProfiles, isFutsal360Team } from "@/components/membership-packing";
 import { playersForParent, readParentSession } from "@/lib/parents";
 import { site } from "@/data/site";
 
@@ -28,20 +31,42 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AccountPage() {
+export default function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ player?: string | string[]; view?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading your account…" />}>
-      <AccountHome />
+      <AccountHome searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AccountHome() {
+function profileView(value: string | string[] | undefined): MemberProfileView {
+  const view = Array.isArray(value) ? value[0] : value;
+  if (view === "packing" || view === "reports" || view === "awards") return view;
+  return "league";
+}
+
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+async function AccountHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ player?: string | string[]; view?: string | string[] }>;
+}) {
   const [parent, club] = await Promise.all([readParentSession(), readClubSession()]);
   if (!parent) redirect("/login/player");
   const canRecord = isSiteAdmin(club);
 
+  const query = await searchParams;
+  const focus = one(query.player);
+  const view = profileView(query.view);
   const players = await playersForParent(parent.email);
+  const youth = players?.some((player) => isFutsal360Team(player.team)) ? await loadYouthPacking() : null;
   const recorded = await loadRecordedResults();
   const highlights = await loadVeoHighlights();
   const teams = players ? [...new Set(players.map((player) => player.team))] : [];
@@ -56,6 +81,7 @@ async function AccountHome() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHeading kicker="Parent" title={parent.name}>
           Signed in as {parent.email}
+          {parent.phone ? ` · ${parent.phone}` : ""}
         </PageHeading>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -99,14 +125,38 @@ async function AccountHome() {
                 }),
               ),
               recorded,
-            ).map((player) => (
-              <PlayerProfilePanel
-                key={player.id}
-                player={player}
-                registered
-                clips={clipsForPlayer(highlights, players.find((entry) => entry.id === player.id)?.fullName ?? "")}
-              />
-            ))}
+            ).map((player) => {
+              const source = players.find((entry) => entry.id === player.id);
+              const linked = Boolean(source && youth && youthPlayerForName(youth.players, source.fullName));
+              const shown = linked && (!focus || focus === source?.id) ? view : "league";
+              return (
+                <section key={player.id} className="grid min-w-0 gap-4">
+                  {linked && source ? (
+                    <MemberProfileTabs
+                      view={shown}
+                      hrefFor={(next) => {
+                        const params = new URLSearchParams();
+                        params.set("player", source.id);
+                        if (next !== "league") params.set("view", next);
+                        const query = params.toString();
+                        return query ? `/account?${query}` : "/account";
+                      }}
+                    />
+                  ) : null}
+                  {shown === "league" ? (
+                    <>
+                      <PlayerProfilePanel
+                        player={player}
+                        registered
+                        clips={clipsForPlayer(highlights, source?.fullName ?? "")}
+                      />
+                    </>
+                  ) : source ? (
+                    <MembershipPackingProfiles framed view={shown} players={[source]} />
+                  ) : null}
+                </section>
+              );
+            })}
           </div>
         )}
       </div>

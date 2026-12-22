@@ -4,13 +4,16 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageBand } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
+import { MembershipPackingProfiles, isFutsal360Team } from "@/components/membership-packing";
+import type { MemberProfileView } from "@/components/member-profile-tabs";
 import { PlayersExplorer } from "@/components/players-explorer";
 import { teamNamesForLookup } from "@/data/demo";
 import { players } from "@/data/players";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn, readParentSession } from "@/lib/parents";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
-import { listPublicPlayers } from "@/lib/registrations";
+import { loadYouthPacking, youthPlayerForName } from "@/data/youth-packing";
+import { listPublicPlayers, registrationIdentity } from "@/lib/registrations";
 
 export const metadata: Metadata = {
   title: "Players",
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
 export default function PlayersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ player?: string | string[] }>;
+  searchParams: Promise<{ player?: string | string[]; view?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading players…" />}>
@@ -30,14 +33,21 @@ export default function PlayersPage({
   );
 }
 
+function profileView(value: string | string[] | undefined): MemberProfileView {
+  const view = Array.isArray(value) ? value[0] : value;
+  if (view === "packing" || view === "reports" || view === "awards") return view;
+  return "league";
+}
+
 async function PlayerDirectory({
   searchParams,
 }: {
-  searchParams: Promise<{ player?: string | string[] }>;
+  searchParams: Promise<{ player?: string | string[]; view?: string | string[] }>;
 }) {
   if (!(await memberSignedIn())) redirect("/login");
   const params = await searchParams;
   const requested = Array.isArray(params.player) ? params.player[0] : params.player;
+  const view = profileView(params.view);
 
   const [directory, recorded, club, parent] = await Promise.all([
     listPublicPlayers(),
@@ -46,6 +56,15 @@ async function PlayerDirectory({
     readParentSession(),
   ]);
   const clubOnly = Boolean(club && !parent && !isLeagueAdmin(club));
+  const identity = requested ? await registrationIdentity(requested) : null;
+  const allowed = Boolean(
+    identity &&
+      isFutsal360Team(identity.team) &&
+      (isLeagueAdmin(club) || (parent && parent.email.toLowerCase() === identity.parentEmail.toLowerCase())),
+  );
+  const youth = allowed ? await loadYouthPacking() : null;
+  const linked = identity && youth ? youthPlayerForName(youth.players, identity.fullName) : null;
+  const canSeePacking = Boolean(linked);
   const clubTeams = new Set((club ? teamNamesForLookup(club.teams) : []).map((team) => team.toLowerCase()));
   const content =
     directory.source === "error" ? (
@@ -62,8 +81,28 @@ async function PlayerDirectory({
         )}
         registered
         initialPlayerId={requested ?? ""}
+        packingPlayerId={canSeePacking ? requested : ""}
+        profileView={view}
         emptyMessage={clubOnly ? "No players are registered for your teams yet." : undefined}
-      />
+      >
+        {canSeePacking && identity && view !== "league" ? (
+          <MembershipPackingProfiles
+            framed
+            view={view === "reports" ? "reports" : view === "awards" ? "awards" : "packing"}
+            players={[
+              {
+                id: identity.id,
+                fullName: identity.fullName,
+                firstName: identity.firstName,
+                team: identity.team,
+                division: identity.division,
+                position: identity.position,
+                number: identity.number,
+              },
+            ]}
+          />
+        ) : null}
+      </PlayersExplorer>
     );
 
   return (

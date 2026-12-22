@@ -12,7 +12,7 @@ import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
 import { awardCategories, buildAwardBoards, monthLabel, monthsIn, totalPeriod } from "@/data/senior-awards";
 import { loadPackingRecords, type LeaderboardGroup } from "@/data/senior-leaderboard";
-import { officialSideRecord, playersOfTheMonth, playersOnSide, seniorSides, sideFromQuery, sideQuery, type SeniorSide } from "@/data/senior-teams";
+import { officialSideRecord, playersOfTheMonth, playersOnSide, seniorSides, sheetCountsFor, sideFromQuery, sideQuery, sideRecordsFor, type SeniorSide } from "@/data/senior-teams";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
@@ -80,7 +80,6 @@ async function Leaderboard({
 }) {
   const params = await searchParams;
   const group: LeaderboardGroup = one(params.group) === "goalkeepers" ? "goalkeepers" : "outfield";
-  const side = sideFromQuery(one(params.team)) ?? "Seniors";
   const [senior, signedInHere, club] = await Promise.all([readSeniorAccess(), readSeniorSession(), readClubSession()]);
   const admin = isLeagueAdmin(club);
   if (!senior && !admin) redirect("/login/seniors");
@@ -88,6 +87,22 @@ async function Leaderboard({
   const namesLinked = Boolean(senior?.staff) || admin;
   const packing = await loadPackingRecords();
   const [squad, leagueSquad] = await Promise.all([loadFullTimeSquad(), loadNationalLeague()]);
+  const ownSides =
+    playerOnly && senior?.player
+      ? sideRecordsFor(senior.player, sheetCountsFor(senior.player, packing.matches), squad, leagueSquad).map((record) => record.side)
+      : null;
+  const requestedSide = sideFromQuery(one(params.team));
+  const side = ownSides ? (requestedSide && ownSides.includes(requestedSide) ? requestedSide : ownSides[0]) : (requestedSide ?? "Seniors");
+  if (!side) {
+    return (
+      <PageBand className="seniors-stage">
+        <div className="rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-6 sm:px-8">
+          <h1 className="text-4xl font-black uppercase tracking-tight text-white">Awards cabinet</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#9aa6b6]">Your team’s awards appear once you have two games for that team.</p>
+        </div>
+      </PageBand>
+    );
+  }
   const notice =
     squad === null || leagueSquad === null
       ? `${squad === null ? "The National Futsal Series record could not be loaded. " : ""}${leagueSquad === null ? "The National Futsal League statistics could not be loaded. " : ""}Refresh the page to read them again.`
@@ -152,7 +167,13 @@ async function Leaderboard({
       ) : senior ? (
         <SeniorSectionTabs current="leaderboard" statsHref={side === "Seniors" ? "/seniors" : `/seniors?team=${sideQuery(side)}`} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
       ) : null}
-      <SeniorSideTabs current={side} hrefFor={(name) => leaderboardHref(name as SeniorSide, group, period, award, category?.id)} />
+      {ownSides && ownSides.length < 2 ? null : (
+        <SeniorSideTabs
+          current={side}
+          sides={ownSides ?? undefined}
+          hrefFor={(name) => leaderboardHref(name as SeniorSide, group, period, award, category?.id)}
+        />
+      )}
       <p className="mt-5 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
         {period === totalPeriod ? `All recorded ${side} games.` : `${monthLabel(period)} for ${side}.`} Choose a category to see those awards.
       </p>
@@ -205,7 +226,7 @@ async function Leaderboard({
           <AwardHub
             hrefFor={(id) => leaderboardHref(side, group, period, undefined, id)}
             linked={namesLinked}
-            teams={seniorSides.map((name) => ({
+            teams={(ownSides ?? [...seniorSides]).map((name) => ({
               side: name,
               team: sideQuery(name),
               winners: playersOfTheMonth(name, packing.matches).filter((row) => period === totalPeriod || row.month === period),

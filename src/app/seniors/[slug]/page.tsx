@@ -38,6 +38,7 @@ import {
   type SeniorSide,
 } from "@/data/senior-teams";
 import { loadSeniorFullGames } from "@/data/senior-veo";
+import { loadYouthPacking, youthGamesFor, youthGroupFromSlug, youthGroupSlug, youthRowsFor, youthStatsForSenior, type YouthPacking } from "@/data/youth-packing";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { fullTimeRecord, loadFullTimeSquad, type FullTimeRecord } from "@/lib/fulltime";
 import { loadNationalLeague, nationalLeagueRecord, type NationalLeagueRecord } from "@/lib/national-league";
@@ -63,7 +64,7 @@ export default function SeniorPlayerPage({
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ view?: string; team?: string | string[] }>;
+  searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading player…" />}>
@@ -81,7 +82,7 @@ async function SeniorPlayer({
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ view?: string; team?: string | string[] }>;
+  searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[] }>;
 }) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
@@ -93,14 +94,18 @@ async function SeniorPlayer({
   if (!player) notFound();
   const playerOnly = !senior.staff && Boolean(senior.player);
   if (playerOnly && seniorSlug(senior.player ?? "") !== slug) redirect(seniorHome(senior));
-  const view = query.view === "games" ? "games" : query.view === "reports" ? "reports" : query.view === "profile" ? "profile" : "manager";
-  const [squad, leagueSquad, clips, packing, games] = await Promise.all([
+  const view = query.view === "games" ? "games" : query.view === "reports" ? "reports" : query.view === "youth" ? "youth" : query.view === "profile" ? "profile" : "manager";
+  const [squad, leagueSquad, clips, packing, games, youthPacking] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),
     loadVeoHighlights(),
     loadPackingRecords(),
     view === "games" ? loadSeniorFullGames() : Promise.resolve([]),
+    loadYouthPacking(),
   ]);
+  const youthStats = youthStatsForSenior(youthPacking, player);
+  const youthGroup = youthGroupFromSlug(youthStats.groups, one(query.age)) ?? youthStats.groups[0] ?? null;
+  const showingYouth = view === "youth" && youthGroup !== null;
   const played = sideRecordsFor(player, sheetCountsFor(player, packing.matches), squad, leagueSquad);
   const requested = sideFromQuery(one(query.team));
   const side = chosenSide(played, requested);
@@ -173,8 +178,21 @@ async function SeniorPlayer({
           awardsHref={side && side !== "Seniors" ? `/seniors/leaderboard?team=${sideQuery(side)}` : "/seniors/leaderboard"}
         />
       ) : null}
-      <SeniorProfileTabs slug={slug} view={view} manager={senior.staff} team={team} />
-      {side && played.length > 1 ? (
+      <SeniorProfileTabs
+        slug={slug}
+        view={showingYouth ? "youth" : view}
+        manager={senior.staff}
+        team={team}
+        youthHref={youthStats.groups.length > 0 ? `/seniors/${slug}?view=youth` : undefined}
+      />
+      {showingYouth && youthGroup && youthStats.groups.length > 1 ? (
+        <SeniorSideTabs
+          current={youthGroup}
+          sides={youthStats.groups}
+          hrefFor={(name) => `/seniors/${slug}?view=youth&age=${youthGroupSlug(name)}`}
+        />
+      ) : null}
+      {side && played.length > 1 && !showingYouth ? (
         <SeniorSideTabs
           current={side}
           sides={played.map((record) => record.side)}
@@ -186,18 +204,21 @@ async function SeniorPlayer({
           }}
         />
       ) : null}
-      {side && requested && requested !== side ? (
+      {side && requested && requested !== side && !showingYouth ? (
         <p className="mt-6 max-w-2xl rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm leading-6 text-[#f3d48a]">
           {requested} is not shown. This player needs two games for that team before those stats are counted. These figures are {side} games only.
         </p>
       ) : null}
-      {!side ? (
+      {!side && !showingYouth ? (
         <p className="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-6 text-white/70">
           Stats and comparisons start once a player has two games for one team. Games for a team they have played fewer times are not counted.
         </p>
       ) : null}
       <TeamRadarProvider>
-      {side && senior.staff && view === "manager" ? (
+      {showingYouth && youthGroup ? (
+        <YouthOnSeniorProfile name={player} group={youthGroup} packing={youthPacking} />
+      ) : null}
+      {!showingYouth && side && senior.staff && view === "manager" ? (
         <SeniorCompare
           side={side}
           focus={player}
@@ -208,7 +229,7 @@ async function SeniorPlayer({
           })}
         />
       ) : null}
-      {view === "games" ? (
+      {showingYouth ? null : view === "games" ? (
         <SeniorVeoGames games={games} />
       ) : !side ? null : view === "reports" ? (
         <SeniorCoachReport
@@ -272,6 +293,38 @@ async function SeniorPlayer({
       )}
       </TeamRadarProvider>
     </PageBand>
+  );
+}
+
+function YouthOnSeniorProfile({ name, group, packing }: { name: string; group: string; packing: YouthPacking }) {
+  const rows = youthRowsFor(packing.totals);
+  const games = youthGamesFor(packing.matches);
+  const side = group as SeniorSide;
+  const profile = profileForSide(name, rows, side, games);
+  const packingRows = ratedPackingMatches(name, side, games);
+  const roster = [...new Set(packing.matches.filter((match) => match.side === group).map((match) => match.name))];
+  const teamAverage = averageSeniorRatings(
+    roster.flatMap((player) => {
+      if (player === name) return [];
+      const ratings = seniorRatings(player, null, profileForSide(player, rows, side, games), false);
+      return ratings ? [ratings] : [];
+    }),
+  );
+  return (
+    <SeniorProfileView
+      name={name}
+      profile={profile}
+      ratings={seniorRatings(name, null, profile, false)}
+      record={null}
+      recordUnavailable={false}
+      league={null}
+      leagueUnavailable={false}
+      side={group}
+      packingMatches={profile?.matches ?? packingRows}
+      averageRating={averageMatchRating(profile ? profile.matches : packingRows)}
+      teamAverage={teamAverage}
+      averageLabel={`${group} average`}
+    />
   );
 }
 

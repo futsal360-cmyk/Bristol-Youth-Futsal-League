@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DivisionName } from "@/components/division-name";
 import { ageGroups, type AgeGroup } from "@/data/demo";
 import type { PlayerProfile } from "@/data/players";
 import { DemoNotice } from "@/components/demo-notice";
 import { PlayerCard } from "@/components/player-card";
+import { MemberProfileTabs, type MemberProfileView } from "@/components/member-profile-tabs";
 import { PlayerProfilePanel } from "@/components/player-profile";
 
 export function PlayersExplorer({
@@ -14,12 +16,19 @@ export function PlayersExplorer({
   registered,
   initialPlayerId = "",
   emptyMessage,
+  packingPlayerId = "",
+  profileView = "league",
+  children,
 }: {
   players: PlayerProfile[];
   registered: boolean;
   initialPlayerId?: string;
   emptyMessage?: string;
+  packingPlayerId?: string;
+  profileView?: MemberProfileView;
+  children?: ReactNode;
 }) {
+  const router = useRouter();
   const groups = ageGroups.filter((group) => players.some((player) => player.division === group));
   const [division, setDivision] = useState<AgeGroup | "All">("All");
   const [team, setTeam] = useState("All");
@@ -101,7 +110,18 @@ export function PlayersExplorer({
 
       {selected ? (
         <div className="mt-10">
-          <PlayerProfilePanel player={selected} registered={registered} />
+          {selected.id === packingPlayerId ? (
+            <MemberProfileTabs
+              view={profileView}
+              hrefFor={(next) => {
+                const params = new URLSearchParams();
+                params.set("player", selected.id);
+                if (next !== "league") params.set("view", next);
+                return `/players?${params.toString()}`;
+              }}
+            />
+          ) : null}
+          {selected.id === packingPlayerId && profileView !== "league" ? children : <PlayerProfilePanel player={selected} registered={registered} />}
         </div>
       ) : (
         <p className="mt-10 rounded-[1.5rem] border border-white/10 bg-[#101820] px-6 py-8 text-sm leading-6 text-[#9aa6b6]">
@@ -120,7 +140,13 @@ export function PlayersExplorer({
               <li key={player.id}>
                 <button
                   type="button"
-                  onClick={() => setSelectedId(player.id)}
+                  onClick={() => {
+                    setSelectedId(player.id);
+                    const params = new URLSearchParams();
+                    params.set("player", player.id);
+                    if (player.id === packingPlayerId && profileView !== "league") params.set("view", profileView);
+                    router.replace(`/players?${params.toString()}`, { scroll: false });
+                  }}
                   aria-pressed={active}
                   className="block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
                 >

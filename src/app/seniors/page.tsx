@@ -24,6 +24,7 @@ import {
 } from "@/data/senior-teams";
 import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
+import { isLeagueAdmin } from "@/lib/clubs";
 import { readSeniorAccess, readSeniorSession, seniorHome } from "@/lib/seniors";
 
 export const metadata: Metadata = {
@@ -114,7 +115,12 @@ async function SeniorsHome({
       {playerOnly ? (
         <SeniorPlayerHubTabs current="team" profileHref={seniorHome(senior)} teamHref={teamHref(side, true)} awardsHref={side === "Seniors" ? "/seniors/leaderboard" : `/seniors/leaderboard?team=${sideQuery(side)}`} />
       ) : (
-        <SeniorSectionTabs current={games ? "games" : "stats"} statsHref={teamHref(side, false)} gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`} />
+        <SeniorSectionTabs
+          current={games ? "games" : "stats"}
+          statsHref={teamHref(side, false)}
+          gamesHref={`/seniors?tab=veo&team=${sideQuery(side)}`}
+          youthHref={isLeagueAdmin(senior) ? "/seniors/youth" : undefined}
+        />
       )}
       {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide, playerOnly)} />}
       {games ? null : (
