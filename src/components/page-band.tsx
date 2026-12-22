@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { LeagueWordmark } from "@/components/league-wordmark";
 import { accentInk } from "@/data/team-kits";
 
 export function PageBand({
@@ -34,10 +33,5 @@ export function LeaguePage({
   children: ReactNode;
   width?: string;
 }) {
-  return (
-    <>
-      <LeagueWordmark className="block w-full" />
-      <PageBand width={width} className="seniors-stage">{children}</PageBand>
-    </>
-  );
+  return <PageBand width={width} className="seniors-stage">{children}</PageBand>;
 }
