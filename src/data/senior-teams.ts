@@ -338,7 +338,8 @@ function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame
     const opponent = game.opponent || game.date;
     const label = repeated.has(opponent) ? `${opponent} · ${matchDate(game.date)}` : opponent;
     const rating = matchRating(game, baseline);
-    if (peers.length === 0 || game.positivePasses === undefined) return { opponent: label, values: [], rating, result: game.result, score: game.score, date: game.date };
+    const teamRating = teamRatingForGame(name, side, game, games);
+    if (peers.length === 0 || game.positivePasses === undefined) return { opponent: label, values: [], rating, teamRating, result: game.result, score: game.score, date: game.date };
     const gap = (player: number, average: number, lower: boolean) => Number((lower ? average - player : player - average).toFixed(2));
     const mean = (value: (row: SideGame) => number) => peers.reduce((sum, row) => sum + value(row), 0) / peers.length;
     const rate = (row: SideGame, value: (row: SideGame) => number) => value(row) / row.time;
@@ -350,8 +351,23 @@ function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame
       gap(rate(game, (row) => row.negativeTackles ?? 0), mean((row) => rate(row, (item) => item.negativeTackles ?? 0)), true),
       ...(goalkeepers.has(name) ? [] : [gap(negativeActionsPerTwenty(game), mean((row) => negativeActionsPerTwenty(row)), true)]),
     ];
-    return { opponent: label, values, rating, result: game.result, score: game.score, date: game.date };
+    return { opponent: label, values, rating, teamRating, result: game.result, score: game.score, date: game.date };
   });
+}
+
+function teamRatingForGame(name: string, side: SeniorSide, game: SideGame, games: readonly SideGame[]) {
+  const ratings = games
+    .filter(
+      (other) =>
+        other.name !== name &&
+        other.side === side &&
+        other.date === game.date &&
+        (other.opponent ?? "") === (game.opponent ?? "") &&
+        hasPacking(other),
+    )
+    .map((other) => matchRating(other, ratingBaselineFor(games, side, goalkeepers.has(other.name))));
+  if (ratings.length === 0) return undefined;
+  return Math.round((ratings.reduce((sum, value) => sum + value, 0) / ratings.length) * 10) / 10;
 }
 
 function matchNoteFor(matches: { opponent: string; rating?: number }[]) {

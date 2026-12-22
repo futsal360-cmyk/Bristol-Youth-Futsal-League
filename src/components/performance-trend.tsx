@@ -6,6 +6,7 @@ import type { MatchResult } from "@/data/senior-profiles";
 type Point = {
   opponent: string;
   rating?: number;
+  teamRating?: number;
   result?: MatchResult;
   score?: string;
 };
@@ -46,6 +47,7 @@ export function PerformanceTrend({
   const uid = useId().replace(/:/g, "");
   const [hover, setHover] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
+  const [showTeam, setShowTeam] = useState(true);
   const active = hover ?? pinned;
   const points = [...matches].reverse().flatMap((match) => (match.rating == null ? [] : [{ ...match, rating: match.rating }]));
   if (points.length === 0) return null;
@@ -56,6 +58,19 @@ export function PerformanceTrend({
   const xFor = (index: number) => (points.length === 1 ? left + plotWidth / 2 : left + (index / (points.length - 1)) * plotWidth);
   const line = points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`).join(" ");
   const area = [`${xFor(0)},${yFor(low)}`, ...points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`), `${xFor(points.length - 1)},${yFor(low)}`].join(" ");
+  const teamColor = dark ? "#7eb6ff" : "#1d4f91";
+  const teamSegments: string[][] = [];
+  let teamSegment: string[] = [];
+  points.forEach((point, index) => {
+    if (point.teamRating == null) {
+      if (teamSegment.length > 0) teamSegments.push(teamSegment);
+      teamSegment = [];
+      return;
+    }
+    teamSegment.push(`${xFor(index)},${yFor(point.teamRating)}`);
+  });
+  if (teamSegment.length > 0) teamSegments.push(teamSegment);
+  const hasTeam = points.some((point) => point.teamRating != null);
   const hovered = active == null ? null : points[active];
 
   return (
@@ -67,10 +82,34 @@ export function PerformanceTrend({
             : "overflow-visible rounded-3xl border border-black/10 bg-[linear-gradient(180deg,#f4faf6_0%,#ffffff_72%)] px-4 pb-4 pt-4"
         }
       >
-        <h3 className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-[#e8b84a]" : "text-brand"}`}>Performance trend</h3>
-        <p className={`mt-1 text-xs leading-5 ${dark ? "text-[#9aa6b6]" : "text-muted"}`}>
-          Each point is that game’s rating. The oldest game is on the left.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-[#e8b84a]" : "text-brand"}`}>Performance trend</h3>
+            <p className={`mt-1 text-xs leading-5 ${dark ? "text-[#9aa6b6]" : "text-muted"}`}>
+              Each point is that game’s rating. The oldest game is on the left.
+              {showTeam && hasTeam ? " The blue line is the team average in that game." : ""}
+            </p>
+          </div>
+          {hasTeam ? (
+            <button
+              type="button"
+              aria-pressed={showTeam}
+              onClick={() => setShowTeam((current) => !current)}
+              className={`inline-flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${
+                showTeam
+                  ? dark
+                    ? "border-[#7eb6ff]/40 bg-[#7eb6ff]/15 text-[#d6e8ff]"
+                    : "border-[#1d4f91]/30 bg-[#e8f1fb] text-[#1d4f91]"
+                  : dark
+                    ? "border-white/10 bg-white/5 text-[#d5deea] hover:border-white/25"
+                    : "border-black/10 bg-white text-brand hover:border-black/25"
+              }`}
+            >
+              <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: teamColor }} />
+              Team average
+            </button>
+          ) : null}
+        </div>
         <div className="relative mt-3">
           <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label="Performance trend of match ratings">
             <defs>
@@ -103,6 +142,30 @@ export function PerformanceTrend({
               </g>
             ) : null}
             {points.length > 1 ? <polygon points={area} fill={`url(#${uid}-area)`} /> : null}
+            {showTeam
+              ? teamSegments.map((segment, index) =>
+                  segment.length > 1 ? (
+                    <polyline
+                      key={`team-line-${index}`}
+                      points={segment.join(" ")}
+                      fill="none"
+                      stroke={teamColor}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeDasharray="5 5"
+                      opacity="0.95"
+                    />
+                  ) : null,
+                )
+              : null}
+            {showTeam
+              ? points.map((point, index) =>
+                  point.teamRating == null ? null : (
+                    <circle key={`team-${point.opponent}-${index}`} cx={xFor(index)} cy={yFor(point.teamRating)} r="3" fill={teamColor} stroke={dark ? "#081018" : "#ffffff"} strokeWidth="1.5" />
+                  ),
+                )
+              : null}
             {points.length > 1 ? (
               <polyline points={line} fill="none" stroke={lineColor} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${uid}-glow)`} />
             ) : null}
@@ -128,7 +191,7 @@ export function PerformanceTrend({
                     onBlur={() => setHover((current) => (current === index ? null : current))}
                     tabIndex={0}
                     role="img"
-                    aria-label={`Vs ${point.opponent}${point.score ? `, ${point.score}` : ""}${point.result ? `, ${point.result}` : ""}, rating ${point.rating.toFixed(1)}`}
+                    aria-label={`Vs ${point.opponent}${point.score ? `, ${point.score}` : ""}${point.result ? `, ${point.result}` : ""}, rating ${point.rating.toFixed(1)}${showTeam && point.teamRating != null ? `, team average ${point.teamRating.toFixed(1)}` : ""}`}
                   >
                     <title>{point.opponent}</title>
                   </circle>
@@ -156,6 +219,11 @@ export function PerformanceTrend({
               <span className="block">
                 Rating <span style={{ color: resultColor(hovered.result, dark) }}>{hovered.rating.toFixed(1)}</span>
               </span>
+              {showTeam && hovered.teamRating != null ? (
+                <span className="block" style={{ color: teamColor }}>
+                  Team average {hovered.teamRating.toFixed(1)}
+                </span>
+              ) : null}
             </p>
           ) : null}
         </div>
@@ -179,6 +247,12 @@ export function PerformanceTrend({
             <li className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${dark ? "border-[#e8b84a]/30 bg-[#e8b84a]/10 text-[#e8b84a]" : "border-[#e8b84a] bg-[#fff8e8] text-[#a16207]"}`}>
               <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#e8b84a]" />
               Average
+            </li>
+          ) : null}
+          {showTeam && hasTeam ? (
+            <li className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${dark ? "border-[#7eb6ff]/30 bg-[#7eb6ff]/10 text-[#d6e8ff]" : "border-[#1d4f91]/25 bg-[#e8f1fb] text-[#1d4f91]"}`}>
+              <span className="inline-block h-0.5 w-4 border-t-2 border-dashed" style={{ borderColor: teamColor }} />
+              Team average
             </li>
           ) : null}
         </ul>

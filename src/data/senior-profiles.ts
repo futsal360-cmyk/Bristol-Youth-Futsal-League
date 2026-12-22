@@ -18,6 +18,7 @@ export type SeniorMatch = {
   opponent: string;
   values: number[];
   rating?: number;
+  teamRating?: number;
   result?: MatchResult;
   score?: string;
   date?: string;
