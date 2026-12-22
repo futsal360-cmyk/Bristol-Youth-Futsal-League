@@ -16,12 +16,14 @@ export const site = {
 } as const;
 
 export const leagueLinks = [
-  { href: "/league-tables", label: "League Tables" },
   { href: "/fixtures", label: "Fixtures" },
+  { href: "/league-tables", label: "Tables" },
   { href: "/results", label: "Results" },
-  { href: "/teams", label: "Teams" },
   { href: "/stats", label: "Stats" },
+  { href: "/teams", label: "Teams" },
 ] as const;
+
+export const matchCentreLink = { href: "/fixtures", label: "Match Centre" } as const;
 
 export const navLinks = [
   { href: "/", label: "Home" },
@@ -32,7 +34,11 @@ export const navLinks = [
 
 export function visibleNavLinks(showPlayers: boolean) {
   const links = navLinks.filter((link) => showPlayers || link.href !== "/players");
-  return [links[0], ...leagueLinks, ...links.slice(1)];
+  return [links[0], matchCentreLink, ...links.slice(1)];
+}
+
+export function isMatchCentrePath(pathname: string) {
+  return leagueLinks.some((link) => pathname === link.href || pathname.startsWith(`${link.href}/`));
 }
 
 export const venues = [

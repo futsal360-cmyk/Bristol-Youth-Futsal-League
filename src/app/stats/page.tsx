@@ -1,10 +1,12 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { MatchCentreNav } from "@/components/match-centre-nav";
 import { PageBand } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { StatsDashboard } from "@/components/stats-dashboard";
 import { TeamOfTheWeek } from "@/components/team-of-the-week";
+import { selectedDivision } from "@/data/demo";
 import { previousSeason } from "@/data/previous-season";
 import { loadRecordedResults, mvpAwardsFromResults, playersWithRecordedStats } from "@/data/result-sheet";
 import { weeklyMvpAwards } from "@/data/weekly-mvps";
@@ -18,18 +20,38 @@ export const metadata: Metadata = {
     "Autumn League team records for the Bristol Youth Futsal League, plus player appearances, goals, MVPs, and XP from the recorded matches.",
 };
 
-export default function StatsPage() {
+export default function StatsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
   return (
     <PageBand className="seniors-stage">
       <StagePanel>
         <PageHeading kicker={previousSeason.name} title="Statistics" />
       </StagePanel>
-      <div className="mt-10">
-        <Suspense fallback={<PageSkeleton label="Loading stats…" />}>
-          <Dashboard />
-        </Suspense>
-      </div>
+      <Suspense fallback={<PageSkeleton label="Loading stats…" />}>
+        <StatsBody searchParams={searchParams} />
+      </Suspense>
     </PageBand>
+  );
+}
+
+async function StatsBody({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string | string[] }>;
+}) {
+  const division = selectedDivision((await searchParams).division);
+  return (
+    <>
+      <div className="mt-8">
+        <MatchCentreNav current="stats" division={division} />
+      </div>
+      <div className="mt-10">
+        <Dashboard />
+      </div>
+    </>
   );
 }
 

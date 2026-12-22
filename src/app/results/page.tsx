@@ -2,6 +2,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DivisionChips } from "@/components/division-chips";
+import { MatchCentreNav } from "@/components/match-centre-nav";
 import { ResultTicket } from "@/components/match-ticket";
 import { LeaguePage } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
@@ -68,7 +69,8 @@ async function SelectedResults({
   return (
     <>
       <div className="mt-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Division</p>
+        <MatchCentreNav current="results" division={division} />
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Division</p>
         <DivisionChips selected={division} path="/results" />
       </div>
       {recorded.length > 0 ? (

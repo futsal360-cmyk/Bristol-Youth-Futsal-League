@@ -163,6 +163,15 @@ export function teamNamesForLookup(teams: string[]) {
   return [...names];
 }
 
+export function pairedTeams(team: string) {
+  const name = currentTeamName(team);
+  for (const group of linkedTeams) {
+    if (!group.includes(name)) continue;
+    return group.filter((entry) => entry !== name);
+  }
+  return [];
+}
+
 export function squadTeams(teams: string[]) {
   const official = new Set(ageGroups.flatMap((division) => leagueTables[division].map((row) => row.team)));
   return teamNamesForLookup(teams).filter((name) => official.has(name));

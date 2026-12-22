@@ -25,6 +25,7 @@ import { resultNote, standingsWithResults, type SheetResult } from "@/data/resul
 import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { HighlightReel } from "@/components/highlight-reel";
+import { MatchCentreNav } from "@/components/match-centre-nav";
 import { SquadDirectory } from "@/components/squad-directory";
 import type { ClubPlayer } from "@/lib/clubs";
 
@@ -71,6 +72,18 @@ export function ClubMatchCentre({
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           The next game and the latest result for {name}.
         </p>
+        {divisions.length > 0 ? (
+          <div className="mt-4 grid gap-3">
+            {divisions.map((division) => (
+              <div key={division}>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">{division}</p>
+                <div className="mt-2">
+                  <MatchCentreNav division={division} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Next match</h3>

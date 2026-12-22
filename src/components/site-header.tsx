@@ -3,17 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { leagueLinks, site, visibleNavLinks } from "@/data/site";
+import { isMatchCentrePath, site, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
 
 function isCurrent(pathname: string, href: string) {
+  if (href === "/fixtures") return isMatchCentrePath(pathname);
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
 export type AccountLink = { href: string; label: string; shortLabel: string };
 
 export function SiteHeaderFallback() {
-  return <Header pathname="" showPlayers={false} accountLinks={[]} withMenuIds={false} />;
+  return <Header pathname="" showPlayers={false} accountLinks={[]} />;
 }
 
 export function SiteHeader({
@@ -24,28 +25,20 @@ export function SiteHeader({
   accountLinks?: AccountLink[];
 }) {
   const pathname = usePathname();
-  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} withMenuIds />;
+  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} />;
 }
 
 function Header({
   pathname,
   showPlayers,
   accountLinks,
-  withMenuIds,
 }: {
   pathname: string;
   showPlayers: boolean;
   accountLinks: AccountLink[];
-  withMenuIds: boolean;
 }) {
-  const links = visibleNavLinks(showPlayers).filter(
-    (link) => !leagueLinks.some((item) => item.href === link.href),
-  );
-  const leagueCurrent = leagueLinks.some((link) => isCurrent(pathname, link.href));
-  const [leaguePath, setLeaguePath] = useState<string | null>(null);
+  const links = visibleNavLinks(showPlayers);
   const [menuOpen, setMenuOpen] = useState(false);
-  const leagueOpen = leaguePath === pathname;
-  const allLinks = visibleNavLinks(showPlayers);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -75,7 +68,7 @@ function Header({
           <div className="flex items-center gap-1">
             {links.map((link) => {
               const current = isCurrent(pathname, link.href);
-              const item = (
+              return (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -84,50 +77,6 @@ function Header({
                 >
                   {link.label}
                 </Link>
-              );
-              if (link.href !== "/") return item;
-              return (
-                <span key={link.href} className="contents">
-                  {item}
-                  <span
-                    className="relative"
-                    onMouseEnter={() => setLeaguePath(pathname)}
-                    onMouseLeave={() => setLeaguePath(null)}
-                  >
-                    <button
-                      type="button"
-                      className={`inline-flex items-center gap-1 ${itemClass(leagueCurrent || leagueOpen)}`}
-                      aria-expanded={leagueOpen}
-                      aria-controls={withMenuIds ? "league-menu" : undefined}
-                      onClick={() => setLeaguePath(leagueOpen ? null : pathname)}
-                    >
-                      League
-                      <span aria-hidden="true" className="text-[0.65rem]">
-                        ▾
-                      </span>
-                    </button>
-                    <div className={`absolute left-0 top-full z-50 pt-2 ${leagueOpen ? "block" : "hidden"}`}>
-                      <div id={withMenuIds ? "league-menu" : undefined} className="min-w-48 rounded-2xl border border-line bg-white p-2 shadow-lg">
-                        {leagueLinks.map((entry) => {
-                          const selected = isCurrent(pathname, entry.href);
-                          return (
-                            <Link
-                              key={entry.href}
-                              href={entry.href}
-                              aria-current={selected ? "page" : undefined}
-                              className={`block rounded-xl px-3 py-2 text-sm font-semibold ${
-                                selected ? "bg-[#5c2d91] text-white" : "text-brand hover:bg-[#5c2d91]/10"
-                              }`}
-                              onClick={() => setLeaguePath(null)}
-                            >
-                              {entry.label}
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </span>
-                </span>
               );
             })}
           </div>
@@ -177,7 +126,7 @@ function Header({
       {menuOpen ? (
         <nav id="mobile-menu" aria-label="Menu" className="absolute left-0 right-0 top-full z-50 border-b border-line bg-white px-3 py-3 shadow-lg xl:hidden">
           <ul className="grid gap-1">
-            {allLinks.map((link) => {
+            {links.map((link) => {
               const current = isCurrent(pathname, link.href);
               return (
                 <li key={link.href}>

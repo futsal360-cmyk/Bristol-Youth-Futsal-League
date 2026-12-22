@@ -1,19 +1,25 @@
+import Link from "next/link";
 import { teamCrest } from "@/components/futsal-shirt";
+import { teamPageHref } from "@/lib/team-page";
 
 export function TeamName({
   name,
   className = "",
   crestClassName = "h-6 w-6",
   champion = false,
+  linked = true,
 }: {
   name: string;
   className?: string;
   crestClassName?: string;
   champion?: boolean;
+  linked?: boolean;
 }) {
   const crest = teamCrest(name);
-  return (
-    <span className={`inline-flex max-w-full items-center gap-2 ${className}`}>
+  const href = linked ? teamPageHref(name) : null;
+  const classes = `inline-flex max-w-full items-center gap-2 ${className}`;
+  const body = (
+    <>
       {crest ? <img src={crest} alt="" width={32} height={32} className={`${crestClassName} shrink-0 object-contain`} /> : null}
       <span className="min-w-0">{name}</span>
       {champion ? (
@@ -24,6 +30,12 @@ export function TeamName({
           />
         </svg>
       ) : null}
-    </span>
+    </>
+  );
+  if (!href) return <span className={classes}>{body}</span>;
+  return (
+    <Link href={href} className={`${classes} rounded-md underline-offset-4 hover:underline`}>
+      {body}
+    </Link>
   );
 }

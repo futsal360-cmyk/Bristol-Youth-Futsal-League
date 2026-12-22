@@ -4,6 +4,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { LeagueTable } from "@/components/league-table";
+import { MatchCentreNav } from "@/components/match-centre-nav";
 import { selectedDivision } from "@/data/demo";
 import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 
@@ -42,5 +43,12 @@ async function SelectedTable({
   const divisionValue = (await searchParams).division;
   redirectDefaultDivision(divisionValue, "/league-tables");
   const division = selectedDivision(divisionValue);
-  return <LeagueTable division={division} path="/league-tables" framed={false} />;
+  return (
+    <>
+      <MatchCentreNav current="table" division={division} />
+      <div className="mt-6">
+        <LeagueTable division={division} path="/league-tables" framed={false} />
+      </div>
+    </>
+  );
 }

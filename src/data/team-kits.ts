@@ -66,6 +66,33 @@ function kitKey(team: string) {
 const futsal360Kit: TeamKit = { shirt: "#4f02a1", trim: "#f3c305", pattern: "cuffs" };
 const developKit: TeamKit = { shirt: black, trim: white, pattern: "cuffs" };
 
+const colourNames: Record<string, string> = {
+  [black]: "Black",
+  [white]: "White",
+  [gold]: "Gold",
+  [goldYellow]: "Gold",
+  [orange]: "Orange",
+  [red]: "Red",
+  [yellow]: "Yellow",
+  [blue]: "Blue",
+  [green]: "Green",
+  [sky]: "Sky blue",
+  [maroon]: "Maroon",
+  "#4f02a1": "Purple",
+  "#f3c305": "Gold",
+};
+
+export function kitDescription(team: string) {
+  const kit = teamKit(team);
+  if (!kit) return null;
+  const shirt = colourNames[kit.shirt.toLowerCase()] ?? "Club";
+  const trim = kit.trim ? colourNames[kit.trim.toLowerCase()]?.toLowerCase() : null;
+  const detail =
+    kit.pattern === "hoops" ? "hoops" : kit.pattern === "stripes" ? "stripes" : kit.pattern === "waves" ? "waves" : kit.pattern === "cuffs" ? "cuffs" : "trim";
+  if (!trim) return `${shirt} shirt`;
+  return `${shirt} shirt with ${trim} ${detail}`;
+}
+
 export function teamKit(team: string): TeamKit | null {
   const key = kitKey(team);
   if (kits[key]) return kits[key];

@@ -5,6 +5,7 @@ import { LeaguePage } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { FixtureList } from "@/components/upcoming-fixtures";
 import { DivisionChips } from "@/components/division-chips";
+import { MatchCentreNav } from "@/components/match-centre-nav";
 import { selectedDivision } from "@/data/demo";
 import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 
@@ -45,7 +46,8 @@ async function SelectedFixtures({
   const division = selectedDivision(divisionValue);
   return (
     <>
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Division</p>
+      <MatchCentreNav current="fixtures" division={division} />
+      <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Division</p>
       <DivisionChips selected={division} path="/fixtures" />
       <div className="mt-8">
         <FixtureList division={division} />
