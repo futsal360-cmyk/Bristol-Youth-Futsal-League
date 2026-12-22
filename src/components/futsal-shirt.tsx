@@ -53,6 +53,10 @@ export function isValleyFutsalTeam(team: string) {
   return /valley\s*futsal|futsal\s*valley/i.test(team);
 }
 
+export function isG4ATeam(team: string) {
+  return /\bg4a\b/i.test(team);
+}
+
 export function teamCrest(team: string) {
   if (isFutsal360Team(team)) return "/f360-logo.webp";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
@@ -60,6 +64,7 @@ export function teamCrest(team: string) {
   if (isDevelopTeam(team)) return "/develop-logo.png";
   if (isBristolFutsalTeam(team)) return "/bristol-futsal-logo.png";
   if (isValleyFutsalTeam(team)) return "/valley-futsal-logo.png";
+  if (isG4ATeam(team)) return "/g4a-elite-logo.png";
   return null;
 }
 
@@ -96,9 +101,16 @@ export function FutsalShirt({
   if (team && isFutsal360Team(team)) {
     return <Futsal360Shirt number={number} name={name} className={className} badge={badge} />;
   }
+  if (team && isG4ATeam(team) && typeof number !== "number") {
+    return <PhotoShirt src="/kits/g4a-elite.png" number={number} name={name} className={className} label="G4A Elite shirt" />;
+  }
   const kit = team ? teamKit(team) : null;
   const src =
-    team && isDevelopTeam(team) && !kit ? "/kits/solid-1a1a1a.png" : kitArtwork(team ?? "", color);
+    team && isG4ATeam(team)
+      ? "/kits/cuffs-d0122d-f7f7f7.png"
+      : team && isDevelopTeam(team) && !kit
+        ? "/kits/solid-1a1a1a.png"
+        : kitArtwork(team ?? "", color);
   const ink = kit ? kitNumberInk(kit) : numberInk(color);
   return (
     <PhotoShirt

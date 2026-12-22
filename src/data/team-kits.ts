@@ -55,6 +55,7 @@ const kits: Record<string, TeamKit> = {
   "yate u16": { shirt: white, trim: red, pattern: "waves", number: black },
   "yate futsal u16": { shirt: white, trim: red, pattern: "waves", number: black },
   "banwell u15s": { shirt: red, trim: black, pattern: "cuffs" },
+  "g4a elite": { shirt: red, trim: white, pattern: "cuffs" },
   "valley futsal u12": { shirt: black, trim: yellow, pattern: "cuffs" },
   "valley futsal u13": { shirt: black, trim: yellow, pattern: "cuffs" },
 };
@@ -83,6 +84,7 @@ const colourNames: Record<string, string> = {
 };
 
 export function kitDescription(team: string) {
+  if (kitKey(team) === "g4a elite") return "Red shirt with white shoulders";
   const kit = teamKit(team);
   if (!kit) return null;
   const shirt = colourNames[kit.shirt.toLowerCase()] ?? "Club";
@@ -186,6 +188,7 @@ export function kitArtwork(team: string, fallback = "#0b1016") {
     return "/kits/solid-0b1016.png";
   }
   if (kitKey(team).startsWith("valley futsal")) return "/kits/valley-futsal.png";
+  if (kitKey(team) === "g4a elite") return "/kits/g4a-elite.png";
   const shirt = kit.shirt.slice(1).toLowerCase();
   if (!kit.trim || !kit.pattern) return `/kits/solid-${shirt}.png`;
   return `/kits/${kit.pattern}-${shirt}-${kit.trim.slice(1).toLowerCase()}.png`;
