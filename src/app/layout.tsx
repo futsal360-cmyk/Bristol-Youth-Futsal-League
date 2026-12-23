@@ -63,6 +63,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             window.__seniorsInstallPrompt = event;
           });
         `}</Script>
+        <Script id="seniors-app-launch" strategy="beforeInteractive">{`
+          (function () {
+            var standalone = window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && navigator.standalone);
+            if (!standalone) return;
+            var path = window.location.pathname;
+            var params = new URLSearchParams(window.location.search);
+            if (path === "/seniors" || path === "/login/seniors") {
+              window.location.replace("/seniors/app");
+              return;
+            }
+            if (/^\\/seniors\\/(?!app$|leaderboard$|review$|youth$)[^/]+$/.test(path) && params.get("app") !== "1") {
+              params.set("app", "1");
+              window.location.replace(path + "?" + params.toString());
+            }
+          })();
+        `}</Script>
         <SeniorsApp />
         <Suspense fallback={<SiteHeaderFallback />}>
           <SignedInHeader />

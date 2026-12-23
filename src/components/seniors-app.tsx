@@ -30,7 +30,19 @@ export function SeniorsApp() {
       navigator.serviceWorker.register("/seniors-sw.js").catch(() => {});
     }
     const mark = () => {
-      document.documentElement.dataset.seniorsApp = isStandalone() ? "true" : "false";
+      const standalone = isStandalone();
+      document.documentElement.dataset.seniorsApp = standalone ? "true" : "false";
+      if (!standalone) return;
+      const path = window.location.pathname;
+      const params = new URLSearchParams(window.location.search);
+      if (path === "/seniors" || path === "/login/seniors") {
+        window.location.replace("/seniors/app");
+        return;
+      }
+      if (/^\/seniors\/(?!app$|leaderboard$|review$|youth$)[^/]+$/.test(path) && params.get("app") !== "1") {
+        params.set("app", "1");
+        window.location.replace(`${path}?${params.toString()}`);
+      }
     };
     mark();
     const media = window.matchMedia("(display-mode: standalone)");
