@@ -9,6 +9,7 @@ import { signOutSenior, signOutSeniorApp } from "@/app/login/seniors/actions";
 import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
 import { PlayerIdentity } from "@/components/player-header-name";
+import { PlayerProfileDashboard } from "@/components/player-profile-dashboard";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
@@ -16,13 +17,13 @@ import { AwardsCabinet } from "@/components/senior-awards";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorsAppMode, SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
-import { SeniorsAppAwards, SeniorsAppDashboard, SeniorsAppReport } from "@/components/seniors-app-dashboard";
 import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { awardsCabinet, type CabinetAward } from "@/data/senior-awards";
 import { isLeaderboardGoalkeeper, loadPackingRecords } from "@/data/senior-leaderboard";
-import { seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
+import { playerProfileTab } from "@/data/player-profile-tab";
+import { seniorPortrait, seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
 import { seniorBySlug, seniorPlayers, seniorSlug } from "@/data/seniors";
 import {
   chosenSide,
@@ -106,6 +107,7 @@ async function SeniorPlayer({
   if (playerOnly && seniorSlug(senior.player ?? "") !== slug) {
     redirect(appMode ? `/seniors/${seniorSlug(senior.player ?? "")}?app=1` : seniorHome(senior));
   }
+  const appTab = query.view === "games" ? "games" : playerProfileTab(query.view);
   const view =
     query.view === "games"
       ? "games"
@@ -123,7 +125,7 @@ async function SeniorPlayer({
     loadNationalLeague(),
     loadVeoHighlights(),
     loadPackingRecords(),
-    view === "games" ? loadSeniorFullGames() : Promise.resolve([]),
+    query.view === "games" ? loadSeniorFullGames() : Promise.resolve([]),
     loadYouthPacking(),
   ]);
   const youthStats = youthStatsForSenior(youthPacking, player);
@@ -175,8 +177,13 @@ async function SeniorPlayer({
 
   if (appMode) {
     const ratings = seniorRatings(player, goals, profile, false);
+    const packingRows = side && !profile ? ratedPackingMatches(player, side, packing.matches) : [];
+    const packingAverage = averageMatchRating(packingRows);
+    const average = profile?.averageRating ?? packingAverage;
+    const matches = profile?.matches ?? packingRows;
+    const highlights = clipsForPlayer(clips, player, seniorAliases(player));
     return (
-      <div className="seniors-stage seniors-app-shell">
+      <div className="seniors-stage seniors-app-shell player-profile-stage">
         <SeniorsAppMode />
         <div className="seniors-app-top">
           <div className="flex min-w-0 items-center gap-3">
@@ -201,37 +208,79 @@ async function SeniorPlayer({
             sides={played.map((record) => record.side)}
             hrefFor={(name) => {
               const params = new URLSearchParams();
-              if (view !== "manager") params.set("view", view);
+              if (appTab !== "home") params.set("view", appTab);
               params.set("team", sideQuery(name as SeniorSide));
               params.set("app", "1");
               return `/seniors/${slug}?${params.toString()}`;
             }}
           />
         ) : null}
-        {view === "reports" && side ? (
-          <SeniorsAppReport name={player} side={side} profile={profile} packing={packing.totals} />
-        ) : view === "awards" && side ? (
-          <SeniorsAppAwards side={side} cabinet={cabinet} awards={awards} />
-        ) : (
-          <SeniorsAppDashboard
+        <TeamRadarProvider>
+          <PlayerProfileDashboard
             slug={slug}
             name={player}
-            side={side}
-            team={team}
-            profile={profile}
+            side={side ?? "Seniors"}
+            image={seniorPortrait(player)}
             ratings={ratings}
-            record={record}
-            packing={packing.totals}
+            average={average}
+            teamAverage={teamAverage}
+            averageLabel={averageLabel}
+            matches={matches}
             awards={awards}
-            cabinet={cabinet}
+            awardCount={cabinet?.awards.length ?? 0}
+            team={team}
+            app
+            initialTab={appTab === "games" ? "home" : appTab}
+            extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
+            report={
+              side ? (
+                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} />
+              ) : (
+                <p className="px-4 py-3 text-sm leading-6 text-[#c5d0dc]">A coaches report appears once this player has two games for one team.</p>
+              )
+            }
+            awardsPanel={
+              <section>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side ?? "Seniors"}</p>
+                <h1 className="mt-2 text-2xl font-black tracking-tight text-white">Awards</h1>
+                {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : <p className="mt-4 text-sm leading-6 text-[#9aa6b6]">No awards for this team yet.</p>}
+                {awards.length > 0 ? (
+                  <ul className="mt-4 grid gap-2">
+                    {awards.map((award) => (
+                      <li key={award.month} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
+                        <span>
+                          <span className="block text-sm font-black text-white">{award.label}</span>
+                          <span className="text-xs text-[#9aa6b6]">{award.games} games</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+            }
+            compare={
+              side && senior.staff ? (
+                <SeniorCompare
+                  side={side}
+                  focus={player}
+                  players={roster.flatMap((name) => {
+                    const compared = profileForSide(name, packing.totals, side);
+                    const row = compareSnapshot(name, seniorGoalContext(squad, leagueSquad, name, roster, side), compared, false);
+                    return row ? [row] : [];
+                  })}
+                />
+              ) : null
+            }
+            formExtra={
+              <>
+                <SeasonRecord record={record} unavailable={side === "Seniors" && squad === null} />
+                <LeagueRecord record={league} unavailable={leagueSquad === null} />
+                <HighlightReel clips={highlights.map((clip) => ({ ...clip, label: clip.kind }))} />
+              </>
+            }
+            note={!side ? "Stats and comparisons start once a player has two games for one team." : null}
           />
-        )}
-        <SeniorsPlayerAppNav
-          slug={slug}
-          view={view === "awards" ? "awards" : view === "reports" ? "reports" : "card"}
-          team={team}
-          app
-        />
+        </TeamRadarProvider>
       </div>
     );
   }

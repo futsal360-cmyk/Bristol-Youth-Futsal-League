@@ -22,6 +22,8 @@ export function PlayerStatsBoard({
   children,
   afterAverage,
   chartFirst = false,
+  panel = "all",
+  compact = false,
 }: {
   ratings: SeniorRatings;
   name: string;
@@ -32,6 +34,8 @@ export function PlayerStatsBoard({
   children?: ReactNode;
   afterAverage?: ReactNode;
   chartFirst?: boolean;
+  panel?: "all" | "radar" | "attributes";
+  compact?: boolean;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
@@ -39,15 +43,18 @@ export function PlayerStatsBoard({
   const [pinned, setPinned] = useState<AttributeKey | null>(null);
   const active = pinned ?? hover;
   const groups = ratingGroups.filter((group) => ratings[group.key] != null);
+  const showAttributes = panel !== "radar";
+  const showRadar = panel !== "attributes";
+  const stacked = chartFirst || compact;
 
-  return (
-    <div className={`grid ${chartFirst ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)]" : "lg:grid-cols-2"}`}>
-      <section className={`border-b border-white/10 p-5 sm:p-6 ${chartFirst ? "lg:order-2 lg:border-l" : "lg:border-r"}`}>
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
-        <p className="mt-1 text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p>
-        <div className={`mt-5 grid items-center gap-6 ${chartFirst ? "" : "sm:grid-cols-[9.5rem_1fr]"}`}>
-          {chartFirst ? null : <OverallBadge value={ratings.overall} name={name} />}
-          <ul className="grid gap-2">
+  const attributes = (
+      <section className={`${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-5 sm:p-6"} ${chartFirst && panel === "all" ? "lg:order-2 lg:border-l" : panel === "all" ? "lg:border-r" : ""}`}>
+        {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>}
+        {compact ? null : <p className="mt-1 text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p>}
+        {compact ? <p className="text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p> : null}
+        <div className={`${compact ? "mt-3" : "mt-5"} grid items-center gap-6 ${stacked ? "" : "sm:grid-cols-[9.5rem_1fr]"}`}>
+          {stacked ? null : <OverallBadge value={ratings.overall} name={name} />}
+          <ul className={`grid ${compact ? "gap-1.5" : "gap-2"}`}>
             {groups.map((group) => {
               const value = shownScore(ratings, group.key);
               const color = ratingBand(value);
@@ -55,11 +62,11 @@ export function PlayerStatsBoard({
               return (
                 <li
                   key={group.key}
-                  className={`relative rounded-lg px-2 py-1.5 hover:z-30 focus-within:z-30 ${chartFirst ? "" : "grid grid-cols-[9rem_1fr_2.2rem] items-center gap-3"} ${on ? "bg-white/10" : ""}`}
+                  className={`relative rounded-lg px-2 ${compact ? "py-1" : "py-1.5"} hover:z-30 focus-within:z-30 ${stacked ? "" : "grid grid-cols-[9rem_1fr_2.2rem] items-center gap-3"} ${on ? "bg-white/10" : ""}`}
                   onMouseEnter={() => setHover(group.key)}
                   onMouseLeave={() => setHover((current) => (current === group.key ? null : current))}
                 >
-                  <div className={chartFirst ? "flex items-center justify-between gap-3" : "contents"}>
+                  <div className={stacked ? "flex items-center justify-between gap-3" : "contents"}>
                     <AttributeLabel
                       label={group.label}
                       note={attributeNotes[group.key]}
@@ -67,20 +74,20 @@ export function PlayerStatsBoard({
                       onFocus={() => setHover(group.key)}
                       onBlur={() => setHover((current) => (current === group.key ? null : current))}
                     />
-                    {chartFirst ? (
-                      <span className="text-right text-xl font-black tabular-nums leading-none" style={{ color }}>
+                    {stacked ? (
+                      <span className={`${compact ? "text-lg" : "text-xl"} text-right font-black tabular-nums leading-none`} style={{ color }}>
                         {value}
                       </span>
                     ) : null}
                   </div>
-                  <span className={`relative block h-2.5 overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] ${chartFirst ? "mt-1.5" : ""}`}>
+                  <span className={`relative block ${compact ? "h-2" : "h-2.5"} overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] ${stacked ? "mt-1.5" : ""}`}>
                     <span
                       className="block h-full rounded-sm transition-[width] duration-500"
                       style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})`, boxShadow: on ? `0 0 12px ${color}` : undefined }}
                     />
                     <span className="absolute inset-y-0 left-[75%] w-px bg-white/50" />
                   </span>
-                  {chartFirst ? null : (
+                  {stacked ? null : (
                     <span className="text-right text-xl font-black tabular-nums leading-none" style={{ color }}>
                       {value}
                     </span>
@@ -107,11 +114,23 @@ export function PlayerStatsBoard({
         ) : null}
         {afterAverage}
       </section>
-      <section id="radial-bars" className={`scroll-mt-36 border-b border-white/10 p-3 sm:p-4 ${chartFirst ? "lg:order-1" : ""}`}>
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>
-        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} />
+  );
+
+  const radar = (
+      <section id="radial-bars" className={`scroll-mt-36 ${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-3 sm:p-4"} ${chartFirst && panel === "all" ? "lg:order-1" : ""}`}>
+        {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>}
+        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} />
         {children}
       </section>
+  );
+
+  if (panel === "radar") return radar;
+  if (panel === "attributes") return attributes;
+
+  return (
+    <div className={`grid ${chartFirst ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)]" : "lg:grid-cols-2"}`}>
+      {showAttributes ? attributes : null}
+      {showRadar ? radar : null}
     </div>
   );
 }
@@ -193,6 +212,7 @@ function AttributeRadialBars({
   active,
   onHover,
   onSelect,
+  compact = false,
 }: {
   ratings: SeniorRatings;
   groups: readonly (typeof ratingGroups)[number][];
@@ -202,6 +222,7 @@ function AttributeRadialBars({
   active: AttributeKey | null;
   onHover: (key: AttributeKey | null) => void;
   onSelect: (key: AttributeKey | null) => void;
+  compact?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const size = 620;
@@ -299,7 +320,7 @@ function AttributeRadialBars({
   const tooltipLeft = tooltipAnchor ? Math.min(82, Math.max(18, ((tooltipAnchor[0] - viewX) / viewW) * 100)) : 50;
 
   return (
-    <figure className="relative mt-3 w-full overflow-visible rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] px-2 pb-4 pt-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:px-3">
+    <figure className={`relative w-full overflow-visible rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${compact ? "mt-0 px-1 pb-2 pt-2" : "mt-3 px-2 pb-4 pt-4 sm:px-3"}`}>
       <div className="flex flex-wrap gap-1.5 px-1" aria-label="Chart legend">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-2.5 py-1 text-[0.68rem] font-semibold text-[#ddd6fe]">
           <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" />
