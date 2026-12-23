@@ -1,11 +1,11 @@
 import { PageBand } from "@/components/page-band";
 import { PageSkeleton } from "@/components/page-skeleton";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
-import { signOutSenior } from "@/app/login/seniors/actions";
+import { signOutSenior, signOutSeniorApp } from "@/app/login/seniors/actions";
 import { HighlightReel } from "@/components/highlight-reel";
 import { ManagerProfile } from "@/components/manager-profile";
 import { PlayerIdentity } from "@/components/player-header-name";
@@ -15,7 +15,9 @@ import { SeniorCompare } from "@/components/senior-compare";
 import { AwardsCabinet } from "@/components/senior-awards";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
-import { SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
+import { SeniorsAppMode, SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
+import { SeniorsAppAwards, SeniorsAppDashboard, SeniorsAppReport } from "@/components/seniors-app-dashboard";
+import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { awardsCabinet, type CabinetAward } from "@/data/senior-awards";
@@ -60,12 +62,18 @@ export async function generateMetadata({
   };
 }
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function SeniorPlayerPage({
   params,
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[] }>;
+  searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[]; app?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading player…" />}>
@@ -83,18 +91,21 @@ async function SeniorPlayer({
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[] }>;
+  searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[]; app?: string | string[] }>;
 }) {
-  const senior = await readSeniorAccess();
-  if (!senior) redirect("/login/seniors");
-  const signedInHere = await readSeniorSession();
-
   const { slug } = await params;
   const query = await searchParams;
+  const appMode = one(query.app) === "1";
+  const senior = await readSeniorAccess();
+  if (!senior) redirect(appMode ? "/seniors/app" : "/login/seniors");
+  const signedInHere = await readSeniorSession();
+
   const player = seniorBySlug(slug);
   if (!player) notFound();
   const playerOnly = !senior.staff && Boolean(senior.player);
-  if (playerOnly && seniorSlug(senior.player ?? "") !== slug) redirect(seniorHome(senior));
+  if (playerOnly && seniorSlug(senior.player ?? "") !== slug) {
+    redirect(appMode ? `/seniors/${seniorSlug(senior.player ?? "")}?app=1` : seniorHome(senior));
+  }
   const view =
     query.view === "games"
       ? "games"
@@ -162,8 +173,72 @@ async function SeniorPlayer({
       })
     : null;
 
+  if (appMode) {
+    const ratings = seniorRatings(player, goals, profile, false);
+    return (
+      <div className="seniors-stage seniors-app-shell">
+        <SeniorsAppMode />
+        <div className="seniors-app-top">
+          <div className="flex min-w-0 items-center gap-3">
+            <SeniorLogo className="h-10 w-10" />
+            <div className="min-w-0">
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360</p>
+              <p className="truncate text-sm font-semibold text-white">{playerOnly ? senior.player : player}</p>
+            </div>
+          </div>
+          <form action={signedInHere ? signOutSeniorApp : signOutClub}>
+            <button
+              type="submit"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-white/15 bg-white/10 px-4 text-sm font-semibold text-white"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
+        {side && played.length > 1 ? (
+          <SeniorSideTabs
+            current={side}
+            sides={played.map((record) => record.side)}
+            hrefFor={(name) => {
+              const params = new URLSearchParams();
+              if (view !== "manager") params.set("view", view);
+              params.set("team", sideQuery(name as SeniorSide));
+              params.set("app", "1");
+              return `/seniors/${slug}?${params.toString()}`;
+            }}
+          />
+        ) : null}
+        {view === "reports" && side ? (
+          <SeniorsAppReport name={player} side={side} profile={profile} packing={packing.totals} />
+        ) : view === "awards" && side ? (
+          <SeniorsAppAwards side={side} cabinet={cabinet} awards={awards} />
+        ) : (
+          <SeniorsAppDashboard
+            slug={slug}
+            name={player}
+            side={side}
+            team={team}
+            profile={profile}
+            ratings={ratings}
+            record={record}
+            packing={packing.totals}
+            awards={awards}
+            cabinet={cabinet}
+          />
+        )}
+        <SeniorsPlayerAppNav
+          slug={slug}
+          view={view === "awards" ? "awards" : view === "reports" ? "reports" : "card"}
+          team={team}
+          app
+        />
+      </div>
+    );
+  }
+
   return (
     <PageBand width="max-w-7xl" className="seniors-stage player-profile-stage">
+      {appMode ? <SeniorsAppMode /> : null}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
         {playerOnly ? (
           <p className="text-sm font-semibold text-[#f3d48a]">Signed in as {senior.player}</p>
@@ -172,7 +247,7 @@ async function SeniorPlayer({
             All seniors
           </Link>
         )}
-        <form action={signedInHere ? signOutSenior : signOutClub}>
+        <form action={appMode && signedInHere ? signOutSeniorApp : signedInHere ? signOutSenior : signOutClub}>
           <button
             type="submit"
             className="inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
@@ -182,12 +257,13 @@ async function SeniorPlayer({
         </form>
       </div>
 
-      {playerOnly ? <SeniorsDownloadApp /> : null}
-      {playerOnly ? (
+      {playerOnly && !appMode ? <SeniorsDownloadApp /> : null}
+      {playerOnly || appMode ? (
         <SeniorsPlayerAppNav
           slug={slug}
           view={view === "awards" ? "awards" : view === "reports" ? "reports" : "card"}
           team={team}
+          app={appMode}
         />
       ) : null}
       <div className="seniors-web-only">
@@ -222,6 +298,7 @@ async function SeniorPlayer({
             const params = new URLSearchParams();
             if (view !== "manager") params.set("view", view);
             params.set("team", sideQuery(name as SeniorSide));
+            if (appMode) params.set("app", "1");
             return `/seniors/${slug}?${params.toString()}`;
           }}
         />
@@ -265,12 +342,14 @@ async function SeniorPlayer({
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side}</p>
           <h2 className="mt-2 text-3xl font-black tracking-tight text-white">Awards</h2>
           {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">No awards for this team yet.</p>}
-          <Link
-            href={side !== "Seniors" ? `/seniors/leaderboard?team=${sideQuery(side)}` : "/seniors/leaderboard"}
-            className="mt-5 inline-flex text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline"
-          >
-            Team awards cabinet
-          </Link>
+          {appMode ? null : (
+            <Link
+              href={side !== "Seniors" ? `/seniors/leaderboard?team=${sideQuery(side)}` : "/seniors/leaderboard"}
+              className="mt-5 inline-flex text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline"
+            >
+              Team awards cabinet
+            </Link>
+          )}
         </section>
       ) : profile && view === "manager" ? (
         <ManagerProfile

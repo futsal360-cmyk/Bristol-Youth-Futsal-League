@@ -27,7 +27,7 @@ export async function signInSenior(
     typeof email === "string" ? email : "",
     typeof password === "string" ? password : "",
   );
-  if (result.ok) redirect(result.home);
+  if (result.ok) redirect(formData.get("app") === "1" ? "/seniors/app" : result.home);
   if (result.reason === "pending") {
     return {
       status: "pending",
@@ -100,4 +100,9 @@ export async function signUpSenior(
 export async function signOutSenior() {
   await logoutSenior();
   redirect("/login/seniors");
+}
+
+export async function signOutSeniorApp() {
+  await logoutSenior();
+  redirect("/seniors/app");
 }

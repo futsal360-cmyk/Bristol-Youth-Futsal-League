@@ -95,13 +95,21 @@ export function SeniorsDownloadApp() {
       <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
         Keep your player card, awards, and coaches report on your phone. After you sign in, the app opens on your private page.
       </p>
-      <button
-        type="button"
-        onClick={() => void download()}
-        className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
-      >
-        Download app
-      </button>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => void download()}
+          className="inline-flex h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-[#1a1204] transition hover:bg-[#f3d48a]"
+        >
+          Download app
+        </button>
+        <Link
+          href="/seniors/app"
+          className="inline-flex h-11 items-center justify-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
+        >
+          Try the app
+        </Link>
+      </div>
       {ios || showHelp ? (
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#d5deea]">
           {ios
@@ -113,35 +121,60 @@ export function SeniorsDownloadApp() {
   );
 }
 
+export function SeniorsAppMode() {
+  useEffect(() => {
+    document.documentElement.dataset.seniorsApp = "true";
+    return () => {
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
+      document.documentElement.dataset.seniorsApp = standalone ? "true" : "false";
+    };
+  }, []);
+  return null;
+}
+
 export function SeniorsPlayerAppNav({
   slug,
   view,
   team,
+  app = false,
 }: {
   slug: string;
   view: "card" | "awards" | "reports";
   team?: string;
+  app?: boolean;
 }) {
   const href = (next: "card" | "awards" | "reports") => {
     const params = new URLSearchParams();
     if (next === "awards") params.set("view", "awards");
     if (next === "reports") params.set("view", "reports");
     if (team) params.set("team", team);
+    if (app) params.set("app", "1");
     const query = params.toString();
     return query ? `/seniors/${slug}?${query}` : `/seniors/${slug}`;
   };
   const item = (on: boolean) =>
-    `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
+    app
+      ? `flex min-h-12 flex-1 flex-col items-center justify-center rounded-2xl px-2 py-2 text-[0.68rem] font-bold uppercase tracking-[0.12em] transition ${on ? "bg-white text-[#1a1204]" : "text-white/70"}`
+      : `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   return (
-    <nav className="seniors-app-only mt-5 max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1" aria-label="Player app">
+    <nav
+      className={
+        app
+          ? "seniors-app-dock"
+          : "seniors-app-only mt-5 max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1"
+      }
+      aria-label="Player app"
+    >
       <Link href={href("card")} aria-current={view === "card" ? "page" : undefined} className={item(view === "card")}>
-        Player card
+        {app ? "Home" : "Player card"}
+      </Link>
+      <Link href={href("reports")} aria-current={view === "reports" ? "page" : undefined} className={item(view === "reports")}>
+        {app ? "Report" : "Coaches report"}
       </Link>
       <Link href={href("awards")} aria-current={view === "awards" ? "page" : undefined} className={item(view === "awards")}>
         Awards
-      </Link>
-      <Link href={href("reports")} aria-current={view === "reports" ? "page" : undefined} className={item(view === "reports")}>
-        Coaches report
       </Link>
     </nav>
   );

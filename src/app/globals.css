@@ -302,6 +302,82 @@ body {
   display: none;
 }
 
+.seniors-app-bar {
+  display: inline-flex;
+}
+
+.seniors-app-shell {
+  min-height: 100dvh;
+  background:
+    radial-gradient(80% 40% at 50% -10%, rgb(92 45 145 / 0.28), transparent 55%),
+    #0c1118;
+  color: #e7edf4;
+  padding: calc(0.85rem + env(safe-area-inset-top)) 1rem calc(7.2rem + env(safe-area-inset-bottom));
+}
+
+.seniors-app-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.seniors-app-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.seniors-app-dashboard > *,
+.seniors-app-welcome,
+.seniors-app-shell {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.seniors-app-welcome {
+  overflow: hidden;
+  border-radius: 1.7rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgb(232 184 74 / 0.18), transparent 46%),
+    radial-gradient(70% 60% at 0% 100%, rgb(92 45 145 / 0.28), transparent 50%),
+    linear-gradient(180deg, #1a2740 0%, #0c1118 78%);
+  padding: 1.15rem 1.05rem 1.2rem;
+  box-shadow: 0 22px 50px rgb(0 0 0 / 0.32);
+}
+
+.seniors-app-overall {
+  display: grid;
+  min-width: 4.6rem;
+  place-items: center;
+  border-radius: 1.2rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(0 0 0 / 0.28);
+  padding: 0.55rem 0.7rem 0.65rem;
+}
+
+.seniors-app-dock {
+  position: fixed;
+  right: 0.85rem;
+  bottom: calc(0.7rem + env(safe-area-inset-bottom));
+  left: 0.85rem;
+  z-index: 40;
+  display: flex;
+  gap: 0.35rem;
+  border-radius: 1.4rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(8 12 18 / 0.92);
+  padding: 0.35rem;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(16px);
+}
+
+html[data-seniors-app="true"] .seniors-app-shell {
+  padding-bottom: calc(7.2rem + env(safe-area-inset-bottom));
+}
+
 @media (display-mode: standalone) {
   .seniors-install-hint,
   .seniors-web-only {
