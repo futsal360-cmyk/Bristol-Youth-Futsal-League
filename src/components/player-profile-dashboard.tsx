@@ -113,6 +113,7 @@ export function PlayerProfileDashboard({
         ) : null}
         {!showExtra && tab === "overview" ? (
           <section className="player-overview" aria-labelledby="player-overview-heading">
+            <div className="player-overview-stage">
             <header className="player-overview-id">
               <Portrait image={image} name={name} size="sm" />
               <div className="min-w-0">
@@ -131,22 +132,7 @@ export function PlayerProfileDashboard({
                 </p>
               ) : null}
             </header>
-            <div className="player-overview-metrics">
-              <div className="player-avg-card">
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Average rating</p>
-                {average != null ? (
-                  <>
-                    <p className="mt-1 text-5xl font-black tabular-nums leading-none" style={{ color: matchRatingColor(average) }}>
-                      <span className="sr-only">Average match rating </span>
-                      {matchRatingText(average)}
-                    </p>
-                    <p className="mt-2 text-xs leading-5 text-[#c5d0dc]">{formLine(average)}</p>
-                  </>
-                ) : (
-                  <p className="mt-2 text-sm leading-6 text-[#c5d0dc]">Average rating appears after rated games.</p>
-                )}
-              </div>
-              <div className="player-radar-card">
+              <div className="player-radar-card is-showcase">
                 <p className="px-1 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Stats Radar</p>
                 {ratings ? (
                   <PlayerStatsBoard
@@ -157,6 +143,7 @@ export function PlayerProfileDashboard({
                     averageLabel={averageLabel}
                     panel="radar"
                     compact
+                    showcase
                   />
                 ) : (
                   <p className="mt-3 rounded-2xl border border-white/10 bg-black/25 px-3 py-3 text-sm leading-6 text-[#c5d0dc]">
@@ -393,9 +380,3 @@ function TabIcon({ id }: { id: PlayerProfileTab }) {
   );
 }
 
-function formLine(average: number) {
-  const gap = Math.round((average - 6.5) * 10) / 10;
-  if (gap >= 0.1) return `${gap.toFixed(1)} above a typical game`;
-  if (gap <= -0.1) return `${Math.abs(gap).toFixed(1)} below a typical game`;
-  return "In line with a typical game";
-}

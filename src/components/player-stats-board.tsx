@@ -24,6 +24,7 @@ export function PlayerStatsBoard({
   chartFirst = false,
   panel = "all",
   compact = false,
+  showcase = false,
 }: {
   ratings: SeniorRatings;
   name: string;
@@ -36,6 +37,7 @@ export function PlayerStatsBoard({
   chartFirst?: boolean;
   panel?: "all" | "radar" | "attributes";
   compact?: boolean;
+  showcase?: boolean;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
@@ -119,7 +121,7 @@ export function PlayerStatsBoard({
   const radar = (
       <section id="radial-bars" className={`scroll-mt-36 ${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-3 sm:p-4"} ${chartFirst && panel === "all" ? "lg:order-1" : ""}`}>
         {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>}
-        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} />
+        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} />
         {children}
       </section>
   );
@@ -213,6 +215,7 @@ function AttributeRadialBars({
   onHover,
   onSelect,
   compact = false,
+  showcase = false,
 }: {
   ratings: SeniorRatings;
   groups: readonly (typeof ratingGroups)[number][];
@@ -223,12 +226,13 @@ function AttributeRadialBars({
   onHover: (key: AttributeKey | null) => void;
   onSelect: (key: AttributeKey | null) => void;
   compact?: boolean;
+  showcase?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const size = 620;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = 238;
+  const radius = showcase ? 246 : 238;
   const inner = 22;
   const playerFill = "#8b5cf6";
   const playerFillActive = "#a78bfa";
@@ -310,20 +314,21 @@ function AttributeRadialBars({
     onHover(key);
   }
 
-  const viewX = -18;
-  const viewY = 34;
-  const viewW = 656;
-  const viewH = 556;
+  const viewX = showcase ? -20 : -18;
+  const viewY = showcase ? 26 : 34;
+  const viewW = showcase ? 660 : 656;
+  const viewH = showcase ? 584 : 556;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
   const tooltipLeft = tooltipAnchor ? Math.min(82, Math.max(18, ((tooltipAnchor[0] - viewX) / viewW) * 100)) : 50;
 
   return (
-    <figure className={`relative w-full overflow-visible rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${compact ? "mt-0 px-1 pb-2 pt-2" : "mt-3 px-2 pb-4 pt-4 sm:px-3"}`}>
-      <div className="flex flex-wrap gap-1.5 px-1" aria-label="Chart legend">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-2.5 py-1 text-[0.68rem] font-semibold text-[#ddd6fe]">
-          <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" />
+    <figure className={`relative w-full overflow-visible rounded-[1.75rem] border shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${showcase ? "player-radar-showcase border-[#a78bfa]/30 bg-[radial-gradient(circle_at_50%_42%,rgba(139,92,246,0.34),rgba(8,10,18,0.98)_62%)] px-0 pb-1 pt-1" : `border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] ${compact ? "mt-0 px-1 pb-2 pt-2" : "mt-3 px-2 pb-4 pt-4 sm:px-3"}`}`}>
+      <div className={`flex flex-wrap items-center gap-1.5 px-1 ${showcase ? "justify-between" : ""}`} aria-label="Chart legend">
+        <div className="flex flex-wrap gap-1.5">
+        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold ${showcase ? "border-[#c4b5fd]/40 bg-[#8b5cf6]/20 text-white" : "border-[#8b5cf6]/30 bg-[#8b5cf6]/10 text-[#ddd6fe]"}`}>
+          <span className="h-2 w-2 rounded-full bg-[#a78bfa] shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
           Player score
         </span>
         {teamAverage ? (
@@ -332,20 +337,21 @@ function AttributeRadialBars({
             {averageLabel}
           </span>
         ) : null}
-      </div>
+        </div>
       {teamAverage ? (
-        <div className="mt-3 flex justify-end px-1">
+        <div className={showcase ? "" : "mt-3 flex w-full justify-end px-1"}>
           <button
             type="button"
             aria-pressed={showComparison}
             className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#e8b84a]/35 bg-[#e8b84a]/10 px-3 text-[0.72rem] font-semibold text-[#f3d48a] hover:bg-[#e8b84a]/20"
             onClick={() => setShowComparison((current) => !current)}
           >
-            {showComparison ? "Hide team comparison" : "Show team comparison"}
+            {showComparison ? (showcase ? "Hide" : "Hide team comparison") : showcase ? "Team" : "Show team comparison"}
           </button>
         </div>
       ) : null}
-      <div className="relative mt-3">
+      </div>
+      <div className={`relative ${showcase ? "mt-1" : "mt-3"}`}>
       <svg
         viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
         role="img"
@@ -354,11 +360,11 @@ function AttributeRadialBars({
       >
         <defs>
           <radialGradient id={`${uid}-field`} cx="50%" cy="46%" r="58%">
-            <stop offset="0%" stopColor="#24344c" />
-            <stop offset="100%" stopColor="#0c121a" />
+            <stop offset="0%" stopColor={showcase ? "#3b2a68" : "#24344c"} />
+            <stop offset="100%" stopColor={showcase ? "#090712" : "#0c121a"} />
           </radialGradient>
           <filter id={`${uid}-glow`} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feGaussianBlur stdDeviation={showcase ? "4.5" : "3"} result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -366,6 +372,9 @@ function AttributeRadialBars({
           </filter>
         </defs>
         <circle cx={cx} cy={cy} r={radius + 2} fill={`url(#${uid}-field)`} />
+        {showcase ? (
+          <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#c4b5fd" strokeOpacity="0.28" strokeWidth="1.4" />
+        ) : null}
         {radarMarks.filter((mark) => mark === 75).map((mark) => {
           const ring = reachLength(radarReach(mark));
           return (
@@ -376,7 +385,7 @@ function AttributeRadialBars({
               r={ring}
               fill="none"
               stroke="#ffffff"
-              strokeOpacity="0.08"
+              strokeOpacity={showcase ? "0.16" : "0.08"}
               strokeWidth="1"
             />
           );
@@ -418,8 +427,8 @@ function AttributeRadialBars({
                       <path
                         d={ringSlice(index, ringInner, ringInner + (ringOuter - ringInner) * fill)}
                         fill={on ? playerFillActive : playerFill}
-                        fillOpacity={on ? 0.62 : 0.48}
-                        filter={on ? `url(#${uid}-glow)` : undefined}
+                        fillOpacity={showcase ? (on ? 0.95 : 0.82) : on ? 0.62 : 0.48}
+                        filter={showcase || on ? `url(#${uid}-glow)` : undefined}
                       />
                     ) : null}
                   </g>
@@ -442,7 +451,7 @@ function AttributeRadialBars({
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill="#ffffff"
-                fontSize="13"
+                fontSize={showcase ? "15" : "13"}
                 fontWeight="800"
                 style={{ paintOrder: "stroke", stroke: "rgba(8,12,18,0.7)", strokeWidth: 3 }}
               >
@@ -457,13 +466,13 @@ function AttributeRadialBars({
           const [, , angle] = at(index, radius);
           const side = Math.cos(angle);
           const vertical = Math.sin(angle);
-          const distance = radius + (Math.abs(side) > 0.45 ? 16 : 20);
+          const distance = radius + (Math.abs(side) > 0.45 ? (showcase ? 14 : 16) : showcase ? 18 : 20);
           const [x, y] = at(index, distance);
           const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
           const lines = labelLines(group.key);
           const on = active === group.key;
           const shift = lines.length > 1 ? -6 : 0;
-          const topNudge = vertical < -0.7 ? -4 : vertical > 0.7 ? 6 : 0;
+          const topNudge = vertical < -0.7 ? -4 : vertical > 0.7 ? (showcase ? 2 : 6) : 0;
           return (
             <text
               key={`${group.key}-label`}
@@ -472,7 +481,7 @@ function AttributeRadialBars({
               textAnchor={anchor}
               dominantBaseline="middle"
               fill={on ? "#ffffff" : "#e7eef6"}
-              fontSize="17"
+              fontSize={showcase ? "18" : "17"}
               fontWeight="800"
               className="cursor-pointer"
               style={{ paintOrder: "stroke", stroke: "rgba(8,10,16,0.88)", strokeWidth: 4 }}
@@ -522,7 +531,7 @@ function AttributeRadialBars({
         </div>
       ) : null}
       </div>
-      <details className="group mt-2 px-1">
+      {showcase ? null : <details className="group mt-2 px-1">
         <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-[#d5deea] hover:bg-white/10 [&::-webkit-details-marker]:hidden">
           <span>{comparison ? "Team comparison" : "Attribute scores"}</span>
           <span className="text-[#e8b84a] group-open:hidden">Show</span>
@@ -571,10 +580,12 @@ function AttributeRadialBars({
             );
           })}
         </ul>
-      </details>
+      </details>}
+      {showcase ? null : (
       <figcaption className="mt-2 px-2 text-center text-[0.68rem] leading-5 text-[#8ea0b5]">
         Each bar fills from 55 to 95.{comparison ? ` The grey line is the ${averageLabel.toLowerCase()}.` : ""}
       </figcaption>
+      )}
     </figure>
   );
 }
