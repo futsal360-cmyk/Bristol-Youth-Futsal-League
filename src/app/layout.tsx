@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist } from "next/font/google";
+import Script from "next/script";
 import { SeniorsApp } from "@/components/seniors-app";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader, SiteHeaderFallback } from "@/components/site-header";
@@ -56,6 +57,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
       <body className="flex min-h-full flex-col bg-white font-sans text-foreground">
+        <Script id="seniors-install-prompt" strategy="beforeInteractive">{`
+          window.addEventListener("beforeinstallprompt", function (event) {
+            event.preventDefault();
+            window.__seniorsInstallPrompt = event;
+          });
+        `}</Script>
         <SeniorsApp />
         <Suspense fallback={<SiteHeaderFallback />}>
           <SignedInHeader />

@@ -8,6 +8,14 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+function savedInstallPrompt() {
+  return (window as Window & { __seniorsInstallPrompt?: InstallPromptEvent }).__seniorsInstallPrompt ?? null;
+}
+
+function storeInstallPrompt(event: InstallPromptEvent | null) {
+  (window as Window & { __seniorsInstallPrompt?: InstallPromptEvent | null }).__seniorsInstallPrompt = event;
+}
+
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
 }
@@ -45,13 +53,17 @@ export function SeniorsDownloadApp() {
   useEffect(() => {
     setInstalled(isStandalone());
     setIos(isIos());
+    setPromptEvent(savedInstallPrompt());
     const onPrompt = (event: Event) => {
       event.preventDefault();
-      setPromptEvent(event as InstallPromptEvent);
+      const prompt = event as InstallPromptEvent;
+      storeInstallPrompt(prompt);
+      setPromptEvent(prompt);
     };
     const onInstalled = () => {
       setInstalled(true);
       setPromptEvent(null);
+      storeInstallPrompt(null);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -64,11 +76,13 @@ export function SeniorsDownloadApp() {
   if (installed) return null;
 
   async function download() {
-    if (promptEvent) {
-      await promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
+    const prompt = promptEvent ?? savedInstallPrompt();
+    if (prompt) {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
       if (choice.outcome === "accepted") setInstalled(true);
       setPromptEvent(null);
+      storeInstallPrompt(null);
       return;
     }
     setShowHelp(true);
@@ -88,10 +102,10 @@ export function SeniorsDownloadApp() {
       >
         Download app
       </button>
-      {showHelp ? (
+      {ios || showHelp ? (
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#d5deea]">
           {ios
-            ? "On iPhone or iPad, tap Share, then Add to Home Screen. The Futsal 360 icon opens your player page."
+            ? "iPhone and iPad cannot install from this button. Tap Share, then Add to Home Screen. The Futsal 360 icon opens your player page."
             : "Use your browser menu and choose Install app or Add to Home Screen. The Futsal 360 icon opens your player page."}
         </p>
       ) : null}
