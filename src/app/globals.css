@@ -298,10 +298,46 @@ body {
   }
 }
 
+.seniors-app-only {
+  display: none;
+}
+
 @media (display-mode: standalone) {
-  .seniors-install-hint {
+  .seniors-install-hint,
+  .seniors-web-only {
     display: none;
   }
+
+  .seniors-app-only {
+    display: inline-flex;
+  }
+
+  body:has(.seniors-stage) {
+    background: #0c1118;
+  }
+
+  body:has(.seniors-stage) header,
+  body:has(.seniors-stage) footer {
+    display: none;
+  }
+}
+
+html[data-seniors-app="true"] .seniors-install-hint,
+html[data-seniors-app="true"] .seniors-web-only {
+  display: none;
+}
+
+html[data-seniors-app="true"] .seniors-app-only {
+  display: inline-flex;
+}
+
+html[data-seniors-app="true"] body:has(.seniors-stage) {
+  background: #0c1118;
+}
+
+html[data-seniors-app="true"] body:has(.seniors-stage) header,
+html[data-seniors-app="true"] body:has(.seniors-stage) footer {
+  display: none;
 }
 
 .seniors-panel {

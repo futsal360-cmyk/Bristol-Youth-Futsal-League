@@ -15,6 +15,7 @@ import { SeniorCompare } from "@/components/senior-compare";
 import { AwardsCabinet } from "@/components/senior-awards";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
+import { SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { awardsCabinet, type CabinetAward } from "@/data/senior-awards";
@@ -94,7 +95,18 @@ async function SeniorPlayer({
   if (!player) notFound();
   const playerOnly = !senior.staff && Boolean(senior.player);
   if (playerOnly && seniorSlug(senior.player ?? "") !== slug) redirect(seniorHome(senior));
-  const view = query.view === "games" ? "games" : query.view === "reports" ? "reports" : query.view === "youth" ? "youth" : query.view === "profile" ? "profile" : "manager";
+  const view =
+    query.view === "games"
+      ? "games"
+      : query.view === "reports"
+        ? "reports"
+        : query.view === "awards"
+          ? "awards"
+          : query.view === "youth"
+            ? "youth"
+            : query.view === "profile"
+              ? "profile"
+              : "manager";
   const [squad, leagueSquad, clips, packing, games, youthPacking] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),
@@ -170,6 +182,15 @@ async function SeniorPlayer({
         </form>
       </div>
 
+      {playerOnly ? <SeniorsDownloadApp /> : null}
+      {playerOnly ? (
+        <SeniorsPlayerAppNav
+          slug={slug}
+          view={view === "awards" ? "awards" : view === "reports" ? "reports" : "card"}
+          team={team}
+        />
+      ) : null}
+      <div className="seniors-web-only">
       {playerOnly ? (
         <SeniorPlayerHubTabs
           current="profile"
@@ -180,11 +201,12 @@ async function SeniorPlayer({
       ) : null}
       <SeniorProfileTabs
         slug={slug}
-        view={showingYouth ? "youth" : view}
+        view={showingYouth ? "youth" : view === "awards" ? "profile" : view}
         manager={senior.staff}
         team={team}
         youthHref={youthStats.groups.length > 0 ? `/seniors/${slug}?view=youth` : undefined}
       />
+      </div>
       {showingYouth && youthGroup && youthStats.groups.length > 1 ? (
         <SeniorSideTabs
           current={youthGroup}
@@ -238,6 +260,18 @@ async function SeniorPlayer({
           side={side}
           packing={packing.totals}
         />
+      ) : view === "awards" ? (
+        <section className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-5 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side}</p>
+          <h2 className="mt-2 text-3xl font-black tracking-tight text-white">Awards</h2>
+          {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">No awards for this team yet.</p>}
+          <Link
+            href={side !== "Seniors" ? `/seniors/leaderboard?team=${sideQuery(side)}` : "/seniors/leaderboard"}
+            className="mt-5 inline-flex text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline"
+          >
+            Team awards cabinet
+          </Link>
+        </section>
       ) : profile && view === "manager" ? (
         <ManagerProfile
           profile={profile}
