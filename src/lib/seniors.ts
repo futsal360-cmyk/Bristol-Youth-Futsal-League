@@ -332,7 +332,7 @@ export async function registerSenior(input: {
     reviewUrl,
     origin: input.origin,
   });
-  return { ok: true as const, emailed };
+  return { ok: true as const, emailed: emailed.ok };
 }
 
 export async function loginSenior(email: string, password: string) {

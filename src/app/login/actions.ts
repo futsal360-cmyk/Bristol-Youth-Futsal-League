@@ -102,7 +102,7 @@ export async function signUpClub(
       status: "pending",
       message: result.emailed
         ? `Those clubs are saved. A confirmation email has gone to ${site.contact.email}. You can sign in after the account is confirmed.`
-        : `Those clubs are saved, but the confirmation email could not be sent. Contact ${site.contact.email} and the league can confirm the account.`,
+        : `Those clubs are saved, but the confirmation email could not be sent (${result.detail}). Contact ${site.contact.email} and the league can confirm the account.`,
     };
   }
   if (result.reason === "pending") {

@@ -256,7 +256,7 @@ export async function requestClubSignup(input: {
     reviewUrl,
     origin: input.origin,
   });
-  return { ok: true as const, emailed };
+  return { ok: true as const, emailed: emailed.ok, detail: emailed.detail };
 }
 
 export async function clubSignupAccess(email: string, password: string) {

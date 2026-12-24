@@ -42,22 +42,24 @@ export async function sendLeagueFormEmail(input: {
     });
     const text = await response.text();
     if (!response.ok) {
-      console.error("League confirmation email was refused", response.status);
-      return false;
+      console.error("League confirmation email was refused", response.status, text.slice(0, 180));
+      return { ok: false as const, detail: `status ${response.status}` };
     }
     try {
-      const parsed = JSON.parse(text) as { success?: unknown };
+      const parsed = JSON.parse(text) as { success?: unknown; message?: unknown };
       if (String(parsed.success) !== "true") {
-        console.error("League confirmation email was refused", "formsubmit");
-        return false;
+        const detail = typeof parsed.message === "string" ? parsed.message.slice(0, 180) : "formsubmit";
+        console.error("League confirmation email was refused", detail);
+        return { ok: false as const, detail };
       }
     } catch {
-      console.error("League confirmation email was refused", "unreadable");
-      return false;
+      console.error("League confirmation email was refused", "unreadable", text.slice(0, 180));
+      return { ok: false as const, detail: "unreadable reply" };
     }
-    return true;
+    return { ok: true as const, detail: "" };
   } catch (error) {
-    console.error("League confirmation email could not be sent", error instanceof Error ? error.name : "unknown");
-    return false;
+    const detail = error instanceof Error ? error.name : "unknown";
+    console.error("League confirmation email could not be sent", detail);
+    return { ok: false as const, detail };
   }
 }

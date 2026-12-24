@@ -20,7 +20,7 @@ export async function sendClubApprovalEmail(input: {
     input.reviewUrl,
   ].join("\n");
 
-  return sendLeagueFormEmail({
+  const sent = await sendLeagueFormEmail({
     origin: input.origin,
     subject: `Confirm club account: ${input.name}`,
     replyTo: input.email,
@@ -31,4 +31,5 @@ export async function sendClubApprovalEmail(input: {
     },
     message,
   });
+  return sent;
 }
