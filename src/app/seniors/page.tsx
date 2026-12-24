@@ -39,7 +39,7 @@ export default function SeniorsPage({
   searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading seniors…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading seniors…" brand="seniors" full />}>
       <SeniorsHome searchParams={searchParams} />
     </Suspense>
   );

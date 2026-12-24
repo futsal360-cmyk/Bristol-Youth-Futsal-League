@@ -71,15 +71,17 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function SeniorPlayerPage({
+export default async function SeniorPlayerPage({
   params,
   searchParams,
 }: {
   params: Promise<PageParams>;
   searchParams: Promise<{ view?: string; team?: string | string[]; age?: string | string[]; app?: string | string[] }>;
 }) {
+  const query = await searchParams;
+  const app = one(query.app) === "1";
   return (
-    <Suspense fallback={<PageSkeleton label="Loading player…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading player…" brand={app ? "app" : "seniors"} full />}>
       <SeniorPlayer params={params} searchParams={searchParams} />
     </Suspense>
   );

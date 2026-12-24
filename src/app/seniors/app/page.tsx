@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function SeniorsAppPage() {
   return (
-    <Suspense fallback={<PageSkeleton label="Opening the app…" />}>
+    <Suspense fallback={<PageSkeleton label="Opening the app…" brand="app" full />}>
       <SeniorsAppHome />
     </Suspense>
   );

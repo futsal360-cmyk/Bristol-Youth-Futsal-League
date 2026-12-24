@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function CoachLoginPage() {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading login…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading login…" full />}>
       <CoachLoginContent />
     </Suspense>
   );

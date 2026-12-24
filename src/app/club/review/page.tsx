@@ -16,7 +16,7 @@ export default function ClubReviewPage({
   searchParams: Promise<{ token?: string | string[]; club?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading the sign-up…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading the sign-up…" full />}>
       <Review searchParams={searchParams} />
     </Suspense>
   );

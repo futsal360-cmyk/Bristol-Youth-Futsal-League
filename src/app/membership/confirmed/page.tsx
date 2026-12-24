@@ -19,7 +19,7 @@ export default function MembershipConfirmedPage({
   searchParams: Promise<{ session_id?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Checking the payment…" />}>
+    <Suspense fallback={<PageSkeleton label="Checking the payment…" full />}>
       <PaymentResult searchParams={searchParams} />
     </Suspense>
   );

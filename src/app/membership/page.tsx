@@ -22,7 +22,7 @@ export default function MembershipPage({
   searchParams: Promise<{ payment?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading membership…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading membership…" full />}>
       <MembershipContent searchParams={searchParams} />
     </Suspense>
   );

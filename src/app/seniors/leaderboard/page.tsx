@@ -56,7 +56,7 @@ export default function SeniorLeaderboardPage({
   searchParams: Promise<{ group?: string | string[]; team?: string | string[]; month?: string | string[]; award?: string | string[]; category?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading the awards cabinet…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading the awards cabinet…" brand="seniors" full />}>
       <Leaderboard searchParams={searchParams} />
     </Suspense>
   );

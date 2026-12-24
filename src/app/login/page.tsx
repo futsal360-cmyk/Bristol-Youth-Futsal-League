@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading login…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading login…" full />}>
       <LoginContent />
     </Suspense>
   );

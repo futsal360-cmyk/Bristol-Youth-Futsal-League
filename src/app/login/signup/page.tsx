@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ClubSignupPage() {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading club sign-up…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading club sign-up…" full />}>
       <SignupContent />
     </Suspense>
   );

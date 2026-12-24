@@ -23,7 +23,7 @@ export default function YouthPage({
   searchParams: Promise<{ team?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading youth players…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading youth players…" brand="seniors" full />}>
       <YouthHome searchParams={searchParams} />
     </Suspense>
   );

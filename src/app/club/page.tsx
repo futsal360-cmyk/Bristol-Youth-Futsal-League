@@ -44,7 +44,7 @@ export default function ClubPage({
   }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading your club…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading your club…" full />}>
       <ClubHome searchParams={searchParams} />
     </Suspense>
   );

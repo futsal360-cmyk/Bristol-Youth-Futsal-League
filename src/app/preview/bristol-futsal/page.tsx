@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function BristolFutsalPreviewPage() {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading the Bristol Futsal preview…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading the Bristol Futsal preview…" full />}>
       <BristolPreview />
     </Suspense>
   );

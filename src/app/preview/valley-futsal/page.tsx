@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function ValleyFutsalPreviewPage() {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading the Valley Futsal preview…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading the Valley Futsal preview…" full />}>
       <ValleyPreview />
     </Suspense>
   );

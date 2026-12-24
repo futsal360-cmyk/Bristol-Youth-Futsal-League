@@ -51,7 +51,7 @@ export default function YouthPlayerPage({
   searchParams: Promise<{ view?: string | string[]; team?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading player…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading player…" brand="seniors" full />}>
       <YouthPlayer params={params} searchParams={searchParams} />
     </Suspense>
   );

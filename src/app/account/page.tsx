@@ -38,7 +38,7 @@ export default function AccountPage({
   searchParams: Promise<{ player?: string | string[]; view?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading your account…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading your account…" full />}>
       <AccountHome searchParams={searchParams} />
     </Suspense>
   );

@@ -27,7 +27,7 @@ export default function PlayersPage({
   searchParams: Promise<{ player?: string | string[]; view?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading players…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading players…" full />}>
       <PlayerDirectory searchParams={searchParams} />
     </Suspense>
   );

@@ -17,7 +17,7 @@ export default function SeniorReviewPage({
   searchParams: Promise<{ token?: string | string[]; seniors?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton label="Loading the sign-up…" />}>
+    <Suspense fallback={<PageSkeleton label="Loading the sign-up…" brand="seniors" full />}>
       <Review searchParams={searchParams} />
     </Suspense>
   );
