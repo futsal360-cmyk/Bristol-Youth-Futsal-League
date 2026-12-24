@@ -424,6 +424,7 @@ function kitCards(teams: string[]) {
 
 function crestAlt(team: string) {
   if (/valley\s*futsal|futsal\s*valley/i.test(team)) return "Futsal Valley Wales Academy crest";
+  if (/bradley\s*stoke/i.test(team)) return "Bradley Stoke Youth FC crest";
   return "";
 }
 

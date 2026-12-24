@@ -57,6 +57,10 @@ export function isG4ATeam(team: string) {
   return /\bg4a\b/i.test(team);
 }
 
+export function isBradleyStokeTeam(team: string) {
+  return /bradley\s*stoke/i.test(team);
+}
+
 export function teamCrest(team: string) {
   if (isFutsal360Team(team)) return "/f360-logo.webp";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
@@ -65,6 +69,7 @@ export function teamCrest(team: string) {
   if (isBristolFutsalTeam(team)) return "/bristol-futsal-logo.png";
   if (isValleyFutsalTeam(team)) return "/valley-futsal-logo.png";
   if (isG4ATeam(team)) return "/g4a-elite-logo.png";
+  if (isBradleyStokeTeam(team)) return "/bradley-stoke-logo.png";
   return null;
 }
 
