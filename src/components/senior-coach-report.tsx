@@ -23,6 +23,10 @@ export function SeniorCoachReport({
   const image = seniorPortrait(name);
   const title = profile?.name ?? name;
   const pictureLines = report?.picture.split(/(?<=\.)\s+/).filter(Boolean) ?? [];
+  const missionAction = report?.priorities[0]?.how ?? report?.challenge ?? "";
+  const missionParts = missionAction.split(/(?<=\.)\s+/).filter(Boolean);
+  const missionLead = missionParts[0] ?? missionAction;
+  const missionSupport = missionParts.slice(1).join(" ");
   return (
     <article className={app ? "coach-report coach-report-app" : "coach-report"}>
       <header className="coach-report-head">
@@ -35,7 +39,9 @@ export function SeniorCoachReport({
           </div>
         </div>
         {image ? (
-          <img src={image} alt="" width={app ? 96 : 160} height={app ? 112 : 192} className="coach-report-photo" />
+          <div className="coach-report-photo-wrap">
+            <img src={image} alt="" width={app ? 96 : 160} height={app ? 112 : 192} className="coach-report-photo" />
+          </div>
         ) : null}
       </header>
 
@@ -45,7 +51,16 @@ export function SeniorCoachReport({
             <h2 id="coach-report-picture">The big picture</h2>
             <div className="coach-report-picture-copy">
               {pictureLines.map((line, index) => (
-                <p key={line} className={index === pictureLines.length - 1 ? "is-focus" : undefined}>
+                <p
+                  key={line}
+                  className={
+                    index === pictureLines.length - 1
+                      ? "is-priority"
+                      : line.startsWith("Your main strength")
+                        ? "is-strength"
+                        : "is-intro"
+                  }
+                >
                   {line}
                 </p>
               ))}
@@ -58,9 +73,12 @@ export function SeniorCoachReport({
               <ul className="coach-report-strength-grid">
                 {report.strengths.map((item) => (
                   <li key={item.title} className="coach-report-strength">
-                    <p className="coach-report-strength-mark" aria-hidden="true">
-                      Keep
-                    </p>
+                    <div className="coach-report-strength-top">
+                      <span className="coach-report-strength-icon" aria-hidden="true">
+                        <StrengthIcon title={item.title} />
+                      </span>
+                      <p className="coach-report-strength-mark">Keep</p>
+                    </div>
                     <h3>{item.title}</h3>
                     <p className="coach-report-strength-text">{item.text}</p>
                     <p className="coach-report-benefit">{item.benefit}</p>
@@ -77,7 +95,7 @@ export function SeniorCoachReport({
             {report.priorities.length > 0 ? (
               <ol className="coach-report-priority-list">
                 {report.priorities.map((item, index) => (
-                  <li key={item.title} className="coach-report-priority">
+                  <li key={item.title} className={index === 0 ? "coach-report-priority is-main" : "coach-report-priority is-secondary"}>
                     <div className="coach-report-priority-head">
                       <span className="coach-report-priority-index">{String(index + 1).padStart(2, "0")}</span>
                       <div>
@@ -115,14 +133,84 @@ export function SeniorCoachReport({
           </section>
 
           <section className="coach-report-challenge" aria-labelledby="coach-report-challenge">
-            <p className="coach-report-mission">Personal mission</p>
-            <h2 id="coach-report-challenge">Your next match challenge</h2>
-            <p className="coach-report-challenge-copy">{report.challenge}</p>
+            <div className="coach-report-challenge-top">
+              <h2 id="coach-report-challenge">Your mission</h2>
+              <p className="coach-report-next-match">
+                <span className="coach-report-mission-mark" aria-hidden="true" />
+                Next match
+              </p>
+            </div>
+            <p className="coach-report-challenge-copy">{report.priorities[0]?.title ?? report.challenge}</p>
+            {missionLead ? <p className="coach-report-mission-lead">{missionLead}</p> : null}
+            {missionSupport ? <p className="coach-report-mission-support">{missionSupport}</p> : null}
           </section>
         </div>
       ) : (
         <p className="coach-report-empty coach-report-empty-block">There is not enough packing data for this side to write feedback yet.</p>
       )}
     </article>
+  );
+}
+
+function StrengthIcon({ title }: { title: string }) {
+  if (title === "Forward passing") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M4 12h12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M13 7.5 18.5 12 13 16.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (title === "Looking after the ball") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M12 8.2v7.6M8.4 12h7.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (title === "Dribbling choices") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M6 16.5c2.2-4.8 4.2-7.2 6-7.2 2.4 0 2.2 5.4 4.6 5.4 1.2 0 2.2-1.2 3.4-3.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (title === "Taking players on") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M5 16.5 12 7.5l7 9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (title === "Finding space") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M8 8H5.5V5.5M16 8h2.5V5.5M8 16H5.5v2.5M16 16h2.5v2.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+  if (title === "Reading the pass") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path d="M3.8 12s3.2-5.2 8.2-5.2S20.2 12 20.2 12s-3.2 5.2-8.2 5.2S3.8 12 3.8 12Z" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+  if (title === "Timing the tackle") {
+    return (
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M12 8.6V12l2.4 1.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24">
+      <path d="M7 16.5c1.6-3.8 3.4-5.8 5.2-5.8 2.2 0 2.4 3.4 4.8 3.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M6 8.2h4.2M13.8 8.2H18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
   );
 }
