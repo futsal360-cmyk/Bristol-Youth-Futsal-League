@@ -13,14 +13,15 @@ import { PlayerProfileDashboard } from "@/components/player-profile-dashboard";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
-import { AwardsCabinet } from "@/components/senior-awards";
+import { AwardSections, AwardsCabinet, CategoryNav } from "@/components/senior-awards";
+import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorsAppMode, SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
 import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
-import { awardsCabinet, type CabinetAward } from "@/data/senior-awards";
+import { awardCategories, awardsCabinet, buildAwardBoards, totalPeriod, type CabinetAward } from "@/data/senior-awards";
 import { isLeaderboardGoalkeeper, loadPackingRecords } from "@/data/senior-leaderboard";
 import { playerProfileTab } from "@/data/player-profile-tab";
 import { seniorPortrait, seniorProfile, type SeniorProfile } from "@/data/senior-profiles";
@@ -226,8 +227,6 @@ async function SeniorPlayer({
             teamAverage={teamAverage}
             averageLabel={averageLabel}
             matches={matches}
-            awards={awards}
-            awardCount={cabinet?.awards.length ?? 0}
             team={team}
             app
             initialTab={appTab === "games" ? "overview" : appTab}
@@ -239,24 +238,49 @@ async function SeniorPlayer({
                 <p className="px-4 py-3 text-sm leading-6 text-[#c5d0dc]">A coaches report appears once this player has two games for one team.</p>
               )
             }
+            cabinetPanel={
+              cabinet ? (
+                <AwardsCabinet awards={cabinet.awards} />
+              ) : (
+                <p className="mt-3 text-sm leading-6 text-[#9aa6b6]">Your awards appear once there are enough games for this team.</p>
+              )
+            }
             awardsPanel={
-              <section>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side ?? "Seniors"}</p>
-                <h1 className="mt-2 text-2xl font-black tracking-tight text-white">Awards</h1>
-                {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : <p className="mt-4 text-sm leading-6 text-[#9aa6b6]">No awards for this team yet.</p>}
-                {awards.length > 0 ? (
-                  <ul className="mt-4 grid gap-2">
-                    {awards.map((award) => (
-                      <li key={award.month} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
-                        <span>
-                          <span className="block text-sm font-black text-white">{award.label}</span>
-                          <span className="text-xs text-[#9aa6b6]">{award.games} games</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </section>
+              side ? (
+                <section>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side}</p>
+                  <h1 className="mt-2 text-2xl font-black tracking-tight text-white">Team awards</h1>
+                  <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">Awards for {side}, from every recorded game.</p>
+                  <div className="mt-4">
+                    <PlayerOfTheMonthBoard
+                      awards={playersOfTheMonth(side, packing.matches)}
+                      linked={Boolean(senior.staff)}
+                      team={team}
+                    />
+                  </div>
+                  <CategoryNav categories={awardCategories} />
+                  <AwardSections
+                    categories={awardCategories}
+                    boards={buildAwardBoards({
+                      matches: packing.matches,
+                      side,
+                      group: keeper ? "goalkeepers" : "outfield",
+                      period: totalPeriod,
+                      official:
+                        (side === "Seniors" ? squad !== null : leagueSquad !== null)
+                          ? roster.flatMap((name) => {
+                              const record = officialSideRecord(name, side, squad, leagueSquad);
+                              return record ? [{ name, appearances: record.appearances, goals: record.goals }] : [];
+                            })
+                          : null,
+                    })}
+                    linked={Boolean(senior.staff)}
+                    team={team}
+                  />
+                </section>
+              ) : (
+                <p className="text-sm leading-6 text-[#9aa6b6]">Team awards appear once this player has two games for one team.</p>
+              )
             }
             compare={
               side && senior.staff ? (

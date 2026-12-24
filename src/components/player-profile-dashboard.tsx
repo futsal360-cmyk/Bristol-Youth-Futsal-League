@@ -5,7 +5,6 @@ import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { matchRatingColor, matchRatingText, ratingBand, type SeniorRatings } from "@/data/senior-ratings";
 import type { SeniorMatch } from "@/data/senior-profiles";
-import type { PlayerOfTheMonth } from "@/data/senior-teams";
 import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-tab";
 
 export type { PlayerProfileTab };
@@ -41,8 +40,6 @@ export function PlayerProfileDashboard({
   teamAverage,
   averageLabel,
   matches,
-  awards,
-  awardCount,
   team,
   app = false,
   base = "/seniors",
@@ -50,6 +47,7 @@ export function PlayerProfileDashboard({
   extra = null,
   report,
   awardsPanel,
+  cabinetPanel = null,
   compare = null,
   formExtra = null,
 }: {
@@ -62,8 +60,6 @@ export function PlayerProfileDashboard({
   teamAverage: SeniorRatings | null;
   averageLabel: string;
   matches: readonly SeniorMatch[] | readonly { opponent: string; rating?: number }[];
-  awards: PlayerOfTheMonth[];
-  awardCount: number;
   team?: string;
   app?: boolean;
   base?: string;
@@ -71,6 +67,7 @@ export function PlayerProfileDashboard({
   extra?: ReactNode;
   report: ReactNode;
   awardsPanel: ReactNode;
+  cabinetPanel?: ReactNode;
   compare?: ReactNode;
   formExtra?: ReactNode;
 }) {
@@ -144,6 +141,7 @@ export function PlayerProfileDashboard({
                 )}
               </div>
             </div>
+            {cabinetPanel ? <div className="player-overview-cabinet">{cabinetPanel}</div> : null}
             <div className="player-snapshot">
               <div>
                 <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Recent form</p>
@@ -161,14 +159,6 @@ export function PlayerProfileDashboard({
                 ) : (
                   <p className="mt-2 text-sm text-[#9aa6b6]">Recent matches appear after rated games.</p>
                 )}
-              </div>
-              <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Achievements</p>
-                <p className="mt-2 text-3xl font-black tabular-nums text-white">{awardCount}</p>
-                <p className="mt-1 text-sm text-[#9aa6b6]">
-                  {awardCount === 1 ? "Cabinet award" : "Cabinet awards"}
-                  {awards[0] ? ` · ${awards[0].label}` : ""}
-                </p>
               </div>
             </div>
             {compare}
