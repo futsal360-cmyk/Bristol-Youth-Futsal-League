@@ -169,7 +169,7 @@ export function AwardsCabinet({ awards }: { awards: CabinetAward[] }) {
               id={menuId}
               data-award-menu=""
               role="tooltip"
-              className={`fixed z-[60] w-max max-w-[14rem] rounded-xl border border-white/15 bg-[#0c1118] px-3 py-2 text-left shadow-lg ${menu.below ? "" : "-translate-y-full"}`}
+              className={`fixed z-[60] w-max max-w-[14rem] rounded-xl border border-white/15 bg-[#202b3d] px-3 py-2 text-left shadow-lg ${menu.below ? "" : "-translate-y-full"}`}
               style={{ left: menu.left, top: menu.top }}
             >
               <span className="block text-xs font-black text-white">{openAward.title}</span>

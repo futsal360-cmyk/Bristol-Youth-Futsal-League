@@ -54,7 +54,7 @@ export function PerformanceTrend({
   const dark = tone === "dark";
   const lineColor = dark ? "#d8ff8a" : "#067642";
   const grid = dark ? "rgba(255,255,255,0.1)" : "rgba(11,16,22,0.1)";
-  const label = dark ? "#8ea0b5" : "#5c6770";
+  const label = dark ? "#c9d4e0" : "#5c6770";
   const xFor = (index: number) => (points.length === 1 ? left + plotWidth / 2 : left + (index / (points.length - 1)) * plotWidth);
   const line = points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`).join(" ");
   const area = [`${xFor(0)},${yFor(low)}`, ...points.map((point, index) => `${xFor(index)},${yFor(point.rating)}`), `${xFor(points.length - 1)},${yFor(low)}`].join(" ");
@@ -78,7 +78,7 @@ export function PerformanceTrend({
       <div
         className={
           dark
-            ? "player-trend-card overflow-visible rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-4 pb-4 pt-4"
+            ? "player-trend-card overflow-visible rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] px-4 pb-4 pt-4"
             : "overflow-visible rounded-3xl border border-black/10 bg-[linear-gradient(180deg,#f4faf6_0%,#ffffff_72%)] px-4 pb-4 pt-4"
         }
       >
@@ -162,7 +162,7 @@ export function PerformanceTrend({
             {showTeam
               ? points.map((point, index) =>
                   point.teamRating == null ? null : (
-                    <circle key={`team-${point.opponent}-${index}`} cx={xFor(index)} cy={yFor(point.teamRating)} r="3" fill={teamColor} stroke={dark ? "#081018" : "#ffffff"} strokeWidth="1.5" />
+                    <circle key={`team-${point.opponent}-${index}`} cx={xFor(index)} cy={yFor(point.teamRating)} r="3" fill={teamColor} stroke={dark ? "#202b3d" : "#ffffff"} strokeWidth="1.5" />
                   ),
                 )
               : null}
@@ -177,7 +177,7 @@ export function PerformanceTrend({
               return (
                 <g key={`${point.opponent}-${index}`}>
                   <circle cx={x} cy={y} r={on ? 14 : 9} fill={color} opacity={on ? 0.35 : 0.2} />
-                  <circle cx={x} cy={y} r={on ? 6 : 4.5} fill={color} stroke={dark ? "#081018" : "#ffffff"} strokeWidth="2" />
+                  <circle cx={x} cy={y} r={on ? 6 : 4.5} fill={color} stroke={dark ? "#202b3d" : "#ffffff"} strokeWidth="2" />
                   <circle
                     cx={x}
                     cy={y}
@@ -202,7 +202,7 @@ export function PerformanceTrend({
           {hovered ? (
             <p
               role="tooltip"
-              className={`pointer-events-none absolute z-10 w-max max-w-[16rem] -translate-x-1/2 -translate-y-full rounded-2xl border px-3 py-2 text-left text-xs font-semibold leading-5 shadow-lg ${dark ? "border-white/15 bg-[#0c1118] text-white" : "border-black/10 bg-white text-brand"}`}
+              className={`pointer-events-none absolute z-10 w-max max-w-[16rem] -translate-x-1/2 -translate-y-full rounded-2xl border px-3 py-2 text-left text-xs font-semibold leading-5 shadow-lg ${dark ? "border-white/15 bg-[#202b3d] text-white" : "border-black/10 bg-white text-brand"}`}
               style={{
                 left: `${(xFor(active ?? 0) / width) * 100}%`,
                 top: `${(yFor(hovered.rating) / height) * 100}%`,

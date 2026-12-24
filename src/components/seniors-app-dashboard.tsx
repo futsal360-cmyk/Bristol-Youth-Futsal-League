@@ -344,7 +344,7 @@ function AppSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[1.6rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_78%)] p-4 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
+    <section className="rounded-[1.6rem] border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_78%)] p-4 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">{kicker}</p>

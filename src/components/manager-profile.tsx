@@ -117,7 +117,7 @@ export function ManagerProfile({
       {profile.matches.length > 0 ? (
       <section className="p-5 sm:p-6">
         <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
-        <div className="mt-5 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-4 sm:p-5">
+        <div className="mt-5 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-4 sm:p-5">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Recent matches</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[36rem] border-collapse text-center text-sm">
@@ -180,7 +180,7 @@ export function ManagerProfile({
       ) : null}
       <section className="px-5 pb-2 sm:px-6">
         {leagueLines.length > 0 ? (
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-4 sm:p-5">
+          <div className="overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-4 sm:p-5">
             <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#e8b84a]">National Futsal League</h3>
             <ul className="mt-4 space-y-2">
               {leagueLines.map((line) => (

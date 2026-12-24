@@ -417,7 +417,7 @@ async function SeniorPlayer({
           matches={packing.matches}
         />
       ) : view === "awards" ? (
-        <section className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-5 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
+        <section className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side}</p>
           <h2 className="mt-2 text-3xl font-black tracking-tight text-white">Awards</h2>
           {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : <p className="mt-5 text-sm leading-6 text-[#9aa6b6]">No awards for this team yet.</p>}

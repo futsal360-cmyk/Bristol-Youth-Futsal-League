@@ -18,7 +18,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0c1118",
+  themeColor: "#111827",
 };
 
 export default function SeniorsAppPage() {

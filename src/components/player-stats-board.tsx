@@ -66,8 +66,8 @@ export function PlayerStatsBoard({
   const attributes = (
       <section className={`${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-5 sm:p-6"} ${chartFirst && panel === "all" ? "lg:order-2 lg:border-l" : panel === "all" ? "lg:border-r" : ""}`}>
         {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>}
-        {compact ? null : <p className="mt-1 text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p>}
-        {compact ? <p className="text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p> : null}
+        {compact ? null : <p className="mt-1 text-xs text-[#c9d4e0]">Green is above 75, amber is around it, red is a gap.</p>}
+        {compact ? <p className="text-xs text-[#c9d4e0]">Green is above 75, amber is around it, red is a gap.</p> : null}
         <div className={`${compact ? "mt-3" : "mt-5"} grid items-center gap-6 ${stacked ? "" : "sm:grid-cols-[9.5rem_1fr]"}`}>
           {stacked ? null : <OverallBadge value={ratings.overall} name={name} />}
           <ul className={`grid ${compact ? "player-attr-list gap-1.5" : "gap-2"}`}>
@@ -96,7 +96,7 @@ export function PlayerStatsBoard({
                       </span>
                     ) : null}
                   </div>
-                  <span className={`player-attr-track relative block ${compact ? "h-2" : "h-2.5"} overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] ${stacked ? "mt-1.5" : ""}`}>
+                  <span className={`player-attr-track relative block ${compact ? "h-2" : "h-2.5"} overflow-hidden rounded-sm bg-[#111827]/55 shadow-[inset_0_1px_2px_rgba(8,12,22,0.28)] ${stacked ? "mt-1.5" : ""}`}>
                     <span
                       className="player-attr-fill block h-full rounded-sm transition-[width] duration-500"
                       style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})`, boxShadow: on ? `0 0 12px ${color}` : undefined }}
@@ -193,7 +193,7 @@ function AttributeLabel({
         id={id}
         role="tooltip"
         className={`pointer-events-none absolute left-0 z-30 hidden w-64 rounded-md border border-[#5c6b82] p-3 text-left text-[0.72rem] font-medium normal-case leading-5 tracking-normal text-white shadow-lg group-hover:block group-focus-within:block ${position}`}
-        style={{ backgroundColor: "#0b0f14" }}
+        style={{ backgroundColor: "#202b3d" }}
       >
         {note}
       </span>
@@ -250,8 +250,8 @@ function AttributeRadialBars({
   const cy = size / 2;
   const radius = showcase ? 258 : 238;
   const inner = showcase ? 16 : 22;
-  const playerFill = "#8b5cf6";
-  const playerFillActive = "#a78bfa";
+  const playerFill = "#9147f5";
+  const playerFillActive = "#b57cff";
   const count = Math.max(groups.length, 1);
   const slice = (Math.PI * 2) / count;
   const gap = showcase ? 0.028 : 0.046;
@@ -340,11 +340,11 @@ function AttributeRadialBars({
   const tooltipLeft = tooltipAnchor ? Math.min(82, Math.max(18, ((tooltipAnchor[0] - viewX) / viewW) * 100)) : 50;
 
   return (
-    <figure className={`relative w-full overflow-visible rounded-[1.75rem] border shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${showcase ? "player-radar-showcase border-[#a78bfa]/30 bg-[radial-gradient(circle_at_50%_42%,rgba(139,92,246,0.34),rgba(8,10,18,0.98)_62%)] px-0 pb-1 pt-1" : `border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] ${compact ? "mt-0 px-1 pb-2 pt-2" : "mt-3 px-2 pb-4 pt-4 sm:px-3"}`}`}>
+    <figure className={`relative w-full overflow-visible rounded-[1.75rem] border shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${showcase ? "player-radar-showcase border-[#9147f5]/40 bg-[radial-gradient(circle_at_50%_42%,rgba(145,71,245,0.38),rgba(32,43,61,0.96)_64%)] px-0 pb-1 pt-1" : `border-white/10 bg-[linear-gradient(180deg,rgba(58,42,92,0.72),rgba(32,43,61,0.96))] ${compact ? "mt-0 px-1 pb-2 pt-2" : "mt-3 px-2 pb-4 pt-4 sm:px-3"}`}`}>
       <div className={`flex items-center gap-1.5 px-1 ${showcase ? "flex-wrap justify-between" : "flex-wrap"}`} aria-label="Chart legend">
         <div className={`flex gap-1.5 ${showcase ? "min-w-0 flex-nowrap" : "flex-wrap"}`}>
-        <span className={`inline-flex items-center gap-1.5 rounded-full border font-semibold ${showcase ? "whitespace-nowrap border-[#c4b5fd]/40 bg-[#8b5cf6]/20 px-2 py-1 text-[0.62rem] text-white" : "border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-2.5 py-1 text-[0.68rem] text-[#ddd6fe]"}`}>
-          <span className="h-2 w-2 rounded-full bg-[#a78bfa] shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
+        <span className={`inline-flex items-center gap-1.5 rounded-full border font-semibold ${showcase ? "whitespace-nowrap border-[#c4a0ff]/50 bg-[#9147f5]/25 px-2 py-1 text-[0.62rem] text-white" : "border-[#9147f5]/40 bg-[#9147f5]/15 px-2.5 py-1 text-[0.68rem] text-[#efe4ff]"}`}>
+          <span className="h-2 w-2 rounded-full bg-[#b57cff] shadow-[0_0_10px_rgba(145,71,245,0.95)]" />
           Player score
         </span>
         {teamAverage ? (
@@ -376,8 +376,8 @@ function AttributeRadialBars({
       >
         <defs>
           <radialGradient id={`${uid}-field`} cx="50%" cy="46%" r="58%">
-            <stop offset="0%" stopColor={showcase ? "#3b2a68" : "#24344c"} />
-            <stop offset="100%" stopColor={showcase ? "#090712" : "#0c121a"} />
+            <stop offset="0%" stopColor={showcase ? "#6a48b0" : "#42567a"} />
+            <stop offset="100%" stopColor={showcase ? "#2a3850" : "#2c3b54"} />
           </radialGradient>
           <filter id={`${uid}-glow`} x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation={showcase ? "4.5" : "3"} result="blur" />
@@ -389,7 +389,7 @@ function AttributeRadialBars({
         </defs>
         <circle cx={cx} cy={cy} r={radius + 2} fill={`url(#${uid}-field)`} />
         {showcase ? (
-          <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#c4b5fd" strokeOpacity="0.28" strokeWidth="1.4" />
+          <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#c4a0ff" strokeOpacity="0.42" strokeWidth="1.5" />
         ) : null}
         {radarMarks.filter((mark) => mark === 75).map((mark) => {
           const ring = reachLength(radarReach(mark));
@@ -400,9 +400,9 @@ function AttributeRadialBars({
               cy={cy}
               r={ring}
               fill="none"
-              stroke="#ffffff"
-              strokeOpacity={showcase ? "0.16" : "0.08"}
-              strokeWidth="1"
+              stroke="#f2c75c"
+              strokeOpacity={showcase ? "0.55" : "0.38"}
+              strokeWidth="1.4"
             />
           );
         })}
@@ -439,12 +439,12 @@ function AttributeRadialBars({
                 const outerTrack = step >= Math.ceil(filled) + 1;
                 return (
                   <g key={step} opacity={layer("player")}>
-                    {outerTrack ? null : <path d={ringSlice(index, ringInner, ringOuter)} fill="#070b12" fillOpacity="0.42" />}
+                    {outerTrack ? null : <path d={ringSlice(index, ringInner, ringOuter)} fill="#31425c" fillOpacity="0.55" />}
                     {fill > 0 ? (
                       <path
                         d={ringSlice(index, ringInner, ringInner + (ringOuter - ringInner) * fill)}
                         fill={on ? playerFillActive : playerFill}
-                        fillOpacity={showcase ? (on ? 0.95 : 0.82) : on ? 0.62 : 0.48}
+                        fillOpacity={showcase ? (on ? 1 : 0.94) : on ? 0.88 : 0.78}
                         filter={showcase || on ? `url(#${uid}-glow)` : undefined}
                       />
                     ) : null}
@@ -455,7 +455,7 @@ function AttributeRadialBars({
                 <path
                   d={teamArc(index, radarReach(teamValue))}
                   fill="none"
-                  stroke="#b0b8c4"
+                  stroke="#e2e8f0"
                   strokeWidth={on || focus === "team" ? 2.1 : 1.7}
                   strokeLinecap="round"
                   strokeOpacity={on ? 0.95 : 0.82}
@@ -477,7 +477,7 @@ function AttributeRadialBars({
             </g>
           );
         })}
-        <circle cx={cx} cy={cy} r={inner - 6} fill="#0b121a" />
+        <circle cx={cx} cy={cy} r={inner - 6} fill="#273449" />
         <circle cx={cx} cy={cy} r={inner - 6} fill="none" stroke="#ffffff" strokeOpacity="0.12" />
         {groups.map((group, index) => {
           const [, , angle] = at(index, radius);
@@ -499,7 +499,7 @@ function AttributeRadialBars({
               y={y + topNudge + shift}
               textAnchor={anchor}
               dominantBaseline="middle"
-              fill={on ? "#ffffff" : "#e7eef6"}
+              fill={on ? "#ffffff" : "#f4f7fb"}
               fontSize={showcase ? "15" : "17"}
               fontWeight="800"
               className="cursor-pointer"
@@ -522,13 +522,13 @@ function AttributeRadialBars({
         <div
           role="tooltip"
           data-radar-keep={dismissOnOutside ? "" : undefined}
-          className={`${dismissOnOutside ? "pointer-events-auto" : "pointer-events-none"} absolute z-20 w-[9.6rem] rounded-2xl border border-white/15 bg-[#0b121a]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.5)] ${tooltipBelow ? "-translate-x-1/2 translate-y-3" : "-translate-x-1/2 -translate-y-[calc(100%+12px)]"}`}
+          className={`${dismissOnOutside ? "pointer-events-auto" : "pointer-events-none"} absolute z-20 w-[9.6rem] rounded-2xl border border-white/15 bg-[#202b3d]/96 px-3 py-2 shadow-[0_14px_32px_rgba(8,12,22,0.4)] ${tooltipBelow ? "-translate-x-1/2 translate-y-3" : "-translate-x-1/2 -translate-y-[calc(100%+12px)]"}`}
           style={{
             left: `${tooltipLeft}%`,
             top: `${((tooltipAnchor[1] - viewY) / viewH) * 100}%`,
           }}
         >
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#9aa6b6]">{chartLabels[activeGroup.key]}</p>
+          <p className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#c9d4e0]">{chartLabels[activeGroup.key]}</p>
           <div className="mt-1.5 grid gap-1">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[0.68rem] font-semibold text-[#d5deea]">Player</span>
@@ -541,7 +541,7 @@ function AttributeRadialBars({
                   <span className="text-sm font-black tabular-nums text-[#f3d48a]">{formatScore(activeTeam)}</span>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[0.68rem] font-semibold text-[#9aa6b6]">Difference</span>
+                  <span className="text-[0.68rem] font-semibold text-[#c9d4e0]">Difference</span>
                   <span className={`text-sm font-black tabular-nums ${activeValue - activeTeam > 0 ? "text-[#8fd14f]" : activeValue - activeTeam < 0 ? "text-[#f0a0a0]" : "text-[#e8b84a]"}`}>
                     {signedGap(activeValue - activeTeam)}
                   </span>
@@ -603,7 +603,7 @@ function AttributeRadialBars({
         </ul>
       </details>}
       {showcase ? null : (
-      <figcaption className="mt-2 px-2 text-center text-[0.68rem] leading-5 text-[#8ea0b5]">
+      <figcaption className="mt-2 px-2 text-center text-[0.68rem] leading-5 text-[#c9d4e0]">
         Each bar fills from 55 to 95.{comparison ? ` The grey line is the ${averageLabel.toLowerCase()}.` : ""}
       </figcaption>
       )}
