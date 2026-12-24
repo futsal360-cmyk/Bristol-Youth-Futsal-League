@@ -7,6 +7,32 @@ import { matchRatingColor, matchRatingText, ratingBand, type SeniorRatings } fro
 import type { SeniorMatch } from "@/data/senior-profiles";
 import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-tab";
 
+export type FormPackingGame = {
+  date: string;
+  opponent?: string;
+  time: number;
+  positive?: number;
+  negative?: number;
+  positivePasses?: number;
+  negativePasses?: number;
+  positiveDribbles?: number;
+  negativeDribbles?: number;
+  positiveReceiving?: number;
+  positiveInvolvement?: number;
+  negativeTackles?: number;
+  negativeRuns?: number;
+  weighted?: number;
+};
+
+type FormMatch = {
+  opponent: string;
+  rating?: number;
+  result?: SeniorMatch["result"];
+  score?: string;
+  date?: string;
+  values?: number[];
+};
+
 export type { PlayerProfileTab };
 
 const tabs: { id: PlayerProfileTab; label: string }[] = [
@@ -40,6 +66,7 @@ export function PlayerProfileDashboard({
   teamAverage,
   averageLabel,
   matches,
+  packingGames = [],
   team,
   app = false,
   base = "/seniors",
@@ -61,6 +88,7 @@ export function PlayerProfileDashboard({
   teamAverage: SeniorRatings | null;
   averageLabel: string;
   matches: readonly SeniorMatch[] | readonly { opponent: string; rating?: number }[];
+  packingGames?: readonly FormPackingGame[];
   team?: string;
   app?: boolean;
   base?: string;
@@ -75,6 +103,7 @@ export function PlayerProfileDashboard({
 }) {
   const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
   const [showExtra, setShowExtra] = useState(Boolean(extra));
+  const [openMatch, setOpenMatch] = useState<number | null>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -139,6 +168,7 @@ export function PlayerProfileDashboard({
                     panel="radar"
                     compact
                     showcase
+                    dismissOnOutside
                   />
                 ) : (
                   <p className="mt-3 rounded-2xl border border-white/10 bg-black/25 px-3 py-3 text-sm leading-6 text-[#c5d0dc]">
@@ -202,22 +232,50 @@ export function PlayerProfileDashboard({
             ) : null}
             {matches.length > 0 ? (
               <ul className="player-form-list mt-3 grid gap-1.5">
-                {matches.map((match, index) => (
-                  <li key={`${match.opponent}-${index}`} className="player-form-match flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5">
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-white">{match.opponent}</span>
-                      {"result" in match && match.result ? (
-                        <span className={`player-form-result ${match.result === "W" ? "is-win" : match.result === "D" ? "is-draw" : "is-loss"}`}>
-                          {match.result}
-                          {"score" in match && match.score ? ` ${match.score}` : ""}
+                {matches.map((match, index) => {
+                  const open = openMatch === index;
+                  const packing = packingGameForMatch(match, packingGames);
+                  const stats = packingStats(packing);
+                  return (
+                    <li key={`${match.opponent}-${index}`} className={`player-form-match rounded-2xl border border-white/10 bg-black/25 ${open ? "is-open" : ""}`}>
+                      <button
+                        type="button"
+                        className="player-form-match-toggle flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+                        aria-expanded={open}
+                        onClick={() => setOpenMatch((current) => (current === index ? null : index))}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-white">{match.opponent}</span>
+                          {"result" in match && match.result ? (
+                            <span className={`player-form-result ${match.result === "W" ? "is-win" : match.result === "D" ? "is-draw" : "is-loss"}`}>
+                              {match.result}
+                              {"score" in match && match.score ? ` ${match.score}` : ""}
+                            </span>
+                          ) : null}
                         </span>
+                        <span className="player-form-rating text-xl font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
+                          {match.rating == null ? "—" : matchRatingText(match.rating)}
+                        </span>
+                      </button>
+                      {open ? (
+                        <div className="player-form-pack px-3 pb-3">
+                          {stats.length > 0 ? (
+                            <dl className="player-form-pack-grid">
+                              {stats.map((stat) => (
+                                <div key={stat.label}>
+                                  <dt>{stat.label}</dt>
+                                  <dd>{stat.value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          ) : (
+                            <p className="player-form-pack-empty">No packing stats for this game.</p>
+                          )}
+                        </div>
                       ) : null}
-                    </span>
-                    <span className="player-form-rating text-xl font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
-                      {match.rating == null ? "—" : matchRatingText(match.rating)}
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="mt-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-6 text-[#c5d0dc]">
@@ -250,6 +308,48 @@ export function PlayerProfileDashboard({
       </nav>
     </div>
   );
+}
+
+function packingGameForMatch(match: FormMatch, games: readonly FormPackingGame[]) {
+  const date = match.date ?? "";
+  const dated = date ? games.filter((game) => game.date === date) : [];
+  const pool = dated.length > 0 ? dated : [...games];
+  const label = (game: FormPackingGame) => game.opponent || game.date;
+  const exact = pool.find((game) => label(game) === match.opponent);
+  if (exact) return exact;
+  const prefixed = pool.find((game) => match.opponent.startsWith(`${label(game)} ·`));
+  if (prefixed) return prefixed;
+  if (dated.length === 1) return dated[0] ?? null;
+  return null;
+}
+
+function packingNumber(value: number) {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+}
+
+function packingStats(game: FormPackingGame | null) {
+  if (!game) return [];
+  const hasPacking = game.time > 0 && (game.positive !== undefined || game.positivePasses !== undefined);
+  if (!hasPacking) return [];
+  const rows: { label: string; value: string }[] = [{ label: "Time", value: `${packingNumber(game.time)} halves` }];
+  const fields: [string, number | undefined][] = [
+    ["Positive passes", game.positivePasses],
+    ["Negative passes", game.negativePasses],
+    ["Positive dribbles", game.positiveDribbles],
+    ["Negative dribbles", game.negativeDribbles],
+    ["Positive receives", game.positiveReceiving],
+    ["Positive interceptions", game.positiveInvolvement],
+    ["Negative tackles", game.negativeTackles],
+    ["Negative following runners", game.negativeRuns],
+    ["Positive actions", game.positive],
+    ["Negative actions", game.negative],
+    ["Weighted packing", game.weighted],
+  ];
+  for (const [label, value] of fields) {
+    if (value === undefined) continue;
+    rows.push({ label, value: packingNumber(value) });
+  }
+  return rows;
 }
 
 function Portrait({ image, name }: { image: string; name: string }) {

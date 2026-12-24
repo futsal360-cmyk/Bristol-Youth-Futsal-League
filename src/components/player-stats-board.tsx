@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { OverallBadge } from "@/components/senior-attributes";
 import { radarMarks, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
@@ -25,6 +25,7 @@ export function PlayerStatsBoard({
   panel = "all",
   compact = false,
   showcase = false,
+  dismissOnOutside = false,
 }: {
   ratings: SeniorRatings;
   name: string;
@@ -38,12 +39,25 @@ export function PlayerStatsBoard({
   panel?: "all" | "radar" | "attributes";
   compact?: boolean;
   showcase?: boolean;
+  dismissOnOutside?: boolean;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
   const [hover, setHover] = useState<AttributeKey | null>(null);
   const [pinned, setPinned] = useState<AttributeKey | null>(null);
   const active = pinned ?? hover;
+
+  useEffect(() => {
+    if (!dismissOnOutside || pinned == null) return;
+    function dismiss(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-radar-keep]")) return;
+      setPinned(null);
+      setHover(null);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [dismissOnOutside, pinned]);
   const groups = ratingGroups.filter((group) => ratings[group.key] != null);
   const showAttributes = panel !== "radar";
   const showRadar = panel !== "attributes";
@@ -121,7 +135,7 @@ export function PlayerStatsBoard({
   const radar = (
       <section id="radial-bars" className={`scroll-mt-36 ${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-3 sm:p-4"} ${chartFirst && panel === "all" ? "lg:order-1" : ""}`}>
         {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>}
-        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} />
+        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} dismissOnOutside={dismissOnOutside} />
         {children}
       </section>
   );
@@ -216,6 +230,7 @@ function AttributeRadialBars({
   onSelect,
   compact = false,
   showcase = false,
+  dismissOnOutside = false,
 }: {
   ratings: SeniorRatings;
   groups: readonly (typeof ratingGroups)[number][];
@@ -227,6 +242,7 @@ function AttributeRadialBars({
   onSelect: (key: AttributeKey | null) => void;
   compact?: boolean;
   showcase?: boolean;
+  dismissOnOutside?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const size = 620;
@@ -404,6 +420,7 @@ function AttributeRadialBars({
               tabIndex={0}
               aria-pressed={on}
               aria-label={`${chartLabels[group.key]} ${formatScore(value)}`}
+              data-radar-keep={dismissOnOutside ? "" : undefined}
               onMouseEnter={() => onHover(group.key)}
               onMouseLeave={() => onHover(null)}
               onClick={() => choose(group.key)}
@@ -486,6 +503,7 @@ function AttributeRadialBars({
               fontSize={showcase ? "15" : "17"}
               fontWeight="800"
               className="cursor-pointer"
+              data-radar-keep={dismissOnOutside ? "" : undefined}
               style={{ paintOrder: "stroke", stroke: "rgba(8,10,16,0.88)", strokeWidth: 4 }}
               onMouseEnter={() => onHover(group.key)}
               onMouseLeave={() => onHover(null)}
@@ -503,7 +521,8 @@ function AttributeRadialBars({
       {activeGroup && activeValue != null && tooltipAnchor ? (
         <div
           role="tooltip"
-          className={`pointer-events-none absolute z-20 w-[9.6rem] rounded-2xl border border-white/15 bg-[#0b121a]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.5)] ${tooltipBelow ? "-translate-x-1/2 translate-y-3" : "-translate-x-1/2 -translate-y-[calc(100%+12px)]"}`}
+          data-radar-keep={dismissOnOutside ? "" : undefined}
+          className={`${dismissOnOutside ? "pointer-events-auto" : "pointer-events-none"} absolute z-20 w-[9.6rem] rounded-2xl border border-white/15 bg-[#0b121a]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.5)] ${tooltipBelow ? "-translate-x-1/2 translate-y-3" : "-translate-x-1/2 -translate-y-[calc(100%+12px)]"}`}
           style={{
             left: `${tooltipLeft}%`,
             top: `${((tooltipAnchor[1] - viewY) / viewH) * 100}%`,
