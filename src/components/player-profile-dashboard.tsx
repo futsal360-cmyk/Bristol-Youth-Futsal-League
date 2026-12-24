@@ -133,7 +133,6 @@ export function PlayerProfileDashboard({
               ) : null}
             </header>
               <div className="player-radar-card is-showcase">
-                <p className="px-1 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Stats Radar</p>
                 {ratings ? (
                   <PlayerStatsBoard
                     ratings={ratings}

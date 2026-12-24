@@ -980,7 +980,7 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 }
 
 .player-overview {
-  padding: 0.65rem 0.4rem 0.95rem;
+  padding: 0.55rem 0.35rem 0.95rem;
 }
 
 .player-overview-stage {
@@ -1051,6 +1051,9 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 }
 
 .player-radar-card.is-showcase {
+  margin-inline: -1.15rem;
+  padding: 0.2rem 0 0.1rem;
+  border-radius: 1.2rem;
   border-color: rgb(167 139 250 / 0.28);
   background:
     radial-gradient(80% 60% at 50% 38%, rgb(139 92 246 / 0.22), transparent 64%),
@@ -1070,7 +1073,7 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 .player-overview-stage .player-radar-card svg {
   width: 100%;
   height: auto;
-  max-height: calc(100dvh - 15.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 13.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 .player-snapshot {
