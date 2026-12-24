@@ -1,6 +1,4 @@
-import type { ReactNode } from "react";
 import { SeniorLogo } from "@/components/senior-logo";
-import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { packingCoachReport } from "@/data/packing-feedback";
 import type { PackingTotals } from "@/data/senior-leaderboard";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
@@ -23,76 +21,85 @@ export function SeniorCoachReport({
   const image = seniorPortrait(name);
   const title = profile?.name ?? name;
   return (
-    <article className={app ? "coach-report-app mt-8" : "mt-8"}>
-      <StagePanel>
-        {app ? (
-          <div className="coach-report-app-head">
-            <div className="min-w-0">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 · {side}</p>
-              <h1 className="mt-1 text-xl font-black uppercase leading-tight tracking-tight text-white">{title}</h1>
-              <p className="mt-1 text-sm text-[#9aa6b6]">Coaches report</p>
-            </div>
-            {image ? (
-              <img src={image} alt="" width={96} height={112} className="coach-report-app-photo" />
-            ) : null}
+    <article className={app ? "coach-report coach-report-app" : "coach-report"}>
+      <header className="coach-report-head">
+        <div className="coach-report-identity">
+          {app ? null : <SeniorLogo className="coach-report-logo" />}
+          <div className="min-w-0">
+            <p className="coach-report-kicker">Futsal 360 · {side}</p>
+            <h1 className="coach-report-name">{title}</h1>
+            <p className="coach-report-label">Coaches report</p>
           </div>
-        ) : (
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <SeniorLogo className="h-16 w-16 sm:h-20 sm:w-20" />
-            <PageHeading kicker={`Futsal 360 · ${side}`} title={title}>
-              Coaches report
-            </PageHeading>
-          </div>
-          {image ? (
-            <img src={image} alt="" width={160} height={192} className="h-24 w-20 shrink-0 object-contain object-bottom sm:h-32 sm:w-24" />
-          ) : null}
         </div>
-        )}
-        {report ? (
-          <div className="mt-8 space-y-8">
-            <ReportSection kicker="Overview" title="Overview" tone="gold" app={app}>
-              {report.overview}
-            </ReportSection>
-            <ReportSection kicker="Keep" title={app ? "Strengths" : "Strength"} tone="green" app={app}>
-              {report.strength}
-            </ReportSection>
-            <ReportSection kicker="Work on" title={app ? "Areas to Improve" : "Development"} tone="amber" app={app} priority>
-              {report.development}
-            </ReportSection>
-            <ReportSection kicker="Next" title="Next Step" tone="sky" app={app} priority>
-              {report.nextStep}
-            </ReportSection>
-          </div>
-        ) : (
-          <p className="mt-8 text-base leading-7 text-[#c5d0dc]">There is not enough packing data for this side to write feedback yet.</p>
-        )}
-      </StagePanel>
-    </article>
-  );
-}
+        {image ? (
+          <img src={image} alt="" width={app ? 96 : 160} height={app ? 112 : 192} className="coach-report-photo" />
+        ) : null}
+      </header>
 
-function ReportSection({
-  kicker,
-  title,
-  tone,
-  app = false,
-  priority = false,
-  children,
-}: {
-  kicker: string;
-  title: string;
-  tone: "gold" | "amber" | "green" | "sky";
-  app?: boolean;
-  priority?: boolean;
-  children: ReactNode;
-}) {
-  const kickerClass = tone === "green" ? "text-[#8fd14f]" : tone === "amber" ? "text-[#f0b45a]" : tone === "sky" ? "text-[#8eb7ff]" : "text-[#e8b84a]";
-  return (
-    <section className={app ? `coach-report-section${priority ? " is-priority" : ""}` : undefined}>
-      <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${kickerClass}`}>{kicker}</p>
-      <h2 className="mt-2 text-xl font-black tracking-tight text-white">{title}</h2>
-      <p className="mt-3 text-base leading-7 text-[#c5d0dc]">{children}</p>
-    </section>
+      {report ? (
+        <div className="coach-report-body">
+          <section className="coach-report-picture" aria-labelledby="coach-report-picture">
+            <h2 id="coach-report-picture">The big picture</h2>
+            <p className="coach-report-picture-copy">{report.picture}</p>
+          </section>
+
+          <section className="coach-report-strengths" aria-labelledby="coach-report-strengths">
+            <h2 id="coach-report-strengths">Your strengths</h2>
+            {report.strengths.length > 0 ? (
+              <ul className="coach-report-strength-grid">
+                {report.strengths.map((item) => (
+                  <li key={item.title} className="coach-report-strength">
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                    <p className="coach-report-benefit">{item.benefit}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="coach-report-empty">{report.strength}</p>
+            )}
+          </section>
+
+          <section className="coach-report-priorities" aria-labelledby="coach-report-priorities">
+            <h2 id="coach-report-priorities">Your development priorities</h2>
+            {report.priorities.length > 0 ? (
+              <ol className="coach-report-priority-list">
+                {report.priorities.map((item, index) => (
+                  <li key={item.title} className="coach-report-priority">
+                    <div className="coach-report-priority-head">
+                      <span className="coach-report-priority-index">{String(index + 1).padStart(2, "0")}</span>
+                      <h3>{item.title}</h3>
+                    </div>
+                    <div className="coach-report-priority-parts">
+                      <div>
+                        <p className="coach-report-part-label">The issue</p>
+                        <p>{item.issue}</p>
+                      </div>
+                      <div>
+                        <p className="coach-report-part-label">Why it matters</p>
+                        <p>{item.why}</p>
+                      </div>
+                      <div className="coach-report-how">
+                        <p className="coach-report-part-label">How to improve</p>
+                        <p>{item.how}</p>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="coach-report-empty">{report.development}</p>
+            )}
+          </section>
+
+          <section className="coach-report-challenge" aria-labelledby="coach-report-challenge">
+            <h2 id="coach-report-challenge">Your next match challenge</h2>
+            <p className="coach-report-challenge-copy">{report.challenge}</p>
+          </section>
+        </div>
+      ) : (
+        <p className="coach-report-empty coach-report-empty-block">There is not enough packing data for this side to write feedback yet.</p>
+      )}
+    </article>
   );
 }

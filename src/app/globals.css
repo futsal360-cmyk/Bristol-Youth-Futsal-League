@@ -1187,6 +1187,288 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   outline-offset: 1px;
 }
 
+.coach-report {
+  overflow: hidden;
+  border-radius: 1.6rem;
+  border: 1px solid rgb(232 184 74 / 0.18);
+  background:
+    radial-gradient(circle at top right, rgb(109 62 168 / 0.28), transparent 34%),
+    radial-gradient(circle at top left, rgb(26 39 64 / 0.9), transparent 42%),
+    linear-gradient(180deg, #141a2c 0%, #0b1020 58%, #120c1c 100%);
+  color: #f4efe4;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.32);
+}
+
+.coach-report-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem 1.15rem 1.1rem;
+  border-bottom: 1px solid rgb(232 184 74 / 0.16);
+}
+
+.coach-report-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.coach-report-logo {
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: none;
+}
+
+.coach-report-kicker {
+  color: #f3d48a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.coach-report-name {
+  margin-top: 0.28rem;
+  color: #fff;
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.coach-report-label {
+  margin-top: 0.4rem;
+  color: #c9b48a;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.coach-report-photo {
+  width: 4.6rem;
+  height: 5.6rem;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.coach-report-body {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.1rem 1.05rem 1.2rem;
+}
+
+.coach-report h2 {
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.coach-report-picture,
+.coach-report-challenge {
+  padding: 1rem 1rem 1.05rem;
+  border-radius: 1.15rem;
+}
+
+.coach-report-picture {
+  border: 1px solid rgb(232 184 74 / 0.22);
+  background:
+    linear-gradient(135deg, rgb(232 184 74 / 0.12), transparent 46%),
+    rgb(8 12 24 / 0.45);
+}
+
+.coach-report-picture h2,
+.coach-report-challenge h2,
+.coach-report-strengths h2,
+.coach-report-priorities h2 {
+  color: #f3d48a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.coach-report-picture-copy {
+  margin-top: 0.7rem;
+  max-width: 40rem;
+  color: #f7f1e4;
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.coach-report-strengths,
+.coach-report-priorities {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.coach-report-strength-grid,
+.coach-report-priority-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-report-strength {
+  padding: 0.85rem 0.9rem 0.9rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(143 209 79 / 0.22);
+  background:
+    linear-gradient(180deg, rgb(143 209 79 / 0.1), transparent 58%),
+    rgb(10 18 16 / 0.55);
+}
+
+.coach-report-strength h3,
+.coach-report-priority h3 {
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.coach-report-strength p,
+.coach-report-priority p,
+.coach-report-empty {
+  margin-top: 0.4rem;
+  color: #d5deea;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.coach-report-benefit {
+  color: #c5ddb0 !important;
+  font-size: 0.84rem;
+}
+
+.coach-report-priorities {
+  padding: 0.95rem 0.8rem 0.9rem;
+  border-radius: 1.2rem;
+  border: 1px solid rgb(232 184 74 / 0.28);
+  background:
+    linear-gradient(180deg, rgb(88 42 140 / 0.22), transparent 28%),
+    rgb(12 10 24 / 0.55);
+}
+
+.coach-report-priority {
+  padding: 0.9rem 0.85rem 0.95rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(8 10 20 / 0.55);
+}
+
+.coach-report-priority-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.coach-report-priority-index {
+  color: #f3d48a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.coach-report-priority-parts {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+
+.coach-report-part-label {
+  margin-top: 0 !important;
+  color: #f3d48a !important;
+  font-size: 0.64rem !important;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.coach-report-how {
+  padding: 0.7rem 0.75rem 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgb(232 184 74 / 0.22);
+  background: rgb(232 184 74 / 0.08);
+}
+
+.coach-report-how p:last-child {
+  color: #fff4d6;
+  font-weight: 650;
+}
+
+.coach-report-challenge {
+  border: 1px solid rgb(243 212 138 / 0.4);
+  background:
+    linear-gradient(135deg, rgb(232 184 74 / 0.2), rgb(88 42 140 / 0.18)),
+    #161226;
+}
+
+.coach-report-challenge-copy {
+  margin-top: 0.7rem;
+  color: #fff;
+  font-size: 1.08rem;
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.coach-report-empty-block {
+  margin: 1.1rem 1.05rem 1.2rem;
+}
+
+@media (min-width: 720px) {
+  .coach-report-head,
+  .coach-report-body {
+    padding-left: 1.45rem;
+    padding-right: 1.45rem;
+  }
+
+  .coach-report-photo {
+    width: 5.6rem;
+    height: 6.8rem;
+  }
+
+  .coach-report-strength-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .coach-report-priority-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .coach-report-picture-copy {
+    font-size: 1.28rem;
+  }
+}
+
+.coach-report-app {
+  margin-top: 0;
+  border-radius: 1.15rem;
+}
+
+.coach-report-app .coach-report-head,
+.coach-report-app .coach-report-body {
+  padding-left: 0.85rem;
+  padding-right: 0.85rem;
+}
+
+.coach-report-app .coach-report-name {
+  font-size: 1.35rem;
+}
+
+.coach-report-app .coach-report-picture-copy,
+.coach-report-app .coach-report-challenge-copy {
+  font-size: 1rem;
+}
+
 .coach-report-app-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1755,42 +2037,16 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
 }
 
 .player-dash-app .coach-report-app h1 {
-  font-size: 1.45rem;
+  font-size: 1.35rem;
 }
 
 .player-dash-app .coach-report-app h2 {
-  margin-top: 0.28rem;
-  font-size: 1.22rem;
-  letter-spacing: -0.03em;
+  margin-top: 0;
+  letter-spacing: 0.16em;
 }
 
-.player-dash-app .coach-report-app .space-y-8 {
-  margin-top: 1.45rem;
-}
-
-.player-dash-app .coach-report-app .space-y-8 > section {
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--app-line);
-}
-
-.player-dash-app .coach-report-app .space-y-8 > section:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.player-dash-app .coach-report-section.is-priority {
-  margin-top: 0.15rem;
-  padding: 0.85rem 0.8rem 0.9rem;
-  border: 1px solid rgb(232 184 74 / 0.18);
-  border-radius: var(--app-radius-sm);
-  background: rgb(232 184 74 / 0.05);
-}
-
-.player-dash-app .coach-report-app .space-y-8 p:last-child {
-  max-width: 38rem;
-  color: #d7e0eb;
-  font-size: 0.98rem;
-  line-height: 1.65;
+.player-dash-app .coach-report-app p {
+  color: inherit;
 }
 
 .player-dash-app .player-dock {
