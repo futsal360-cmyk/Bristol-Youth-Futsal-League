@@ -230,6 +230,7 @@ async function SeniorPlayer({
             teamAverage={teamAverage}
             averageLabel={averageLabel}
             matches={matches}
+            packingGames={side ? packing.matches.filter((game) => game.name === player && game.side === side) : []}
             team={team}
             nextStep={side ? packingCoachReport(player, side, packing.totals)?.nextStep ?? null : null}
             app
