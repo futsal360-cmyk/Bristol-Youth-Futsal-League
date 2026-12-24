@@ -208,7 +208,7 @@ async function SeniorPlayer({
             sides={played.map((record) => record.side)}
             hrefFor={(name) => {
               const params = new URLSearchParams();
-              if (appTab !== "home") params.set("view", appTab);
+              if (appTab !== "overview" && appTab !== "games") params.set("view", appTab);
               params.set("team", sideQuery(name as SeniorSide));
               params.set("app", "1");
               return `/seniors/${slug}?${params.toString()}`;
@@ -230,7 +230,7 @@ async function SeniorPlayer({
             awardCount={cabinet?.awards.length ?? 0}
             team={team}
             app
-            initialTab={appTab === "games" ? "home" : appTab}
+            initialTab={appTab === "games" ? "overview" : appTab}
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
               side ? (
@@ -278,7 +278,6 @@ async function SeniorPlayer({
                 <HighlightReel clips={highlights.map((clip) => ({ ...clip, label: clip.kind }))} />
               </>
             }
-            note={!side ? "Stats and comparisons start once a player has two games for one team." : null}
           />
         </TeamRadarProvider>
       </div>
