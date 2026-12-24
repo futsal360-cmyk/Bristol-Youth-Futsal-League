@@ -74,7 +74,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
             <select
               value={first.name}
               onChange={(event) => setFirstName(event.target.value)}
-              className="mt-2 block w-full rounded-2xl border border-white/15 bg-[#202b3d] px-4 py-3 text-sm font-semibold text-white"
+              className="mt-2 block w-full rounded-2xl border border-white/15 bg-[#2c2540] px-4 py-3 text-sm font-semibold text-white"
             >
               {ordered.map((player) => (
                 <option key={player.name} value={player.name}>
@@ -90,7 +90,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
             <select
               value={second?.name ?? ""}
               onChange={(event) => setSecondName(event.target.value)}
-              className="mt-2 block w-full rounded-2xl border border-white/15 bg-[#202b3d] px-4 py-3 text-sm font-semibold text-white"
+              className="mt-2 block w-full rounded-2xl border border-white/15 bg-[#2c2540] px-4 py-3 text-sm font-semibold text-white"
             >
               <option value="">Choose a player</option>
               {ordered
@@ -175,12 +175,12 @@ function CompareRadar({ first, second }: { first: ComparePlayer; second: Compare
   }
 
   return (
-    <figure className="mt-3 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,#2a3850_0%,#202b3d_68%)] px-2 pb-4 pt-2">
+    <figure className="mt-3 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,#3a3154_0%,#2c2540_68%)] px-2 pb-4 pt-2">
       <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${first.name} and ${second.name} attribute radar`} className="mx-auto h-auto w-full max-w-sm">
         <defs>
           <radialGradient id={`${uid}-field`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#24344a" />
-            <stop offset="100%" stopColor="#202b3d" />
+            <stop offset="0%" stopColor="#3a3154" />
+            <stop offset="100%" stopColor="#2c2540" />
           </radialGradient>
           <linearGradient id={`${uid}-first`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={firstColor} stopOpacity="0.55" />

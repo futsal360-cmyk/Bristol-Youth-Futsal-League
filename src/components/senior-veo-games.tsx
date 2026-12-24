@@ -3,7 +3,7 @@ import type { SeniorFullGame } from "@/data/senior-veo";
 
 export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
   return (
-    <div className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
+    <div className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
       <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">VEO Full games</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
         Full match recordings. A public Goal or Save tag named after a player is added to that player’s profile.

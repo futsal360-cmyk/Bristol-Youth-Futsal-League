@@ -158,7 +158,7 @@ export function MatchRatingSummary({
   if (matches.length === 0) return null;
   return (
     <section className={dark ? "p-5 sm:p-6" : "mt-8"}>
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-4 text-[#e7edf4] sm:p-5">
+      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-4 text-[#e7edf4] sm:p-5">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Match ratings</h2>
         <ul className="mt-4 space-y-2">
           {matches.map((match, index) => (
@@ -231,7 +231,7 @@ export function SeasonRecord({
   ];
 
   return (
-    <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] sm:p-6">
+    <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">National Futsal Series</h2>
         <a href={shown.sourceUrl} className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">
@@ -274,7 +274,7 @@ export function LeagueRecord({
   if (!record || lines.length === 0) return null;
 
   return (
-    <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] sm:p-6">
+    <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">National Futsal League</h2>
         <a href={record.profileUrl} className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">
@@ -383,7 +383,7 @@ export function SeniorProfileView({
 
       {profile ? (
       <>
-      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] sm:p-6">
+      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">{profile.shortName} against the average {side} outfield player</h2>
         <div className="mt-5">
           <CompareChart attributes={profile.attributes} shortName={profile.shortName} />
@@ -407,7 +407,7 @@ export function SeniorProfileView({
       </section>
 
       {profile.development ? (
-        <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] sm:p-6">
+        <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Performance development</h2>
           <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
             {profile.development.firstLabel}: {profile.development.firstMatches}. {profile.development.latestLabel}:{" "}
@@ -420,7 +420,7 @@ export function SeniorProfileView({
         </section>
       ) : null}
 
-      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] sm:p-6">
+      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Above or below average</h2>
         <div className="mt-5">
           <DifferenceChart rows={profile.differences} />
@@ -428,7 +428,7 @@ export function SeniorProfileView({
       </section>
 
       {profile.matches.length > 0 ? (
-      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#2a3850_0%,#202b3d_72%)] p-5 text-[#e7edf4] sm:p-6">
+      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
         <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
         <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Each match</h2>
         <div className="mt-6 overflow-x-auto">
