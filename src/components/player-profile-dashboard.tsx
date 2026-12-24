@@ -331,7 +331,7 @@ function packingStats(game: FormPackingGame | null) {
   if (!game) return [];
   const hasPacking = game.time > 0 && (game.positive !== undefined || game.positivePasses !== undefined);
   if (!hasPacking) return [];
-  const rows: { label: string; value: string }[] = [{ label: "Minutes played", value: packingNumber(game.time * 20) }];
+  const rows: { label: string; value: string }[] = [{ label: "Minutes played", value: packingNumber(game.time * 40) }];
   const fields: [string, number | undefined][] = [
     ["Positive passes", game.positivePasses],
     ["Negative passes", game.negativePasses],
