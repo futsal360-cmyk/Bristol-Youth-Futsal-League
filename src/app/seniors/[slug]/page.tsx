@@ -233,7 +233,7 @@ async function SeniorPlayer({
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
               side ? (
-                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} />
+                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} app />
               ) : (
                 <p className="px-4 py-3 text-sm leading-6 text-[#c5d0dc]">A coaches report appears once this player has two games for one team.</p>
               )

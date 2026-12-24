@@ -213,7 +213,7 @@ export function AwardSections({
 
 export function CategoryNav({ categories }: { categories: AwardCategory[] }) {
   return (
-    <nav className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Award categories">
+    <nav className="award-category-nav mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Award categories">
       {categories.map((category) => (
         <a
           key={category.id}

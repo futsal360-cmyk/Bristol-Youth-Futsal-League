@@ -56,7 +56,7 @@ export function PlayerStatsBoard({
         {compact ? <p className="text-xs text-[#9aa6b6]">Green is above 75, amber is around it, red is a gap.</p> : null}
         <div className={`${compact ? "mt-3" : "mt-5"} grid items-center gap-6 ${stacked ? "" : "sm:grid-cols-[9.5rem_1fr]"}`}>
           {stacked ? null : <OverallBadge value={ratings.overall} name={name} />}
-          <ul className={`grid ${compact ? "gap-1.5" : "gap-2"}`}>
+          <ul className={`grid ${compact ? "player-attr-list gap-1.5" : "gap-2"}`}>
             {groups.map((group) => {
               const value = shownScore(ratings, group.key);
               const color = ratingBand(value);
@@ -77,14 +77,14 @@ export function PlayerStatsBoard({
                       onBlur={() => setHover((current) => (current === group.key ? null : current))}
                     />
                     {stacked ? (
-                      <span className={`${compact ? "text-lg" : "text-xl"} text-right font-black tabular-nums leading-none`} style={{ color }}>
+                      <span className={`player-attr-score ${compact ? "text-lg" : "text-xl"} text-right font-black tabular-nums leading-none`} style={{ color }}>
                         {value}
                       </span>
                     ) : null}
                   </div>
-                  <span className={`relative block ${compact ? "h-2" : "h-2.5"} overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] ${stacked ? "mt-1.5" : ""}`}>
+                  <span className={`player-attr-track relative block ${compact ? "h-2" : "h-2.5"} overflow-hidden rounded-sm bg-black/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] ${stacked ? "mt-1.5" : ""}`}>
                     <span
-                      className="block h-full rounded-sm transition-[width] duration-500"
+                      className="player-attr-fill block h-full rounded-sm transition-[width] duration-500"
                       style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})`, boxShadow: on ? `0 0 12px ${color}` : undefined }}
                     />
                     <span className="absolute inset-y-0 left-[75%] w-px bg-white/50" />
@@ -232,7 +232,7 @@ function AttributeRadialBars({
   const size = 620;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = showcase ? 278 : 238;
+  const radius = showcase ? 258 : 238;
   const inner = showcase ? 16 : 22;
   const playerFill = "#8b5cf6";
   const playerFillActive = "#a78bfa";
@@ -314,10 +314,10 @@ function AttributeRadialBars({
     onHover(key);
   }
 
-  const viewX = showcase ? -22 : -18;
-  const viewY = showcase ? 8 : 34;
-  const viewW = showcase ? 664 : 656;
-  const viewH = showcase ? 604 : 556;
+  const viewX = showcase ? -72 : -18;
+  const viewY = showcase ? 2 : 34;
+  const viewW = showcase ? 764 : 656;
+  const viewH = showcase ? 640 : 556;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
@@ -325,14 +325,14 @@ function AttributeRadialBars({
 
   return (
     <figure className={`relative w-full overflow-visible rounded-[1.75rem] border shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${showcase ? "player-radar-showcase border-[#a78bfa]/30 bg-[radial-gradient(circle_at_50%_42%,rgba(139,92,246,0.34),rgba(8,10,18,0.98)_62%)] px-0 pb-1 pt-1" : `border-white/10 bg-[linear-gradient(180deg,rgba(42,24,68,0.72),rgba(8,12,18,0.96))] ${compact ? "mt-0 px-1 pb-2 pt-2" : "mt-3 px-2 pb-4 pt-4 sm:px-3"}`}`}>
-      <div className={`flex flex-wrap items-center gap-1.5 px-1 ${showcase ? "justify-between" : ""}`} aria-label="Chart legend">
-        <div className="flex flex-wrap gap-1.5">
-        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold ${showcase ? "border-[#c4b5fd]/40 bg-[#8b5cf6]/20 text-white" : "border-[#8b5cf6]/30 bg-[#8b5cf6]/10 text-[#ddd6fe]"}`}>
+      <div className={`flex items-center gap-1.5 px-1 ${showcase ? "flex-wrap justify-between" : "flex-wrap"}`} aria-label="Chart legend">
+        <div className={`flex gap-1.5 ${showcase ? "min-w-0 flex-nowrap" : "flex-wrap"}`}>
+        <span className={`inline-flex items-center gap-1.5 rounded-full border font-semibold ${showcase ? "whitespace-nowrap border-[#c4b5fd]/40 bg-[#8b5cf6]/20 px-2 py-1 text-[0.62rem] text-white" : "border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-2.5 py-1 text-[0.68rem] text-[#ddd6fe]"}`}>
           <span className="h-2 w-2 rounded-full bg-[#a78bfa] shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
           Player score
         </span>
         {teamAverage ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.68rem] font-semibold text-[#c5d0dc]">
+          <span className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 font-semibold text-[#c5d0dc] ${showcase ? "whitespace-nowrap px-2 py-1 text-[0.62rem]" : "px-2.5 py-1 text-[0.68rem]"}`}>
             <span className="h-px w-3 bg-[#9aa6b6]" />
             {averageLabel}
           </span>
@@ -343,10 +343,10 @@ function AttributeRadialBars({
           <button
             type="button"
             aria-pressed={showComparison}
-            className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#e8b84a]/35 bg-[#e8b84a]/10 px-3 text-[0.72rem] font-semibold text-[#f3d48a] hover:bg-[#e8b84a]/20"
+            className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#e8b84a]/35 bg-[#e8b84a]/10 font-semibold text-[#f3d48a] hover:bg-[#e8b84a]/20 ${showcase ? "h-7 px-2 text-[0.62rem]" : "h-8 px-3 text-[0.72rem]"}`}
             onClick={() => setShowComparison((current) => !current)}
           >
-            {showComparison ? (showcase ? "Hide" : "Hide team comparison") : showcase ? "Team" : "Show team comparison"}
+            {showcase ? (showComparison ? "Hide comparison" : "Team comparison") : showComparison ? "Hide team comparison" : "Show team comparison"}
           </button>
         </div>
       ) : null}
@@ -396,7 +396,7 @@ function AttributeRadialBars({
           const on = active === group.key;
           const filled = radarReach(value) * segments;
           const outer = Math.max(inner + 10, reachLength(radarReach(value)));
-          const [scoreX, scoreY] = at(index, showcase ? radius - 78 : radius - 16);
+          const [scoreX, scoreY] = at(index, showcase ? radius - 64 : radius - 16);
           return (
             <g
               key={group.key}
@@ -467,14 +467,14 @@ function AttributeRadialBars({
           const side = Math.cos(angle);
           const vertical = Math.sin(angle);
           const distance = showcase
-            ? radius - (Math.abs(side) > 0.45 ? 62 : 38)
+            ? radius + (Math.abs(side) > 0.45 ? 22 : 28)
             : radius + (Math.abs(side) > 0.45 ? 16 : 20);
           const [x, y] = at(index, distance);
           const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
           const lines = labelLines(group.key);
           const on = active === group.key;
           const shift = lines.length > 1 ? -6 : 0;
-          const topNudge = vertical < -0.7 ? -4 : vertical > 0.7 ? (showcase ? 2 : 6) : 0;
+          const topNudge = vertical < -0.7 ? (showcase ? -8 : -4) : vertical > 0.7 ? (showcase ? 10 : 6) : 0;
           return (
             <text
               key={`${group.key}-label`}

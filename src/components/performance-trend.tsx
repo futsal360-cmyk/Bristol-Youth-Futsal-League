@@ -78,7 +78,7 @@ export function PerformanceTrend({
       <div
         className={
           dark
-            ? "overflow-visible rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-4 pb-4 pt-4"
+            ? "player-trend-card overflow-visible rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-4 pb-4 pt-4"
             : "overflow-visible rounded-3xl border border-black/10 bg-[linear-gradient(180deg,#f4faf6_0%,#ffffff_72%)] px-4 pb-4 pt-4"
         }
       >

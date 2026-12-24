@@ -980,7 +980,8 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 }
 
 .player-overview {
-  padding: 0.55rem 0.35rem 0.95rem;
+  overflow: visible;
+  padding: 0.55rem 0.7rem 0.7rem;
 }
 
 .player-overview-stage {
@@ -1001,7 +1002,44 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 }
 
 .player-overview h1 {
-  font-size: 1.35rem;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.player-rating-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.player-rating-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(0 0 0 / 0.28);
+  padding: 0.42rem 0.6rem;
+}
+
+.player-rating-card span {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3d48a;
+  white-space: nowrap;
+}
+
+.player-rating-card strong {
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .player-overview-photo {
@@ -1050,9 +1088,13 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   padding: 0.4rem 0.15rem 0.3rem;
 }
 
+.player-radar-showcase .inline-flex {
+  padding-inline: 0.45rem;
+}
+
 .player-radar-card.is-showcase {
-  margin-inline: -1.15rem;
-  padding: 0.2rem 0 0.1rem;
+  margin-inline: 0;
+  padding: 0.3rem 0.1rem 0.05rem;
   border-radius: 1.2rem;
   border-color: rgb(167 139 250 / 0.28);
   background:
@@ -1073,7 +1115,7 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 .player-overview-stage .player-radar-card svg {
   width: 100%;
   height: auto;
-  max-height: calc(100dvh - 13.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 16.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 .player-overview-cabinet {
@@ -1126,11 +1168,11 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   color: rgb(255 255 255 / 0.62);
   min-width: 0;
   padding-inline: 0.05rem;
-  font-size: 0.5rem;
+  font-size: 0.52rem;
   font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1.1;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  text-transform: none;
   transition: background-color 160ms ease, color 160ms ease;
 }
 
@@ -1143,6 +1185,24 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 .player-dock-item:focus-visible {
   outline: 2px solid #f3d48a;
   outline-offset: 1px;
+}
+
+.coach-report-app-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.coach-report-app-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.coach-report-app-photo {
+  width: 4.4rem;
+  height: 5.2rem;
+  object-fit: contain;
+  object-position: bottom;
 }
 
 @media (min-width: 768px) {
@@ -1177,6 +1237,475 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 @media (prefers-reduced-motion: reduce) {
   .player-dock-item {
     transition: none;
+  }
+}
+
+/* F360 player app design system. Scoped so the website player pages stay as they are. */
+html[data-seniors-app="true"] .seniors-app-shell,
+.player-dash-app {
+  --app-bg: #070b14;
+  --app-surface: #101624;
+  --app-surface-2: #161d2c;
+  --app-inset: rgb(255 255 255 / 0.035);
+  --app-line: rgb(214 206 232 / 0.14);
+  --app-line-strong: rgb(232 184 74 / 0.34);
+  --app-gold: #e8b84a;
+  --app-gold-soft: #f3d48a;
+  --app-purple: #8b5cf6;
+  --app-text: #f4f7fb;
+  --app-muted: #b7c3d1;
+  --app-faint: #8ea0b5;
+  --app-good: #8fd14f;
+  --app-mid: #e6c15a;
+  --app-low: #e05a4f;
+  --app-radius-sm: 0.75rem;
+  --app-radius: 1.05rem;
+  --app-radius-lg: 1.25rem;
+  --app-space-1: 0.35rem;
+  --app-space-2: 0.65rem;
+  --app-space-3: 0.9rem;
+  --app-space-4: 1.15rem;
+  --app-type-kicker: 0.62rem;
+  --app-type-body: 0.95rem;
+  --app-type-title: 1.5rem;
+  --app-type-stat: 1.55rem;
+  --app-icon: 1.05rem;
+  --app-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  --app-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --app-ease: 180ms ease;
+}
+
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage {
+  background:
+    radial-gradient(70% 42% at 50% -8%, rgb(88 48 140 / 0.22), transparent 62%),
+    radial-gradient(46% 30% at 100% 0%, rgb(232 184 74 / 0.06), transparent 58%),
+    var(--app-bg);
+}
+
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage::before {
+  opacity: 0.045;
+  background-image:
+    radial-gradient(circle at center, transparent 10px, rgb(214 206 232 / 0.85) 10.4px 11px, transparent 11.4px 22px, rgb(214 206 232 / 0.4) 22.4px 23px, transparent 23.4px),
+    radial-gradient(circle at center, rgb(232 184 74 / 0.55) 0.6px, transparent 0.9px);
+  background-size: 108px 108px, 27px 27px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 78% at 50% 28%, #000 28%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 78% at 50% 28%, #000 28%, transparent 100%);
+}
+
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage::after {
+  opacity: 0.035;
+}
+
+html[data-seniors-app="true"] .seniors-app-top {
+  margin-bottom: 0.75rem;
+}
+
+html[data-seniors-app="true"] .seniors-app-top p:first-child {
+  letter-spacing: 0.2em;
+}
+
+html[data-seniors-app="true"] .seniors-app-top button {
+  border-color: var(--app-line);
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: var(--app-highlight);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+html[data-seniors-app="true"] .seniors-app-top button:active {
+  transform: scale(0.98);
+}
+
+.player-dash-app .player-dash-view {
+  display: grid;
+  gap: var(--app-space-2);
+  animation: app-view-in 220ms ease;
+}
+
+.player-dash-app .player-section-kicker {
+  margin: 0;
+  color: var(--app-gold-soft);
+  font-size: var(--app-type-kicker);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.player-dash-app .player-section-meta {
+  color: var(--app-muted);
+}
+
+.player-dash-app .player-overview,
+.player-dash-app .player-panel {
+  border-radius: var(--app-radius-lg);
+  border-color: var(--app-line);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 18%),
+    linear-gradient(180deg, var(--app-surface-2), var(--app-surface));
+  box-shadow: var(--app-shadow), var(--app-highlight);
+}
+
+.player-dash-app .player-overview {
+  padding: var(--app-space-3) var(--app-space-3) var(--app-space-2);
+}
+
+.player-dash-app .player-overview h1,
+.player-dash-app .player-panel h1,
+.player-dash-app .coach-report-app h1 {
+  color: var(--app-text);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.player-dash-app .player-panel h1 {
+  margin-top: 0.2rem;
+  font-size: var(--app-type-title);
+  line-height: 1.08;
+}
+
+.player-dash-app .player-rating-summary {
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-2);
+}
+
+.player-dash-app .player-rating-card,
+.player-dash-app .player-form-stat {
+  border-radius: var(--app-radius-sm);
+  border-color: var(--app-line);
+  background: var(--app-inset);
+  box-shadow: none;
+}
+
+.player-dash-app .player-rating-card {
+  padding: 0.55rem 0.75rem;
+}
+
+.player-dash-app .player-rating-card span,
+.player-dash-app .player-form-stat dt {
+  color: var(--app-gold-soft);
+  font-size: var(--app-type-kicker);
+  letter-spacing: 0.16em;
+}
+
+.player-dash-app .player-rating-card strong,
+.player-dash-app .player-form-stat dd {
+  font-size: var(--app-type-stat);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.player-dash-app .player-radar-card.is-showcase {
+  margin-top: var(--app-space-2);
+  border-radius: var(--app-radius);
+  border-color: rgb(167 139 250 / 0.2);
+  background:
+    radial-gradient(70% 55% at 50% 40%, rgb(109 40 217 / 0.18), transparent 68%),
+    rgb(7 9 16 / 0.55);
+  box-shadow: var(--app-highlight);
+}
+
+.player-dash-app .player-radar-showcase {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 360px) {
+  .player-dash-app .player-radar-showcase .inline-flex {
+    font-size: 0.58rem;
+  }
+}
+
+.player-dash-app .player-overview-stage .player-radar-card svg {
+  max-height: calc(100dvh - 18.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.player-dash-app .player-panel p,
+.player-dash-app .coach-report-app p {
+  color: var(--app-muted);
+}
+
+.player-dash-app .player-panel .player-attr-fill {
+  transform-origin: left center;
+  animation: app-bar-in 520ms ease;
+}
+
+.player-dash-app .player-attr-list {
+  gap: 0;
+}
+
+.player-dash-app .player-attr-list > li {
+  padding: 0.7rem 0.05rem 0.75rem;
+  border-bottom: 1px solid rgb(214 206 232 / 0.08);
+  border-radius: 0;
+}
+
+.player-dash-app .player-attr-list > li:last-child {
+  border-bottom: 0;
+}
+
+.player-dash-app .player-attr-list button {
+  color: var(--app-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+
+.player-dash-app .player-attr-score {
+  min-width: 2.4rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.player-dash-app .player-attr-track {
+  height: 0.42rem;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35);
+}
+
+.player-dash-app .player-attr-fill {
+  border-radius: 999px;
+}
+
+.player-dash-app .player-form-stat {
+  padding: 0.7rem 0.45rem 0.65rem;
+}
+
+.player-dash-app .player-trend-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.85rem 0 0.15rem;
+  box-shadow: none;
+}
+
+.player-dash-app .player-form-list {
+  gap: 0;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--app-line);
+}
+
+.player-dash-app .player-panel ul > li.player-form-match {
+  border-width: 0 0 1px;
+  border-color: var(--app-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.8rem 0.1rem;
+  transition: background-color var(--app-ease);
+}
+
+.player-dash-app .player-panel ul > li.player-form-match:active {
+  background: rgb(255 255 255 / 0.03);
+}
+
+.player-dash-app .player-panel > section,
+.player-dash-app .player-panel > div.mt-6 {
+  margin-top: 1rem;
+  border-radius: var(--app-radius);
+  border-color: var(--app-line);
+  background: var(--app-inset);
+  box-shadow: none;
+}
+
+.player-dash-app .player-overview-cabinet {
+  margin-top: 1rem;
+  padding: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--app-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.player-dash-app .award-badge {
+  width: 3.15rem;
+  height: 3.15rem;
+  border-radius: 0.9rem;
+  transition: transform var(--app-ease), filter var(--app-ease);
+}
+
+.player-dash-app .award-badge:active {
+  transform: scale(0.96);
+}
+
+.player-dash-app .player-panel:has(.leaderboard-card),
+.player-dash-app .player-panel-flush {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.player-dash-app .player-panel:has(.leaderboard-card) h1 {
+  font-size: 1.7rem;
+}
+
+.player-dash-app .leaderboard-card {
+  border-radius: var(--app-radius);
+  border-color: var(--app-line);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 22%),
+    var(--app-surface);
+  box-shadow: var(--app-highlight);
+}
+
+.player-dash-app .leaderboard-card > .h-1 {
+  height: 2px;
+  opacity: 0.85;
+}
+
+.player-dash-app .leaderboard-card h2,
+.player-dash-app .leaderboard-card h3 {
+  letter-spacing: -0.035em;
+}
+
+.player-dash-app .leaderboard-slot {
+  border-radius: var(--app-radius-sm);
+  background: rgb(255 255 255 / 0.03);
+}
+
+.player-dash-app .award-category-nav a {
+  border-color: var(--app-line);
+  background: rgb(255 255 255 / 0.03);
+  color: var(--app-muted);
+  transition: background-color var(--app-ease), border-color var(--app-ease), color var(--app-ease);
+}
+
+.player-dash-app .award-category-nav a:active {
+  border-color: var(--app-line-strong);
+  color: var(--app-gold-soft);
+}
+
+.player-dash-app .coach-report-app .rounded-\[2rem\],
+.player-dash-app .player-panel-flush > article > div {
+  border-radius: var(--app-radius-lg);
+  border-color: var(--app-line);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 16%),
+    var(--app-surface);
+  box-shadow: var(--app-shadow), var(--app-highlight);
+}
+
+.player-dash-app .coach-report-app h1 {
+  font-size: 1.45rem;
+}
+
+.player-dash-app .coach-report-app h2 {
+  margin-top: 0.28rem;
+  font-size: 1.22rem;
+  letter-spacing: -0.03em;
+}
+
+.player-dash-app .coach-report-app .space-y-8 {
+  margin-top: 1.45rem;
+}
+
+.player-dash-app .coach-report-app .space-y-8 > section {
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--app-line);
+}
+
+.player-dash-app .coach-report-app .space-y-8 > section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.player-dash-app .coach-report-app .space-y-8 p:last-child {
+  max-width: 38rem;
+  color: #d7e0eb;
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.player-dash-app .player-dock {
+  border-radius: var(--app-radius);
+  border-color: var(--app-line);
+  background: rgb(8 12 20 / 0.92);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.34), var(--app-highlight);
+}
+
+.player-dash-app .player-dock-item {
+  border-radius: var(--app-radius-sm);
+  color: rgb(232 237 244 / 0.62);
+  font-size: 0.58rem;
+  letter-spacing: 0.01em;
+  transition: background-color var(--app-ease), color var(--app-ease), transform var(--app-ease);
+}
+
+.player-dash-app .player-dock-item svg {
+  width: var(--app-icon);
+  height: var(--app-icon);
+}
+
+.player-dash-app .player-dock-item:active {
+  transform: scale(0.97);
+}
+
+.player-dash-app .player-dock-item.is-active {
+  background: rgb(232 184 74 / 0.14);
+  color: var(--app-gold-soft);
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+}
+
+.player-dash-app button:focus-visible,
+.player-dash-app a:focus-visible {
+  outline: 2px solid var(--app-gold-soft);
+  outline-offset: 2px;
+}
+
+.player-dash-app .player-radar-showcase button,
+.player-dash-app .player-trend-card button {
+  transition: background-color var(--app-ease), border-color var(--app-ease), transform var(--app-ease);
+}
+
+.player-dash-app .player-radar-showcase button:active,
+.player-dash-app .player-trend-card button:active {
+  transform: scale(0.98);
+}
+
+@keyframes app-view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes app-bar-in {
+  from { transform: scaleX(0.15); }
+  to { transform: scaleX(1); }
+}
+
+@media (min-width: 768px) {
+  .player-dash-app {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  .player-dash-app .player-panel,
+  .player-dash-app .player-overview {
+    padding-inline: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-dash-app .player-dash-view,
+  .player-dash-app .player-panel .player-attr-fill {
+    animation: none;
+  }
+
+  .player-dash-app .player-dock-item,
+  .player-dash-app .award-badge,
+  .player-dash-app .player-radar-showcase button,
+  .player-dash-app .player-trend-card button,
+  .player-dash-app .award-category-nav a,
+  html[data-seniors-app="true"] .seniors-app-top button {
+    transition: none;
+  }
+
+  .player-dash-app .player-dock-item:active,
+  .player-dash-app .award-badge:active,
+  .player-dash-app .player-radar-showcase button:active,
+  .player-dash-app .player-trend-card button:active,
+  html[data-seniors-app="true"] .seniors-app-top button:active {
+    transform: none;
   }
 }
 

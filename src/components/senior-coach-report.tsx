@@ -11,21 +11,36 @@ export function SeniorCoachReport({
   profile,
   side,
   packing,
+  app = false,
 }: {
   name: string;
   profile: SeniorProfile | null;
   side: SeniorSide;
   packing: readonly PackingTotals[];
+  app?: boolean;
 }) {
   const report = packingCoachReport(name, side, packing);
   const image = seniorPortrait(name);
+  const title = profile?.name ?? name;
   return (
-    <article className="mt-8">
+    <article className={app ? "coach-report-app mt-8" : "mt-8"}>
       <StagePanel>
+        {app ? (
+          <div className="coach-report-app-head">
+            <div className="min-w-0">
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360 · {side}</p>
+              <h1 className="mt-1 text-xl font-black uppercase leading-tight tracking-tight text-white">{title}</h1>
+              <p className="mt-1 text-sm text-[#9aa6b6]">Coaches report</p>
+            </div>
+            {image ? (
+              <img src={image} alt="" width={96} height={112} className="coach-report-app-photo" />
+            ) : null}
+          </div>
+        ) : (
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-5">
             <SeniorLogo className="h-16 w-16 sm:h-20 sm:w-20" />
-            <PageHeading kicker={`Futsal 360 · ${side}`} title={profile?.name ?? name}>
+            <PageHeading kicker={`Futsal 360 · ${side}`} title={title}>
               Coaches report
             </PageHeading>
           </div>
@@ -33,6 +48,7 @@ export function SeniorCoachReport({
             <img src={image} alt="" width={160} height={192} className="h-24 w-20 shrink-0 object-contain object-bottom sm:h-32 sm:w-24" />
           ) : null}
         </div>
+        )}
         {report ? (
           <div className="mt-8 space-y-8">
             <ReportSection kicker="Overview" title="Overview" tone="gold">

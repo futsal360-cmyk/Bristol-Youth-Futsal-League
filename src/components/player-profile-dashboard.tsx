@@ -9,12 +9,12 @@ import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-t
 
 export type { PlayerProfileTab };
 
-const tabs: { id: PlayerProfileTab; label: string; short: string }[] = [
-  { id: "overview", label: "Overview", short: "Over" },
-  { id: "attributes", label: "Attributes", short: "Stats" },
-  { id: "form", label: "Form", short: "Form" },
-  { id: "reports", label: "Coaches Report", short: "Report" },
-  { id: "awards", label: "Awards", short: "Awards" },
+const tabs: { id: PlayerProfileTab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "attributes", label: "Attributes" },
+  { id: "form", label: "Form" },
+  { id: "reports", label: "Report" },
+  { id: "awards", label: "Awards" },
 ];
 
 function tabHref(slug: string, tab: PlayerProfileTab, team?: string, app?: boolean, base = "/seniors") {
@@ -92,7 +92,6 @@ export function PlayerProfileDashboard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const recent = matches.slice(0, 4);
   const rated = matches.flatMap((match) => (match.rating == null ? [] : [match.rating]));
   const best = rated.length > 0 ? Math.max(...rated) : null;
   const worst = rated.length > 0 ? Math.min(...rated) : null;
@@ -100,6 +99,7 @@ export function PlayerProfileDashboard({
   return (
     <div className={`player-dash ${app ? "player-dash-app" : ""}`}>
       <div className="player-dash-body">
+        <div key={showExtra ? "extra" : tab} className="player-dash-view">
         {showExtra && extra ? extra : null}
         {!showExtra && tab === "overview" ? (
           <section className="player-overview" aria-labelledby="player-overview-heading">
@@ -107,21 +107,25 @@ export function PlayerProfileDashboard({
             <header className="player-overview-id">
               <Portrait image={image} name={name} />
               <div className="min-w-0">
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#f3d48a]">Welcome back</p>
-                <h1 id="player-overview-heading" className="truncate text-2xl font-black uppercase tracking-tight text-white">
-                  {firstName(name)}
+                <p className="player-section-kicker">Welcome back</p>
+                <h1 id="player-overview-heading" className="text-xl font-black uppercase tracking-tight text-white">
+                  {name}
                 </h1>
-                <p className="truncate text-sm text-[#c5d0dc]">
-                  {name} · {side}
-                </p>
+                <p className="player-section-meta truncate text-sm text-[#c5d0dc]">{side}</p>
               </div>
-              {ratings ? (
-                <p className="player-ovr" style={{ color: ratingBand(ratings.overall) }}>
-                  <span>OVR</span>
-                  {ratings.overall}
-                </p>
-              ) : null}
             </header>
+            <div className="player-rating-summary">
+              <p className="player-rating-card">
+                <span>OVR</span>
+                <strong style={{ color: ratings ? ratingBand(ratings.overall) : "#9aa6b6" }}>{ratings ? ratings.overall : "—"}</strong>
+              </p>
+              <p className="player-rating-card">
+                <span>Average rating</span>
+                <strong style={{ color: average != null ? matchRatingColor(average) : "#9aa6b6" }}>
+                  {average != null ? matchRatingText(average) : "—"}
+                </strong>
+              </p>
+            </div>
               <div className="player-radar-card is-showcase">
                 {ratings ? (
                   <PlayerStatsBoard
@@ -141,31 +145,11 @@ export function PlayerProfileDashboard({
                 )}
               </div>
             </div>
-            {cabinetPanel ? <div className="player-overview-cabinet">{cabinetPanel}</div> : null}
-            <div className="player-snapshot">
-              <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Recent form</p>
-                {recent.length > 0 ? (
-                  <ul className="mt-2 grid gap-1.5">
-                    {recent.map((match, index) => (
-                      <li key={`${match.opponent}-${index}`} className="flex items-center justify-between gap-3 rounded-xl bg-black/25 px-3 py-2">
-                        <span className="truncate text-sm font-semibold text-white">{match.opponent}</span>
-                        <span className="text-base font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
-                          {match.rating == null ? "—" : matchRatingText(match.rating)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-sm text-[#9aa6b6]">Recent matches appear after rated games.</p>
-                )}
-              </div>
-            </div>
-            {compare}
           </section>
         ) : null}
         {!showExtra && tab === "attributes" ? (
           <section className="player-panel" aria-labelledby="player-attributes-heading">
+            <p className="player-section-kicker">Player analytics</p>
             <h1 id="player-attributes-heading" className="text-xl font-black tracking-tight text-white">
               Attributes
             </h1>
@@ -178,10 +162,13 @@ export function PlayerProfileDashboard({
                 Attribute marks use only this team’s games, and only once there are enough of them.
               </p>
             )}
+            {cabinetPanel ? <div className="player-overview-cabinet">{cabinetPanel}</div> : null}
+            {compare}
           </section>
         ) : null}
         {!showExtra && tab === "form" ? (
           <section className="player-panel" aria-labelledby="player-form-heading">
+            <p className="player-section-kicker">Match performance</p>
             <h1 id="player-form-heading" className="text-xl font-black tracking-tight text-white">
               Form
             </h1>
@@ -192,7 +179,7 @@ export function PlayerProfileDashboard({
                   ["Best", best != null ? matchRatingText(best) : "—"],
                   ["Lowest", worst != null ? matchRatingText(worst) : "—"],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl border border-white/10 bg-black/25 px-3 py-2 text-center">
+                  <div key={label} className="player-form-stat rounded-2xl border border-white/10 bg-black/25 px-3 py-2 text-center">
                     <dt className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#f3d48a]">{label}</dt>
                     <dd className="mt-1 text-xl font-black tabular-nums text-white">{value}</dd>
                   </div>
@@ -205,9 +192,9 @@ export function PlayerProfileDashboard({
               </div>
             ) : null}
             {matches.length > 0 ? (
-              <ul className="mt-3 grid gap-1.5">
+              <ul className="player-form-list mt-3 grid gap-1.5">
                 {matches.map((match, index) => (
-                  <li key={`${match.opponent}-${index}`} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5">
+                  <li key={`${match.opponent}-${index}`} className="player-form-match flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5">
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-white">{match.opponent}</span>
                       {"result" in match && match.result ? (
@@ -233,6 +220,7 @@ export function PlayerProfileDashboard({
         ) : null}
         {!showExtra && tab === "reports" ? <div className="player-panel player-panel-flush">{report}</div> : null}
         {!showExtra && tab === "awards" ? <div className="player-panel">{awardsPanel}</div> : null}
+        </div>
       </div>
       <nav className="player-dock" aria-label="Player profile">
         {tabs.map((item) => {
@@ -246,8 +234,7 @@ export function PlayerProfileDashboard({
               onClick={() => openTab(item.id)}
             >
               <TabIcon id={item.id} />
-              <span>{item.short}</span>
-              <span className="sr-only">{item.label}</span>
+              <span>{item.label}</span>
             </button>
           );
         })}
