@@ -90,7 +90,14 @@ export function SeniorCoachReport({
                         <p>{item.why}</p>
                       </div>
                       <div className="coach-report-how">
-                        <p className="coach-report-part-label">How to improve</p>
+                        <p className="coach-report-part-label">
+                          <svg viewBox="0 0 24 24" className="coach-report-target" aria-hidden="true">
+                            <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                            <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                            <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+                          </svg>
+                          Your coaching action
+                        </p>
                         <p>{item.how}</p>
                       </div>
                     </div>

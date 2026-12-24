@@ -1344,8 +1344,9 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 
 .coach-report-strength {
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   align-content: start;
-  gap: 0.35rem;
+  gap: 0.4rem;
   min-height: 100%;
   padding: 0.85rem 0.9rem 0.95rem;
   border-radius: 1rem;
@@ -1359,6 +1360,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 .coach-report-strength-mark {
   width: fit-content;
   margin: 0;
+  justify-self: start;
   padding: 0.12rem 0.42rem;
   border-radius: 999px;
   border: 1px solid rgb(168 196 120 / 0.35);
@@ -1372,10 +1374,12 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 
 .coach-report-strength h3,
 .coach-report-priority h3 {
+  margin: 0;
   color: #fff;
   font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .coach-report-strength-text,
@@ -1387,8 +1391,8 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 }
 
 .coach-report-benefit {
-  margin-top: 0.15rem;
-  padding-top: 0.45rem;
+  margin-top: 0.1rem;
+  padding-top: 0.5rem;
   border-top: 1px solid rgb(168 196 120 / 0.16);
   color: #c5ddb0;
   font-size: 0.86rem;
@@ -1405,11 +1409,11 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 }
 
 .coach-report-priority-list {
-  gap: 0.85rem;
+  gap: 0.7rem;
 }
 
 .coach-report-priority {
-  padding: 1rem 0.95rem 1rem;
+  padding: 0.85rem 0.85rem 0.85rem;
   border-radius: 1.05rem;
   border: 1px solid rgb(255 255 255 / 0.08);
   background:
@@ -1421,35 +1425,47 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 .coach-report-priority-head {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .coach-report-priority-index {
   display: grid;
   place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 3rem;
+  height: 3rem;
   flex: none;
-  border-radius: 0.75rem;
-  border: 1px solid rgb(232 184 74 / 0.4);
-  background: rgb(232 184 74 / 0.12);
-  color: #f3d48a;
-  font-size: 0.92rem;
-  font-weight: 850;
-  letter-spacing: 0.04em;
+  border-radius: 0.85rem;
+  border: 1px solid rgb(232 184 74 / 0.5);
+  background:
+    linear-gradient(180deg, rgb(232 184 74 / 0.22), rgb(232 184 74 / 0.08));
+  color: #f6dc96;
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.coach-report-priority h3 {
+  font-size: 1.08rem;
 }
 
 .coach-report-priority-parts {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.9rem;
+  gap: 0;
+  margin-top: 0.7rem;
 }
 
 .coach-report-part {
-  padding: 0.15rem 0.1rem 0;
+  padding: 0.55rem 0.05rem 0.6rem;
+}
+
+.coach-report-part + .coach-report-part {
+  border-top: 1px solid rgb(255 255 255 / 0.08);
 }
 
 .coach-report-part-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   margin: 0 0 0.28rem;
   color: #f3d48a;
   font-size: 0.66rem;
@@ -1458,12 +1474,19 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
   text-transform: uppercase;
 }
 
+.coach-report-target {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
 .coach-report-how {
-  padding: 0.85rem 0.9rem 0.9rem;
+  margin-top: 0.55rem;
+  padding: 0.75rem 0.85rem 0.8rem;
   border-radius: 0.9rem;
-  border: 1px solid rgb(232 184 74 / 0.34);
+  border: 1px solid rgb(232 184 74 / 0.38);
   background:
-    linear-gradient(135deg, rgb(232 184 74 / 0.16), rgb(232 184 74 / 0.06)),
+    linear-gradient(135deg, rgb(232 184 74 / 0.18), rgb(232 184 74 / 0.06)),
     rgb(28 22 12 / 0.35);
 }
 
@@ -1503,12 +1526,12 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 }
 
 .coach-report-challenge-copy {
-  margin-top: 0.75rem;
+  margin-top: 0.55rem;
   color: #fff;
-  font-size: 1.16rem;
-  font-weight: 750;
-  line-height: 1.45;
-  letter-spacing: -0.02em;
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
 }
 
 .coach-report-empty-block {
@@ -1532,7 +1555,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
   }
 
   .coach-report-challenge-copy {
-    font-size: 1.28rem;
+    font-size: 1.42rem;
   }
 }
 
@@ -1543,6 +1566,16 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 
   .coach-report:not(.coach-report-app) .coach-report-priority-parts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .coach-report:not(.coach-report-app) .coach-report-part + .coach-report-part {
+    border-top: 0;
+    border-left: 1px solid rgb(255 255 255 / 0.08);
+    padding-left: 0.9rem;
+  }
+
+  .coach-report:not(.coach-report-app) .coach-report-part:first-child {
+    padding-right: 0.9rem;
   }
 
   .coach-report:not(.coach-report-app) .coach-report-how {
@@ -1572,9 +1605,12 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
   font-size: 0.95rem;
 }
 
-.coach-report-app .coach-report-picture-copy .is-focus,
-.coach-report-app .coach-report-challenge-copy {
+.coach-report-app .coach-report-picture-copy .is-focus {
   font-size: 1.05rem;
+}
+
+.coach-report-app .coach-report-challenge-copy {
+  font-size: 1.12rem;
 }
 
 .coach-report-app-head {

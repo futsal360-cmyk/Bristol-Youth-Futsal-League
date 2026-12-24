@@ -16,6 +16,7 @@ export type PackingFeedback = {
   development: string;
   why: string;
   step: string;
+  action: string;
   lowerIsBetter?: boolean;
   value: (row: PackingTotals) => number;
 };
@@ -27,10 +28,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the way you play forward passes",
     focus: "playing the pass that breaks the line",
     positive: "You look to play forward and break the line, rather than keeping every pass safe.",
-    benefit: "Forward passes move the team up the pitch and create chances before the other side can set.",
-    development: "You can play more passes that break the line, instead of the safe one every time.",
-    why: "Safe passes keep the ball, but they let the other team stay compact, so the attack never gets through.",
+    benefit: "That moves the team up the pitch and creates chances before the other side can set.",
+    development: "You can play more passes that break the line, instead of choosing the safe pass every time.",
+    why: "If every pass stays safe, the other team can stay compact and the attack does not get through.",
     step: "You can play more passes that break the line, instead of the safe one every time.",
+    action: "In training and in the next match, scan before you receive. If a teammate is past the first defender, play that forward pass.",
     value: (row) => row.positivePasses,
   },
   {
@@ -40,10 +42,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the way you look after the ball",
     focus: "choosing a pass that keeps the attack alive",
     positive: "You look after the ball and keep it when a forward pass is not on.",
-    benefit: "Keeping the ball when a forward pass is not on lets the team stay in control of the attack.",
-    development: "You can look after the ball more, and cut out the dangerous passes that result in our team losing possession.",
-    why: "A dangerous pass that loses the ball gives the other team possession in a good area.",
+    benefit: "That lets the team stay in control of the attack instead of giving the ball away.",
+    development: "You can cut out the risky passes that give the ball away.",
+    why: "A pass that is easy to intercept gives the other team the ball in a good area to attack.",
     step: "You can look after the ball more, and cut out the dangerous passes that result in our team losing possession.",
+    action: "Before you pass, look at the nearest opponent. If they can cut the pass out, keep the ball or play to a free teammate beside you.",
     value: (row) => row.negativePasses,
   },
   {
@@ -53,10 +56,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the choices you make when you dribble",
     focus: "releasing the ball before you run into pressure",
     positive: "You pick your dribbles well and you do not take the ball into trouble.",
-    benefit: "Picking the right moment to dribble keeps you in control and gives the team a better next pass.",
-    development: "You can let the ball go before a dribble takes you into pressure.",
-    why: "Running into pressure loses the ball and leaves the team short when the other side break.",
+    benefit: "That keeps you in control and gives the team a better next pass.",
+    development: "You can release the ball before a dribble takes you into pressure.",
+    why: "If you run into two defenders, you often lose the ball and the team is left short.",
     step: "In your next match, if two players are close, pass it. Dribble when you have space beside you.",
+    action: "If two players close you down, pass before your second touch. Dribble only when you have space beside you.",
     value: (row) => row.negativeDribbles,
   },
   {
@@ -65,10 +69,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the way you take players on",
     focus: "driving forward when you receive",
     positive: "You take players on and drive into space when the chance is there.",
-    benefit: "Taking a player on opens space and forces the other team to commit, which frees a teammate.",
-    development: "You can be braver to take a player on and drive when you receive.",
-    why: "Playing safe when space is there lets the defence stay set and the attack stalls.",
+    benefit: "That opens space, makes a defender commit, and frees a teammate.",
+    development: "You can be braver and drive forward when you receive with space in front.",
+    why: "If you play safe when the space is there, the defence stays set and the attack slows down.",
     step: "In your next match, when you receive with space in front, take the first touch forward.",
+    action: "When you receive with space in front, take your first touch forward and drive at the defender.",
     value: (row) => row.positiveDribbles,
   },
   {
@@ -76,11 +81,12 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     title: "Finding space",
     standsOut: "the way you find space to receive",
     focus: "moving off the ball to give teammates a pass",
-    positive: "You find space to receive, which gives teammates a passing option and helps the team move the ball on.",
-    benefit: "Finding space gives teammates a pass and helps the team keep the ball moving.",
-    development: "You can move off the ball to create a better angle, find space, and give teammates more passing options.",
-    why: "Standing still makes you easy to mark, so teammates have fewer options and the ball stops.",
+    positive: "You find space to receive and show for the ball.",
+    benefit: "That gives teammates a passing option and helps the team move the ball on.",
+    development: "You can move off the ball earlier to give teammates a clearer passing angle.",
+    why: "If you stand still, you are easy to mark, teammates have fewer options, and the ball stops.",
     step: "In your next match, move off the ball to find space and give a teammate a passing option.",
+    action: "Before the ball arrives, move off your marker into a new angle so the passer can see you.",
     value: (row) => row.positiveReceiving ?? 0,
   },
   {
@@ -89,10 +95,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the way you read the pass and step in",
     focus: "getting your body in the path of the pass",
     positive: "You read the pass early and step in to win it.",
-    benefit: "Reading the pass early wins the ball back before the other team can attack.",
-    development: "You can watch the pass sooner and get your body in the way so you intercept it.",
-    why: "Waiting for the ball to arrive lets their pass find a teammate in space.",
+    benefit: "That wins the ball back before the other team can attack.",
+    development: "You can watch the passer sooner and step in before the ball arrives.",
+    why: "If you wait for the ball to arrive, their pass can find a teammate in space.",
     step: "In your next match, as the ball leaves their foot, take a step into the passing lane.",
+    action: "Watch the passer’s eyes and feet. As the ball leaves their foot, step into the path of the pass.",
     value: (row) => row.positiveInvolvement ?? 0,
   },
   {
@@ -102,10 +109,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the way you time your tackles",
     focus: "staying on your feet until the ball is there to be won",
     positive: "You time your tackles and stay on your feet.",
-    benefit: "Timing the tackle keeps you on your feet and in the game, so the team stays compact.",
-    development: "You can stay on your feet and tackle only when you can win the ball.",
-    why: "Diving in and missing leaves a gap the other team can run through.",
+    benefit: "That keeps you in the game and helps the team stay compact.",
+    development: "You can stay on your feet and wait until the ball is there to be won.",
+    why: "If you dive in and miss, you leave a gap the other team can run through.",
     step: "In your next match, delay the attacker and tackle when the ball is out of their feet.",
+    action: "Stay on your feet and slow the attacker down. Tackle only when the ball is away from their feet.",
     value: (row) => row.negativeTackles ?? 0,
   },
   {
@@ -115,10 +123,11 @@ export const packingFeedbackLibrary: PackingFeedback[] = [
     standsOut: "the way you track runners",
     focus: "staying with the runner so they cannot receive in behind",
     positive: "You track runners and stop them receiving in dangerous spots.",
-    benefit: "Tracking runners stops them receiving in behind and protects the space in front of goal.",
-    development: "You can stay with the runner so they cannot get in behind you.",
-    why: "Losing the runner gives them a free receive close to goal.",
+    benefit: "That stops them receiving in behind and protects the space in front of goal.",
+    development: "You can stay with the runner nearest you when the other team break.",
+    why: "If the runner gets away, they can receive freely close to goal.",
     step: "In your next match, when your team loses the ball, find the runner nearest you and go with them.",
+    action: "When your team loses the ball, find the runner nearest you and stay with them until the danger has passed.",
     value: (row) => row.negativeRuns,
   },
 ];
@@ -131,6 +140,7 @@ export type CoachFeedbackLine = {
   benefit: string;
   why: string;
   step: string;
+  action: string;
   standsOut: string;
   focus: string;
   gap: number;
@@ -181,6 +191,7 @@ export function packingCoachReport(name: string, side: SeniorSide, totals: reado
       benefit: item.benefit,
       why: item.why,
       step: item.step,
+      action: item.action,
       standsOut: item.standsOut,
       focus: item.focus,
       gap: behind,
@@ -201,8 +212,8 @@ export function packingCoachReport(name: string, side: SeniorSide, totals: reado
   const first = name.split(" ")[0] ?? name;
   const picture = [
     `${first}, this report is about your ${side} games.`,
-    strengths[0] ? `What stands out is ${strengths[0].standsOut}.` : "Nothing in this packing sits ahead of the players around you yet.",
-    next ? `The biggest development opportunity is ${next.focus}.` : "The next step is to keep this level and make one action sharper.",
+    strengths[0] ? `Your main strength is ${strengths[0].title.toLowerCase()}.` : "Nothing in this packing sits ahead of the players around you yet.",
+    next ? `Your main development priority is ${next.title.toLowerCase()}.` : "The next step is to keep this level and make one action sharper.",
   ].join(" ");
   const priorities = [next, ...rest].flatMap((line) =>
     line
@@ -211,16 +222,17 @@ export function packingCoachReport(name: string, side: SeniorSide, totals: reado
             title: line.title,
             issue: line.text,
             why: line.why,
-            how: line.step,
+            how: line.action,
           },
         ]
       : [],
   );
+  const mission = next?.action ?? "Keep this level, and choose one action in the next match to make sharper.";
   return {
     overview,
     strength: strengths.length > 0 ? prose(strengths.map((line) => line.text)) : "Nothing in this packing sits ahead of the players around you yet.",
     development: rest.length > 0 ? prose(rest.map((line) => line.text)) : "The rest of this packing is level with the players around you.",
-    nextStep: next?.step ?? "Keep this level, and choose one action in the next match to make sharper.",
+    nextStep: mission,
     picture,
     strengths: strengths.map((line) => ({
       title: line.title,
@@ -228,7 +240,7 @@ export function packingCoachReport(name: string, side: SeniorSide, totals: reado
       benefit: line.benefit,
     })),
     priorities,
-    challenge: next?.step ?? "Keep this level, and choose one action in the next match to make sharper.",
+    challenge: mission,
   };
 }
 
