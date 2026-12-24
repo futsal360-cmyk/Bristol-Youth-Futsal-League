@@ -254,6 +254,7 @@ export async function requestClubSignup(input: {
     email: signup.email,
     kitColours: signup.kitColours,
     reviewUrl,
+    origin: input.origin,
   });
   return { ok: true as const, emailed };
 }

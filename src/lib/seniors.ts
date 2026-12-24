@@ -330,6 +330,7 @@ export async function registerSenior(input: {
     email: account.email,
     phone: account.phone,
     reviewUrl,
+    origin: input.origin,
   });
   return { ok: true as const, emailed };
 }
