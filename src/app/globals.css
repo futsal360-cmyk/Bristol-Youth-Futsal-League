@@ -1187,16 +1187,26 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   outline-offset: 1px;
 }
 
+.player-profile-stage.seniors-stage:has(.coach-report)::before,
+.player-profile-stage.seniors-stage:has(.coach-report)::after,
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach-report)::before,
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach-report)::after {
+  opacity: 0.012;
+}
+
 .coach-report {
+  margin-top: 1.5rem;
   overflow: hidden;
-  border-radius: 1.6rem;
-  border: 1px solid rgb(232 184 74 / 0.18);
+  border-radius: 1.5rem;
+  border: 1px solid rgb(232 184 74 / 0.2);
   background:
-    radial-gradient(circle at top right, rgb(109 62 168 / 0.28), transparent 34%),
-    radial-gradient(circle at top left, rgb(26 39 64 / 0.9), transparent 42%),
-    linear-gradient(180deg, #141a2c 0%, #0b1020 58%, #120c1c 100%);
+    radial-gradient(80% 42% at 100% 0%, rgb(88 42 140 / 0.28), transparent 52%),
+    radial-gradient(70% 38% at 0% 0%, rgb(28 42 74 / 0.7), transparent 48%),
+    linear-gradient(180deg, #12182b 0%, #0c1020 54%, #120e1c 100%);
   color: #f4efe4;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.32);
+  box-shadow:
+    0 22px 50px rgb(0 0 0 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 
 .coach-report-head {
@@ -1291,14 +1301,30 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   text-transform: uppercase;
 }
 
+.coach-report-picture {
+  padding: 1.15rem 1.1rem 1.2rem;
+}
+
 .coach-report-picture-copy {
-  margin-top: 0.7rem;
-  max-width: 40rem;
-  color: #f7f1e4;
-  font-size: 1.12rem;
-  font-weight: 650;
-  line-height: 1.45;
-  letter-spacing: -0.02em;
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  max-width: 42rem;
+}
+
+.coach-report-picture-copy p {
+  color: #e7edf5;
+  font-size: 1.02rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.coach-report-picture-copy .is-focus {
+  color: #fff;
+  font-size: 1.18rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
 }
 
 .coach-report-strengths,
@@ -1317,103 +1343,169 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 }
 
 .coach-report-strength {
-  padding: 0.85rem 0.9rem 0.9rem;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 100%;
+  padding: 0.85rem 0.9rem 0.95rem;
   border-radius: 1rem;
-  border: 1px solid rgb(143 209 79 / 0.22);
+  border: 1px solid rgb(168 196 120 / 0.22);
   background:
-    linear-gradient(180deg, rgb(143 209 79 / 0.1), transparent 58%),
-    rgb(10 18 16 / 0.55);
+    linear-gradient(180deg, rgb(143 209 79 / 0.08), transparent 46%),
+    rgb(10 16 18 / 0.62);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.coach-report-strength-mark {
+  width: fit-content;
+  margin: 0;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid rgb(168 196 120 / 0.35);
+  background: rgb(143 209 79 / 0.12);
+  color: #d7ecc0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .coach-report-strength h3,
 .coach-report-priority h3 {
   color: #fff;
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.coach-report-strength p,
-.coach-report-priority p,
+.coach-report-strength-text,
+.coach-report-part p,
 .coach-report-empty {
-  margin-top: 0.4rem;
-  color: #d5deea;
-  font-size: 0.92rem;
-  line-height: 1.5;
+  color: #d7e0eb;
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 
 .coach-report-benefit {
-  color: #c5ddb0 !important;
-  font-size: 0.84rem;
+  margin-top: 0.15rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgb(168 196 120 / 0.16);
+  color: #c5ddb0;
+  font-size: 0.86rem;
+  line-height: 1.5;
 }
 
 .coach-report-priorities {
-  padding: 0.95rem 0.8rem 0.9rem;
+  padding: 1rem 0.85rem 0.95rem;
   border-radius: 1.2rem;
-  border: 1px solid rgb(232 184 74 / 0.28);
+  border: 1px solid rgb(232 184 74 / 0.26);
   background:
-    linear-gradient(180deg, rgb(88 42 140 / 0.22), transparent 28%),
-    rgb(12 10 24 / 0.55);
+    linear-gradient(180deg, rgb(88 42 140 / 0.2), transparent 24%),
+    rgb(11 10 22 / 0.62);
+}
+
+.coach-report-priority-list {
+  gap: 0.85rem;
 }
 
 .coach-report-priority {
-  padding: 0.9rem 0.85rem 0.95rem;
-  border-radius: 1rem;
+  padding: 1rem 0.95rem 1rem;
+  border-radius: 1.05rem;
   border: 1px solid rgb(255 255 255 / 0.08);
-  background: rgb(8 10 20 / 0.55);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 28%),
+    rgb(8 10 20 / 0.72);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
 }
 
 .coach-report-priority-head {
   display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .coach-report-priority-index {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(232 184 74 / 0.4);
+  background: rgb(232 184 74 / 0.12);
   color: #f3d48a;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: 0.92rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
 }
 
 .coach-report-priority-parts {
   display: grid;
-  gap: 0.7rem;
-  margin-top: 0.75rem;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.coach-report-part {
+  padding: 0.15rem 0.1rem 0;
 }
 
 .coach-report-part-label {
-  margin-top: 0 !important;
-  color: #f3d48a !important;
-  font-size: 0.64rem !important;
+  margin: 0 0 0.28rem;
+  color: #f3d48a;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .coach-report-how {
-  padding: 0.7rem 0.75rem 0.75rem;
-  border-radius: 0.85rem;
-  border: 1px solid rgb(232 184 74 / 0.22);
-  background: rgb(232 184 74 / 0.08);
+  padding: 0.85rem 0.9rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(232 184 74 / 0.34);
+  background:
+    linear-gradient(135deg, rgb(232 184 74 / 0.16), rgb(232 184 74 / 0.06)),
+    rgb(28 22 12 / 0.35);
 }
 
 .coach-report-how p:last-child {
-  color: #fff4d6;
-  font-weight: 650;
+  color: #fff6df;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .coach-report-challenge {
-  border: 1px solid rgb(243 212 138 / 0.4);
+  padding: 1.2rem 1.1rem 1.25rem;
+  border: 1px solid rgb(243 212 138 / 0.5);
   background:
-    linear-gradient(135deg, rgb(232 184 74 / 0.2), rgb(88 42 140 / 0.18)),
+    radial-gradient(80% 80% at 100% 0%, rgb(232 184 74 / 0.2), transparent 46%),
+    linear-gradient(135deg, rgb(232 184 74 / 0.16), rgb(72 36 120 / 0.22)),
     #161226;
+  box-shadow:
+    0 14px 30px rgb(0 0 0 / 0.22),
+    inset 0 1px 0 rgb(255 244 214 / 0.12);
+}
+
+.coach-report-mission {
+  margin: 0 0 0.35rem;
+  color: #f3d48a;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.coach-report-challenge h2 {
+  color: #fff;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  text-transform: none;
 }
 
 .coach-report-challenge-copy {
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
   color: #fff;
-  font-size: 1.08rem;
+  font-size: 1.16rem;
   font-weight: 750;
   line-height: 1.45;
   letter-spacing: -0.02em;
@@ -1435,17 +1527,26 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
     height: 6.8rem;
   }
 
-  .coach-report-strength-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .coach-report-picture-copy .is-focus {
+    font-size: 1.32rem;
   }
 
-  .coach-report-priority-parts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.8rem;
-  }
-
-  .coach-report-picture-copy {
+  .coach-report-challenge-copy {
     font-size: 1.28rem;
+  }
+}
+
+@media (min-width: 860px) {
+  .coach-report:not(.coach-report-app) .coach-report-strength-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .coach-report:not(.coach-report-app) .coach-report-priority-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .coach-report:not(.coach-report-app) .coach-report-how {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1456,17 +1557,24 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 
 .coach-report-app .coach-report-head,
 .coach-report-app .coach-report-body {
-  padding-left: 0.85rem;
-  padding-right: 0.85rem;
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
 }
 
 .coach-report-app .coach-report-name {
   font-size: 1.35rem;
 }
 
-.coach-report-app .coach-report-picture-copy,
+.coach-report-app .coach-report-picture-copy p,
+.coach-report-app .coach-report-strength-text,
+.coach-report-app .coach-report-part p,
+.coach-report-app .coach-report-how p:last-child {
+  font-size: 0.95rem;
+}
+
+.coach-report-app .coach-report-picture-copy .is-focus,
 .coach-report-app .coach-report-challenge-copy {
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 .coach-report-app-head {
@@ -2027,7 +2135,7 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
 }
 
 .player-dash-app .coach-report-app .rounded-\[2rem\],
-.player-dash-app .player-panel-flush > article > div {
+.player-dash-app .player-panel-flush > article:not(.coach-report) > div {
   border-radius: var(--app-radius-lg);
   border-color: var(--app-line);
   background:

@@ -20,6 +20,7 @@ export function SeniorCoachReport({
   const report = packingCoachReport(name, side, packing);
   const image = seniorPortrait(name);
   const title = profile?.name ?? name;
+  const pictureLines = report?.picture.split(/(?<=\.)\s+/).filter(Boolean) ?? [];
   return (
     <article className={app ? "coach-report coach-report-app" : "coach-report"}>
       <header className="coach-report-head">
@@ -40,7 +41,13 @@ export function SeniorCoachReport({
         <div className="coach-report-body">
           <section className="coach-report-picture" aria-labelledby="coach-report-picture">
             <h2 id="coach-report-picture">The big picture</h2>
-            <p className="coach-report-picture-copy">{report.picture}</p>
+            <div className="coach-report-picture-copy">
+              {pictureLines.map((line, index) => (
+                <p key={line} className={index === pictureLines.length - 1 ? "is-focus" : undefined}>
+                  {line}
+                </p>
+              ))}
+            </div>
           </section>
 
           <section className="coach-report-strengths" aria-labelledby="coach-report-strengths">
@@ -49,8 +56,11 @@ export function SeniorCoachReport({
               <ul className="coach-report-strength-grid">
                 {report.strengths.map((item) => (
                   <li key={item.title} className="coach-report-strength">
+                    <p className="coach-report-strength-mark" aria-hidden="true">
+                      Keep
+                    </p>
                     <h3>{item.title}</h3>
-                    <p>{item.text}</p>
+                    <p className="coach-report-strength-text">{item.text}</p>
                     <p className="coach-report-benefit">{item.benefit}</p>
                   </li>
                 ))}
@@ -71,11 +81,11 @@ export function SeniorCoachReport({
                       <h3>{item.title}</h3>
                     </div>
                     <div className="coach-report-priority-parts">
-                      <div>
+                      <div className="coach-report-part">
                         <p className="coach-report-part-label">The issue</p>
                         <p>{item.issue}</p>
                       </div>
-                      <div>
+                      <div className="coach-report-part">
                         <p className="coach-report-part-label">Why it matters</p>
                         <p>{item.why}</p>
                       </div>
@@ -93,6 +103,7 @@ export function SeniorCoachReport({
           </section>
 
           <section className="coach-report-challenge" aria-labelledby="coach-report-challenge">
+            <p className="coach-report-mission">Personal mission</p>
             <h2 id="coach-report-challenge">Your next match challenge</h2>
             <p className="coach-report-challenge-copy">{report.challenge}</p>
           </section>
