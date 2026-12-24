@@ -1149,7 +1149,7 @@ const p_freddie_morley: SeniorProfile = {
 const p_adam_johnston: SeniorProfile = {
   name: "Adam Johnston",
   shortName: "Adam",
-  image: "",
+  image: "/seniors/adam-johnston.webp",
   summary: "Dribbling and defence compare favourably. Passing, movement and ball winning trail the average.",
   attributes: [
     { label: "Passing", player: 2.00, average: 5.76 },
