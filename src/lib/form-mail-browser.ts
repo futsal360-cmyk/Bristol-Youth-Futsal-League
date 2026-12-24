@@ -23,6 +23,7 @@ export async function sendLeagueFormEmailFromBrowser(mail: LeagueMail) {
         ...mail.fields,
         message: mail.message,
       }),
+      signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return false;
     const parsed = (await response.json()) as { success?: unknown };
