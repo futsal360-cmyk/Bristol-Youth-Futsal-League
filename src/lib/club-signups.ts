@@ -256,7 +256,30 @@ export async function requestClubSignup(input: {
     reviewUrl,
     origin: input.origin,
   });
-  return { ok: true as const, emailed: emailed.ok, detail: emailed.detail };
+  return {
+    ok: true as const,
+    emailed: emailed.ok,
+    mail: {
+      subject: `Confirm club account: ${signup.name}`,
+      replyTo: signup.email,
+      fields: {
+        account: signup.name,
+        clubs: signup.clubs.join(", "),
+        email: signup.email,
+      },
+      message: [
+        "A club account is waiting for confirmation.",
+        "",
+        `Account: ${signup.name}`,
+        `Clubs: ${signup.clubs.join(", ")}`,
+        `Email: ${signup.email}`,
+        `Kit colours: ${signup.kitColours}`,
+        "",
+        "Open this page to confirm or decline it:",
+        reviewUrl,
+      ].join("\n"),
+    },
+  };
 }
 
 export async function clubSignupAccess(email: string, password: string) {

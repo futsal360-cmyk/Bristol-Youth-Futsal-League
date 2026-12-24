@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { signUpClub, type ClubLoginState } from "@/app/login/actions";
 import { fieldClass, formPanelClass, labelClass, noticeClass, okNoticeClass, textLinkClass } from "@/components/stage-panel";
 import { leagueClubs } from "@/data/league-clubs";
 import { site } from "@/data/site";
+import { sendLeagueFormEmailFromBrowser } from "@/lib/form-mail-browser";
 
 const idleState: ClubLoginState = {
   status: "idle",
@@ -14,6 +15,28 @@ const idleState: ClubLoginState = {
 
 export function ClubSignupForm() {
   const [state, formAction, pending] = useActionState(signUpClub, idleState);
+  const [mailMessage, setMailMessage] = useState("");
+
+  useEffect(() => {
+    if (!state.mail || state.emailed) {
+      setMailMessage("");
+      return;
+    }
+    let cancelled = false;
+    void sendLeagueFormEmailFromBrowser(state.mail).then((sent) => {
+      if (cancelled) return;
+      setMailMessage(
+        sent
+          ? `Those clubs are saved. A confirmation email has gone to ${site.contact.email}. You can sign in after the account is confirmed.`
+          : `Those clubs are saved, but the confirmation email could not be sent. Contact ${site.contact.email} and the league can confirm the account.`,
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.mail, state.emailed]);
+
+  const notice = mailMessage || state.message;
 
   return (
     <form action={formAction} className={`mt-8 ${formPanelClass}`}>
@@ -21,11 +44,11 @@ export function ClubSignupForm() {
       <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
         Registering is free. Tick every club this login should cover. The account stays closed until {site.contact.email} confirms it, and then it can see those clubs’ players, fixtures, league tables, and Veo links.
       </p>
-      {state.message ? (
+      {notice ? (
         <p
           className={state.status === "pending" ? okNoticeClass : noticeClass}
         >
-          {state.message}
+          {notice}
         </p>
       ) : null}
       <label className="mt-6 block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]">

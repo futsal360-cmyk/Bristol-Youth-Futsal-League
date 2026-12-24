@@ -332,7 +332,29 @@ export async function registerSenior(input: {
     reviewUrl,
     origin: input.origin,
   });
-  return { ok: true as const, emailed: emailed.ok };
+  return {
+    ok: true as const,
+    emailed: emailed.ok,
+    mail: {
+      subject: `Approve Futsal 360 Seniors: ${account.player}`,
+      replyTo: account.email,
+      fields: {
+        player: account.player,
+        email: account.email,
+        phone: account.phone,
+      },
+      message: [
+        "A Futsal 360 Seniors account is waiting for approval.",
+        "",
+        `Player: ${account.player}`,
+        `Email: ${account.email}`,
+        `Phone: ${account.phone}`,
+        "",
+        "Open this page to approve or decline it:",
+        reviewUrl,
+      ].join("\n"),
+    },
+  };
 }
 
 export async function loginSenior(email: string, password: string) {
