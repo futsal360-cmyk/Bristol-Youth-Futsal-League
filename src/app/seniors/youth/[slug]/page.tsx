@@ -128,7 +128,7 @@ async function YouthPlayer({
         {view === "games" ? (
           <SeniorVeoGames games={[]} />
         ) : view === "reports" ? (
-          <SeniorCoachReport name={player.name} profile={profile} side={side} packing={packing.totals} />
+          <SeniorCoachReport name={player.name} profile={profile} side={side} packing={packing.totals} matches={packing.matches} />
         ) : view === "profile" ? (
           <SeniorProfileView
             name={player.name}
@@ -153,6 +153,7 @@ async function YouthPlayer({
             leagueUnavailable={false}
             side={side}
             packing={packing.totals}
+            packingMatches={packing.matches}
             teamAverage={teamAverage}
             averageLabel={`${group} average`}
           />

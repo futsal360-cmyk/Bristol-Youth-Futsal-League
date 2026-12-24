@@ -232,13 +232,13 @@ async function SeniorPlayer({
             matches={matches}
             packingGames={side ? packing.matches.filter((game) => game.name === player && game.side === side) : []}
             team={team}
-            nextStep={side ? packingCoachReport(player, side, packing.totals)?.nextStep ?? null : null}
+            nextStep={side ? packingCoachReport(player, side, packing.totals, packing.matches)?.nextStep ?? null : null}
             app
             initialTab={appTab === "games" ? "overview" : appTab}
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
               side ? (
-                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} app />
+                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} matches={packing.matches} app />
               ) : (
                 <p className="px-4 py-3 text-sm leading-6 text-[#c5d0dc]">A coaches report appears once this player has two games for one team.</p>
               )
@@ -414,6 +414,7 @@ async function SeniorPlayer({
           profile={profile}
           side={side}
           packing={packing.totals}
+          matches={packing.matches}
         />
       ) : view === "awards" ? (
         <section className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] p-5 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
@@ -440,6 +441,7 @@ async function SeniorPlayer({
           goals={goals}
           side={side}
           packing={packing.totals}
+          packingMatches={packing.matches}
           teamAverage={teamAverage}
           averageLabel={averageLabel}
           awards={awards}

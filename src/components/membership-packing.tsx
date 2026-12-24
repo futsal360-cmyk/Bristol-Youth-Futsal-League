@@ -165,7 +165,7 @@ function TeamBlock({
   const record = side === "Seniors" ? fullTimeRecord(squad ?? null, name) : null;
   const league = side ? leagueRecordForSide(nationalLeagueRecord(leagueSquad ?? null, name), side) : null;
   if (view === "reports") {
-    return <SeniorCoachReport name={name} profile={profile} side={packingSide} packing={totals} />;
+    return <SeniorCoachReport name={name} profile={profile} side={packingSide} packing={totals} matches={games} />;
   }
   if (view === "awards") {
     return (

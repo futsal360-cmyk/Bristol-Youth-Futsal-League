@@ -1,5 +1,5 @@
 import { SeniorLogo } from "@/components/senior-logo";
-import { packingCoachReport } from "@/data/packing-feedback";
+import { packingCoachReport, type PackingReportMatch } from "@/data/packing-feedback";
 import type { PackingTotals } from "@/data/senior-leaderboard";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
 import type { SeniorSide } from "@/data/senior-teams";
@@ -9,15 +9,17 @@ export function SeniorCoachReport({
   profile,
   side,
   packing,
+  matches = [],
   app = false,
 }: {
   name: string;
   profile: SeniorProfile | null;
   side: SeniorSide;
   packing: readonly PackingTotals[];
+  matches?: readonly PackingReportMatch[];
   app?: boolean;
 }) {
-  const report = packingCoachReport(name, side, packing);
+  const report = packingCoachReport(name, side, packing, matches);
   const image = seniorPortrait(name);
   const title = profile?.name ?? name;
   const pictureLines = report?.picture.split(/(?<=\.)\s+/).filter(Boolean) ?? [];
@@ -78,7 +80,10 @@ export function SeniorCoachReport({
                   <li key={item.title} className="coach-report-priority">
                     <div className="coach-report-priority-head">
                       <span className="coach-report-priority-index">{String(index + 1).padStart(2, "0")}</span>
-                      <h3>{item.title}</h3>
+                      <div>
+                        <p className="coach-report-priority-rank">{index === 0 ? "Main priority" : "Secondary"}</p>
+                        <h3>{item.title}</h3>
+                      </div>
                     </div>
                     <div className="coach-report-priority-parts">
                       <div className="coach-report-part">

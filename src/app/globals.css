@@ -1444,6 +1444,15 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
   letter-spacing: 0.02em;
 }
 
+.coach-report-priority-rank {
+  margin: 0 0 0.12rem;
+  color: #f3d48a;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .coach-report-priority h3 {
   font-size: 1.08rem;
 }

@@ -4,6 +4,7 @@ import { PerformanceTrend } from "@/components/performance-trend";
 import { SeniorLogo } from "@/components/senior-logo";
 import { packingCoachReport } from "@/data/packing-feedback";
 import type { CabinetAward } from "@/data/senior-awards";
+import type { PackingReportMatch } from "@/data/packing-feedback";
 import type { PackingTotals } from "@/data/senior-leaderboard";
 import { seniorPortrait, type SeniorMatch, type SeniorProfile } from "@/data/senior-profiles";
 import { matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
@@ -44,6 +45,7 @@ export function SeniorsAppDashboard({
   ratings,
   record,
   packing,
+  matches = [],
   awards,
   cabinet,
 }: {
@@ -55,13 +57,14 @@ export function SeniorsAppDashboard({
   ratings: SeniorRatings | null;
   record: FullTimeRecord | null;
   packing: readonly PackingTotals[];
+  matches?: readonly PackingReportMatch[];
   awards: PlayerOfTheMonth[];
   cabinet: { awards: CabinetAward[] } | null;
 }) {
   const image = seniorPortrait(name);
   const lastMatch = profile?.matches[0] ?? null;
   const recent = profile?.matches.slice(0, 6) ?? [];
-  const report = side ? packingCoachReport(name, side, packing) : null;
+  const report = side ? packingCoachReport(name, side, packing, matches) : null;
   const games = profile?.matches.length ?? 0;
   const medals = cabinet?.awards ?? [];
   const golds = medals.filter((award) => award.medal === "gold").length;
@@ -238,13 +241,15 @@ export function SeniorsAppReport({
   side,
   profile,
   packing,
+  matches = [],
 }: {
   name: string;
   side: SeniorSide;
   profile: SeniorProfile | null;
   packing: readonly PackingTotals[];
+  matches?: readonly PackingReportMatch[];
 }) {
-  const report = packingCoachReport(name, side, packing);
+  const report = packingCoachReport(name, side, packing, matches);
   const image = seniorPortrait(name);
   return (
     <div className="seniors-app-dashboard">

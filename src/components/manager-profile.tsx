@@ -1,7 +1,7 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { StagePanel } from "@/components/stage-panel";
 import { packingCoachReport } from "@/data/packing-feedback";
-import type { PackingTotals } from "@/data/senior-leaderboard";
+import type { PackingMatch, PackingTotals } from "@/data/senior-leaderboard";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { AwardsCabinet } from "@/components/senior-awards";
@@ -42,6 +42,7 @@ export function ManagerProfile({
   goals = null,
   side = "Seniors",
   packing = [],
+  packingMatches = [],
   teamAverage = null,
   averageLabel = "Team average",
   awards = [],
@@ -56,6 +57,7 @@ export function ManagerProfile({
   goals?: GoalContext | null;
   side?: SeniorSide;
   packing?: readonly PackingTotals[];
+  packingMatches?: readonly PackingMatch[];
   teamAverage?: SeniorRatings | null;
   averageLabel?: string;
   awards?: PlayerOfTheMonth[];
@@ -65,7 +67,7 @@ export function ManagerProfile({
   const image = seniorPortrait(profile.name);
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
-  const development = packingCoachReport(profile.name, side, packing)?.nextStep ?? null;
+  const development = packingCoachReport(profile.name, side, packing, packingMatches)?.nextStep ?? null;
   const season = seasonTiles(record);
   const leagueLines =
     league?.lines.filter((line) =>
