@@ -129,7 +129,7 @@ export function AwardsCabinet({ awards }: { awards: CabinetAward[] }) {
   }
 
   return (
-    <div ref={rootRef} className="mt-5">
+    <div ref={rootRef} className="award-cabinet mt-5">
       <h2 className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">My awards cabinet</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {awards.map((award) => {

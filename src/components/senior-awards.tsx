@@ -147,9 +147,11 @@ export function AwardHub({
   );
 }
 
-export function AwardCard({ board, linked, team }: { board: AwardBoard; linked: boolean; team?: string }) {
+export function AwardCard({ board, linked, team, focus }: { board: AwardBoard; linked: boolean; team?: string; focus?: string }) {
+  const won = Boolean(focus && board.standings.some((row) => row.name === focus));
+  const state = board.status === "unavailable" || board.status === "empty" ? "unearned" : won ? "won" : "available";
   return (
-    <article className="leaderboard-card">
+    <article className={`leaderboard-card award-card award-card-${state}`}>
       <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
       <div className="px-5 py-6 sm:px-6">
         <h3 className="text-2xl font-black tracking-tight text-white">{board.title}</h3>
@@ -158,7 +160,7 @@ export function AwardCard({ board, linked, team }: { board: AwardBoard; linked: 
         {board.standings.length > 0 ? (
           <ol className="mt-5 grid gap-2">
             {board.standings.map((row) => (
-              <li key={row.name} className={`leaderboard-slot leaderboard-slot-${row.place} flex items-center gap-3 rounded-2xl px-3 py-3`}>
+              <li key={row.name} className={`leaderboard-slot leaderboard-slot-${row.place}${focus === row.name ? " is-you" : ""} flex items-center gap-3 rounded-2xl px-3 py-3`}>
                 <MedalMark medal={row.medal} place={row.place} />
                 <Face name={row.name} />
                 <div className="min-w-0 flex-1">
@@ -185,11 +187,13 @@ export function AwardSections({
   boards,
   linked,
   team,
+  focus,
 }: {
   categories: AwardCategory[];
   boards: AwardBoard[];
   linked: boolean;
   team?: string;
+  focus?: string;
 }) {
   return (
     <div className="mt-8 space-y-10">
@@ -201,7 +205,7 @@ export function AwardSections({
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">{category.summary}</p>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
               {cards.map((board) => (
-                <AwardCard key={board.id} board={board} linked={linked} team={team} />
+                <AwardCard key={board.id} board={board} linked={linked} team={team} focus={focus} />
               ))}
             </div>
           </section>

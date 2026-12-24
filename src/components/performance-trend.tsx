@@ -227,7 +227,7 @@ export function PerformanceTrend({
             </p>
           ) : null}
         </div>
-        <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+        <ul className="player-trend-legend mt-3 flex flex-wrap gap-2 text-xs font-semibold">
           {(
             [
               ["W", "Win"],

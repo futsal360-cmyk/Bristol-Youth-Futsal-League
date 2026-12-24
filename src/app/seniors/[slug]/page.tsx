@@ -13,6 +13,7 @@ import { PlayerProfileDashboard } from "@/components/player-profile-dashboard";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
+import { packingCoachReport } from "@/data/packing-feedback";
 import { AwardSections, AwardsCabinet, CategoryNav } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
@@ -228,6 +229,7 @@ async function SeniorPlayer({
             averageLabel={averageLabel}
             matches={matches}
             team={team}
+            nextStep={side ? packingCoachReport(player, side, packing.totals)?.nextStep ?? null : null}
             app
             initialTab={appTab === "games" ? "overview" : appTab}
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
@@ -276,6 +278,7 @@ async function SeniorPlayer({
                     })}
                     linked={Boolean(senior.staff)}
                     team={team}
+                    focus={player}
                   />
                 </section>
               ) : (

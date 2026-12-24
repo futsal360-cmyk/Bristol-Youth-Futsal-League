@@ -51,16 +51,16 @@ export function SeniorCoachReport({
         )}
         {report ? (
           <div className="mt-8 space-y-8">
-            <ReportSection kicker="Overview" title="Overview" tone="gold">
+            <ReportSection kicker="Overview" title="Overview" tone="gold" app={app}>
               {report.overview}
             </ReportSection>
-            <ReportSection kicker="Keep" title="Strength" tone="green">
+            <ReportSection kicker="Keep" title={app ? "Strengths" : "Strength"} tone="green" app={app}>
               {report.strength}
             </ReportSection>
-            <ReportSection kicker="Work on" title="Development" tone="amber">
+            <ReportSection kicker="Work on" title={app ? "Areas to Improve" : "Development"} tone="amber" app={app} priority>
               {report.development}
             </ReportSection>
-            <ReportSection kicker="Next" title="Next Step" tone="sky">
+            <ReportSection kicker="Next" title="Next Step" tone="sky" app={app} priority>
               {report.nextStep}
             </ReportSection>
           </div>
@@ -76,16 +76,20 @@ function ReportSection({
   kicker,
   title,
   tone,
+  app = false,
+  priority = false,
   children,
 }: {
   kicker: string;
   title: string;
   tone: "gold" | "amber" | "green" | "sky";
+  app?: boolean;
+  priority?: boolean;
   children: ReactNode;
 }) {
   const kickerClass = tone === "green" ? "text-[#8fd14f]" : tone === "amber" ? "text-[#f0b45a]" : tone === "sky" ? "text-[#8eb7ff]" : "text-[#e8b84a]";
   return (
-    <section>
+    <section className={app ? `coach-report-section${priority ? " is-priority" : ""}` : undefined}>
       <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${kickerClass}`}>{kicker}</p>
       <h2 className="mt-2 text-xl font-black tracking-tight text-white">{title}</h2>
       <p className="mt-3 text-base leading-7 text-[#c5d0dc]">{children}</p>

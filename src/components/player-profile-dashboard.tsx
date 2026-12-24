@@ -50,6 +50,7 @@ export function PlayerProfileDashboard({
   cabinetPanel = null,
   compare = null,
   formExtra = null,
+  nextStep = null,
 }: {
   slug: string;
   name: string;
@@ -70,6 +71,7 @@ export function PlayerProfileDashboard({
   cabinetPanel?: ReactNode;
   compare?: ReactNode;
   formExtra?: ReactNode;
+  nextStep?: string | null;
 }) {
   const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
   const [showExtra, setShowExtra] = useState(Boolean(extra));
@@ -145,6 +147,13 @@ export function PlayerProfileDashboard({
                 )}
               </div>
             </div>
+            {nextStep ? (
+              <div className="player-next-step">
+                <p className="player-section-kicker">Next</p>
+                <h2>Next step</h2>
+                <p>{nextStep}</p>
+              </div>
+            ) : null}
           </section>
         ) : null}
         {!showExtra && tab === "attributes" ? (
@@ -198,13 +207,13 @@ export function PlayerProfileDashboard({
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-white">{match.opponent}</span>
                       {"result" in match && match.result ? (
-                        <span className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#8ea0b5]">
+                        <span className={`player-form-result ${match.result === "W" ? "is-win" : match.result === "D" ? "is-draw" : "is-loss"}`}>
                           {match.result}
                           {"score" in match && match.score ? ` ${match.score}` : ""}
                         </span>
                       ) : null}
                     </span>
-                    <span className="text-xl font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
+                    <span className="player-form-rating text-xl font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
                       {match.rating == null ? "—" : matchRatingText(match.rating)}
                     </span>
                   </li>
