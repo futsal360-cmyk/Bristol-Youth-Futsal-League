@@ -7,6 +7,7 @@ import { loadPaidMatchFees, matchBills, teamPaysMatchFee, type MatchBill } from 
 import { sendLeagueNotice } from "@/lib/resend-mail";
 
 const bucket = "match-reminders";
+const weeklyRoundupStarts = "2027-01-11";
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 type SnapshotFixture = {
@@ -393,7 +394,7 @@ export async function runClubAutomations(now = new Date()) {
     }
   }
 
-  if (weekday(today) === 1) {
+  if (weekday(today) === 1 && today >= weeklyRoundupStarts) {
     for (const club of clubs) {
       const upcoming = fixturesForTeams(club.teams, loaded.fixtures).filter((fixture) => {
         const ymd = fixtureYmd(fixture.date);
