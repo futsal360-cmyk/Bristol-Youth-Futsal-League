@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { sendMondayClubReminders } from "@/lib/match-reminders";
+import { runClubAutomations } from "@/lib/match-reminders";
 
 function authorised(request: Request) {
   const secret = (process.env.CRON_SECRET ?? "").trim();
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   if (!authorised(request)) {
     return Response.json({ ok: false }, { status: 401 });
   }
-  const result = await sendMondayClubReminders();
+  const result = await runClubAutomations();
   if (!result.ok) {
     return Response.json(result, { status: 500 });
   }

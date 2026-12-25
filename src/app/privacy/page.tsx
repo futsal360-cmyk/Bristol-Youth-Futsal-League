@@ -35,7 +35,7 @@ const sections = [
   },
   {
     heading: "Email",
-    body: "The site sends transactional email through Resend. That covers club and seniors sign-up, approval or decline, a parent registration receipt, a match-fee receipt, and a Monday reminder to clubs about that week’s fixtures. Resend receives the recipient address and the message. The site does not send marketing broadcasts. A registration email uses the child’s first name and team, not the surname.",
+    body: "The site sends transactional email through Resend. That covers club and seniors sign-up, approval or decline, a parent registration receipt, a match-fee receipt, and club emails for fixtures, fixture changes, results, outstanding match fees, and a Monday roundup. Resend receives the recipient address and the message. The site does not send marketing broadcasts. A registration email uses the child’s first name and team, not the surname.",
   },
   {
     heading: "Club and seniors accounts",
