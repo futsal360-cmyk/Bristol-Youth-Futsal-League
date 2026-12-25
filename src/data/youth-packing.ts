@@ -186,7 +186,7 @@ export function youthPackingFromSheet(text: string): YouthPacking | null {
     const score = scoredCol >= 0 && concededCol >= 0 ? `${scored}–${conceded}` : undefined;
     matches.push({
       name,
-      side: group as PackingMatch["side"],
+      side: group,
       date,
       opponent,
       result,
@@ -208,7 +208,7 @@ export function youthPackingFromSheet(text: string): YouthPacking | null {
     const totalKey = `${group}\u0000${name}`;
     const current = totals.get(totalKey) ?? {
       name,
-      side: group as PackingTotals["side"],
+      side: group,
       matches: 0,
       time: 0,
       positivePasses: 0,

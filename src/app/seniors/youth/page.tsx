@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { SeniorCompare } from "@/components/senior-compare";
 import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
-import { loadYouthPacking, youthGroupFromSlug, youthGroupSlug } from "@/data/youth-packing";
+import { TeamPackingBoard } from "@/components/team-packing-board";
+import { compareSnapshot } from "@/data/senior-ratings";
+import { profileForSide } from "@/data/senior-teams";
+import { loadYouthPacking, youthGamesFor, youthGroupFromSlug, youthGroupSlug, youthRowsFor } from "@/data/youth-packing";
 import { readYouthAdmin } from "@/lib/youth-access";
 
 export const metadata: Metadata = {
@@ -39,7 +42,13 @@ async function YouthHome({ searchParams }: { searchParams: Promise<{ team?: stri
   const packing = await loadYouthPacking();
   const requested = youthGroupFromSlug(packing.groups, one((await searchParams).team));
   const group = requested ?? packing.groups[0] ?? "";
+  const games = youthGamesFor(packing.matches);
+  const rows = youthRowsFor(packing.totals);
   const players = packing.players.filter((player) => player.groups.includes(group));
+  const team = youthGroupSlug(group);
+  const playerHrefs = Object.fromEntries(
+    packing.players.map((player) => [player.name, `/seniors/youth/${player.slug}?team=${team}`]),
+  );
 
   return (
     <PageBand className="seniors-stage">
@@ -75,29 +84,29 @@ async function YouthHome({ searchParams }: { searchParams: Promise<{ team?: stri
             The youth packing sheet could not be loaded. Refresh the page to read it again.
           </p>
         )}
-        {players.length === 0 ? (
-          <p className="mt-6 text-sm leading-6 text-white/70">No players in this age group yet.</p>
+        {group ? (
+          <TeamPackingBoard
+            games={games}
+            side={group}
+            linked
+            scorer={null}
+            playerHrefs={playerHrefs}
+            compareSides={packing.groups}
+          />
         ) : (
-          <ul className="mt-6 divide-y divide-white/10 overflow-hidden rounded-[1.5rem] border border-white/10">
-            {players.map((player) => {
-              const games = packing.totals
-                .filter((row) => row.name === player.name && row.side === group)
-                .reduce((sum, row) => sum + row.matches, 0);
-              return (
-                <li key={player.slug}>
-                  <Link
-                    href={`/seniors/youth/${player.slug}?team=${youthGroupSlug(group)}`}
-                    className="flex items-center justify-between gap-4 px-4 py-3 text-white hover:bg-white/5"
-                  >
-                    <span className="font-semibold">{player.name}</span>
-                    <span className="text-sm tabular-nums text-white/60">{games} {games === 1 ? "game" : "games"}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-6 text-sm leading-6 text-white/70">No players in this age group yet.</p>
         )}
       </div>
+
+      {group ? (
+        <SeniorCompare
+          side={group}
+          players={players.flatMap((player) => {
+            const row = compareSnapshot(player.name, null, profileForSide(player.name, rows, group, games), false);
+            return row ? [row] : [];
+          })}
+        />
+      ) : null}
     </PageBand>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { SeniorTeamSummary, type TeamSummary } from "@/components/senior-team-summary";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 import {
@@ -38,11 +38,17 @@ import {
 import { seniorSlug } from "@/data/seniors";
 import { averagePackingRating, minimumSideGames, ratedPackingMatches, seniorSides, sideQuery, type SeniorSide, type SideGame } from "@/data/senior-teams";
 
-const teamTrendColor: Record<SeniorSide, string> = {
+const teamTrendColor: Record<string, string> = {
   Seniors: "#e8b84a",
   Development: "#8fd14f",
   Reserves: "#c4b5fd",
 };
+
+const youthTrendColors = ["#e8b84a", "#8fd14f", "#c4b5fd", "#7eb6ff", "#ff8d86", "#f3d48a"];
+
+function trendColor(side: string, index: number) {
+  return teamTrendColor[side] ?? youthTrendColors[index % youthTrendColors.length];
+}
 
 const emptyFilters: TeamPackingFilters = { season: "all", competition: "all", from: "", to: "" };
 
@@ -51,18 +57,27 @@ export function TeamPackingBoard({
   side,
   linked,
   scorer,
+  playerHrefs,
+  compareSides = [...seniorSides],
 }: {
   games: SideGame[];
-  side: SeniorSide;
+  side: string;
   linked: boolean;
   scorer: { name: string; href: string; goals: number } | null;
+  playerHrefs?: Record<string, string>;
+  compareSides?: string[];
 }) {
+  const hrefFor = useCallback(
+    (name: string) =>
+      playerHrefs?.[name] ?? `/seniors/${seniorSlug(name)}?team=${sideQuery((seniorSides as readonly string[]).includes(side) ? (side as SeniorSide) : "Seniors")}`,
+    [playerHrefs, side],
+  );
   const [filters, setFilters] = useState<TeamPackingFilters>(emptyFilters);
   const [focus, setFocus] = useState<PackingFocus>("overall");
   const [metric, setMetric] = useState<TrendMetric>("net");
   const [mode, setMode] = useState<TrendMode>("match");
   const [compareTeams, setCompareTeams] = useState(false);
-  const [visibleSides, setVisibleSides] = useState<SeniorSide[]>([...seniorSides]);
+  const [visibleSides, setVisibleSides] = useState<string[]>(compareSides);
   const [sort, setSort] = useState<{ key: string; direction: "asc" | "desc" }>({ key: "contribution", direction: "desc" });
   const [openPriority, setOpenPriority] = useState<TrainingArea | null>(null);
   const seasons = seasonChoices(games, side);
@@ -78,16 +93,16 @@ export function TeamPackingBoard({
   const metricMeta = trendMetrics.find((item) => item.id === metric) ?? trendMetrics[0];
   const teamSeries = useMemo(
     () =>
-      seniorSides.map((team) => ({
+      compareSides.map((team, index) => ({
         side: team,
-        color: teamTrendColor[team],
+        color: trendColor(team, index),
         points: trendSeries(fixturesFrom(filterSideGames(games, team, filters)), metric, mode),
       })),
-    [games, filters, metric, mode],
+    [games, filters, metric, mode, compareSides],
   );
   const rows = useMemo(() => squadPacking(filtered, side, focus), [filtered, side, focus]);
   const comparisons = useMemo(() => comparisonBoards(filtered, side), [filtered, side]);
-  const summary = useMemo(() => buildSummary(filtered, side, scorer), [filtered, side, scorer]);
+  const summary = useMemo(() => buildSummary(filtered, side, scorer, hrefFor), [filtered, side, scorer, hrefFor]);
   const datesActive = filters.from !== "" || filters.to !== "";
   const narrowed = filters.season !== "all" || filters.competition !== "all" || datesActive;
   const opportunities = openPriority ? developmentOpportunities(filtered, side, openPriority) : null;
@@ -181,7 +196,7 @@ export function TeamPackingBoard({
                     >
                       {openPriority === item.area ? "Hide players" : "Players with room to develop"}
                     </button>
-                    {openPriority === item.area ? <DevelopmentList area={item.area} opportunities={opportunities} linked={linked} side={side} /> : null}
+                    {openPriority === item.area ? <DevelopmentList area={item.area} opportunities={opportunities} linked={linked} hrefFor={hrefFor} /> : null}
                   </div>
                 ))}
               </div>
@@ -244,7 +259,7 @@ export function TeamPackingBoard({
               className={`h-10 rounded-full px-3 text-xs font-bold uppercase tracking-[0.12em] ${compareTeams ? "bg-[#6d28d9] text-white" : "bg-white/10 text-[#e7edf4]"}`}
               onClick={() => {
                 setCompareTeams((current) => !current);
-                setVisibleSides([...seniorSides]);
+                setVisibleSides(compareSides);
               }}
             >
               {compareTeams ? "Hide other teams" : "Compare other teams"}
@@ -306,7 +321,7 @@ export function TeamPackingBoard({
             ))}
           </div>
           {[...rows].sort((left, right) => compareRows(left, right, sort)).map((row) => {
-            const href = `/seniors/${seniorSlug(row.name)}?team=${sideQuery(side)}`;
+            const href = hrefFor(row.name);
             return (
               <article key={row.name} className="rounded-2xl border border-white/10 bg-black/25 px-3 py-3">
                 <div className="flex items-start justify-between gap-3">
@@ -368,7 +383,7 @@ export function TeamPackingBoard({
             </thead>
             <tbody>
               {[...rows].sort((left, right) => compareRows(left, right, sort)).map((row) => {
-                const href = `/seniors/${seniorSlug(row.name)}?team=${sideQuery(side)}`;
+                const href = hrefFor(row.name);
                 return (
                   <tr key={row.name} className="border-t border-white/10">
                     <th scope="row" className="py-2 pr-3 font-semibold text-white">
@@ -418,7 +433,12 @@ export function TeamPackingBoard({
   );
 }
 
-function buildSummary(games: readonly SideGame[], side: SeniorSide, scorer: { name: string; href: string; goals: number } | null): TeamSummary {
+function buildSummary(
+  games: readonly SideGame[],
+  side: string,
+  scorer: { name: string; href: string; goals: number } | null,
+  hrefFor: (name: string) => string,
+): TeamSummary {
   const fixtures = fixturesFrom(games.filter((game) => game.side === side));
   const results = fixtures.flatMap((fixture) => (fixture.result ? [fixture.result] : []));
   const names = [...new Set(games.filter((game) => game.side === side).map((game) => game.name))];
@@ -432,7 +452,7 @@ function buildSummary(games: readonly SideGame[], side: SeniorSide, scorer: { na
       if (played < minimumSideGames) return [];
       const rating = averagePackingRating(name, side, games);
       if (rating == null) return [];
-      return [{ name, href: `/seniors/${seniorSlug(name)}?team=${sideQuery(side)}`, rating, played }];
+      return [{ name, href: hrefFor(name), rating, played }];
     })
     .sort((left, right) => right.rating - left.rating || right.played - left.played || left.name.localeCompare(right.name, "en"))[0];
   const improved = names
@@ -443,7 +463,7 @@ function buildSummary(games: readonly SideGame[], side: SeniorSide, scorer: { na
       const half = Math.floor(chronological.length / 2);
       const mean = (rows: { rating: number }[]) => rows.reduce((sum, row) => sum + row.rating, 0) / rows.length;
       const change = Math.round((mean(chronological.slice(half)) - mean(chronological.slice(0, half))) * 10) / 10;
-      return [{ name, href: `/seniors/${seniorSlug(name)}?team=${sideQuery(side)}`, change }];
+      return [{ name, href: hrefFor(name), change }];
     })
     .sort((left, right) => right.change - left.change || left.name.localeCompare(right.name, "en"))[0];
   return {
@@ -753,13 +773,13 @@ function CompareTrendChart({
   label,
   onToggle,
 }: {
-  series: { side: SeniorSide; color: string; points: { date: string; opponent: string; value: number; window: number }[] }[];
-  visible: SeniorSide[];
-  current: SeniorSide;
+  series: { side: string; color: string; points: { date: string; opponent: string; value: number; window: number }[] }[];
+  visible: string[];
+  current: string;
   metric: TrendMetric;
   mode: TrendMode;
   label: string;
-  onToggle: (side: SeniorSide) => void;
+  onToggle: (side: string) => void;
 }) {
   const [active, setActive] = useState<string | null>(null);
   const shown = series.filter((item) => visible.includes(item.side) && item.points.length > 0);
@@ -944,12 +964,12 @@ function DevelopmentList({
   area,
   opportunities,
   linked,
-  side,
+  hrefFor,
 }: {
   area: TrainingArea;
   opportunities: ReturnType<typeof developmentOpportunities>;
   linked: boolean;
-  side: SeniorSide;
+  hrefFor: (name: string) => string;
 }) {
   return (
     <div className="mt-2 rounded-2xl border border-white/10 bg-black/25 p-3">
@@ -961,7 +981,7 @@ function DevelopmentList({
       ) : (
         <ul className="mt-2 grid gap-2">
           {opportunities.players.map((player) => {
-            const href = `/seniors/${seniorSlug(player.name)}?team=${sideQuery(side)}`;
+            const href = hrefFor(player.name);
             return (
               <li key={player.name} className="text-sm leading-6 text-[#e7edf4]">
                 {linked ? <Link href={href} className="font-semibold text-white underline decoration-[#e8b84a]/50 underline-offset-4 hover:decoration-[#e8b84a]">{player.name}</Link> : <span className="font-semibold text-white">{player.name}</span>}

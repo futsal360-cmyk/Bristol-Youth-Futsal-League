@@ -1,5 +1,5 @@
 import type { MatchResult } from "@/data/senior-profiles";
-import { averagePackingRating, minimumSideGames, type SeniorSide, type SideGame } from "@/data/senior-teams";
+import { averagePackingRating, minimumSideGames, type SideGame } from "@/data/senior-teams";
 
 export type PackingFocus = "overall" | "attacking" | "defensive" | "passing" | "dribbling" | "receiving";
 export type TrendMetric = "net" | "pp" | "np" | "pd" | "nd" | "pr" | "pi" | "nt" | "nr";
@@ -50,7 +50,7 @@ export function formatMatchDate(date: string) {
   return `${Number(match[3])} ${months[Number(match[2]) - 1] ?? ""} ${match[1]}`;
 }
 
-export function filterSideGames(games: readonly SideGame[], side: SeniorSide, filters: TeamPackingFilters) {
+export function filterSideGames(games: readonly SideGame[], side: string, filters: TeamPackingFilters) {
   return games.filter((game) => {
     if (game.side !== side) return false;
     if (filters.season !== "all" && seasonKey(game.date) !== filters.season) return false;
@@ -61,7 +61,7 @@ export function filterSideGames(games: readonly SideGame[], side: SeniorSide, fi
   });
 }
 
-export function seasonChoices(games: readonly SideGame[], side: SeniorSide) {
+export function seasonChoices(games: readonly SideGame[], side: string) {
   const seasons = new Set<string>();
   for (const game of games) {
     if (game.side !== side) continue;
@@ -71,7 +71,7 @@ export function seasonChoices(games: readonly SideGame[], side: SeniorSide) {
   return [...seasons].sort();
 }
 
-export function competitionChoices(games: readonly SideGame[], side: SeniorSide, season: string) {
+export function competitionChoices(games: readonly SideGame[], side: string, season: string) {
   const codes = new Set<string>();
   for (const game of games) {
     if (game.side !== side || !game.league) continue;
@@ -434,7 +434,7 @@ function periodRate(rows: readonly { positive: number; negative: number | null; 
   return net / minutes;
 }
 
-export function squadPacking(games: readonly SideGame[], side: SeniorSide, focus: PackingFocus): SquadPackingRow[] {
+export function squadPacking(games: readonly SideGame[], side: string, focus: PackingFocus): SquadPackingRow[] {
   const names = [...new Set(games.filter((game) => game.side === side && game.time > 0).map((game) => game.name))];
   return names.map((name) => {
     const played = games.filter((game) => game.side === side && game.name === name && game.time > 0 && game.positivePasses !== undefined);
@@ -476,7 +476,7 @@ export type ComparisonRow = { name: string; value: number; delta: number };
 
 export type ComparisonBoard = { label: string; note: string; average: number; rows: ComparisonRow[] };
 
-function rateRows(games: readonly SideGame[], side: SeniorSide, pick: (game: SideGame) => number) {
+function rateRows(games: readonly SideGame[], side: string, pick: (game: SideGame) => number) {
   const names = [...new Set(games.filter((game) => game.side === side).map((game) => game.name))];
   return names.flatMap((name) => {
     const played = games.filter((game) => game.name === name && game.side === side && game.time > 0 && game.positivePasses !== undefined);
@@ -488,7 +488,7 @@ function rateRows(games: readonly SideGame[], side: SeniorSide, pick: (game: Sid
   });
 }
 
-function comparison(label: string, note: string, games: readonly SideGame[], side: SeniorSide, pick: (game: SideGame) => number): ComparisonBoard | null {
+function comparison(label: string, note: string, games: readonly SideGame[], side: string, pick: (game: SideGame) => number): ComparisonBoard | null {
   const rows = rateRows(games, side, pick);
   if (rows.length < 2) return null;
   const average = rows.reduce((sum, row) => sum + row.value, 0) / rows.length;
@@ -511,7 +511,7 @@ export type DevelopmentOpportunity = {
   negative: number | null;
 };
 
-export function developmentOpportunities(games: readonly SideGame[], side: SeniorSide, area: TrainingArea) {
+export function developmentOpportunities(games: readonly SideGame[], side: string, area: TrainingArea) {
   const focus: PackingFocus = area === "Passing" ? "passing" : area === "Dribbling" ? "dribbling" : "defensive";
   const established = squadPacking(games, side, focus).filter((row) => row.status === "established" && row.contribution != null);
   if (established.length === 0) return null;
@@ -525,7 +525,7 @@ export function developmentOpportunities(games: readonly SideGame[], side: Senio
   return { average, players };
 }
 
-export function comparisonBoards(games: readonly SideGame[], side: SeniorSide) {
+export function comparisonBoards(games: readonly SideGame[], side: string) {
   return [
     comparison("Packing contribution", "Positive actions minus negative actions, per 20 minutes. Players with fewer than two appearances are left out.", games, side, (game) => (game.positive ?? 0) - (game.negative ?? 0)),
     comparison("Positive passing", "Positive passes per 20 minutes.", games, side, (game) => game.positivePasses ?? 0),

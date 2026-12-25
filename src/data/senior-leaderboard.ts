@@ -76,7 +76,7 @@ function inGroup(name: string, group: LeaderboardGroup) {
 
 export type PackingTotals = {
   name: string;
-  side?: SeniorSide;
+  side?: string;
   matches: number;
   // Court time in halves. Each half counts as 1, which is the sheet's per-20-minute unit.
   time: number;
@@ -218,7 +218,7 @@ export function fewestNegativesLeaderboard(totals: PackingTotals[], group: Leade
 
 export type PackingMatch = {
   name: string;
-  side?: SeniorSide;
+  side?: string;
   date: string;
   opponent?: string;
   result?: MatchResult;

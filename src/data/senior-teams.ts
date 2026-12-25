@@ -125,18 +125,20 @@ export function chosenSide(records: SideRecord[], requested: SeniorSide | null):
   return primarySide(records);
 }
 
-export function sheetCountsFor(name: string, matches: { name: string; side?: SeniorSide }[]) {
+export function sheetCountsFor(name: string, matches: { name: string; side?: string }[]) {
   const counts = new Map<SeniorSide, number>();
   for (const match of matches) {
     if (match.name !== name || !match.side) continue;
-    counts.set(match.side, (counts.get(match.side) ?? 0) + 1);
+    const side = seniorSides.find((item) => item === match.side);
+    if (!side) continue;
+    counts.set(side, (counts.get(side) ?? 0) + 1);
   }
   return counts;
 }
 
 export function playersOnSide(
   side: SeniorSide,
-  matches: { name: string; side?: SeniorSide }[],
+  matches: { name: string; side?: string }[],
   squad: FullTimeSquad | null,
   league: NationalLeagueSquad | null,
 ) {
@@ -152,7 +154,7 @@ export function leagueRecordForSide(record: NationalLeagueRecord | null, side: S
 
 export type SideGame = {
   name: string;
-  side?: SeniorSide;
+  side?: string;
   date: string;
   opponent?: string;
   result?: MatchResult;
@@ -174,7 +176,7 @@ export type SideGame = {
 
 export type SidePacking = {
   name: string;
-  side?: SeniorSide;
+  side?: string;
   matches: number;
   time: number;
   positivePasses: number;
@@ -204,7 +206,7 @@ function negativeActionsPerTwenty(row: {
 export function profileForSide(
   name: string,
   rows: readonly SidePacking[],
-  side: SeniorSide,
+  side: string,
   games: readonly SideGame[] = [],
 ): SeniorProfile | null {
   const eligible = rows.filter(
@@ -285,7 +287,7 @@ function hasPacking(game: SideGame) {
   return game.time > 0 && (game.positive !== undefined || game.positivePasses !== undefined);
 }
 
-function ratingBaselineFor(games: readonly SideGame[], side: SeniorSide, keeper: boolean) {
+function ratingBaselineFor(games: readonly SideGame[], side: string, keeper: boolean) {
   const rates = games
     .filter((game) => game.side === side && hasPacking(game) && goalkeepers.has(game.name) === keeper)
     .map((game) => packingNet(game) / game.time);
@@ -309,15 +311,15 @@ export function averageMatchRating(matches: readonly { rating?: number }[]) {
   return Math.round((ratings.reduce((sum, value) => sum + value, 0) / ratings.length) * 10) / 10;
 }
 
-export function averagePackingRating(name: string, side: SeniorSide, games: readonly SideGame[]) {
+export function averagePackingRating(name: string, side: string, games: readonly SideGame[]) {
   return averageMatchRating(matchesForSide(name, side, games));
 }
 
-export function ratedPackingMatches(name: string, side: SeniorSide, games: readonly SideGame[]) {
+export function ratedPackingMatches(name: string, side: string, games: readonly SideGame[]) {
   return matchesForSide(name, side, games);
 }
 
-function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame[]) {
+function matchesForSide(name: string, side: string, games: readonly SideGame[]) {
   const baseline = ratingBaselineFor(games, side, goalkeepers.has(name));
   const played = games
     .filter((game) => game.name === name && game.side === side && hasPacking(game))
@@ -355,7 +357,7 @@ function matchesForSide(name: string, side: SeniorSide, games: readonly SideGame
   });
 }
 
-function teamRatingForGame(name: string, side: SeniorSide, game: SideGame, games: readonly SideGame[]) {
+function teamRatingForGame(name: string, side: string, game: SideGame, games: readonly SideGame[]) {
   const ratings = games
     .filter(
       (other) =>
