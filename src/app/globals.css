@@ -340,12 +340,10 @@ body {
 .seniors-app-shell {
   min-height: 100dvh;
   background:
-    radial-gradient(120% 42% at 50% -14%, rgb(196 154 255 / 0.32), transparent 56%),
-    radial-gradient(86% 34% at 50% -2%, rgb(145 71 245 / 0.34), transparent 58%),
-    radial-gradient(46% 22% at 8% 0%, rgb(242 199 92 / 0.12), transparent 62%),
-    radial-gradient(88% 46% at 50% 68%, rgb(88 52 150 / 0.28), transparent 72%),
-    radial-gradient(56% 34% at 0% 82%, rgb(98 52 168 / 0.22), transparent 70%),
-    linear-gradient(180deg, #32285a 0%, #241c42 30%, #1a1630 64%, #161228 100%);
+    radial-gradient(90% 42% at 12% -8%, rgb(125 255 168 / 0.16), transparent 52%),
+    radial-gradient(70% 36% at 92% 0%, rgb(196 181 253 / 0.28), transparent 56%),
+    radial-gradient(48% 28% at 50% 0%, rgb(246 217 138 / 0.12), transparent 58%),
+    linear-gradient(168deg, #2a2150 0%, #1b1636 42%, #141226 100%);
   color: #f4f7fb;
   padding: calc(0.85rem + env(safe-area-inset-top)) 1rem calc(7.2rem + env(safe-area-inset-bottom));
 }
@@ -374,11 +372,11 @@ body {
 .seniors-app-welcome {
   overflow: hidden;
   border-radius: 1.7rem;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(196 181 253 / 0.38);
   background:
-    radial-gradient(90% 70% at 100% 0%, rgb(232 184 74 / 0.18), transparent 46%),
-    radial-gradient(70% 60% at 0% 100%, rgb(92 45 145 / 0.28), transparent 50%),
-    linear-gradient(180deg, #3a3154 0%, #2c2540 78%);
+    radial-gradient(90% 70% at 100% 0%, rgb(125 255 168 / 0.16), transparent 46%),
+    radial-gradient(70% 60% at 0% 100%, rgb(196 181 253 / 0.28), transparent 50%),
+    linear-gradient(180deg, #3d3270 0%, #2a2154 78%);
   padding: 1.15rem 1.05rem 1.2rem;
   box-shadow: 0 22px 50px rgb(0 0 0 / 0.32);
 }
@@ -388,8 +386,8 @@ body {
   min-width: 4.6rem;
   place-items: center;
   border-radius: 1.2rem;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(34 26 52 / 0.5);
+  border: 1px solid rgb(125 255 168 / 0.35);
+  background: rgb(125 255 168 / 0.1);
   padding: 0.55rem 0.7rem 0.65rem;
 }
 
@@ -402,8 +400,8 @@ body {
   display: flex;
   gap: 0.35rem;
   border-radius: 1.4rem;
-  border: 1px solid rgb(198 208 222 / 0.18);
-  background: rgb(36 28 54 / 0.94);
+  border: 1px solid rgb(196 181 253 / 0.32);
+  background: rgb(42 33 84 / 0.94);
   padding: 0.35rem;
   box-shadow: 0 16px 36px rgb(8 12 22 / 0.32);
   backdrop-filter: blur(16px);
@@ -945,15 +943,16 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 .player-panel {
   overflow: hidden;
   border-radius: 1.5rem;
-  border: 1px solid rgb(196 176 230 / 0.22);
+  border: 1px solid rgb(196 181 253 / 0.34);
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent 18%),
-    radial-gradient(80% 50% at 50% 0%, rgb(145 71 245 / 0.24), transparent 58%),
-    linear-gradient(180deg, #3a3154 0%, #2c2540 78%);
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 18%),
+    radial-gradient(80% 50% at 0% 0%, rgb(125 255 168 / 0.16), transparent 58%),
+    radial-gradient(70% 40% at 100% 0%, rgb(196 181 253 / 0.2), transparent 54%),
+    linear-gradient(180deg, #3d3270 0%, #2a2154 78%);
   box-shadow:
-    0 16px 34px rgb(12 8 24 / 0.26),
-    inset 0 1px 0 rgb(255 255 255 / 0.09),
-    inset 0 0 0 1px rgb(145 71 245 / 0.1);
+    0 16px 34px rgb(16 10 36 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(125 255 168 / 0.12);
 }
 
 .player-home-hero {
@@ -969,7 +968,7 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   left: 0;
   z-index: 2;
   height: 0.28rem;
-  background: linear-gradient(90deg, #e8b84a, #fff1c2, #e8b84a);
+  background: linear-gradient(90deg, #7dffa8, #f6d98a, #c4b5fd);
 }
 
 .player-home-id {
@@ -1193,7 +1192,7 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   margin-inline: auto;
   border-radius: 1.25rem;
   border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(36 28 54 / 0.94);
+  background: rgb(42 33 84 / 0.94);
   padding: 0.22rem;
   box-shadow: 0 16px 36px rgb(8 12 22 / 0.32);
   backdrop-filter: blur(16px);
@@ -1220,13 +1219,13 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 }
 
 .player-dock-item.is-active {
-  background: rgb(242 199 92 / 0.18);
-  color: #f6d98a;
-  box-shadow: inset 0 0 0 1px rgb(242 199 92 / 0.42);
+  background: rgb(125 255 168 / 0.16);
+  color: #d9ffe8;
+  box-shadow: inset 0 0 0 1px rgb(125 255 168 / 0.42);
 }
 
 .player-dock-item:focus-visible {
-  outline: 2px solid #f2c75c;
+  outline: 2px solid #7dffa8;
   outline-offset: 1px;
 }
 
@@ -2031,15 +2030,15 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.coach
 /* F360 player app design system. Scoped so the website player pages stay as they are. */
 html[data-seniors-app="true"] .seniors-app-shell,
 .player-dash-app {
-  --app-bg: #12101c;
-  --app-surface: #2c2540;
-  --app-surface-2: #3a3154;
-  --app-inset: rgb(255 255 255 / 0.055);
-  --app-line: rgb(198 208 222 / 0.18);
-  --app-line-strong: rgb(242 199 92 / 0.4);
-  --app-gold: #f2c75c;
-  --app-gold-soft: #f6d98a;
-  --app-purple: #9147f5;
+  --app-bg: #141226;
+  --app-surface: #2a2154;
+  --app-surface-2: #3d3270;
+  --app-inset: rgb(255 255 255 / 0.07);
+  --app-line: rgb(196 181 253 / 0.28);
+  --app-line-strong: rgb(125 255 168 / 0.4);
+  --app-gold: #7dffa8;
+  --app-gold-soft: #d9ffe8;
+  --app-purple: #c4b5fd;
   --app-text: #f8fafc;
   --app-muted: #c9d4e0;
   --app-faint: #b3c0cf;
@@ -2069,13 +2068,10 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage {
   padding-inline: var(--app-pad, 0.85rem);
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   background:
-    radial-gradient(120% 42% at 50% -14%, rgb(196 154 255 / 0.32), transparent 56%),
-    radial-gradient(86% 34% at 50% -2%, rgb(145 71 245 / 0.34), transparent 58%),
-    radial-gradient(46% 22% at 8% 0%, rgb(242 199 92 / 0.12), transparent 62%),
-    radial-gradient(48% 28% at 100% 8%, rgb(145 71 245 / 0.18), transparent 64%),
-    radial-gradient(88% 46% at 50% 68%, rgb(88 52 150 / 0.28), transparent 72%),
-    radial-gradient(56% 34% at 0% 82%, rgb(98 52 168 / 0.22), transparent 70%),
-    linear-gradient(180deg, #32285a 0%, #241c42 30%, #1a1630 64%, #161228 100%);
+    radial-gradient(90% 42% at 12% -8%, rgb(125 255 168 / 0.16), transparent 52%),
+    radial-gradient(70% 36% at 92% 0%, rgb(196 181 253 / 0.28), transparent 56%),
+    radial-gradient(48% 28% at 50% 0%, rgb(246 217 138 / 0.12), transparent 58%),
+    linear-gradient(168deg, #2a2150 0%, #1b1636 42%, #141226 100%);
 }
 
 html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage::before {
@@ -2133,15 +2129,16 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
 .player-dash-app .player-overview,
 .player-dash-app .player-panel {
   border-radius: var(--app-radius-lg);
-  border-color: rgb(196 176 230 / 0.22);
+  border-color: rgb(196 181 253 / 0.34);
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent 18%),
-    radial-gradient(90% 42% at 50% 0%, rgb(145 71 245 / 0.18), transparent 56%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 18%),
+    radial-gradient(90% 42% at 0% 0%, rgb(125 255 168 / 0.16), transparent 56%),
+    radial-gradient(70% 40% at 100% 0%, rgb(196 181 253 / 0.18), transparent 54%),
     linear-gradient(180deg, var(--app-surface-2), var(--app-surface));
   box-shadow:
     var(--app-shadow),
     var(--app-highlight),
-    inset 0 0 0 1px rgb(145 71 245 / 0.1);
+    inset 0 0 0 1px rgb(125 255 168 / 0.12);
 }
 
 .player-dash-app .player-dash-body {
@@ -2569,7 +2566,7 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
   left: 0.7rem;
   border-radius: 0.95rem;
   border-color: var(--app-line);
-  background: rgb(36 28 54 / 0.94);
+  background: rgb(42 33 84 / 0.94);
   padding: 0.16rem;
   box-shadow: 0 8px 20px rgb(8 12 22 / 0.28), var(--app-highlight);
 }
@@ -2594,7 +2591,7 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
 }
 
 .player-dash-app .player-dock-item.is-active {
-  background: rgb(242 199 92 / 0.18);
+  background: rgb(125 255 168 / 0.16);
   color: var(--app-gold-soft);
   box-shadow: inset 0 0 0 1px var(--app-line-strong);
 }
@@ -3046,4 +3043,43 @@ html[data-seniors-app="true"] body:has(.youth-pack-stage) {
     radial-gradient(90% 42% at 12% -8%, rgb(125 255 168 / 0.16), transparent 52%),
     radial-gradient(70% 36% at 92% 0%, rgb(196 181 253 / 0.28), transparent 56%),
     linear-gradient(168deg, #2a2150 0%, #1b1636 42%, #141226 100%);
+}
+
+.seniors-app-shell .rounded-\[1\.5rem\].border-white\/10,
+.player-dash-app .coach-report-app {
+  border-color: rgb(196 181 253 / 0.34);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 18%),
+    radial-gradient(80% 46% at 0% 0%, rgb(125 255 168 / 0.14), transparent 52%),
+    linear-gradient(180deg, #3d3270 0%, #2a2154 100%);
+}
+
+.seniors-app-shell input[type="email"],
+.seniors-app-shell input[type="password"] {
+  border-color: rgb(196 181 253 / 0.28);
+  background: rgb(20 16 40 / 0.55);
+}
+
+.seniors-app-shell input[type="email"]:focus-visible,
+.seniors-app-shell input[type="password"]:focus-visible {
+  --tw-ring-color: #7dffa8;
+}
+
+.seniors-app-shell .text-\[\#f3d48a\],
+.seniors-app-shell .text-\[\#e8b84a\],
+.player-dash-app .text-\[\#f3d48a\],
+.player-dash-app .text-\[\#e8b84a\] {
+  color: #d9ffe8;
+}
+
+.coach-report-app {
+  --coach-gold: #7dffa8;
+  --coach-gold-soft: #d9ffe8;
+  --coach-purple: #c4b5fd;
+  --coach-line: rgb(196 181 253 / 0.22);
+}
+
+.player-form-pack-grid div {
+  border-color: rgb(196 181 253 / 0.24);
+  background: rgb(42 33 84 / 0.62);
 }
