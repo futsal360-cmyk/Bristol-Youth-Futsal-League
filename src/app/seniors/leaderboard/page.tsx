@@ -95,8 +95,8 @@ async function Leaderboard({
   const side = ownSides ? (requestedSide && ownSides.includes(requestedSide) ? requestedSide : ownSides[0]) : (requestedSide ?? "Seniors");
   if (!side) {
     return (
-      <PageBand className="seniors-stage">
-        <div className="rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-6 sm:px-8">
+      <PageBand className="seniors-stage youth-pack-stage">
+        <div className="youth-pack-card rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-6 sm:px-8">
           <h1 className="text-4xl font-black uppercase tracking-tight text-white">Awards cabinet</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[#9aa6b6]">Your team’s awards appear once you have two games for that team.</p>
         </div>
@@ -135,8 +135,8 @@ async function Leaderboard({
   const category = awardCategories.find((item) => item.id === one(params.category)) ?? (selected ? awardCategories.find((item) => item.id === selected.category) : undefined);
 
   return (
-    <PageBand className="seniors-stage">
-      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-6 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8">
+    <PageBand className="seniors-stage youth-pack-stage">
+      <div className="youth-pack-card overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-5 py-6 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />

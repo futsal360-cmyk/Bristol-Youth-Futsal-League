@@ -18,7 +18,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#12101c",
+  themeColor: "#141226",
 };
 
 export default function SeniorsAppPage() {
@@ -35,7 +35,7 @@ async function SeniorsAppHome() {
   if (senior?.staff) redirect("/seniors");
 
   return (
-    <div className="seniors-stage seniors-app-shell seniors-app-mode">
+    <div className="seniors-stage seniors-app-shell seniors-app-mode youth-pack-stage">
       <SeniorsAppMode />
       <div className="mx-auto w-full max-w-md pt-6">
         <div className="seniors-app-welcome">

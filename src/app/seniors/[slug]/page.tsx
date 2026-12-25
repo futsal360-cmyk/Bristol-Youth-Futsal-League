@@ -188,7 +188,7 @@ async function SeniorPlayer({
     const matches = profile?.matches ?? packingRows;
     const highlights = clipsForPlayer(clips, player, seniorAliases(player));
     return (
-      <div className="seniors-stage seniors-app-shell player-profile-stage">
+      <div className="seniors-stage seniors-app-shell player-profile-stage youth-pack-stage">
         <SeniorsAppMode />
         <div className="seniors-app-top">
           <div className="flex min-w-0 items-center gap-3">
@@ -316,7 +316,7 @@ async function SeniorPlayer({
   }
 
   return (
-    <PageBand width="max-w-7xl" className="seniors-stage player-profile-stage">
+    <PageBand width="max-w-7xl" className="seniors-stage player-profile-stage youth-pack-stage">
       {appMode ? <SeniorsAppMode /> : null}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
         {playerOnly ? (
@@ -560,8 +560,8 @@ function ManagerRatings({
 }) {
   const ratings = seniorRatings(name, goals, profile, false);
   return (
-    <article className="player-dashboard seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <div className="hidden h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:block" />
+    <article className="player-dashboard seniors-board youth-pack-card mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+      <div className="hidden h-1.5 bg-gradient-to-r from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd] xl:block" />
       <div className={ratings ? "xl:grid xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start" : ""}>
         <PlayerIdentity name={name} side={side} overall={ratings?.overall} awards={awards} />
         {ratings ? (

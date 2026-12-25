@@ -43,7 +43,7 @@ export function PageSkeleton({
   if (!full) return loader;
 
   return (
-    <div className={`page-loader-stage${app ? " seniors-stage seniors-app-shell" : seniors ? " seniors-stage" : ""}`}>
+    <div className={`page-loader-stage${app ? " seniors-stage seniors-app-shell youth-pack-stage" : seniors ? " seniors-stage youth-pack-stage" : ""}`}>
       {loader}
     </div>
   );

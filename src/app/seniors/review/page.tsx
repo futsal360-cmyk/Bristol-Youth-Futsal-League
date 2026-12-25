@@ -38,7 +38,7 @@ async function Review({
   const signup = token ? await seniorByToken(token) : null;
 
   return (
-    <PageBand width="max-w-3xl" className="seniors-stage">
+    <PageBand width="max-w-3xl" className="seniors-stage youth-pack-stage">
       <StagePanel>
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
         <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />

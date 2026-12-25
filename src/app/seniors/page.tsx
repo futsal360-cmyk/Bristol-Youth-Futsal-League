@@ -88,8 +88,8 @@ async function SeniorsHome({
       : null;
 
   return (
-    <PageBand className="seniors-stage">
-      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-3 py-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8 sm:py-6">
+    <PageBand className="seniors-stage youth-pack-stage">
+      <div className="youth-pack-card overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-3 py-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
           <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />
