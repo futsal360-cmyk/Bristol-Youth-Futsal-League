@@ -258,6 +258,31 @@ export async function listClubAccounts(): Promise<ClubAccount[] | null> {
     }));
 }
 
+export async function listApprovedClubsForReminders(): Promise<ClubAccount[] | null> {
+  const clubs = await listClubAccounts();
+  if (!clubs) return null;
+  const approved = clubs.filter((club) => club.approved && club.email.includes("@"));
+  const admin = await rest(`clubs?email=eq.${encodeURIComponent(site.contact.email)}&select=id,name,email,approved&limit=1`);
+  if (!admin.ok || admin.rows.length === 0) return approved;
+  const row = admin.rows[0] as { id?: string; name?: string; email?: string; approved?: boolean };
+  if (!row.id || !row.email || row.approved !== true) return approved;
+  if (approved.some((club) => club.id === row.id)) return approved;
+  const teamRows = await rest(`club_teams?club_id=eq.${encodeURIComponent(row.id)}&select=team&order=team.asc`);
+  const teams = teamRows.ok ? (teamRows.rows as { team?: string }[]).map((item) => item.team).filter((team): team is string => Boolean(team)) : [];
+  return [
+    ...approved,
+    {
+      id: row.id,
+      name: row.name?.trim() || "Futsal 360",
+      email: row.email,
+      teams: squadTeams(teams),
+      approved: true,
+      kitColours: "",
+      logoUrl: null,
+    },
+  ];
+}
+
 export async function confirmClubAccount(email: string) {
   const normalised = email.trim().toLowerCase();
   if (!normalised) return { ok: false as const, reason: "invalid" as const };
