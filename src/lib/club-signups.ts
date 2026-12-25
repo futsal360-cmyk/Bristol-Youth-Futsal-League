@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { squadTeams } from "@/data/demo";
 import { leagueClubs, teamsForClubs } from "@/data/league-clubs";
-import { sendClubApprovalEmail } from "@/lib/club-mail";
+import { sendClubApprovalEmail, sendClubDecisionEmail } from "@/lib/club-mail";
 import {
   checkStoredPassword,
   clubEmailExists,
@@ -249,6 +249,7 @@ export async function requestClubSignup(input: {
 
   const reviewUrl = `${input.origin}/club/review?token=${encodeURIComponent(signup.token)}`;
   const emailed = await sendClubApprovalEmail({
+    id: signup.id,
     name: signup.name,
     clubs: signup.clubs,
     email: signup.email,
@@ -259,26 +260,6 @@ export async function requestClubSignup(input: {
   return {
     ok: true as const,
     emailed: emailed.ok,
-    mail: {
-      subject: `Confirm club account: ${signup.name}`,
-      replyTo: signup.email,
-      fields: {
-        account: signup.name,
-        clubs: signup.clubs.join(", "),
-        email: signup.email,
-      },
-      message: [
-        "A club account is waiting for confirmation.",
-        "",
-        `Account: ${signup.name}`,
-        `Clubs: ${signup.clubs.join(", ")}`,
-        `Email: ${signup.email}`,
-        `Kit colours: ${signup.kitColours}`,
-        "",
-        "Open this page to confirm or decline it:",
-        reviewUrl,
-      ].join("\n"),
-    },
   };
 }
 
@@ -343,7 +324,7 @@ export async function clubSignupByToken(token: string): Promise<PendingClubSignu
   };
 }
 
-export async function decideClubSignup(token: string, status: "approved" | "declined") {
+export async function decideClubSignup(token: string, status: "approved" | "declined", origin = "https://bristolfutsalleague.uk") {
   const signups = await listStored();
   if (!signups) return "offline" as const;
   const signup = signups.find((item) => tokensMatch(item.token, token));
@@ -353,7 +334,15 @@ export async function decideClubSignup(token: string, status: "approved" | "decl
   if (status === "declined") {
     await removeClubLogo(signup.logoPath);
     const saved = await writeStored({ ...signup, status, logoUrl: null, logoPath: null });
-    return saved ? status : ("offline" as const);
+    if (!saved) return "offline" as const;
+    await sendClubDecisionEmail({
+      id: signup.id,
+      name: signup.name,
+      email: signup.email,
+      status,
+      origin,
+    });
+    return status;
   }
   const created = await createClubAccount({
     name: signup.name,
@@ -371,5 +360,13 @@ export async function decideClubSignup(token: string, status: "approved" | "decl
     if (!confirmed.ok) return "offline" as const;
   }
   const saved = await writeStored({ ...signup, status: "approved" });
-  return saved ? status : ("offline" as const);
+  if (!saved) return "offline" as const;
+  await sendClubDecisionEmail({
+    id: signup.id,
+    name: signup.name,
+    email: signup.email,
+    status: "approved",
+    origin,
+  });
+  return status;
 }

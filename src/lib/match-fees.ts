@@ -214,9 +214,9 @@ export async function recordMatchFee(fee: MatchFee) {
       body: JSON.stringify({ paid }),
       cache: "no-store",
     });
-    return response.ok;
+    return response.ok ? ("created" as const) : false;
   }
-  return true;
+  return "already" as const;
 }
 
 async function ensureBucket() {

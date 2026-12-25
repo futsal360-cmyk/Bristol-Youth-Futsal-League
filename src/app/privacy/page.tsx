@@ -34,6 +34,10 @@ const sections = [
     body: `The ${site.membershipPrice} registration is paid by card through Stripe. A club also pays ${site.matchFee} by card for each of its teams on a match date, before the games. Futsal 360 teams, including Winterbourne 360, do not pay this fee. One payment covers every game that team plays on that date. Stripe takes the card details. This site does not store the card number. Stripe receives the email address so the payment can be matched to the registration or the match date.`,
   },
   {
+    heading: "Email",
+    body: "The site sends transactional email through Resend. That covers club and seniors sign-up, approval or decline, a parent registration receipt, and a match-fee receipt. Resend receives the recipient address and the message. The site does not send marketing broadcasts. A registration email uses the child’s first name and team, not the surname.",
+  },
+  {
     heading: "Club and seniors accounts",
     body: "A club account stores an email, a password, the clubs it covers, kit colours, and an optional logo. A seniors account stores an email and a password. Those accounts stay closed until the league confirms them. Passwords are stored as scrambled values.",
   },

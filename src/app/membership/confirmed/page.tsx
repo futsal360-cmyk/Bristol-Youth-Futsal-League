@@ -63,7 +63,7 @@ async function PaymentResult({
 
 function confirmationMessage(status: string, firstName?: string) {
   if (status === "registered" && firstName) {
-    return `${firstName} is registered. The ${site.membershipPrice} payment was received, and the players page shows that first name only.`;
+    return `${firstName} is registered. The ${site.membershipPrice} payment was received, a receipt is sent to the parent email, and the players page shows that first name only.`;
   }
   if (status === "already" && firstName) {
     return `${firstName} is already registered for that team. The players page shows that first name only.`;

@@ -1,10 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState } from "react";
 import { signInSenior, signUpSenior, type SeniorLoginState } from "@/app/login/seniors/actions";
 import { fieldClass, formPanelClass, labelClass, noticeClass, okNoticeClass } from "@/components/stage-panel";
 import { seniorPlayers } from "@/data/seniors";
-import { sendLeagueFormEmailFromBrowser } from "@/lib/form-mail-browser";
 
 const idle: SeniorLoginState = { status: "idle", message: "" };
 
@@ -16,26 +15,6 @@ function Notice({ message, pending }: { message: string; pending: boolean }) {
 export function SeniorAuthForm() {
   const [signInState, signInAction, signingIn] = useActionState(signInSenior, idle);
   const [signUpState, signUpAction, signingUp] = useActionState(signUpSenior, idle);
-  const [mailMessage, setMailMessage] = useState("");
-
-  useEffect(() => {
-    if (!signUpState.mail || signUpState.emailed) {
-      setMailMessage("");
-      return;
-    }
-    let cancelled = false;
-    void sendLeagueFormEmailFromBrowser(signUpState.mail).then((sent) => {
-      if (cancelled) return;
-      setMailMessage(
-        sent
-          ? "Your account is waiting for approval. Futsal 360 has been emailed, and you can sign in after it is approved."
-          : "Your account is waiting for approval. The email to Futsal 360 could not be sent, so contact the league and they can approve it from the club login.",
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [signUpState.mail, signUpState.emailed]);
 
   return (
     <div className="mt-8 grid gap-4">
@@ -68,7 +47,7 @@ export function SeniorAuthForm() {
         <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
           Choose your name from the squad list. Futsal 360 approves the account before you can sign in.
         </p>
-        <Notice message={mailMessage || signUpState.message} pending={signUpState.status === "pending"} />
+        <Notice message={signUpState.message} pending={signUpState.status === "pending"} />
         <label className={labelClass}>
           Player
           <select name="player" required defaultValue="" className={fieldClass}>

@@ -7,13 +7,6 @@ import { loginSenior, logoutSenior, registerSenior } from "@/lib/seniors";
 export type SeniorLoginState = {
   status: "idle" | "error" | "pending";
   message: string;
-  emailed?: boolean;
-  mail?: {
-    subject: string;
-    replyTo: string;
-    fields: Record<string, string>;
-    message: string;
-  };
 };
 
 function honeypot(formData: FormData) {
@@ -87,11 +80,9 @@ export async function signUpSenior(
   if (result.ok) {
     return {
       status: "pending",
-      emailed: result.emailed,
-      mail: result.emailed ? undefined : result.mail,
       message: result.emailed
-        ? "Your account is waiting for approval. Futsal 360 has been emailed, and you can sign in after it is approved."
-        : "Your account is waiting for approval. Sending the email to Futsal 360…",
+        ? "Your account is waiting for approval. Futsal 360 has been emailed, and a receipt has gone to your email. You can sign in after it is approved."
+        : "Your account is waiting for approval. The email to Futsal 360 could not be sent, so contact the league and they can approve it from the club login.",
     };
   }
   if (result.reason === "pending" || result.reason === "player-pending") {

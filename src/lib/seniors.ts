@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { isSeniorPlayer, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
 import { checkStoredPassword, hashClubPassword, readClubSession } from "@/lib/clubs";
-import { sendSeniorApprovalEmail } from "@/lib/senior-mail";
+import { sendSeniorApprovalEmail, sendSeniorDecisionEmail } from "@/lib/senior-mail";
 
 const cookieName = "byfl_senior";
 const sessionDays = 14;
@@ -326,6 +326,7 @@ export async function registerSenior(input: {
 
   const reviewUrl = `${input.origin}/seniors/review?token=${encodeURIComponent(account.token)}`;
   const emailed = await sendSeniorApprovalEmail({
+    id: account.id,
     player: account.player,
     email: account.email,
     phone: account.phone,
@@ -335,25 +336,6 @@ export async function registerSenior(input: {
   return {
     ok: true as const,
     emailed: emailed.ok,
-    mail: {
-      subject: `Approve Futsal 360 Seniors: ${account.player}`,
-      replyTo: account.email,
-      fields: {
-        player: account.player,
-        email: account.email,
-        phone: account.phone,
-      },
-      message: [
-        "A Futsal 360 Seniors account is waiting for approval.",
-        "",
-        `Player: ${account.player}`,
-        `Email: ${account.email}`,
-        `Phone: ${account.phone}`,
-        "",
-        "Open this page to approve or decline it:",
-        reviewUrl,
-      ].join("\n"),
-    },
   };
 }
 
@@ -412,7 +394,7 @@ export async function seniorByToken(token: string): Promise<PendingSenior & { st
   };
 }
 
-export async function decideSenior(token: string, status: "approved" | "declined") {
+export async function decideSenior(token: string, status: "approved" | "declined", origin = "https://bristolfutsalleague.uk") {
   const accounts = await listStored();
   if (!accounts) return "offline" as const;
   const account = accounts.find((item) => tokensMatch(item.token, token));
@@ -421,5 +403,12 @@ export async function decideSenior(token: string, status: "approved" | "declined
   if (account.status !== "pending") return account.status;
   const saved = await writeStored({ ...account, status });
   if (!saved) return "offline" as const;
+  await sendSeniorDecisionEmail({
+    id: account.id,
+    player: account.player,
+    email: account.email,
+    status,
+    origin,
+  });
   return status;
 }

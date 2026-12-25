@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { site } from "@/data/site";
 import { recordMatchFee, teamPaysMatchFee } from "@/lib/match-fees";
+import { sendMatchFeeReceipt, sendMembershipReceipt } from "@/lib/payment-mail";
 import {
   insertRegistration,
   prepareRegistration,
@@ -161,8 +162,14 @@ type CheckoutSession = {
   payment_status?: string;
   amount_total?: number;
   currency?: string;
+  customer_email?: string | null;
+  customer_details?: { email?: string | null } | null;
   metadata?: Record<string, string> | null;
 };
+
+function checkoutEmail(session: CheckoutSession) {
+  return session.customer_email?.trim() || session.customer_details?.email?.trim() || "";
+}
 
 export async function completeMembershipPayment(sessionId: string) {
   const stripe = stripeConfig();
@@ -213,6 +220,14 @@ export async function completeMembershipPayment(sessionId: string) {
 
   const saved = await insertRegistration(prepared.registration);
   const email = prepared.registration.parent_email;
+  if (saved.status === "success" || saved.errors.childName) {
+    await sendMembershipReceipt({
+      sessionId,
+      parentEmail: email,
+      firstName: prepared.registration.child_first_name,
+      team: prepared.registration.team,
+    });
+  }
   if (saved.status === "success") {
     return { status: "registered" as const, firstName: prepared.registration.child_first_name, email };
   }
@@ -257,7 +272,14 @@ export async function completeMatchFeePayment(sessionId: string) {
     sessionId: session.id,
     paidAt: new Date().toISOString(),
   });
-  return saved ? { status: "paid" as const, team, date } : { status: "error" as const };
+  if (!saved) return { status: "error" as const };
+  const email = checkoutEmail(session);
+  if (email) {
+    await sendMatchFeeReceipt({ sessionId: session.id, email, team, date });
+  } else {
+    console.error("Match fee receipt skipped", "checkout email missing");
+  }
+  return { status: "paid" as const, team, date };
 }
 
 export function verifyStripeWebhook(payload: string, signatureHeader: string | null) {
