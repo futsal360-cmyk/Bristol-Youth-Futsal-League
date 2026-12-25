@@ -326,6 +326,7 @@ export function SeniorProfileView({
   averageLabel = "Team average",
   awards = [],
   cabinet = null,
+  trendFirst = false,
 }: {
   name: string;
   profile: SeniorProfile | null;
@@ -342,6 +343,7 @@ export function SeniorProfileView({
   averageLabel?: string;
   awards?: PlayerOfTheMonth[];
   cabinet?: { awards: CabinetAward[]; highest: CabinetAward[] } | null;
+  trendFirst?: boolean;
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
@@ -383,6 +385,11 @@ export function SeniorProfileView({
 
       {profile ? (
       <>
+      {trendFirst && profile.matches.length > 0 ? (
+      <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
+        <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
+      </section>
+      ) : null}
       <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">{profile.shortName} against the average {side} outfield player</h2>
         <div className="mt-5">
@@ -429,8 +436,8 @@ export function SeniorProfileView({
 
       {profile.matches.length > 0 ? (
       <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
-        <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />
-        <h2 className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Each match</h2>
+        {trendFirst ? null : <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />}
+        <h2 className={`${trendFirst ? "" : "mt-6 "}text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]`}>Each match</h2>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-center text-sm">
             <thead>

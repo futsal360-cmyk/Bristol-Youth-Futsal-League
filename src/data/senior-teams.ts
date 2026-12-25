@@ -25,7 +25,7 @@ export type SideRecord = {
   goals: number;
 };
 
-const goalkeepers = new Set<string>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
+const goalkeepers = new Set<string>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner", "Dominic"]);
 
 export function isSeniorGoalkeeper(name: string) {
   return goalkeepers.has(name);

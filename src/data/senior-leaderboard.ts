@@ -1,6 +1,6 @@
 import { parseCsv } from "@/data/fixture-sheet";
 import type { MatchResult } from "@/data/senior-profiles";
-import { averagePackingRating, ratedPackingMatches, sideFromSheet, type SeniorSide } from "@/data/senior-teams";
+import { averagePackingRating, isSeniorGoalkeeper, ratedPackingMatches, sideFromSheet, type SeniorSide } from "@/data/senior-teams";
 import { seniorPlayers, type SeniorPlayerName } from "@/data/seniors";
 import { connection } from "next/server";
 
@@ -58,16 +58,14 @@ export function sheetPlayerName(raw: string): string | null {
 
 export const minimumLeaderboardMatches = 2;
 
-const goalkeepers = new Set<SeniorPlayerName>(["Alfie Ball", "Paul Michael", "Issac Spencer", "Rory Bonner"]);
-
 export type LeaderboardGroup = "outfield" | "goalkeepers";
 
 export function isLeaderboardGoalkeeper(name: string) {
-  return goalkeepers.has(name as SeniorPlayerName);
+  return isSeniorGoalkeeper(name);
 }
 
 export function isLeaderboardOutfield(name: string) {
-  return !goalkeepers.has(name as SeniorPlayerName);
+  return !isSeniorGoalkeeper(name);
 }
 
 function inGroup(name: string, group: LeaderboardGroup) {

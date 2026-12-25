@@ -33,6 +33,7 @@ import {
   averageMatchRating,
   playersOfTheMonth,
   type PlayerOfTheMonth,
+  isSeniorGoalkeeper,
   leagueRecordForSide,
   playersOnSide,
   profileForSide,
@@ -496,9 +497,10 @@ function YouthOnSeniorProfile({ name, group, packing }: { name: string; group: s
   const profile = profileForSide(name, rows, side, games);
   const packingRows = ratedPackingMatches(name, side, games);
   const roster = [...new Set(packing.matches.filter((match) => match.side === group).map((match) => match.name))];
+  const keeper = isSeniorGoalkeeper(name);
   const teamAverage = averageSeniorRatings(
     roster.flatMap((player) => {
-      if (player === name) return [];
+      if (player === name || (keeper && !isSeniorGoalkeeper(player))) return [];
       const ratings = seniorRatings(player, null, profileForSide(player, rows, side, games), false);
       return ratings ? [ratings] : [];
     }),
@@ -516,7 +518,7 @@ function YouthOnSeniorProfile({ name, group, packing }: { name: string; group: s
       packingMatches={profile?.matches ?? packingRows}
       averageRating={averageMatchRating(profile ? profile.matches : packingRows)}
       teamAverage={teamAverage}
-      averageLabel={`${group} average`}
+      averageLabel={keeper ? "Other keepers" : `${group} average`}
     />
   );
 }

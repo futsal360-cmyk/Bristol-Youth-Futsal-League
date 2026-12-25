@@ -7,7 +7,9 @@ import { averageSeniorRatings, seniorRatings } from "@/data/senior-ratings";
 import { isSeniorPlayer, seniorPlayers } from "@/data/seniors";
 import {
   averageMatchRating,
+  isSeniorGoalkeeper,
   leagueRecordForSide,
+  minimumSideGames,
   profileForSide,
   ratedPackingMatches,
   sheetCountsFor,
@@ -82,7 +84,16 @@ export async function MembershipPackingProfiles({
     <div className={framed ? "mt-6 grid gap-10" : "mt-12 grid gap-12"}>
       {linked.map(({ player, youthPlayer, seniorName }) => {
         const sides = seniorName && packing ? sideRecordsFor(seniorName, sheetCountsFor(seniorName, packing.matches), squad, leagueSquad) : [];
-        const groups = youthPlayer?.groups ?? [];
+        const groups = (youthPlayer?.groups ?? []).filter((group) =>
+          youth.totals.some((row) => row.name === youthPlayer?.name && row.side === group && row.matches >= minimumSideGames),
+        );
+        if (groups.length === 0 && sides.length === 0) {
+          return framed ? (
+            <p key={player.id} className="mt-6 text-sm leading-6 text-white/70">
+              Packing stats appear once this player has two games for a team.
+            </p>
+          ) : null;
+        }
         return (
           <section key={player.id} className="grid gap-8">
             {framed ? null : (
@@ -155,9 +166,10 @@ function TeamBlock({
   const profile = profileForSide(name, rows, packingSide, games);
   const packingRows = ratedPackingMatches(name, packingSide, games);
   const roster = [...new Set(games.filter((game) => game.side === packingSide).map((game) => game.name))];
+  const keeper = isSeniorGoalkeeper(name);
   const teamAverage = averageSeniorRatings(
     roster.flatMap((player) => {
-      if (player === name) return [];
+      if (player === name || (keeper && !isSeniorGoalkeeper(player))) return [];
       const ratings = seniorRatings(player, null, profileForSide(player, rows, packingSide, games), false);
       return ratings ? [ratings] : [];
     }),
@@ -186,6 +198,7 @@ function TeamBlock({
         packingRows={profile?.matches ?? packingRows}
         average={averageMatchRating(profile ? profile.matches : packingRows)}
         teamAverage={teamAverage}
+        averageLabel={keeper ? "Other keepers" : `${label} average`}
         record={record}
         recordUnavailable={side === "Seniors" && squad === null}
         league={league}
@@ -202,6 +215,7 @@ function PackingProfile({
   packingRows,
   average,
   teamAverage,
+  averageLabel,
   record,
   recordUnavailable,
   league,
@@ -213,6 +227,7 @@ function PackingProfile({
   packingRows: { opponent: string; rating?: number }[];
   average: number | null;
   teamAverage: ReturnType<typeof averageSeniorRatings>;
+  averageLabel: string;
   record: ReturnType<typeof fullTimeRecord>;
   recordUnavailable: boolean;
   league: ReturnType<typeof leagueRecordForSide>;
@@ -231,7 +246,8 @@ function PackingProfile({
       packingMatches={packingRows}
       averageRating={average}
       teamAverage={teamAverage}
-      averageLabel={`${label} average`}
+      averageLabel={averageLabel}
+      trendFirst
     />
   );
 }

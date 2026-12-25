@@ -15,6 +15,7 @@ import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { averageSeniorRatings, seniorRatings } from "@/data/senior-ratings";
 import {
   averageMatchRating,
+  isSeniorGoalkeeper,
   profileForSide,
   ratedPackingMatches,
   type SeniorSide,
@@ -86,9 +87,10 @@ async function YouthPlayer({
   const packingRows = profile ? [] : ratedPackingMatches(player.name, side, games);
   const packingAverage = averageMatchRating(profile ? profile.matches : packingRows);
   const roster = packing.players.filter((entry) => entry.groups.includes(group)).map((entry) => entry.name);
+  const keeper = isSeniorGoalkeeper(player.name);
   const teamAverage = averageSeniorRatings(
     roster.flatMap((name) => {
-      if (name === player.name) return [];
+      if (name === player.name || (keeper && !isSeniorGoalkeeper(name))) return [];
       const ratings = seniorRatings(name, null, profileForSide(name, rows, side, games), false);
       return ratings ? [ratings] : [];
     }),
@@ -142,7 +144,7 @@ async function YouthPlayer({
             packingMatches={profile?.matches ?? packingRows}
             averageRating={packingAverage}
             teamAverage={teamAverage}
-            averageLabel={`${group} average`}
+            averageLabel={keeper ? "Other keepers" : `${group} average`}
           />
         ) : profile ? (
           <ManagerProfile
@@ -155,7 +157,7 @@ async function YouthPlayer({
             packing={packing.totals}
             packingMatches={packing.matches}
             teamAverage={teamAverage}
-            averageLabel={`${group} average`}
+            averageLabel={keeper ? "Other keepers" : `${group} average`}
           />
         ) : (
           <article className="player-dashboard seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
