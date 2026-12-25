@@ -13,7 +13,7 @@ import { PlayerProfileDashboard } from "@/components/player-profile-dashboard";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
-import { packingCoachReport } from "@/data/packing-feedback";
+import { packingCoachReport, packingMission } from "@/data/packing-feedback";
 import { AwardSections, AwardsCabinet, CategoryNav } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
@@ -465,6 +465,7 @@ async function SeniorPlayer({
           averageLabel={averageLabel}
           awards={awards}
           cabinet={cabinet}
+          mission={side ? packingMission(player, side, packing.totals, packing.matches) : null}
         />
       ) : (
         <ManagerRatings
@@ -519,6 +520,7 @@ function YouthOnSeniorProfile({ name, group, packing }: { name: string; group: s
       averageRating={averageMatchRating(profile ? profile.matches : packingRows)}
       teamAverage={teamAverage}
       averageLabel={keeper ? "Other keepers" : `${group} average`}
+      mission={packingMission(name, side, packing.totals, packing.matches)}
     />
   );
 }

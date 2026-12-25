@@ -29,11 +29,11 @@ export function PlayerHeaderName({ children }: { children: string }) {
   );
 }
 
-export function PlayerHeaderOverall({ value, name }: { value: number; name: string }) {
+export function PlayerHeaderOverall({ value, name, youthCard = false }: { value: number; name: string; youthCard?: boolean }) {
   const color = ratingBand(value);
   return (
-    <div className="shrink-0 rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-right xl:w-full xl:text-left">
-      <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Overall</p>
+    <div className={`shrink-0 rounded-2xl border px-4 py-3 ${youthCard ? "w-full text-left border-[#7dffa8]/40 bg-[#7dffa8]/10" : "text-right xl:w-full xl:text-left border-white/10 bg-black/25"}`}>
+      <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${youthCard ? "text-[#d9ffe8]" : "text-[#f3d48a]"}`}>Overall</p>
       <p className="mt-1 text-5xl font-black tabular-nums leading-none sm:text-6xl xl:text-5xl" style={{ color, textShadow: `0 0 18px ${color}66` }}>
         <span className="sr-only">{name} overall </span>
         {value}
@@ -51,6 +51,8 @@ export function PlayerIdentity({
   boots,
   facts,
   note,
+  mission = null,
+  youthCard = false,
 }: {
   name: string;
   side: string;
@@ -60,10 +62,12 @@ export function PlayerIdentity({
   boots?: string | null;
   facts?: readonly (readonly [string, string | number])[] | null;
   note?: string | null;
+  mission?: { title: string | null; text: string } | null;
+  youthCard?: boolean;
 }) {
   return (
-    <header className="seniors-hero relative overflow-visible xl:flex xl:flex-col">
-      <div className="h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:hidden" />
+    <header className={`seniors-hero relative overflow-visible xl:flex xl:flex-col${youthCard ? " youth-pack-hero" : ""}`}>
+      <div className={`h-1.5 bg-gradient-to-r ${youthCard ? "from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd]" : "from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]"} xl:hidden`} />
       <SeniorLogo className="seniors-logo" />
       <div className={`grid items-end ${image ? "sm:grid-cols-[12rem_1fr] xl:grid-cols-1" : ""}`}>
         {image ? (
@@ -76,13 +80,27 @@ export function PlayerIdentity({
           />
         ) : null}
         <div className="px-5 pb-5 pr-24 pt-4 sm:px-6 sm:pb-6 sm:pr-28 xl:px-5 xl:pr-5 xl:pt-3">
-          <div className="flex flex-wrap items-end justify-between gap-4 xl:block">
+          <div className={youthCard ? "grid gap-5" : "flex flex-wrap items-end justify-between gap-4 xl:block"}>
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
+              {youthCard ? (
+                <p className="youth-pack-kicker">
+                  <span>Youth player card</span>
+                  <span className="youth-pack-age">{side}</span>
+                </p>
+              ) : (
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
+              )}
               <PlayerHeaderName>{name}</PlayerHeaderName>
             </div>
-            {overall != null ? <PlayerHeaderOverall value={overall} name={name} /> : null}
+            {overall != null ? <PlayerHeaderOverall value={overall} name={name} youthCard={youthCard} /> : null}
           </div>
+          {mission ? (
+            <div className={`mt-4 rounded-2xl border px-3 py-3 ${youthCard ? "border-[#7dffa8]/35 bg-[#7dffa8]/10" : "border-[#e8b84a]/30 bg-[#e8b84a]/10"}`}>
+              <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${youthCard ? "text-[#d9ffe8]" : "text-[#f3d48a]"}`}>Your mission</p>
+              {mission.title ? <p className="mt-1 text-sm font-semibold text-white">{mission.title}</p> : null}
+              <p className={`mt-1 text-sm leading-6 ${youthCard ? "text-[#d9ffe8]" : "text-[#f3d48a]"}`}>{mission.text}</p>
+            </div>
+          ) : null}
           <MonthAwards awards={awards} />
           {boots ? (
             <img src={boots} alt={`${name}'s futsal boots`} width={192} height={96} loading="lazy" className="mt-4 h-20 w-auto max-w-[16rem] rounded-2xl bg-white object-contain px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.28)]" />

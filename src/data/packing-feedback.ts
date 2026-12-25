@@ -268,6 +268,11 @@ export type PackingCoachReport = {
   challenge: string;
 };
 
+export type PackingMission = {
+  title: string | null;
+  text: string;
+};
+
 type AssessedLine = CoachFeedbackLine & {
   listed: "strength" | "development" | "neutral";
   lowerIsBetter: boolean;
@@ -277,6 +282,20 @@ type AssessedLine = CoachFeedbackLine & {
 };
 
 const closePriorityGap = 0.15;
+
+export function packingMission(
+  name: string,
+  side: SeniorSide,
+  totals: readonly PackingTotals[],
+  matches: readonly PackingReportMatch[] = [],
+): PackingMission | null {
+  const report = packingCoachReport(name, side, totals, matches);
+  if (!report) return null;
+  return {
+    title: report.priorities[0]?.title ?? null,
+    text: report.priorities[0]?.how ?? report.challenge,
+  };
+}
 
 export function packingCoachReport(
   name: string,

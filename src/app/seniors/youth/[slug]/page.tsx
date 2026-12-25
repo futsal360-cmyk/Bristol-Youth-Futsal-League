@@ -12,6 +12,7 @@ import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } fro
 import { PlayerIdentity } from "@/components/player-header-name";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
+import { packingMission } from "@/data/packing-feedback";
 import { averageSeniorRatings, seniorRatings } from "@/data/senior-ratings";
 import {
   averageMatchRating,
@@ -99,7 +100,7 @@ async function YouthPlayer({
   const team = youthGroupSlug(group);
 
   return (
-    <PageBand width="max-w-7xl" className="seniors-stage player-profile-stage">
+    <PageBand width="max-w-7xl" className="seniors-stage player-profile-stage youth-pack-stage">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-black/25 px-2 py-2 pl-4 backdrop-blur-sm">
         <Link href={`/seniors/youth?team=${team}`} className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">
           All youth
@@ -145,6 +146,8 @@ async function YouthPlayer({
             averageRating={packingAverage}
             teamAverage={teamAverage}
             averageLabel={keeper ? "Other keepers" : `${group} average`}
+            mission={packingMission(player.name, side, packing.totals, packing.matches)}
+            youthCard
           />
         ) : profile ? (
           <ManagerProfile
@@ -160,9 +163,9 @@ async function YouthPlayer({
             averageLabel={keeper ? "Other keepers" : `${group} average`}
           />
         ) : (
-          <article className="player-dashboard seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-            <div className="hidden h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:block" />
-            <PlayerIdentity name={player.name} side={group} />
+          <article className="player-dashboard seniors-board youth-pack-card mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
+            <div className="hidden h-1.5 bg-gradient-to-r from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd] xl:block" />
+            <PlayerIdentity name={player.name} side={group} youthCard />
             <section className="border-b border-white/10 p-5 sm:p-6">
               <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
               <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">

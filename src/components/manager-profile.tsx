@@ -1,6 +1,6 @@
 import { HighlightReel } from "@/components/highlight-reel";
 import { StagePanel } from "@/components/stage-panel";
-import { packingCoachReport } from "@/data/packing-feedback";
+import { packingCoachReport, packingMission } from "@/data/packing-feedback";
 import type { PackingMatch, PackingTotals } from "@/data/senior-leaderboard";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
@@ -8,7 +8,7 @@ import { AwardsCabinet } from "@/components/senior-awards";
 import { PlayerIdentity } from "@/components/player-header-name";
 import { matchRatingColor, matchRatingText, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import type { CabinetAward } from "@/data/senior-awards";
-import type { PlayerOfTheMonth, SeniorSide } from "@/data/senior-teams";
+import { isYouthSide, type PlayerOfTheMonth, type SeniorSide } from "@/data/senior-teams";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { seniorPortrait, type SeniorProfile } from "@/data/senior-profiles";
 import type { FullTimeRecord } from "@/lib/fulltime";
@@ -68,6 +68,7 @@ export function ManagerProfile({
   const strengths = profile.differences.filter((row) => row.value >= 1).sort((a, b) => b.value - a.value);
   const weaknesses = profile.differences.filter((row) => row.value <= -1).sort((a, b) => a.value - b.value);
   const development = packingCoachReport(profile.name, side, packing, packingMatches)?.nextStep ?? null;
+  const mission = packingMission(profile.name, side, packing, packingMatches);
   const season = seasonTiles(record);
   const leagueLines =
     league?.lines.filter((line) =>
@@ -75,8 +76,8 @@ export function ManagerProfile({
     ) ?? [];
 
   return (
-    <article className="player-dashboard seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <div className="hidden h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:block" />
+    <article className={`player-dashboard seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]${isYouthSide(side) ? " youth-pack-card" : ""}`}>
+      <div className={`hidden h-1.5 bg-gradient-to-r xl:block ${isYouthSide(side) ? "from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd]" : "from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]"}`} />
       <div className={ratings ? "xl:grid xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start" : ""}>
         <PlayerIdentity
           name={profile.name}
@@ -87,6 +88,8 @@ export function ManagerProfile({
           boots={profile.boots}
           facts={season}
           note={recordUnavailable ? "The National Futsal Series record could not be loaded." : null}
+          mission={mission}
+          youthCard={isYouthSide(side)}
         />
         {ratings ? (
           <PlayerStatsBoard
@@ -97,19 +100,20 @@ export function ManagerProfile({
             teamAverage={teamAverage}
             averageLabel={averageLabel}
             chartFirst
+            youth={Boolean(profile.youth) || isYouthSide(side)}
           />
         ) : (
           <section className="border-b border-[#2a3344] p-5 sm:p-6">
             <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
             {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
-            {development ? <DevelopmentPoint text={development} /> : null}
+            {development && !mission ? <DevelopmentPoint text={development} /> : null}
           </section>
         )}
       </div>
       {ratings ? (
         <section className="border-b border-white/10 p-5 sm:p-6">
           {cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
-          {development ? <DevelopmentPoint text={development} /> : null}
+          {development && !mission ? <DevelopmentPoint text={development} /> : null}
           <ProfileNotes strengths={strengths} weaknesses={weaknesses} />
         </section>
       ) : null}

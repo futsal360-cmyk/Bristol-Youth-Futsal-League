@@ -13,6 +13,10 @@ const teamSides = {
 
 export const seniorSides = ["Seniors", "Development", "Reserves"] as const;
 
+export function isYouthSide(side: string) {
+  return !(seniorSides as readonly string[]).includes(side);
+}
+
 // A side only counts once a player has this many games for that side.
 // Fewer games are left out of the list, the averages, and every comparison.
 export const minimumSideGames = 2;
@@ -263,6 +267,7 @@ export function profileForSide(
     matches,
     matchNote: matchNoteFor(matches),
     averageRating: averageMatchRating(matches),
+    youth: isYouthSide(side),
     context: `Points per 20 minutes, from ${mine.matches} ${side} games only. Compared with ${squad.length} ${side} outfield players who have at least ${minimumSideGames} games for ${side}.`,
   };
 }
@@ -271,6 +276,10 @@ const ratingBaseline = 6.5;
 // One standard deviation from a typical game. Wider than 1 so strong and weak players separate.
 const ratingSpread = 2;
 const ratingPrior = 0.5;
+// Youth packing is for a younger audience, so a typical game sits higher and a weak game is less harsh.
+export const youthRatingBaseline = 7.5;
+const youthRatingSpread = 1.7;
+const youthRatingFloor = 5.5;
 
 function packingNet(game: SideGame) {
   if (game.positive !== undefined && game.negative !== undefined) return game.positive - game.negative;
@@ -297,12 +306,13 @@ function ratingBaselineFor(games: readonly SideGame[], side: string, keeper: boo
   return { mean, sd };
 }
 
-function matchRating(game: SideGame, baseline: { mean: number; sd: number }) {
+function matchRating(game: SideGame, baseline: { mean: number; sd: number }, youth: boolean) {
   const raw = packingNet(game) / game.time;
   const shrunk = (raw * game.time + baseline.mean * ratingPrior) / (game.time + ratingPrior);
   const z = baseline.sd > 0 ? (shrunk - baseline.mean) / baseline.sd : 0;
-  const rating = ratingBaseline + z * ratingSpread;
-  return Math.round(Math.min(10, Math.max(4, rating)) * 10) / 10;
+  const rating = (youth ? youthRatingBaseline : ratingBaseline) + z * (youth ? youthRatingSpread : ratingSpread);
+  const floor = youth ? youthRatingFloor : 4;
+  return Math.round(Math.min(10, Math.max(floor, rating)) * 10) / 10;
 }
 
 export function averageMatchRating(matches: readonly { rating?: number }[]) {
@@ -320,6 +330,7 @@ export function ratedPackingMatches(name: string, side: string, games: readonly 
 }
 
 function matchesForSide(name: string, side: string, games: readonly SideGame[]) {
+  const youth = isYouthSide(side);
   const baseline = ratingBaselineFor(games, side, goalkeepers.has(name));
   const played = games
     .filter((game) => game.name === name && game.side === side && hasPacking(game))
@@ -339,7 +350,7 @@ function matchesForSide(name: string, side: string, games: readonly SideGame[]) 
     );
     const opponent = game.opponent || game.date;
     const label = repeated.has(opponent) ? `${opponent} · ${matchDate(game.date)}` : opponent;
-    const rating = matchRating(game, baseline);
+    const rating = matchRating(game, baseline, youth);
     const teamRating = teamRatingForGame(name, side, game, games);
     if (peers.length === 0 || game.positivePasses === undefined) return { opponent: label, values: [], rating, teamRating, result: game.result, score: game.score, date: game.date };
     const gap = (player: number, average: number, lower: boolean) => Number((lower ? average - player : player - average).toFixed(2));
@@ -367,7 +378,7 @@ function teamRatingForGame(name: string, side: string, game: SideGame, games: re
         (other.opponent ?? "") === (game.opponent ?? "") &&
         hasPacking(other),
     )
-    .map((other) => matchRating(other, ratingBaselineFor(games, side, goalkeepers.has(other.name))));
+    .map((other) => matchRating(other, ratingBaselineFor(games, side, goalkeepers.has(other.name)), isYouthSide(side)));
   if (ratings.length === 0) return undefined;
   return Math.round((ratings.reduce((sum, value) => sum + value, 0) / ratings.length) * 10) / 10;
 }

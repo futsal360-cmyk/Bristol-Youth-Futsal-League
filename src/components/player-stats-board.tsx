@@ -2,9 +2,10 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { OverallBadge } from "@/components/senior-attributes";
-import { radarMarks, radarReach } from "@/components/radar-scale";
+import { radarAverageMark, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
-import { matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
+import { matchRatingColor, matchRatingText, ratingAverageScore, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
+import { youthRatingBaseline } from "@/data/senior-teams";
 
 type AttributeKey = (typeof ratingGroups)[number]["key"];
 
@@ -26,6 +27,7 @@ export function PlayerStatsBoard({
   compact = false,
   showcase = false,
   dismissOnOutside = false,
+  youth = false,
 }: {
   ratings: SeniorRatings;
   name: string;
@@ -40,6 +42,7 @@ export function PlayerStatsBoard({
   compact?: boolean;
   showcase?: boolean;
   dismissOnOutside?: boolean;
+  youth?: boolean;
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
@@ -63,11 +66,13 @@ export function PlayerStatsBoard({
   const showRadar = panel !== "attributes";
   const stacked = chartFirst || compact;
 
+  const averageScore = ratingAverageScore(youth);
+  const notes = attributeNotesFor(youth);
   const attributes = (
       <section className={`${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-5 sm:p-6"} ${chartFirst && panel === "all" ? "lg:order-2 lg:border-l" : panel === "all" ? "lg:border-r" : ""}`}>
         {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>}
-        {compact ? null : <p className="mt-1 text-xs text-[#c9d4e0]">Green is above 75, amber is around it, red is a gap.</p>}
-        {compact ? <p className="text-xs text-[#c9d4e0]">Green is above 75, amber is around it, red is a gap.</p> : null}
+        {compact ? null : <p className="mt-1 text-xs text-[#c9d4e0]">Green is above {averageScore}, amber is around it, red is a gap.</p>}
+        {compact ? <p className="text-xs text-[#c9d4e0]">Green is above {averageScore}, amber is around it, red is a gap.</p> : null}
         <div className={`${compact ? "mt-3" : "mt-5"} grid items-center gap-6 ${stacked ? "" : "sm:grid-cols-[9.5rem_1fr]"}`}>
           {stacked ? null : <OverallBadge value={ratings.overall} name={name} />}
           <ul className={`grid ${compact ? "player-attr-list gap-1.5" : "gap-2"}`}>
@@ -85,7 +90,7 @@ export function PlayerStatsBoard({
                   <div className={stacked ? "flex items-center justify-between gap-3" : "contents"}>
                     <AttributeLabel
                       label={group.label}
-                      note={attributeNotes[group.key]}
+                      note={notes[group.key]}
                       place={group.key === "defence" || group.key === "ballWinning" || group.key === "decisionMaking" ? "above" : "below"}
                       onFocus={() => setHover(group.key)}
                       onBlur={() => setHover((current) => (current === group.key ? null : current))}
@@ -101,7 +106,7 @@ export function PlayerStatsBoard({
                       className="player-attr-fill block h-full rounded-sm transition-[width] duration-500"
                       style={{ width: `${value}%`, background: `linear-gradient(90deg, ${color}cc, ${color})`, boxShadow: on ? `0 0 12px ${color}` : undefined }}
                     />
-                    <span className="absolute inset-y-0 left-[75%] w-px bg-white/50" />
+                    <span className="absolute inset-y-0 w-px bg-white/50" style={{ left: `${averageScore}%` }} />
                   </span>
                   {stacked ? null : (
                     <span className="text-right text-xl font-black tabular-nums leading-none" style={{ color }}>
@@ -117,7 +122,7 @@ export function PlayerStatsBoard({
           <div className="mt-6 flex items-end justify-between gap-4 rounded-2xl border border-[#e8b84a]/35 bg-[#e8b84a]/10 px-4 py-4">
             <div>
               <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Average rating</p>
-              <p className="mt-1 text-xs leading-5 text-[#c5d0dc]">{formLine(average)}</p>
+              <p className="mt-1 text-xs leading-5 text-[#c5d0dc]">{formLine(average, youth ? youthRatingBaseline : 6.5)}</p>
             </div>
             <p
               className="text-5xl font-black tabular-nums leading-none"
@@ -135,7 +140,7 @@ export function PlayerStatsBoard({
   const radar = (
       <section id="radial-bars" className={`scroll-mt-36 ${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-3 sm:p-4"} ${chartFirst && panel === "all" ? "lg:order-1" : ""}`}>
         {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>}
-        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} dismissOnOutside={dismissOnOutside} />
+        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} dismissOnOutside={dismissOnOutside} youth={youth} />
         {children}
       </section>
   );
@@ -151,17 +156,24 @@ export function PlayerStatsBoard({
   );
 }
 
-const scoreScale = "75 is the average of teammates with at least two games for this team. Each point above or below that average moves the score by 1.5.";
+function scoreScaleFor(youth: boolean) {
+  const average = ratingAverageScore(youth);
+  return `${average} is the average of teammates with at least two games for this team. Each point above or below that average moves the score by 1.5.`;
+}
 
-const attributeNotes: Record<AttributeKey, string> = {
-  passing: `Positive passes minus negative passes, per 20 minutes, from this team’s games only. ${scoreScale}`,
-  dribbling: `Positive dribbles minus negative dribbles, per 20 minutes, from this team’s games only. ${scoreScale}`,
-  shooting: `Shots per 20 minutes, from this team’s games only. ${scoreScale} The score then moves by half a point for each goal above or below the team average.`,
-  movement: `Positive receives per 20 minutes, from this team’s games only. ${scoreScale}`,
-  ballWinning: `Ball wins per 20 minutes, from this team’s games only. ${scoreScale}`,
-  defence: `Negative tackles per 20 minutes, from this team’s games only. Fewer is better. 75 is the average of teammates with at least two games for this team. Each tackle under that average adds 1.5, and each one over it takes 1.5 away.`,
-  decisionMaking: `Negative passes, negative dribbles, following runners and negative tackles, added together from every game for this team, per 20 minutes. Fewer is better. 75 is the average of teammates with at least two games for this team. Each one under that average adds 1.5, and each one over it takes 1.5 away.`,
-};
+function attributeNotesFor(youth: boolean): Record<AttributeKey, string> {
+  const scoreScale = scoreScaleFor(youth);
+  const average = ratingAverageScore(youth);
+  return {
+    passing: `Positive passes minus negative passes, per 20 minutes, from this team’s games only. ${scoreScale}`,
+    dribbling: `Positive dribbles minus negative dribbles, per 20 minutes, from this team’s games only. ${scoreScale}`,
+    shooting: `Shots per 20 minutes, from this team’s games only. ${scoreScale} The score then moves by half a point for each goal above or below the team average.`,
+    movement: `Positive receives per 20 minutes, from this team’s games only. ${scoreScale}`,
+    ballWinning: `Ball wins per 20 minutes, from this team’s games only. ${scoreScale}`,
+    defence: `Negative tackles per 20 minutes, from this team’s games only. Fewer is better. ${average} is the average of teammates with at least two games for this team. Each tackle under that average adds 1.5, and each one over it takes 1.5 away.`,
+    decisionMaking: `Negative passes, negative dribbles, following runners and negative tackles, added together from every game for this team, per 20 minutes. Fewer is better. ${average} is the average of teammates with at least two games for this team. Each one under that average adds 1.5, and each one over it takes 1.5 away.`,
+  };
+}
 
 function AttributeLabel({
   label,
@@ -212,8 +224,8 @@ function signedGap(value: number) {
   return formatScore(rounded);
 }
 
-function formLine(average: number) {
-  const gap = Math.round((average - 6.5) * 10) / 10;
+function formLine(average: number, typical: number) {
+  const gap = Math.round((average - typical) * 10) / 10;
   if (gap >= 0.1) return `${gap.toFixed(1)} above a typical game`;
   if (gap <= -0.1) return `${Math.abs(gap).toFixed(1)} below a typical game`;
   return "In line with a typical game";
@@ -231,6 +243,7 @@ function AttributeRadialBars({
   compact = false,
   showcase = false,
   dismissOnOutside = false,
+  youth = false,
 }: {
   ratings: SeniorRatings;
   groups: readonly (typeof ratingGroups)[number][];
@@ -243,6 +256,7 @@ function AttributeRadialBars({
   compact?: boolean;
   showcase?: boolean;
   dismissOnOutside?: boolean;
+  youth?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const size = 620;
@@ -391,7 +405,7 @@ function AttributeRadialBars({
         {showcase ? (
           <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#c4a0ff" strokeOpacity="0.42" strokeWidth="1.5" />
         ) : null}
-        {radarMarks.filter((mark) => mark === 75).map((mark) => {
+        {[radarAverageMark(youth)].map((mark) => {
           const ring = reachLength(radarReach(mark));
           return (
             <circle

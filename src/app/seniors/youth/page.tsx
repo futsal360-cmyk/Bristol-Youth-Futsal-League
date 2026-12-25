@@ -51,13 +51,13 @@ async function YouthHome({ searchParams }: { searchParams: Promise<{ team?: stri
   );
 
   return (
-    <PageBand className="seniors-stage">
-      <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-3 py-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8 sm:py-6">
+    <PageBand className="seniors-stage youth-pack-stage">
+      <div className="youth-pack-card overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] px-3 py-5 shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:px-8 sm:py-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
             <SeniorLogo className="h-20 w-20 sm:h-24 sm:w-24" />
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360</p>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 youth cards</p>
               <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">Youth</h1>
               <p className="mt-3 text-sm leading-6 text-[#9aa6b6]">Signed in as {admin.email}</p>
             </div>

@@ -3,6 +3,7 @@ import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { AwardsCabinet } from "@/components/senior-awards";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
+import { isYouthSide } from "@/data/senior-teams";
 import { PlayerIdentity } from "@/components/player-header-name";
 import type { SeniorRatings } from "@/data/senior-ratings";
 import type { CabinetAward } from "@/data/senior-awards";
@@ -327,6 +328,8 @@ export function SeniorProfileView({
   awards = [],
   cabinet = null,
   trendFirst = false,
+  mission = null,
+  youthCard = false,
 }: {
   name: string;
   profile: SeniorProfile | null;
@@ -344,14 +347,16 @@ export function SeniorProfileView({
   awards?: PlayerOfTheMonth[];
   cabinet?: { awards: CabinetAward[]; highest: CabinetAward[] } | null;
   trendFirst?: boolean;
+  mission?: { title: string | null; text: string } | null;
+  youthCard?: boolean;
 }) {
   const shortName = profile?.shortName ?? name.split(" ")[0] ?? name;
   const image = seniorPortrait(name);
   const season = profileSeasonFacts(record);
   return (
-    <article className="mt-8">
-      <div className="player-dashboard seniors-board overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <div className="hidden h-1.5 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a] xl:block" />
+    <article className={`mt-8${youthCard ? " youth-pack-stage" : ""}`}>
+      <div className={`player-dashboard seniors-board overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]${youthCard ? " youth-pack-card" : ""}`}>
+      <div className={`hidden h-1.5 bg-gradient-to-r xl:block ${youthCard ? "from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd]" : "from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]"}`} />
       <div className="xl:grid xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start">
         <PlayerIdentity
           name={profile?.name ?? name}
@@ -362,6 +367,8 @@ export function SeniorProfileView({
           boots={profile?.boots}
           facts={season}
           note={recordUnavailable ? "The National Futsal Series record could not be loaded." : null}
+          mission={mission}
+          youthCard={youthCard}
         />
         {ratings ? (
           <PlayerStatsBoard
@@ -372,6 +379,7 @@ export function SeniorProfileView({
             teamAverage={teamAverage}
             averageLabel={averageLabel}
             chartFirst
+            youth={Boolean(profile?.youth) || isYouthSide(side)}
             afterAverage={cabinet ? <AwardsCabinet awards={cabinet.awards} /> : null}
           />
         ) : cabinet ? (

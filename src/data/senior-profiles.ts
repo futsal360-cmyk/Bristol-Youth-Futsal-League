@@ -55,6 +55,7 @@ export type SeniorProfile = {
   matchNote?: string;
   averageRating?: number | null;
   development?: SeniorDevelopment;
+  youth?: boolean;
   context: string;
 };
 

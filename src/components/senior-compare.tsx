@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { radarMarks, radarReach } from "@/components/radar-scale";
+import { radarAverageMark, radarMarksFor, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
+import { ratingAverageScore } from "@/data/senior-ratings";
+import { isYouthSide } from "@/data/senior-teams";
 
 export type ComparePlayer = {
   name: string;
@@ -35,6 +37,8 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
   const first = ordered.find((player) => player.name === firstName) ?? focused;
   const second = ordered.find((player) => player.name === secondName && player.name !== first?.name) ?? null;
   const { setPartner } = useTeamRadarScope();
+  const youth = Boolean(side && isYouthSide(side));
+  const averageScore = ratingAverageScore(youth);
 
   useEffect(() => {
     setPartner(open ? (second?.name ?? "") : "");
@@ -44,8 +48,8 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
   if (!first || ordered.length < 2) return null;
 
   return (
-    <section className="seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
-      <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
+    <section className={`seniors-board mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]${youth ? " youth-pack-card" : ""}`}>
+      <div className={`h-1 bg-gradient-to-r ${youth ? "from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd]" : "from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]"}`} />
       <button
         type="button"
         className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
@@ -63,7 +67,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
       {open ? (
       <div className="border-t border-white/10 px-5 pb-6 sm:px-6">
         <p className="pt-5 text-xs text-[#9aa6b6]">
-          75 is the {side ? `${side} ` : ""}average. Gaps from 75 are shown a little wider. Green is above it, amber is around it, red is a gap.
+          {averageScore} is the {side ? `${side} ` : ""}average. Gaps from {averageScore} are shown a little wider. Green is above it, amber is around it, red is a gap.
           {side ? ` The list is ${side} players only.` : ""}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -118,7 +122,7 @@ export function SeniorCompare({ players, focus, side }: { players: ComparePlayer
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Radar</h3>
-              <CompareRadar first={first} second={second} />
+              <CompareRadar first={first} second={second} youth={youth} />
             </div>
           </div>
         ) : (
@@ -157,7 +161,7 @@ function Meter({ value, color }: { value: number; color: string }) {
   );
 }
 
-function CompareRadar({ first, second }: { first: ComparePlayer; second: ComparePlayer }) {
+function CompareRadar({ first, second, youth = false }: { first: ComparePlayer; second: ComparePlayer; youth?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const size = 440;
   const cx = size / 2;
@@ -192,8 +196,8 @@ function CompareRadar({ first, second }: { first: ComparePlayer; second: Compare
           </linearGradient>
         </defs>
         <circle cx={cx} cy={cy} r={radius + 6} fill={`url(#${uid}-field)`} />
-        {radarMarks.map((mark) => (
-          <circle key={mark} cx={cx} cy={cy} r={radius * radarReach(mark)} fill="none" stroke={mark === 75 ? "#e8b84a" : "#ffffff"} strokeOpacity={mark === 75 ? 0.55 : 0.1} strokeWidth={mark === 75 ? 1.25 : 1} strokeDasharray={mark === 75 ? "2 5" : undefined} />
+        {radarMarksFor(youth).map((mark) => (
+          <circle key={mark} cx={cx} cy={cy} r={radius * radarReach(mark)} fill="none" stroke={mark === radarAverageMark(youth) ? "#e8b84a" : "#ffffff"} strokeOpacity={mark === radarAverageMark(youth) ? 0.55 : 0.1} strokeWidth={mark === radarAverageMark(youth) ? 1.25 : 1} strokeDasharray={mark === radarAverageMark(youth) ? "2 5" : undefined} />
         ))}
         {first.marks.map((_, index) => {
           const [x, y] = at(index, radius);

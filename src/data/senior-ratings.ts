@@ -22,11 +22,12 @@ export type GoalContext = {
 };
 
 const averageScore = 75;
+const youthAverageScore = 82;
 const pointsPerGoal = 0.5;
 const spread = 1.5;
 
-function clamp(value: number) {
-  return Math.min(99, Math.max(40, value));
+function clamp(value: number, floor = 40) {
+  return Math.min(99, Math.max(floor, value));
 }
 
 function spreadFromAverage(value: number) {
@@ -69,8 +70,13 @@ function rate(
   );
 }
 
-function againstAverage(advantage: number) {
-  return clamp(Math.round(averageScore + advantage * spread));
+function againstAverage(advantage: number, youth = false) {
+  const average = youth ? youthAverageScore : averageScore;
+  return clamp(Math.round(average + advantage * spread), youth ? 55 : 40);
+}
+
+export function ratingAverageScore(youth = false) {
+  return youth ? youthAverageScore : averageScore;
 }
 
 const sheets: Partial<Record<SeniorPlayerName, SeniorRatings>> = {
@@ -128,6 +134,7 @@ export const ratingGroups = [
 function comparisonRatings(name: string, override?: SeniorProfile | null, useStored = true): SeniorRatings | null {
   const profile = override ?? (useStored ? seniorProfile(seniorSlug(name)) : null);
   if (!profile?.attributes.some((row) => row.label === "Passing")) return null;
+  const youth = Boolean(profile.youth);
   const advantage = (label: string) => {
     const diff = profile.differences.find((row) => row.label === label);
     if (diff) return diff.value;
@@ -136,14 +143,14 @@ function comparisonRatings(name: string, override?: SeniorProfile | null, useSto
     return row.lowerIsBetter ? row.average - row.player : row.player - row.average;
   };
   return finish(
-    againstAverage(advantage("Passing")),
-    againstAverage(advantage("Dribbling")),
-    againstAverage(advantage("Shots")),
-    againstAverage(advantage("Movement")),
-    againstAverage(advantage("Ball winning")),
-    againstAverage(advantage("Defence")),
+    againstAverage(advantage("Passing"), youth),
+    againstAverage(advantage("Dribbling"), youth),
+    againstAverage(advantage("Shots"), youth),
+    againstAverage(advantage("Movement"), youth),
+    againstAverage(advantage("Ball winning"), youth),
+    againstAverage(advantage("Defence"), youth),
     profile.attributes.some((row) => row.label === "Decision making") && !isSeniorGoalkeeper(profile.name)
-      ? againstAverage(advantage("Decision making"))
+      ? againstAverage(advantage("Decision making"), youth)
       : null,
     "comparison",
   );

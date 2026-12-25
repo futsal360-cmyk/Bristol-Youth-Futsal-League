@@ -1,5 +1,6 @@
 import { AwardSections, CategoryNav } from "@/components/senior-awards";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
+import { packingMission } from "@/data/packing-feedback";
 import { SeniorProfileView } from "@/components/senior-profile";
 import { awardCategories, buildAwardBoards, totalPeriod } from "@/data/senior-awards";
 import { isLeaderboardGoalkeeper, loadPackingRecords, type PackingMatch, type PackingTotals } from "@/data/senior-leaderboard";
@@ -50,8 +51,8 @@ function teamBoards(matches: readonly PackingMatch[], side: SeniorSide, keeper: 
 }
 
 function youthBoards(matches: readonly PackingMatch[], group: string, keeper: boolean) {
-  const scoped = matches.filter((match) => match.side === group).map((match) => ({ ...match, side: "Seniors" as SeniorSide }));
-  return teamBoards(scoped, "Seniors", keeper);
+  const scoped = matches.filter((match) => match.side === group);
+  return teamBoards(scoped, group as SeniorSide, keeper);
 }
 
 export async function MembershipPackingProfiles({
@@ -104,16 +105,18 @@ export async function MembershipPackingProfiles({
               </div>
             )}
             {groups.map((group) => (
-              <TeamBlock
-                key={group}
-                view={view}
-                name={youthPlayer?.name ?? player.fullName}
-                label={group}
-                rows={youthRowsFor(youth.totals)}
-                games={youthGamesFor(youth.matches)}
-                totals={youth.totals}
-                awards={youthBoards(youth.matches, group, isLeaderboardGoalkeeper(youthPlayer?.name ?? ""))}
-              />
+              <div key={group} className="youth-pack-stage">
+                <TeamBlock
+                  view={view}
+                  name={youthPlayer?.name ?? player.fullName}
+                  label={group}
+                  rows={youthRowsFor(youth.totals)}
+                  games={youthGamesFor(youth.matches)}
+                  totals={youth.totals}
+                  awards={youthBoards(youth.matches, group, isLeaderboardGoalkeeper(youthPlayer?.name ?? ""))}
+                  youthCard
+                />
+              </div>
             ))}
             {seniorName && packing
               ? sides.map((record) => (
@@ -150,6 +153,7 @@ function TeamBlock({
   squad = null,
   leagueSquad = null,
   side,
+  youthCard = false,
 }: {
   view: "packing" | "reports" | "awards";
   name: string;
@@ -161,6 +165,7 @@ function TeamBlock({
   squad?: FullTimeSquad | null;
   leagueSquad?: NationalLeagueSquad | null;
   side?: SeniorSide;
+  youthCard?: boolean;
 }) {
   const packingSide = (side ?? label) as SeniorSide;
   const profile = profileForSide(name, rows, packingSide, games);
@@ -181,7 +186,7 @@ function TeamBlock({
   }
   if (view === "awards") {
     return (
-      <div>
+      <div className={youthCard ? "youth-pack-card rounded-[2rem] border border-white/10 p-5 sm:p-6" : undefined}>
         <h3 className="text-2xl font-black tracking-tight text-white">{label} awards cabinet</h3>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">Awards for {label} only.</p>
         <CategoryNav categories={awardCategories} />
@@ -203,6 +208,8 @@ function TeamBlock({
         recordUnavailable={side === "Seniors" && squad === null}
         league={league}
         leagueUnavailable={side != null && side !== "Seniors" && leagueSquad === null}
+        mission={packingMission(name, packingSide, totals, games)}
+        youthCard={youthCard}
       />
     </div>
   );
@@ -220,6 +227,8 @@ function PackingProfile({
   recordUnavailable,
   league,
   leagueUnavailable,
+  mission,
+  youthCard = false,
 }: {
   name: string;
   label: string;
@@ -232,6 +241,8 @@ function PackingProfile({
   recordUnavailable: boolean;
   league: ReturnType<typeof leagueRecordForSide>;
   leagueUnavailable: boolean;
+  mission: ReturnType<typeof packingMission>;
+  youthCard?: boolean;
 }) {
   return (
     <SeniorProfileView
@@ -248,6 +259,8 @@ function PackingProfile({
       teamAverage={teamAverage}
       averageLabel={averageLabel}
       trendFirst
+      mission={mission}
+      youthCard={youthCard}
     />
   );
 }
