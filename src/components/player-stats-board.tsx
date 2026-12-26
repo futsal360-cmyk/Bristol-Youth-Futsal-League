@@ -344,10 +344,10 @@ function AttributeRadialBars({
     onHover(key);
   }
 
-  const viewX = showcase ? -72 : -18;
-  const viewY = showcase ? 2 : 34;
-  const viewW = showcase ? 764 : 656;
-  const viewH = showcase ? 640 : 556;
+  const viewX = showcase ? -72 : -78;
+  const viewY = showcase ? 2 : 18;
+  const viewW = showcase ? 764 : 776;
+  const viewH = showcase ? 640 : 588;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
@@ -499,7 +499,7 @@ function AttributeRadialBars({
           const vertical = Math.sin(angle);
           const distance = showcase
             ? radius + (Math.abs(side) > 0.45 ? 22 : 28)
-            : radius + (Math.abs(side) > 0.45 ? 16 : 20);
+            : radius + (Math.abs(side) > 0.45 ? 12 : 18);
           const [x, y] = at(index, distance);
           const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
           const lines = labelLines(group.key);
@@ -514,7 +514,7 @@ function AttributeRadialBars({
               textAnchor={anchor}
               dominantBaseline="middle"
               fill={on ? "#ffffff" : "#f4f7fb"}
-              fontSize={showcase ? "15" : "17"}
+              fontSize={showcase ? "15" : "15"}
               fontWeight="800"
               className="cursor-pointer"
               data-radar-keep={dismissOnOutside ? "" : undefined}
@@ -583,15 +583,15 @@ function AttributeRadialBars({
               <li key={group.key}>
                 <button
                   type="button"
-                  className={`grid w-full grid-cols-[7.4rem_1fr_auto] items-center gap-2 rounded-2xl px-2 py-2 text-left transition sm:gap-3 sm:px-2.5 ${on ? "bg-white/10" : "hover:bg-white/5"}`}
+                  className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-2xl px-2 py-2 text-left transition sm:grid-cols-[7.4rem_1fr_auto] sm:gap-3 sm:px-2.5 ${on ? "bg-white/10" : "hover:bg-white/5"}`}
                   onMouseEnter={() => onHover(group.key)}
                   onMouseLeave={() => onHover(null)}
                   onFocus={() => onHover(group.key)}
                   onBlur={() => onHover(null)}
                   onClick={() => choose(group.key)}
                 >
-                  <span className="truncate text-xs font-semibold text-[#d5deea]">{chartLabels[group.key]}</span>
-                  <span className="relative h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <span className="truncate text-xs font-semibold text-[#d5deea] sm:col-start-1">{chartLabels[group.key]}</span>
+                  <span className="relative col-span-2 h-1.5 overflow-hidden rounded-full bg-white/10 sm:col-span-1 sm:col-start-2">
                     <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(6, value)}%`, background: color }} />
                     {teamValue != null ? (
                       <span
@@ -600,7 +600,7 @@ function AttributeRadialBars({
                       />
                     ) : null}
                   </span>
-                  <span className="flex min-w-[5.5rem] items-baseline justify-end gap-2 tabular-nums">
+                  <span className="col-start-2 row-start-1 flex min-w-[4.6rem] items-baseline justify-end gap-2 justify-self-end tabular-nums sm:col-start-3">
                     <span className="text-sm font-black" style={{ color }}>
                       {value}
                     </span>

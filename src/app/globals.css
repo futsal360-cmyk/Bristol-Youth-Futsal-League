@@ -2943,6 +2943,27 @@ body:has(.youth-pack-stage.seniors-stage) {
   border-color: rgb(125 255 168 / 0.34);
 }
 
+@media (max-width: 767px) {
+  .youth-pack-stage.seniors-stage > div {
+    padding-inline: 0.85rem;
+    padding-top: 1.35rem;
+    padding-bottom: 2.4rem;
+  }
+
+  .youth-pack-stage nav[aria-label="Player sections"],
+  .youth-pack-stage nav[aria-label="Teams"],
+  .youth-pack-stage nav[aria-label="Seniors sections"],
+  .youth-pack-stage nav[aria-label="F360 Player Profile"] {
+    display: flex;
+    width: 100%;
+    border-radius: 1.35rem;
+  }
+
+  .youth-pack-stage #radial-bars {
+    padding-inline: 0.7rem;
+  }
+}
+
 .youth-pack-stage.player-profile-stage .player-dashboard,
 .youth-pack-stage.player-profile-stage .seniors-board,
 .youth-pack-stage.player-profile-stage .player-dashboard section,

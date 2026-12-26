@@ -1,4 +1,5 @@
 import { HighlightReel } from "@/components/highlight-reel";
+import { MatchPackingList } from "@/components/match-packing-list";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { AwardsCabinet } from "@/components/senior-awards";
@@ -195,12 +196,6 @@ function profileSeasonFacts(record: FullTimeRecord | null) {
     ["Yellows", record.yellow],
     ["Captain", record.captain],
   ] as const;
-}
-
-function heatClass(value: number) {
-  if (value >= 0.1) return "bg-[#2f9e44] text-white";
-  if (value <= -0.1) return "bg-[#d64545] text-white";
-  return "bg-white/10 text-white";
 }
 
 export function SeasonRecord({
@@ -446,64 +441,7 @@ export function SeniorProfileView({
       <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
         {trendFirst ? null : <PerformanceTrend matches={profile.matches} average={profile.averageRating} className="" />}
         <h2 className={`${trendFirst ? "" : "mt-6 "}text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]`}>Each match</h2>
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[40rem] border-collapse text-center text-sm">
-            <thead>
-              <tr className="text-[0.65rem] uppercase tracking-[0.12em] text-[#8ea0b5]">
-                <th scope="col" className="pb-2 pr-3 text-left font-bold">
-                  <span className="sr-only">Opponent</span>
-                </th>
-                <th scope="col" className="px-1.5 pb-2 font-bold">Rating</th>
-                {profile.matchColumns.map((column) => (
-                  <th key={column} scope="col" className="px-1.5 pb-2 font-bold">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {profile.matches.map((match, matchIndex) => (
-                <tr key={`${match.opponent}-${matchIndex}`}>
-                  <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-white">
-                    {match.opponent}
-                  </th>
-                  <td className="p-1">
-                    <span className="flex h-10 items-center justify-center rounded-xl bg-black/35 text-base font-black tabular-nums" style={{ color: match.rating == null ? "#9aa6b6" : matchRatingColor(match.rating) }}>
-                      {match.rating == null ? "—" : matchRatingText(match.rating)}
-                    </span>
-                  </td>
-                  {profile.matchColumns.map((column, index) => {
-                    const value = match.values[index];
-                    return (
-                      <td key={`${match.opponent}-${column}`} className="p-1">
-                        {value === undefined ? (
-                          <span className="flex h-10 items-center justify-center rounded-xl bg-black/25 text-[#9aa6b6]">—</span>
-                        ) : (
-                          <span className={`flex h-10 items-center justify-center rounded-xl font-bold tabular-nums ${heatClass(value)}`}>
-                            {signed(value, 1)}
-                          </span>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-              {profile.averageRating != null ? (
-                <tr>
-                  <th scope="row" className="py-2 pr-3 text-left font-bold text-[#f3d48a]">Average</th>
-                  <td className="p-1">
-                    <span className="flex h-10 items-center justify-center rounded-xl bg-black/35 text-base font-black tabular-nums" style={{ color: matchRatingColor(profile.averageRating) }}>
-                      {matchRatingText(profile.averageRating)}
-                    </span>
-                  </td>
-                  {profile.matchColumns.map((column) => (
-                    <td key={`average-${column}`} />
-                  ))}
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+        <MatchPackingList matches={profile.matches} columns={profile.matchColumns} average={profile.averageRating} />
       </section>
       ) : null}
       </>
