@@ -11,7 +11,7 @@ import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, namedPlayerIds, playersOnTeam, scorerText, type SheetResult } from "@/data/result-sheet";
 import type { PlayerProfile } from "@/data/players";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
-import { clubCanEnterMatch, pendingMatchesForTeams } from "@/lib/match-entry";
+import { clubCanEnterMatch, clubEditWindowOpen, pendingMatchesForTeams } from "@/lib/match-entry";
 import { lineupIsPublished, loadLineups } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
@@ -29,7 +29,7 @@ export default function ClubMatchPage({
     <PageBand width="max-w-3xl">
       <StagePanel>
         <PageHeading kicker="Club" title="Enter a result">
-          Add the score, who played, the goal scorers, and the MVP. The league confirms the result before it goes on the tables. After that, the club cannot change it.
+          Add the score, who played, the goal scorers, and the MVP. Clubs can edit a game from 7 days before it until 7 days after it. The league confirms the result before it goes on the tables. After that, the club cannot change it.
         </PageHeading>
       </StagePanel>
       <Suspense fallback={<PageSkeleton label="Loading the match…" />}>
@@ -75,6 +75,10 @@ async function ClubMatchForm({
       <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
         The league has confirmed this result, so it cannot be changed here.
       </p>
+    ) : savedFlag === "window" ? (
+      <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        Clubs can edit a game from 7 days before it until 7 days after it.
+      </p>
     ) : savedFlag === "0" ? (
       <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
         That result could not be saved. Enter both scores and try again.
@@ -96,8 +100,11 @@ async function ClubMatchForm({
     const key = fixture ? fixtureRecordKey(fixture) : result?.key ?? pendingMatch!.key;
     const saved = lineups[key] ?? (fixture ? lineups[fixtureRecordKey(fixture)] : undefined);
     const published = Boolean(result) || Boolean(fixture && clubResults.some((item) => sameFixture(item, fixture)));
-    const locked = saved?.confirmed !== false && (saved?.confirmed === true || lineupIsPublished(saved) || published);
     const matchedResult = result ?? (fixture ? clubResults.find((item) => sameFixture(item, fixture)) : undefined);
+    const confirmedLock = saved?.confirmed !== false && (saved?.confirmed === true || lineupIsPublished(saved) || published);
+    const matchDate = fixture?.date ?? matchedDate(matchedResult, pendingMatch);
+    const windowOpen = clubEditWindowOpen(matchDate);
+    const locked = confirmedLock || !windowOpen;
 
     return (
       <div className="mt-8 grid gap-6">
@@ -130,6 +137,11 @@ async function ClubMatchForm({
           }
           veo=""
           locked={locked}
+          lockedNote={
+            confirmedLock
+              ? "The league has confirmed this result. Ask the league if it needs changing."
+              : "Clubs can edit a game from 7 days before it until 7 days after it."
+          }
           pending={saved?.confirmed === false}
           returnTo="/club/match"
         />
@@ -149,7 +161,7 @@ async function ClubMatchForm({
           <h2 className="text-xl font-semibold text-white">Waiting for the league</h2>
           <ul className="mt-4 grid gap-3">
             {pending.map((item) => (
-              <GameLink key={item.key} href={`/club/match?game=${encodeURIComponent(item.key)}`} title={`${item.home} ${item.homeScore}–${item.awayScore} ${item.away}`} when={item.displayDate} action="Edit result" />
+              <GameLink key={item.key} href={`/club/match?game=${encodeURIComponent(item.key)}`} title={`${item.home} ${item.homeScore}–${item.awayScore} ${item.away}`} when={item.displayDate} action={clubEditWindowOpen(item.displayDate) ? "Edit result" : "View result"} />
             ))}
           </ul>
         </section>
@@ -166,7 +178,7 @@ async function ClubMatchForm({
                 href={`/club/match?game=${encodeURIComponent(fixtureRecordKey(item))}`}
                 title={`${item.home} v ${item.away}`}
                 when={fixtureWhen(item)}
-                action="Enter result"
+                action={clubEditWindowOpen(item.date) ? "Enter result" : "View game"}
               />
             ))}
           </ul>
@@ -209,6 +221,10 @@ function GameLink({ href, title, when, action }: { href: string; title: string; 
       </a>
     </li>
   );
+}
+
+function matchedDate(result: SheetResult | undefined, pendingMatch: { displayDate: string } | undefined) {
+  return result?.displayDate ?? pendingMatch?.displayDate ?? "";
 }
 
 function sameFixture(result: SheetResult, fixture: { date: string; home: string; away: string }) {

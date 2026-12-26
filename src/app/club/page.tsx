@@ -195,7 +195,7 @@ async function ClubHome({
               : isLeagueAdmin
                 ? "League admin. Every team is included until you open a club. Edit game on a fixture or result changes the score, scorers, MVP, and who played. Confirm a club result to publish it."
                 : club.teams.length > 0
-                  ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture: score, who played, goal scorers, and MVP. The league confirms it before it goes on the tables.`
+                  ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture: score, who played, goal scorers, and MVP. Clubs can edit a game from 7 days before it until 7 days after it. The league confirms it before it goes on the tables.`
                   : "This account is not linked to a team yet."}
           </p>
           {viewed ? (

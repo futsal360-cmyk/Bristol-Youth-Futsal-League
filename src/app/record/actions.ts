@@ -6,7 +6,7 @@ import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, playersOnTeam, type SheetResult } from "@/data/result-sheet";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { veoMatchUrl } from "@/data/match-videos";
-import { clubCanEnterMatch } from "@/lib/match-entry";
+import { clubCanEnterMatch, clubEditWindowOpen } from "@/lib/match-entry";
 import { confirmLineup, lineupIsPublished, loadLineups, saveLineup, type SavedScore } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
@@ -19,6 +19,7 @@ export async function saveMatchSquad(formData: FormData) {
   const sides = await squadSides(key);
   if (!sides || !clubCanEnterMatch(club, sides.home, sides.away)) redirect(failHref(returnTo, key, "0"));
   if (!admin && (await clubLocked(key, sides))) redirect(`${returnTo}?game=${encodeURIComponent(key)}&saved=locked`);
+  if (!admin && !clubEditWindowOpen(sides.date)) redirect(`${returnTo}?game=${encodeURIComponent(key)}&saved=window`);
 
   const directory = await listPublicPlayers();
   const players = directory.source === "registered" ? directory.players : [];

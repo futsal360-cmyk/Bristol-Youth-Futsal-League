@@ -28,7 +28,7 @@ import { HighlightReel } from "@/components/highlight-reel";
 import { MatchCentreNav } from "@/components/match-centre-nav";
 import { SquadDirectory } from "@/components/squad-directory";
 import type { ClubPlayer } from "@/lib/clubs";
-import type { PendingMatch } from "@/lib/match-entry";
+import { clubEditWindowOpen, type PendingMatch } from "@/lib/match-entry";
 
 export function ClubMatchCentre({
   name,
@@ -68,8 +68,9 @@ export function ClubMatchCentre({
   const accentFor = matchAccent(teams, accent);
   const entryHref = (key: string) =>
     adminEntry ? `/record?game=${encodeURIComponent(key)}` : `/club/match?game=${encodeURIComponent(key)}`;
-  const fixtureLabel = adminEntry ? "Edit game" : "Enter result";
+  const fixtureLabel = (date: string) => (adminEntry ? "Edit game" : clubEditWindowOpen(date) ? "Enter result" : "View game");
   const resultLabel = adminEntry ? "Edit game" : "View result";
+  const pendingLabel = (date: string) => (adminEntry ? "Confirm result" : clubEditWindowOpen(date) ? "Edit result" : "View result");
   const latest = clubRecorded[0];
   const latestWatch = latest ? (latest.veo ?? veoUrlFor(latest.id)) : null;
   const nextFixture = fixtures[0];
@@ -104,7 +105,7 @@ export function ClubMatchCentre({
                   away={nextFixture.away}
                   when={fixtureWhen(nextFixture)}
                   recordHref={canRecord ? entryHref(fixtureRecordKey(nextFixture)) : undefined}
-                  recordLabel={fixtureLabel}
+                  recordLabel={fixtureLabel(nextFixture.date)}
                   accent={accentFor(nextFixture.home, nextFixture.away)}
                 />
               </ul>
@@ -153,7 +154,7 @@ export function ClubMatchCentre({
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
             {adminEntry
               ? "These club results stay off the public tables until you confirm them."
-              : "These results stay off the public tables until the league confirms them. You can still change a result until then."}
+              : "These results stay off the public tables until the league confirms them. You can still change a result until then, within 7 days either side of the game."}
           </p>
           <RevealResults>
             {pending.map((result) => (
@@ -173,7 +174,7 @@ export function ClubMatchCentre({
                 meta={result.displayDate}
                 accent={accentFor(result.home, result.away)}
                 recordHref={canRecord ? entryHref(result.key) : undefined}
-                recordLabel={adminEntry ? "Confirm result" : "Edit result"}
+                recordLabel={pendingLabel(result.displayDate)}
               />
             ))}
           </RevealResults>
@@ -214,7 +215,7 @@ export function ClubMatchCentre({
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
                 recordHref={canRecord ? entryHref(fixtureRecordKey(fixture)) : undefined}
-                recordLabel={fixtureLabel}
+                recordLabel={fixtureLabel(fixture.date)}
                 accent={accentFor(fixture.home, fixture.away)}
               />
             ))}

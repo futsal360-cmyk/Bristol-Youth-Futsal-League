@@ -3,6 +3,14 @@ import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, type SheetResult } from "@/data/result-sheet";
 import { isLeagueAdmin, type ClubAccount } from "@/lib/clubs";
 import { loadLineups, type SavedLineup } from "@/lib/lineups";
+import { addDays, fixtureYmd, londonYmd } from "@/lib/match-reminders";
+
+export function clubEditWindowOpen(date: string, now = new Date()) {
+  const matchDay = fixtureYmd(date);
+  if (!matchDay) return false;
+  const today = londonYmd(now);
+  return today >= addDays(matchDay, -7) && today <= addDays(matchDay, 7);
+}
 
 export function clubCanEnterMatch(club: ClubAccount, home: string, away: string) {
   if (isLeagueAdmin(club)) return true;

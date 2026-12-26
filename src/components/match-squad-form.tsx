@@ -16,6 +16,7 @@ export function MatchSquadForm({
   score,
   veo,
   locked = false,
+  lockedNote,
   showVeo = false,
   canConfirm = false,
   pending = false,
@@ -33,6 +34,7 @@ export function MatchSquadForm({
   score: GameScore;
   veo: string;
   locked?: boolean;
+  lockedNote?: string;
   showVeo?: boolean;
   canConfirm?: boolean;
   pending?: boolean;
@@ -50,7 +52,9 @@ export function MatchSquadForm({
           <p className="mt-3 text-sm leading-6 text-[#ffe08a]">This result is waiting for the league to confirm it. It is not on the public tables yet.</p>
         ) : null}
         {locked ? (
-          <p className="mt-3 text-sm leading-6 text-white/70">The league has confirmed this result. Ask the league if it needs changing.</p>
+          <p className="mt-3 text-sm leading-6 text-white/70">
+            {lockedNote ?? "The league has confirmed this result. Ask the league if it needs changing."}
+          </p>
         ) : null}
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <ScoreField label={`${home} score`} name="homeScore" value={score.home} locked={locked} />
