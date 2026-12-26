@@ -36,14 +36,15 @@ export function Hero() {
     <section className="relative z-0 bg-[#141218] text-white">
       <h1 className="sr-only">Bristol Youth Futsal League</h1>
       <div className="relative overflow-hidden lg:aspect-[16/9]">
+      <div aria-hidden="true" className="hero-mobile-stage absolute inset-0 lg:hidden" />
       <img
         src="/photos/hero-home.jpg"
         alt="Futsoul. Bristol Futsal League. A player in a purple shirt runs with the ball as two players in orange chase."
         width={1600}
         height={900}
-        className="absolute inset-0 h-full w-full origin-right scale-125 object-cover object-right sm:scale-150 lg:origin-center lg:scale-100 lg:object-center"
+        className="absolute inset-0 hidden h-full w-full object-cover object-center lg:block"
       />
-      <div className="relative mx-auto flex max-w-7xl justify-center px-3 pb-4 pt-[34%] sm:pt-[22%] lg:absolute lg:inset-0 lg:items-center lg:justify-end lg:px-10 lg:py-6 xl:py-8">
+      <div className="relative mx-auto flex max-w-7xl justify-center px-3 py-5 lg:absolute lg:inset-0 lg:items-center lg:justify-end lg:px-10 lg:py-6 xl:py-8">
         <aside aria-label="Futsoul registration" className="membership-panel relative w-full overflow-hidden rounded-[1.5rem] border border-white/30 bg-[linear-gradient(155deg,#8d4ec8_0%,#5c2d91_38%,#3d1768_100%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.45)] lg:max-w-[14.75rem] xl:max-w-[18.75rem]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.12)_16%,transparent_34%,transparent_62%,rgba(255,255,255,0.08)_100%)]" />
           <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-16 h-36 w-44 rounded-full bg-white/30 blur-2xl" />

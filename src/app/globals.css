@@ -741,6 +741,38 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   background-position: 0 0, 1px 2px;
 }
 
+.hero-mobile-stage {
+  background:
+    radial-gradient(88% 58% at 50% -10%, rgba(255, 214, 120, 0.28), transparent 52%),
+    radial-gradient(46% 38% at 108% 8%, rgba(232, 144, 32, 0.22), transparent 54%),
+    radial-gradient(52% 42% at -10% 92%, rgba(141, 78, 200, 0.42), transparent 56%),
+    linear-gradient(168deg, #3a2454 0%, #22162f 42%, #141218 100%);
+}
+
+.hero-mobile-stage::before,
+.hero-mobile-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-mobile-stage::before {
+  background:
+    repeating-linear-gradient(-28deg, transparent 0 14px, rgba(255, 224, 138, 0.07) 14px 15px),
+    repeating-linear-gradient(90deg, transparent 0 28px, rgba(255, 255, 255, 0.035) 28px 29px);
+}
+
+.hero-mobile-stage::after {
+  opacity: 0.34;
+  mix-blend-mode: overlay;
+  background-image:
+    radial-gradient(rgba(255, 244, 214, 0.75) 0.55px, transparent 0.65px),
+    radial-gradient(rgba(20, 10, 28, 0.7) 0.7px, transparent 0.8px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 2px;
+}
+
 .membership-panel::before {
   content: "";
   position: absolute;
