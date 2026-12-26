@@ -5,12 +5,13 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { LeaguePage } from "@/components/page-band";
 import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { DivisionChips } from "@/components/division-chips";
-import { saveMatchSquad } from "@/app/record/actions";
+import { MatchSquadForm, type GameScore } from "@/components/match-squad-form";
 import { fixtureWhen, selectedDivision } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import type { PlayerProfile } from "@/data/players";
 import { loadRecordedResults, namedPlayerIds, playersOnTeam, scorerText, type SheetResult } from "@/data/result-sheet";
-import { isSiteAdmin, readClubSession } from "@/lib/clubs";
+import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
+import { pendingMatchesForAdmin } from "@/lib/match-entry";
 import { loadLineups } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
@@ -28,7 +29,7 @@ export default function RecordPage({
     <LeaguePage width="max-w-3xl">
       <StagePanel>
         <PageHeading kicker="Match form" title="Edit game">
-          Change the score, scorers, and MVP, then tick who was on the court. Only the league admin can save this.
+          Enter the score, scorers, MVP, and who played. A club result stays off the public tables until you confirm it. After you confirm, the club cannot change it.
         </PageHeading>
       </StagePanel>
       <Suspense fallback={<PageSkeleton label="Loading matches…" />}>
@@ -48,17 +49,26 @@ async function SquadPicker({
   searchParams: Promise<{ saved?: string | string[]; game?: string | string[]; division?: string | string[] }>;
 }) {
   const params = await searchParams;
-  if (!isSiteAdmin(await readClubSession())) redirect("/login/coach");
+  if (!isLeagueAdmin(await readClubSession())) redirect("/login/coach");
   const savedFlag = one(params.saved);
   const game = one(params.game) ?? "";
   const division = selectedDivision(params.division);
   const directory = await listPublicPlayers();
   const players = directory.source === "registered" ? directory.players : [];
-  const [results, upcoming, lineups] = await Promise.all([loadRecordedResults(), loadUpcomingFixtures(), loadLineups()]);
+  const [results, upcoming, lineups, pending] = await Promise.all([
+    loadRecordedResults(),
+    loadUpcomingFixtures(),
+    loadLineups(),
+    pendingMatchesForAdmin(),
+  ]);
 
   const notice = savedFlag === "1" ? (
     <p className="rounded-2xl bg-[#e89020] px-4 py-3 text-sm font-semibold text-[#1a1204]">
-      Saved. The score, scorers, MVP, and who played are updated.
+      Saved and confirmed. The score, scorers, MVP, and who played are on the public tables. Clubs cannot change this result.
+    </p>
+  ) : savedFlag === "confirmed" ? (
+    <p className="rounded-2xl bg-[#e89020] px-4 py-3 text-sm font-semibold text-[#1a1204]">
+      Confirmed. The result is published, and the club cannot edit it.
     </p>
   ) : savedFlag === "veo" ? (
     <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
@@ -76,12 +86,17 @@ async function SquadPicker({
 
   const result = results.find((item) => item.key === game);
   if (result) {
+    const saved = lineups[result.key];
     return (
       <div className="mt-8 grid gap-6">
         {notice}
         <a href="/record" className="text-sm font-semibold text-[#ffe08a]">All games</a>
-        <MatchSquad
+        <MatchSquadForm
           {...squadProps(result, players)}
+          showVeo
+          canConfirm
+          pending={saved?.confirmed === false}
+          returnTo="/record"
         />
       </div>
     );
@@ -95,7 +110,7 @@ async function SquadPicker({
         <div className="mt-8 grid gap-6">
           {notice}
           <a href={`/record?division=${encodeURIComponent(fixture.ageGroup)}`} className="text-sm font-semibold text-[#ffe08a]">All games</a>
-          <MatchSquad {...squadProps(matched, players)} />
+          <MatchSquadForm {...squadProps(matched, players)} showVeo canConfirm returnTo="/record" />
         </div>
       );
     }
@@ -104,7 +119,7 @@ async function SquadPicker({
       <div className="mt-8 grid gap-6">
         {notice}
         <a href={`/record?division=${encodeURIComponent(fixture.ageGroup)}`} className="text-sm font-semibold text-[#ffe08a]">All games</a>
-        <MatchSquad
+        <MatchSquadForm
           matchKey={fixtureRecordKey(fixture)}
           title={`${fixture.home} v ${fixture.away}`}
           when={fixtureWhen(fixture)}
@@ -115,17 +130,11 @@ async function SquadPicker({
           homeTicked={new Set(saved?.home ?? [])}
           awayTicked={new Set(saved?.away ?? [])}
           veo={saved?.veo ?? ""}
-          score={
-            saved?.score
-              ? {
-                  home: String(saved.score.home),
-                  away: String(saved.score.away),
-                  homeScorers: saved.score.homeScorers,
-                  awayScorers: saved.score.awayScorers,
-                  mvp: saved.score.mvp,
-                }
-              : { home: "", away: "", homeScorers: "", awayScorers: "", mvp: "" }
-          }
+          score={scoreFields(saved?.score)}
+          showVeo
+          canConfirm
+          pending={saved?.confirmed === false}
+          returnTo="/record"
         />
       </div>
     );
@@ -138,6 +147,23 @@ async function SquadPicker({
     <div className="mt-8 grid gap-8">
       {notice}
       {game ? <p className="text-base text-white/70">That game could not be found. Choose one below.</p> : null}
+      {pending.length > 0 ? (
+        <section>
+          <h2 className="text-xl font-semibold text-white">Waiting for confirmation</h2>
+          <p className="mt-2 text-sm leading-6 text-white/70">Club results stay off the public tables until you confirm them.</p>
+          <ul className="mt-4 grid gap-3">
+            {pending.map((item) => (
+              <GameLink
+                key={item.key}
+                href={`/record?game=${encodeURIComponent(item.key)}`}
+                title={`${item.home} ${item.homeScore}–${item.awayScore} ${item.away}`}
+                when={item.displayDate}
+                action="Confirm result"
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <div>
         <p className="text-sm font-semibold text-[#f0b45a]">Division</p>
         <DivisionChips selected={division} path="/record" />
@@ -180,7 +206,7 @@ function ticked(saved: string[] | undefined, players: PlayerProfile[], team: str
   return new Set(namedPlayerIds(players, team, names));
 }
 
-function GameLink({ href, title, when }: { href: string; title: string; when: string }) {
+function GameLink({ href, title, when, action = "Edit game" }: { href: string; title: string; when: string; action?: string }) {
   return (
     <li>
       <a href={href} className="flex items-center justify-between gap-4 rounded-2xl bg-[#171717] px-4 py-4 text-white">
@@ -188,13 +214,11 @@ function GameLink({ href, title, when }: { href: string; title: string; when: st
           <span className="block text-base font-semibold">{title}</span>
           <span className="mt-1 block text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</span>
         </span>
-        <span className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[#ffe08a]">Edit game</span>
+        <span className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[#ffe08a]">{action}</span>
       </a>
     </li>
   );
 }
-
-type GameScore = { home: string; away: string; homeScorers: string; awayScorers: string; mvp: string };
 
 function sameFixture(result: SheetResult, fixture: { date: string; home: string; away: string }) {
   if (result.displayDate !== fixture.date) return false;
@@ -202,6 +226,17 @@ function sameFixture(result: SheetResult, fixture: { date: string; home: string;
     (result.home === fixture.home && result.away === fixture.away) ||
     (result.home === fixture.away && result.away === fixture.home)
   );
+}
+
+function scoreFields(score: { home: number; away: number; homeScorers: string; awayScorers: string; mvp: string } | undefined): GameScore {
+  if (!score) return { home: "", away: "", homeScorers: "", awayScorers: "", mvp: "" };
+  return {
+    home: String(score.home),
+    away: String(score.away),
+    homeScorers: score.homeScorers,
+    awayScorers: score.awayScorers,
+    mvp: score.mvp,
+  };
 }
 
 function squadProps(result: SheetResult, players: PlayerProfile[]) {
@@ -224,122 +259,4 @@ function squadProps(result: SheetResult, players: PlayerProfile[]) {
     } satisfies GameScore,
     veo: result.veo ?? "",
   };
-}
-
-function MatchSquad({
-  matchKey,
-  title,
-  when,
-  home,
-  away,
-  homePlayers,
-  awayPlayers,
-  homeTicked,
-  awayTicked,
-  score,
-  veo,
-}: {
-  matchKey: string;
-  title: string;
-  when: string;
-  home: string;
-  away: string;
-  homePlayers: PlayerProfile[];
-  awayPlayers: PlayerProfile[];
-  homeTicked: Set<string>;
-  awayTicked: Set<string>;
-  score: GameScore;
-  veo: string;
-}) {
-  const names = [...homePlayers, ...awayPlayers];
-  return (
-    <form action={saveMatchSquad} className="rounded-[1.5rem] bg-[#171717] p-5 text-white shadow-lg shadow-black/15">
-      <input type="hidden" name="key" value={matchKey} />
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0b45a]">{when}</p>
-      <h2 className="mt-2 text-xl font-semibold">{title}</h2>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <ScoreField label={`${home} score`} name="homeScore" value={score.home} />
-        <ScoreField label={`${away} score`} name="awayScore" value={score.away} />
-        <ScoreField label={`${home} scorers`} name="homeScorers" value={score.homeScorers} placeholder="Ayda 2, Sam 1" />
-        <ScoreField label={`${away} scorers`} name="awayScorers" value={score.awayScorers} placeholder="Ayda 2, Sam 1" />
-      </div>
-      <label className="mt-4 block text-sm font-semibold text-white/80">
-        Veo link
-        <input
-          name="veo"
-          type="url"
-          defaultValue={veo}
-          placeholder="https://app.veo.co/matches/…"
-          className={fieldClass}
-        />
-      </label>
-      <p className="mt-2 text-sm leading-6 text-white/55">
-        Goal and save clips on that recording are added when the clip is named after a registered player.
-      </p>
-      <label className="mt-4 block text-sm font-semibold text-white/80">
-        MVP
-        <input name="mvp" list="mvp-names" defaultValue={score.mvp} className={fieldClass} />
-      </label>
-      <datalist id="mvp-names">
-        {names.map((player) => (
-          <option key={player.id} value={player.name} />
-        ))}
-      </datalist>
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <Squad name="home" team={home} players={homePlayers} ticked={homeTicked} />
-        <Squad name="away" team={away} players={awayPlayers} ticked={awayTicked} />
-      </div>
-      <button
-        type="submit"
-        className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#e89020] px-5 text-base font-semibold text-[#1a1204]"
-      >
-        Save game
-      </button>
-    </form>
-  );
-}
-
-const fieldClass = "mt-2 h-12 w-full rounded-xl border border-white/20 bg-white/5 px-4 text-base text-white outline-none";
-
-function ScoreField({ label, name, value, placeholder }: { label: string; name: string; value: string; placeholder?: string }) {
-  return (
-    <label className="block text-sm font-semibold text-white/80">
-      {label}
-      <input name={name} defaultValue={value} placeholder={placeholder} inputMode={name.endsWith("Score") ? "numeric" : "text"} className={fieldClass} />
-    </label>
-  );
-}
-
-function Squad({
-  name,
-  team,
-  players,
-  ticked,
-}: {
-  name: string;
-  team: string;
-  players: PlayerProfile[];
-  ticked: Set<string>;
-}) {
-  return (
-    <fieldset>
-      <legend className="text-sm font-semibold text-white/80">{team}</legend>
-      {players.length === 0 ? (
-        <p className="mt-3 text-sm leading-6 text-white/55">No registered players for this team yet.</p>
-      ) : (
-        <div className="mt-3 grid gap-2">
-          {players.map((player) => (
-            <label
-              key={player.id}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-white/15 px-4 py-3 text-base font-semibold has-[:checked]:border-[#e89020] has-[:checked]:bg-[#e89020] has-[:checked]:text-[#1a1204]"
-            >
-              <input type="checkbox" name={name} value={player.id} defaultChecked={ticked.has(player.id)} className="h-5 w-5 accent-[#1a1204]" />
-              <span>{player.name}</span>
-              <span className="ml-auto tabular-nums">{player.number}</span>
-            </label>
-          ))}
-        </div>
-      )}
-    </fieldset>
-  );
 }

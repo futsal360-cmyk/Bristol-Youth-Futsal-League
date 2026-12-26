@@ -3,17 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
-import { loadRecordedResults, playersOnTeam } from "@/data/result-sheet";
-import { isSiteAdmin, readClubSession } from "@/lib/clubs";
+import { loadRecordedResults, playersOnTeam, type SheetResult } from "@/data/result-sheet";
+import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { veoMatchUrl } from "@/data/match-videos";
-import { saveLineup, type SavedScore } from "@/lib/lineups";
+import { clubCanEnterMatch } from "@/lib/match-entry";
+import { confirmLineup, lineupIsPublished, loadLineups, saveLineup, type SavedScore } from "@/lib/lineups";
 import { listPublicPlayers } from "@/lib/registrations";
 
 export async function saveMatchSquad(formData: FormData) {
-  if (!isSiteAdmin(await readClubSession())) redirect("/login/coach");
+  const club = await readClubSession();
+  if (!club) redirect(String(formData.get("returnTo") ?? "") === "/club/match" ? "/login" : "/login/coach");
+  const admin = isLeagueAdmin(club);
   const key = String(formData.get("key") ?? "");
+  const returnTo = safeReturn(String(formData.get("returnTo") ?? ""), admin);
   const sides = await squadSides(key);
-  if (!sides) redirect("/record?saved=0");
+  if (!sides || !clubCanEnterMatch(club, sides.home, sides.away)) redirect(failHref(returnTo, key, "0"));
+  if (!admin && (await clubLocked(key, sides))) redirect(`${returnTo}?game=${encodeURIComponent(key)}&saved=locked`);
 
   const directory = await listPublicPlayers();
   const players = directory.source === "registered" ? directory.players : [];
@@ -22,28 +27,46 @@ export async function saveMatchSquad(formData: FormData) {
   const home = formData.getAll("home").map(String).filter((id) => homeIds.has(id));
   const away = formData.getAll("away").map(String).filter((id) => awayIds.has(id));
   const score = readScore(formData);
-  if (score === "invalid") redirect(`/record?game=${encodeURIComponent(key)}&saved=0`);
-  const veoText = String(formData.get("veo") ?? "").trim();
-  const veo = veoText ? veoMatchUrl(veoText) : null;
-  if (veoText && !veo) redirect(`/record?game=${encodeURIComponent(key)}&saved=veo`);
+  if (score === "invalid" || (!admin && !score)) redirect(failHref(returnTo, key, "0"));
+
+  const previous = (await loadLineups())[key];
+  let veo = previous?.veo;
+  if (admin) {
+    const veoText = String(formData.get("veo") ?? "").trim();
+    veo = veoText ? veoMatchUrl(veoText) ?? undefined : undefined;
+    if (veoText && !veo) redirect(failHref(returnTo, key, "veo"));
+  }
+
   const saved = await saveLineup(key, {
     home,
     away,
-    ...(score ? { score } : {}),
+    ...(score ? { score } : previous?.score && !admin ? { score: previous.score } : {}),
     ...(veo ? { veo } : {}),
+    ...(admin
+      ? score
+        ? { confirmed: true }
+        : previous?.confirmed === true || previous?.confirmed === false
+          ? { confirmed: previous.confirmed }
+          : {}
+      : { confirmed: false }),
   });
-  if (!saved) redirect(`/record?game=${encodeURIComponent(key)}&saved=0`);
+  if (!saved) redirect(failHref(returnTo, key, "0"));
 
-  revalidatePath("/");
-  revalidatePath("/record");
-  revalidatePath("/fixtures");
-  revalidatePath("/results");
-  revalidatePath("/league-tables");
-  revalidatePath("/players");
-  revalidatePath("/account");
-  revalidatePath("/club");
-  revalidatePath("/stats");
-  redirect(`/record?game=${encodeURIComponent(key)}&saved=1`);
+  revalidateMatchPages(admin && Boolean(score));
+  redirect(`${returnTo}?game=${encodeURIComponent(key)}&saved=1`);
+}
+
+export async function confirmMatchResult(formData: FormData) {
+  const club = await readClubSession();
+  if (!isLeagueAdmin(club)) redirect("/login/coach");
+  const key = String(formData.get("key") ?? "");
+  const returnTo = safeReturn(String(formData.get("returnTo") ?? ""), true);
+  const sides = await squadSides(key);
+  if (!sides) redirect(failHref(returnTo, key, "0"));
+  const confirmed = await confirmLineup(key);
+  if (!confirmed) redirect(failHref(returnTo, key, "0"));
+  revalidateMatchPages(true);
+  redirect(`${returnTo}?game=${encodeURIComponent(key)}&saved=confirmed`);
 }
 
 function readScore(formData: FormData): SavedScore | undefined | "invalid" {
@@ -66,8 +89,47 @@ async function squadSides(key: string) {
   if (key.startsWith("fixture|")) {
     const { fixtures } = await loadUpcomingFixtures();
     const fixture = fixtures.find((item) => fixtureRecordKey(item) === key);
-    return fixture ? { home: fixture.home, away: fixture.away } : null;
+    return fixture ? { home: fixture.home, away: fixture.away, date: fixture.date } : null;
   }
   const result = (await loadRecordedResults()).find((item) => item.key === key);
-  return result ? { home: result.home, away: result.away } : null;
+  return result ? { home: result.home, away: result.away, date: result.displayDate } : null;
+}
+
+async function clubLocked(key: string, sides: { home: string; away: string; date: string }) {
+  const [lineups, results] = await Promise.all([loadLineups(), loadRecordedResults()]);
+  const saved = lineups[key];
+  if (saved?.confirmed === false) return false;
+  if (saved?.confirmed === true || lineupIsPublished(saved)) return true;
+  return results.some((result) => result.key === key || sameSides(result, sides));
+}
+
+function sameSides(result: SheetResult, sides: { home: string; away: string; date: string }) {
+  if (result.displayDate !== sides.date) return false;
+  return (
+    (result.home === sides.home && result.away === sides.away) ||
+    (result.home === sides.away && result.away === sides.home)
+  );
+}
+
+function safeReturn(value: string, admin: boolean) {
+  if (value === "/club/match" || value === "/record") return value;
+  return admin ? "/record" : "/club/match";
+}
+
+function failHref(returnTo: string, key: string, flag: string) {
+  return `${returnTo}?game=${encodeURIComponent(key)}&saved=${flag}`;
+}
+
+function revalidateMatchPages(published: boolean) {
+  revalidatePath("/record");
+  revalidatePath("/club");
+  revalidatePath("/club/match");
+  if (!published) return;
+  revalidatePath("/");
+  revalidatePath("/fixtures");
+  revalidatePath("/results");
+  revalidatePath("/league-tables");
+  revalidatePath("/players");
+  revalidatePath("/account");
+  revalidatePath("/stats");
 }

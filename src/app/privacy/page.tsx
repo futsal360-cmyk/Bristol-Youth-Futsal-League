@@ -27,7 +27,7 @@ const sections = [
   },
   {
     heading: "Who else can see a registration",
-    body: "The league can see the full registration. A confirmed club login can see the full name and the parent’s name, email, and phone for players on that club’s teams. A parent login shows the children registered with that email.",
+    body: "The league can see the full registration. A confirmed club login can see the full name and the parent’s name, email, and phone for players on that club’s teams. A confirmed club can also enter a match score, who played, goal scorers, and MVP for games involving its teams. Those match details stay off the public tables until the league confirms them. The match form shows players by first name. A parent login shows the children registered with that email.",
   },
   {
     heading: "Payment",

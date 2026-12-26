@@ -28,6 +28,7 @@ import { HighlightReel } from "@/components/highlight-reel";
 import { MatchCentreNav } from "@/components/match-centre-nav";
 import { SquadDirectory } from "@/components/squad-directory";
 import type { ClubPlayer } from "@/lib/clubs";
+import type { PendingMatch } from "@/lib/match-entry";
 
 export function ClubMatchCentre({
   name,
@@ -42,6 +43,8 @@ export function ClubMatchCentre({
   scorers,
   showContacts,
   canRecord,
+  adminEntry = false,
+  pending = [],
   accent = null,
   highlights = [],
 }: {
@@ -57,10 +60,16 @@ export function ClubMatchCentre({
   scorers: { name: string; team: string; division: string; goals: number }[];
   showContacts: boolean;
   canRecord: boolean;
+  adminEntry?: boolean;
+  pending?: PendingMatch[];
   accent?: string | null;
   highlights?: (HighlightClip & { label: string })[];
 }) {
   const accentFor = matchAccent(teams, accent);
+  const entryHref = (key: string) =>
+    adminEntry ? `/record?game=${encodeURIComponent(key)}` : `/club/match?game=${encodeURIComponent(key)}`;
+  const fixtureLabel = adminEntry ? "Edit game" : "Enter result";
+  const resultLabel = adminEntry ? "Edit game" : "View result";
   const latest = clubRecorded[0];
   const latestWatch = latest ? (latest.veo ?? veoUrlFor(latest.id)) : null;
   const nextFixture = fixtures[0];
@@ -94,7 +103,8 @@ export function ClubMatchCentre({
                   home={nextFixture.home}
                   away={nextFixture.away}
                   when={fixtureWhen(nextFixture)}
-                  recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(nextFixture))}` : undefined}
+                  recordHref={canRecord ? entryHref(fixtureRecordKey(nextFixture)) : undefined}
+                  recordLabel={fixtureLabel}
                   accent={accentFor(nextFixture.home, nextFixture.away)}
                 />
               </ul>
@@ -135,6 +145,41 @@ export function ClubMatchCentre({
         </div>
       </div>
 
+      {pending.length > 0 ? (
+        <div className="mt-12">
+          <h2 className="text-xl font-black tracking-tight text-white">
+            {adminEntry ? "Waiting for confirmation" : "Waiting for the league"}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+            {adminEntry
+              ? "These club results stay off the public tables until you confirm them."
+              : "These results stay off the public tables until the league confirms them. You can still change a result until then."}
+          </p>
+          <RevealResults>
+            {pending.map((result) => (
+              <ResultTicket
+                key={result.key}
+                division={result.division}
+                status="Waiting"
+                home={result.home}
+                away={result.away}
+                score={
+                  <>
+                    {result.homeScore}
+                    <span className="px-1">–</span>
+                    {result.awayScore}
+                  </>
+                }
+                meta={result.displayDate}
+                accent={accentFor(result.home, result.away)}
+                recordHref={canRecord ? entryHref(result.key) : undefined}
+                recordLabel={adminEntry ? "Confirm result" : "Edit result"}
+              />
+            ))}
+          </RevealResults>
+        </div>
+      ) : null}
+
       <HighlightReel clips={highlights} />
 
       <div className="mt-12">
@@ -168,7 +213,8 @@ export function ClubMatchCentre({
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
-                recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
+                recordHref={canRecord ? entryHref(fixtureRecordKey(fixture)) : undefined}
+                recordLabel={fixtureLabel}
                 accent={accentFor(fixture.home, fixture.away)}
               />
             ))}
@@ -204,7 +250,8 @@ export function ClubMatchCentre({
                   meta={result.displayDate}
                   note={resultNote(result)}
                   accent={accentFor(result.home, result.away)}
-                  recordHref={canRecord ? `/record?game=${encodeURIComponent(result.key)}` : undefined}
+                  recordHref={canRecord ? entryHref(result.key) : undefined}
+                  recordLabel={resultLabel}
                   camera={
                     watch ? (
                       <WatchCamera href={watch} home={result.home} away={result.away} tone="orange" />

@@ -17,8 +17,9 @@ import { listPendingSeniors } from "@/lib/seniors";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams } from "@/data/previous-season";
 import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
+import { pendingMatchesForAdmin, pendingMatchesForTeams } from "@/lib/match-entry";
 import { listPendingClubPages, listPendingClubSignups } from "@/lib/club-signups";
-import { allRegisteredPlayers, isLeagueAdmin as leagueAdminAccount, isSiteAdmin, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
+import { allRegisteredPlayers, isLeagueAdmin as leagueAdminAccount, listClubAccounts, playersForTeams, readClubSession } from "@/lib/clubs";
 import { PageBand } from "@/components/page-band";
 import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
@@ -170,6 +171,7 @@ async function ClubHome({
   );
   const pastPositions = previousPositionsForTeams(shown.teams);
   const recorded = await loadRecordedResults();
+  const pending = isLeagueAdmin && !viewed ? await pendingMatchesForAdmin() : await pendingMatchesForTeams(shown.teams);
   const clubNames = new Set(teamNamesForLookup(shown.teams).map((name) => name.toLowerCase()));
   const clubRecorded = recorded.filter(
     (result) => clubNames.has(result.home.toLowerCase()) || clubNames.has(result.away.toLowerCase()),
@@ -189,11 +191,11 @@ async function ClubHome({
           <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">{shown.name}</h1>
           <p className="mt-3 text-base leading-7 text-white/70">
             {viewed
-              ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played.`
-              : isSiteAdmin(club)
-                ? "League admin. Every team is included until you open a club. Edit game on a fixture or result changes the score, scorers, MVP, and who played."
+              ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played. Confirm a club result before it goes on the tables.`
+              : isLeagueAdmin
+                ? "League admin. Every team is included until you open a club. Edit game on a fixture or result changes the score, scorers, MVP, and who played. Confirm a club result to publish it."
                 : club.teams.length > 0
-                  ? `Signed in for ${club.teams.join(", ")}.`
+                  ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture: score, who played, goal scorers, and MVP. The league confirms it before it goes on the tables.`
                   : "This account is not linked to a team yet."}
           </p>
           {viewed ? (
@@ -317,7 +319,9 @@ async function ClubHome({
         pastPositions={pastPositions}
         scorers={scorers}
         showContacts={shown.approved}
-        canRecord={isSiteAdmin(club)}
+        canRecord={isLeagueAdmin || club.approved}
+        adminEntry={isLeagueAdmin}
+        pending={pending}
         accent={accent}
         highlights={highlights}
       />

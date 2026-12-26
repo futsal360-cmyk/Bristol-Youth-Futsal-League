@@ -13,7 +13,11 @@ export type SavedScore = {
   awardedAt?: string;
 };
 
-export type SavedLineup = { home: string[]; away: string[]; score?: SavedScore; veo?: string };
+export type SavedLineup = { home: string[]; away: string[]; score?: SavedScore; veo?: string; confirmed?: boolean };
+
+export function lineupIsPublished(saved: SavedLineup | undefined) {
+  return Boolean(saved?.score) && saved?.confirmed !== false;
+}
 
 function cleanEnv(value: string | undefined) {
   return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "").replace(/\s+/g, "");
@@ -64,7 +68,7 @@ async function readMatchFile(): Promise<MatchFile> {
     if (parsed.matches && typeof parsed.matches === "object") {
       for (const [key, value] of Object.entries(parsed.matches)) {
         if (!value || typeof value !== "object") continue;
-        const row = value as { home?: unknown; away?: unknown; score?: unknown; veo?: unknown };
+        const row = value as { home?: unknown; away?: unknown; score?: unknown; veo?: unknown; confirmed?: unknown };
         const score = savedScore(row.score);
         const veo = veoMatchUrl(row.veo);
         matches[key] = {
@@ -72,6 +76,7 @@ async function readMatchFile(): Promise<MatchFile> {
           away: idList(row.away),
           ...(score ? { score } : {}),
           ...(veo ? { veo } : {}),
+          ...(row.confirmed === false ? { confirmed: false } : row.confirmed === true ? { confirmed: true } : {}),
         };
       }
     }
@@ -143,7 +148,27 @@ export async function saveLineup(key: string, lineup: SavedLineup) {
     away: idList(lineup.away),
     ...(score ? { score } : {}),
     ...(veo ? { veo } : {}),
+    ...(lineup.confirmed === false ? { confirmed: false } : lineup.confirmed === true ? { confirmed: true } : {}),
   };
+  const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
+    method: "POST",
+    headers: serviceHeaders(supabase.key, {
+      "Content-Type": "application/json",
+      "x-upsert": "true",
+    }),
+    body: JSON.stringify({ matches: file.matches, removed: file.removed }),
+    cache: "no-store",
+  });
+  return response.ok;
+}
+
+export async function confirmLineup(key: string) {
+  const supabase = database();
+  if (!supabase || !(await ensureBucket())) return false;
+  const file = await readMatchFile();
+  const current = file.matches[key];
+  if (!current?.score) return false;
+  file.matches[key] = { ...current, confirmed: true };
   const response = await fetch(`${supabase.url}/storage/v1/object/${bucket}/${fileName}`, {
     method: "POST",
     headers: serviceHeaders(supabase.key, {

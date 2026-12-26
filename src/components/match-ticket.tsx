@@ -40,6 +40,7 @@ export function FixtureTicket({
   away,
   when,
   recordHref,
+  recordLabel,
   accent,
   round,
 }: {
@@ -48,6 +49,7 @@ export function FixtureTicket({
   away: string;
   when: string;
   recordHref?: string;
+  recordLabel?: string;
   accent?: string | null;
   round?: string;
 }) {
@@ -71,16 +73,16 @@ export function FixtureTicket({
       </div>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</p>
-        {recordHref ? <WhoPlayed href={recordHref} /> : null}
+        {recordHref ? <WhoPlayed href={recordHref} label={recordLabel} /> : null}
       </div>
     </li>
   );
 }
 
-function WhoPlayed({ href }: { href: string }) {
+function WhoPlayed({ href, label = "Edit game" }: { href: string; label?: string }) {
   return (
     <a href={href} className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[var(--club,#ffe08a)]">
-      Edit game
+      {label}
     </a>
   );
 }
@@ -97,6 +99,7 @@ export function ResultTicket({
   camera,
   highlight = false,
   recordHref,
+  recordLabel,
   accent,
 }: {
   division: string;
@@ -110,6 +113,7 @@ export function ResultTicket({
   camera?: ReactNode;
   highlight?: boolean;
   recordHref?: string;
+  recordLabel?: string;
   accent?: string | null;
 }) {
   return (
@@ -145,7 +149,7 @@ export function ResultTicket({
       <div className={`mt-auto flex items-center justify-between gap-3 border-t px-5 py-3 ${highlight ? "border-[#f0c14a]/40" : "border-white/10"}`}>
         <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${highlight ? "text-[#ffe7a3]" : "text-white/55"}`}>{meta}</p>
         <span className="flex items-center gap-3">
-          {recordHref ? <WhoPlayed href={recordHref} /> : null}
+          {recordHref ? <WhoPlayed href={recordHref} label={recordLabel} /> : null}
           {camera}
         </span>
       </div>

@@ -13,7 +13,7 @@ import { veoUrlFor, veoUrlsForMember } from "@/data/match-videos";
 import { previousDivisionLabel, previousResultsForDivision, previousSeason } from "@/data/previous-season";
 import { mvpNote } from "@/data/previous-results";
 import { loadRecordedResults, resultNote } from "@/data/result-sheet";
-import { isSiteAdmin, readClubSession } from "@/lib/clubs";
+import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn } from "@/lib/parents";
 import { divisionMetadata, redirectDefaultDivision } from "@/lib/division-meta";
 
@@ -62,7 +62,7 @@ async function SelectedResults({
   redirectDefaultDivision(divisionValue, "/results");
   const division = selectedDivision(divisionValue);
   const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
-  const canRecord = isSiteAdmin(club);
+  const canRecord = isLeagueAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division);
   const results = previousResultsForDivision(division, leagueTables[division].map((row) => row.team));
 

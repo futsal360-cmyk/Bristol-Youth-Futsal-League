@@ -1,6 +1,6 @@
 import { divisionLabel, fixtureWhen, type AgeGroup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey, homepageFixtureVisibility, loadUpcomingFixtures } from "@/data/fixture-sheet";
-import { isSiteAdmin, readClubSession } from "@/lib/clubs";
+import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { ExpandableFixtures } from "@/components/expandable-fixtures";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
 import { SectionHeading } from "@/components/section-heading";
@@ -22,7 +22,7 @@ export async function FixtureList({
   includeRounds?: boolean;
 } = {}) {
   const [loadedFixtures, club] = await Promise.all([loadUpcomingFixtures(), readClubSession()]);
-  const canRecord = isSiteAdmin(club);
+  const canRecord = isLeagueAdmin(club);
   const fixtures = loadedFixtures.fixtures.filter((fixture) => listedForDivision(fixture, division, includeRounds));
   const loaded = loadedFixtures.loaded;
   if (!loaded) {

@@ -4,7 +4,7 @@ import { fixtureRecordKey, loadUpcomingFixtures, parseCsv, parseDivision, resolv
 import type { SavedLineup, SavedScore } from "@/lib/lineups";
 import type { FormResult, PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
-import { loadLineups, loadRemovedResults } from "@/lib/lineups";
+import { lineupIsPublished, loadLineups, loadRemovedResults } from "@/lib/lineups";
 import { weekOf } from "@/lib/team-of-the-week";
 
 const sheetCsvUrl =
@@ -55,15 +55,17 @@ function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, Sav
     const fixtureSaved = pair ? lineups[fixtureRecordKey(pair.fixture)] : undefined;
     if (pair) used.add(fixtureRecordKey(pair.fixture));
     const own = lineups[result.key];
-    const score = own?.score ?? orientScore(fixtureSaved?.score, pair?.swapped ?? false);
-    const lineup = own ? { home: own.home, away: own.away } : lineupPlayers(fixtureSaved, pair?.swapped ?? false);
-    const veo = own?.veo ?? fixtureSaved?.veo;
+    const publishedOwn = own && own.confirmed !== false ? own : undefined;
+    const publishedFixture = fixtureSaved && fixtureSaved.confirmed !== false ? fixtureSaved : undefined;
+    const score = publishedOwn?.score ?? orientScore(publishedFixture?.score, pair?.swapped ?? false);
+    const lineup = publishedOwn ? { home: publishedOwn.home, away: publishedOwn.away } : lineupPlayers(publishedFixture, pair?.swapped ?? false);
+    const veo = publishedOwn?.veo ?? publishedFixture?.veo;
     return { ...applyScore(result, score), lineup, ...(veo ? { veo } : {}) };
   });
   for (const fixture of fixtures) {
     const key = fixtureRecordKey(fixture);
     const saved = lineups[key];
-    if (used.has(key) || removed.has(key) || !saved?.score) continue;
+    if (used.has(key) || removed.has(key) || !lineupIsPublished(saved)) continue;
     results.push(resultFromFixture(fixture, saved));
   }
   return results.sort((a, b) => b.at.getTime() - a.at.getTime());
