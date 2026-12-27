@@ -5,7 +5,7 @@ import { OverallBadge } from "@/components/senior-attributes";
 import { radarAverageMark, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
 import { AttributePackingDrop } from "@/components/attribute-packing-drop";
-import { matchRatingColor, matchRatingText, ratingAverageScore, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
+import { attributeRatingText, matchRatingColor, matchRatingText, ratingAverageScore, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
 import { youthRatingBaseline } from "@/data/senior-teams";
 import type { OverviewAttributeDetail } from "@/data/overview-attribute-detail";
 
@@ -218,8 +218,7 @@ function AttributeLabel({
 }
 
 function formatScore(value: number) {
-  const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  return attributeRatingText(value);
 }
 
 function signedGap(value: number) {
@@ -358,10 +357,10 @@ function AttributeRadialBars({
     onHover(key);
   }
 
-  const viewX = showcase ? -128 : -78;
-  const viewY = showcase ? -36 : 18;
-  const viewW = showcase ? 896 : 776;
-  const viewH = showcase ? 724 : 588;
+  const viewX = showcase ? -142 : -78;
+  const viewY = showcase ? -42 : 18;
+  const viewW = showcase ? 924 : 776;
+  const viewH = showcase ? 742 : 588;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
@@ -422,7 +421,7 @@ function AttributeRadialBars({
             </>
           ) : null}
           <filter id={`${uid}-glow`} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation={showcase ? "4.5" : "3"} result="blur" />
+            <feGaussianBlur stdDeviation={showcase ? "3.2" : "3"} result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -432,7 +431,7 @@ function AttributeRadialBars({
         <circle cx={cx} cy={cy} r={radius + 2} fill={`url(#${uid}-field)`} />
         {showcase ? (
           <>
-            <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#c4a0ff" strokeOpacity="0.42" strokeWidth="1.5" />
+            <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#efe7ff" strokeOpacity="0.38" strokeWidth="1.6" />
             {[0.28, 0.52, 0.76].map((step) => (
               <circle
                 key={step}
@@ -440,9 +439,9 @@ function AttributeRadialBars({
                 cy={cy}
                 r={inner + (radius - inner) * step}
                 fill="none"
-                stroke="#efe7ff"
-                strokeOpacity="0.16"
-                strokeWidth="1"
+                stroke="#f4eeff"
+                strokeOpacity="0.28"
+                strokeWidth="1.15"
               />
             ))}
           </>
@@ -457,7 +456,7 @@ function AttributeRadialBars({
               r={ring}
               fill="none"
               stroke="#f2c75c"
-              strokeOpacity={showcase ? "0.55" : "0.38"}
+              strokeOpacity={showcase ? "0.42" : "0.38"}
               strokeWidth="1.4"
             />
           );
@@ -500,7 +499,7 @@ function AttributeRadialBars({
                       <path
                         d={ringSlice(index, ringInner, ringInner + (ringOuter - ringInner) * fill)}
                         fill={on ? playerFillActive : playerFill}
-                        fillOpacity={showcase ? (on ? 1 : 0.94) : on ? 0.88 : 0.78}
+                        fillOpacity={showcase ? (on ? 1 : 0.98) : on ? 0.88 : 0.78}
                         filter={showcase || on ? `url(#${uid}-glow)` : undefined}
                       />
                     ) : null}
@@ -514,9 +513,9 @@ function AttributeRadialBars({
                       d={teamArc(index, radarReach(teamValue))}
                       fill="none"
                       stroke="#2a1848"
-                      strokeWidth={on || focus === "team" ? 5.2 : 4.6}
+                      strokeWidth={on || focus === "team" ? 4.2 : 3.6}
                       strokeLinecap="round"
-                      strokeOpacity="0.7"
+                      strokeOpacity="0.42"
                       opacity={layer("team")}
                     />
                   ) : null}
@@ -524,9 +523,9 @@ function AttributeRadialBars({
                     d={teamArc(index, radarReach(teamValue))}
                     fill="none"
                     stroke={teamStroke}
-                    strokeWidth={showcase ? (on || focus === "team" ? 3.2 : 2.7) : on || focus === "team" ? 2.1 : 1.7}
+                    strokeWidth={showcase ? (on || focus === "team" ? 2.4 : 1.9) : on || focus === "team" ? 2.1 : 1.7}
                     strokeLinecap="round"
-                    strokeOpacity={on ? 0.95 : 0.82}
+                    strokeOpacity={showcase ? (on ? 0.72 : 0.48) : on ? 0.95 : 0.82}
                     opacity={layer("team")}
                   />
                 </>
@@ -541,7 +540,7 @@ function AttributeRadialBars({
                 fontWeight="800"
                 style={{ paintOrder: "stroke", stroke: "rgba(8,12,18,0.7)", strokeWidth: 3 }}
               >
-                {value}
+                {attributeRatingText(value)}
               </text>
             </g>
           );
@@ -553,7 +552,7 @@ function AttributeRadialBars({
           const side = Math.cos(angle);
           const vertical = Math.sin(angle);
           const distance = showcase
-            ? radius + (Math.abs(side) > 0.45 ? 34 : 46)
+            ? radius + (Math.abs(side) > 0.45 ? 40 : 52)
             : radius + (Math.abs(side) > 0.45 ? 12 : 18);
           const [x, y] = at(index, distance);
           const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
@@ -568,8 +567,8 @@ function AttributeRadialBars({
               y={y + topNudge + shift}
               textAnchor={anchor}
               dominantBaseline="middle"
-              fill={on ? "#ffffff" : "#f4f7fb"}
-              fontSize={showcase ? "28" : "15"}
+              fill={on ? "#ffffff" : "#fffaf4"}
+              fontSize={showcase ? "27" : "15"}
               fontWeight="800"
               className="cursor-pointer"
               data-radar-keep={dismissOnOutside ? "" : undefined}

@@ -6,7 +6,7 @@ import { AttributePackingDrop } from "@/components/attribute-packing-drop";
 import { PackingLeagueCard } from "@/components/packing-league-card";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
-import { matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
+import { attributeRatingText, matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
 import type { SeniorMatch } from "@/data/senior-profiles";
 import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-tab";
 import type { OverviewAttributeDetail } from "@/data/overview-attribute-detail";
@@ -86,6 +86,7 @@ export function PlayerProfileDashboard({
   formExtra = null,
   nextStep = null,
   nextStepArea = null,
+  nextStepExplain = null,
   attributeDetails = [],
 }: {
   slug: string;
@@ -111,6 +112,7 @@ export function PlayerProfileDashboard({
   formExtra?: ReactNode;
   nextStep?: string | null;
   nextStepArea?: string | null;
+  nextStepExplain?: string | null;
   attributeDetails?: readonly OverviewAttributeDetail[];
 }) {
   const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
@@ -214,11 +216,15 @@ export function PlayerProfileDashboard({
                   </span>
                   <div>
                     <p className="player-section-kicker">Coaching insight</p>
-                    <h2>Next step</h2>
-                    {nextStepArea ? <p className="player-next-step-area">{nextStepArea}</p> : null}
+                    <p className="player-next-step-kicker">Development priority</p>
+                    <h2>{nextStepArea ?? "Next step"}</h2>
                   </div>
                 </div>
-                <p>{nextStep}</p>
+                {nextStepExplain ? <p className="player-next-step-explain">{nextStepExplain}</p> : null}
+                <div className="player-next-step-action">
+                  <p className="player-next-step-action-label">Recommended action</p>
+                  <p>{nextStep}</p>
+                </div>
               </div>
             ) : null}
           </section>
@@ -247,7 +253,7 @@ export function PlayerProfileDashboard({
                         style={{ ["--attr-score" as string]: String(value) }}
                         onClick={() => setOpenAttr(open ? null : group.key)}
                       >
-                        <strong>{value}</strong>
+                        <strong>{attributeRatingText(value)}</strong>
                         <span>{group.label}</span>
                         <span className="player-attr-card-bar" aria-hidden="true">
                           <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />

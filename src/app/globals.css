@@ -5043,3 +5043,413 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
     padding-inline: 0.28rem;
   }
 }
+
+/* Attributes and Overview visual refinement. Visual only. */
+.player-attr-card {
+  border-radius: 1.35rem;
+  border-color: rgb(255 255 255 / 0.28);
+  box-shadow:
+    0 16px 30px rgb(24 12 52 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.player-attr-card::before,
+.player-attr-card:has(.is-youth)::before {
+  background:
+    radial-gradient(58% 38% at 50% 16%, rgb(255 255 255 / 0.18), transparent 62%),
+    radial-gradient(64% 42% at 16% 6%, rgb(76 201 255 / 0.18), transparent 58%),
+    radial-gradient(56% 38% at 88% 10%, rgb(255 122 217 / 0.14), transparent 56%),
+    linear-gradient(180deg, #6248b4 0%, #433286 48%, #322668 100%);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-frame,
+.player-attr-card .packing-league-card.is-youth.is-compact .packing-league-card-frame {
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(52% 46% at 50% 40%, rgb(255 255 255 / 0.3), transparent 64%),
+    radial-gradient(38% 34% at 50% 78%, rgb(255 209 102 / 0.16), transparent 70%),
+    radial-gradient(42% 36% at 16% 88%, rgb(46 230 197 / 0.16), transparent 64%),
+    linear-gradient(165deg, #7358ce 0%, #4a3894 50%, #322668 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -20px 28px rgb(24 12 52 / 0.22);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-frame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 38%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(42 28 88 / 0.38));
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-photo {
+  filter:
+    drop-shadow(0 14px 16px rgb(18 10 40 / 0.38))
+    drop-shadow(0 0 18px rgb(255 255 255 / 0.16));
+}
+
+.player-attr-card-stats {
+  gap: 0.32rem;
+  margin: 0 0.7rem 0.7rem;
+  padding-top: 0.38rem;
+}
+
+.player-attr-card-row {
+  grid-template-columns: 4.45rem minmax(0, 1fr);
+  column-gap: 0.62rem;
+  row-gap: 0.26rem;
+  padding: 0.36rem 0.52rem 0.4rem;
+  border-radius: 0.9rem;
+  border-color: rgb(255 255 255 / 0.16);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 46%),
+    linear-gradient(90deg, color-mix(in srgb, var(--attr-accent) 14%, transparent), rgb(255 255 255 / 0.05));
+}
+
+.player-attr-card-row strong {
+  font-size: 2.02rem;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 0 rgb(18 10 36 / 0.22));
+}
+
+.player-attr-card-row > span:not(.player-attr-card-bar) {
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: #fffaf4;
+}
+
+.player-attr-card-bar {
+  height: 0.52rem;
+  background: linear-gradient(180deg, rgb(22 12 48 / 0.38), rgb(40 26 78 / 0.58));
+  box-shadow:
+    inset 0 1px 1px rgb(8 4 20 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.player-attr-card-bar > span {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.46), transparent 50%),
+    linear-gradient(90deg, color-mix(in srgb, var(--attr-accent) 48%, #fff), var(--attr-accent) 72%, color-mix(in srgb, var(--attr-accent) 82%, #2a1848));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--attr-accent) 32%, transparent);
+}
+
+.player-dash-app:has(.player-overview) .player-dash-body {
+  padding-bottom: calc(8.4rem + env(safe-area-inset-bottom));
+}
+
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.player-overview) {
+  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+}
+
+.player-dash-app .player-overview {
+  gap: 0.95rem;
+  padding: 1rem 0.85rem 1.2rem;
+  border-color: rgb(255 255 255 / 0.28);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 20%),
+    radial-gradient(80% 40% at 0% 0%, rgb(76 201 255 / 0.14), transparent 56%),
+    radial-gradient(70% 36% at 100% 0%, rgb(255 122 217 / 0.12), transparent 54%),
+    linear-gradient(180deg, #6a56c0, #4a3898);
+  box-shadow:
+    0 14px 28px rgb(24 12 52 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.player-dash-app .player-overview-stage {
+  gap: 0.9rem;
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact {
+  width: min(10.95rem, 48vw);
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+  height: 10.05rem;
+  border-radius: 1.05rem;
+  background:
+    radial-gradient(54% 46% at 50% 40%, rgb(255 255 255 / 0.28), transparent 64%),
+    radial-gradient(42% 36% at 18% 88%, rgb(46 230 197 / 0.16), transparent 64%),
+    linear-gradient(165deg, #7358ce 0%, #4a3894 50%, #322668 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 12px 22px rgb(24 12 52 / 0.22);
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+  height: 10.4rem;
+  filter:
+    drop-shadow(0 12px 14px rgb(16 8 36 / 0.38))
+    drop-shadow(0 0 12px rgb(255 255 255 / 0.12));
+}
+
+.player-dash-app .player-rating-summary {
+  gap: 0.7rem;
+}
+
+.player-dash-app .player-rating-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.18rem;
+  min-height: 4.55rem;
+  padding: 0.72rem 0.85rem 0.78rem;
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 8px 16px rgb(24 12 52 / 0.14);
+}
+
+.player-dash-app .player-rating-card span {
+  color: #fff4d2;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+}
+
+.player-dash-app .player-rating-card strong {
+  font-size: 2.15rem;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+.player-dash-app .player-radar-card.is-showcase {
+  padding: 0.62rem 0.2rem 0.28rem;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 1.2rem;
+  overflow: visible;
+  background:
+    radial-gradient(78% 58% at 50% 30%, rgb(76 201 255 / 0.14), transparent 64%),
+    linear-gradient(180deg, rgb(98 76 184 / 0.62), rgb(62 46 132 / 0.5));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.player-dash-app .player-radar-card.is-showcase,
+.player-dash-app .player-radar-showcase,
+.player-dash-app #radial-bars {
+  overflow: visible;
+}
+
+.player-dash-app .player-radar-legend {
+  border-color: rgb(196 160 255 / 0.55);
+  background: rgb(145 71 245 / 0.32);
+  color: #fffaf4;
+}
+
+.player-dash-app .player-radar-legend.is-team {
+  border-color: rgb(255 209 102 / 0.28);
+  background: rgb(255 255 255 / 0.06);
+  color: rgb(255 244 210 / 0.78);
+}
+
+.player-dash-app .player-radar-compare {
+  border-color: rgb(255 209 102 / 0.38);
+  background: rgb(255 209 102 / 0.12);
+  color: #fff4d2;
+}
+
+.player-dash-app .player-overview-stage .player-radar-card svg {
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  max-height: calc(100dvh - 28.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.player-dash-app .player-next-step {
+  display: grid;
+  gap: 0.72rem;
+  padding: 1rem 1rem 1.05rem;
+  border: 1px solid rgb(255 209 102 / 0.42);
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgb(255 209 102 / 0.2), transparent 58%),
+    radial-gradient(60% 50% at 100% 100%, rgb(255 122 217 / 0.12), transparent 56%),
+    linear-gradient(165deg, #6d52c4 0%, #4c3a9c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 10px 20px rgb(24 12 52 / 0.16);
+}
+
+.player-dash-app .player-next-step-kicker {
+  margin: 0.12rem 0 0;
+  color: #ffe7a8;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.player-dash-app .player-next-step h2 {
+  margin-top: 0.18rem;
+  color: #fffaf4;
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.player-dash-app .player-next-step-explain {
+  margin: 0;
+  color: #efe7ff;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.player-dash-app .player-next-step-action {
+  padding: 0.72rem 0.8rem 0.78rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgb(255 236 186 / 0.28);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 209 102 / 0.08));
+}
+
+.player-dash-app .player-next-step-action-label {
+  margin: 0;
+  color: #ffe7a8;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.player-dash-app .player-next-step-action p:last-child,
+.player-dash-app .player-next-step p:last-child {
+  margin-top: 0.28rem;
+  color: #fffaf4;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 360px) {
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(10.6rem, 52vw);
+  }
+
+  .player-dash-app .player-rating-card strong {
+    font-size: 1.88rem;
+  }
+
+  .player-attr-card-row {
+    grid-template-columns: 4.15rem minmax(0, 1fr);
+    column-gap: 0.48rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.82rem;
+  }
+}
+
+@media (max-height: 740px) {
+  .player-dash-app .player-overview {
+    gap: 0.55rem;
+    padding-top: 0.55rem;
+  }
+
+  .player-dash-app .player-overview-stage {
+    gap: 0.5rem;
+  }
+
+  .player-dash-app .player-rating-card {
+    min-height: 3.7rem;
+    padding-block: 0.48rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 29.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .player-dash-app .player-next-step h2 {
+    font-size: 1.28rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(9.7rem, 44vw);
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 7.7rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 8rem;
+  }
+
+  .player-dash-app .player-rating-card {
+    min-height: 4.15rem;
+    padding-block: 0.58rem;
+  }
+
+  .player-dash-app .player-rating-card strong {
+    font-size: 1.92rem;
+  }
+}
+
+@media (max-height: 760px) {
+  .player-attr-card .packing-league-card.is-compact .packing-league-card-frame {
+    min-height: 7.1rem;
+  }
+
+  .player-attr-card-stats {
+    gap: 0.18rem;
+    margin-bottom: 0.48rem;
+  }
+
+  .player-attr-card-row {
+    padding-top: 0.2rem;
+    padding-bottom: 0.22rem;
+    row-gap: 0.14rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.7rem;
+  }
+
+  .player-attr-card-bar {
+    height: 0.4rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .player-attr-card-row {
+    padding-top: 0.18rem;
+    padding-bottom: 0.2rem;
+    row-gap: 0.12rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.62rem;
+  }
+
+  .player-attr-card-bar {
+    height: 0.38rem;
+  }
+
+  .player-dash-app .player-overview {
+    gap: 0.55rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(8.9rem, 40vw);
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 6.85rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 7.15rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 30.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .player-dash-app .player-next-step h2 {
+    font-size: 1.28rem;
+  }
+}

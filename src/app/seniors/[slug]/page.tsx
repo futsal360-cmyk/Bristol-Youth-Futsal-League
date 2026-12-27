@@ -238,6 +238,7 @@ async function SeniorPlayer({
             team={team}
             nextStep={coachReport?.nextStep ?? null}
             nextStepArea={coachReport?.priorities[0]?.title ?? null}
+            nextStepExplain={coachReport?.priorities[0]?.issue ?? coachReport?.priorities[0]?.why ?? null}
             attributeDetails={overviewAttributeDetails(
               side ? packing.totals.find((row) => row.name === player && row.side === side) ?? null : null,
               side ? packing.totals.filter((row) => row.side === side) : [],

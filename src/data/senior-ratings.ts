@@ -241,3 +241,7 @@ export function matchRatingColor(value: number) {
 export function matchRatingText(value: number) {
   return value.toFixed(1);
 }
+
+export function attributeRatingText(value: number) {
+  return (Math.round(value * 10) / 10).toFixed(1);
+}
