@@ -73,6 +73,7 @@ export function PlayerProfileDashboard({
   packingGames = [],
   team,
   app = false,
+  signOut,
   base = "/seniors",
   initialTab,
   extra = null,
@@ -95,6 +96,7 @@ export function PlayerProfileDashboard({
   packingGames?: readonly FormPackingGame[];
   team?: string;
   app?: boolean;
+  signOut?: (formData: FormData) => void | Promise<void>;
   base?: string;
   initialTab: PlayerProfileTab;
   extra?: ReactNode;
@@ -295,6 +297,11 @@ export function PlayerProfileDashboard({
         {!showExtra && tab === "reports" ? <div className="player-panel player-panel-flush">{report}</div> : null}
         {!showExtra && tab === "awards" ? <div className="player-panel">{awardsPanel}</div> : null}
         </div>
+        {app && signOut ? (
+          <form action={signOut} className="player-app-signout">
+            <button type="submit">Sign out</button>
+          </form>
+        ) : null}
       </div>
       <nav className="player-dock" aria-label="Player profile">
         {tabs.map((item) => {

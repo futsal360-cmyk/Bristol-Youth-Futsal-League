@@ -19,7 +19,6 @@ import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorsAppMode, SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
-import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { awardCategories, awardsCabinet, buildAwardBoards, totalPeriod, type CabinetAward } from "@/data/senior-awards";
@@ -191,23 +190,6 @@ async function SeniorPlayer({
     return (
       <div className="seniors-stage seniors-app-shell player-profile-stage youth-pack-stage">
         <SeniorsAppMode />
-        <div className="seniors-app-top">
-          <div className="flex min-w-0 items-center gap-3">
-            <SeniorLogo className="h-10 w-10" />
-            <div className="min-w-0">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#f3d48a]">Futsal 360</p>
-              <p className="truncate text-sm font-semibold text-white">{playerOnly ? senior.player : player}</p>
-            </div>
-          </div>
-          <form action={signedInHere ? signOutSeniorApp : signOutClub}>
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center justify-center rounded-full border border-white/15 bg-white/10 px-4 text-sm font-semibold text-white"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
         {side && played.length > 1 ? (
           <SeniorSideTabs
             current={side}
@@ -236,6 +218,7 @@ async function SeniorPlayer({
             team={team}
             nextStep={side ? packingCoachReport(player, side, packing.totals, packing.matches)?.nextStep ?? null : null}
             app
+            signOut={signedInHere ? signOutSeniorApp : signOutClub}
             initialTab={appTab === "games" ? "attributes" : appTab}
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
