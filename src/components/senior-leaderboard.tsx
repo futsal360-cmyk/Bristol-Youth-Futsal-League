@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { PackingLeagueFace } from "@/components/packing-league-card";
 import { seniorPortrait } from "@/data/senior-profiles";
 import { matchRatingColor, matchRatingText } from "@/data/senior-ratings";
 import { seniorBySlug, seniorSlug, type SeniorPlayerName } from "@/data/seniors";
@@ -49,7 +50,8 @@ function Name({ name, linked, team }: { name: string; linked: boolean; team?: st
   );
 }
 
-function Face({ name }: { name: string }) {
+function Face({ name, card = false, side }: { name: string; card?: boolean; side?: string }) {
+  if (card && side) return <PackingLeagueFace name={name} side={side} />;
   const image = seniorPortrait(name);
   if (!image) return null;
   return (
@@ -171,7 +173,19 @@ export function MonthAwards({ awards }: { awards: PlayerOfTheMonth[] }) {
   );
 }
 
-export function PlayerOfTheMonthBoard({ awards, linked, team }: { awards: PlayerOfTheMonth[]; linked: boolean; team?: string }) {
+export function PlayerOfTheMonthBoard({
+  awards,
+  linked,
+  team,
+  side,
+  cardFaces = false,
+}: {
+  awards: PlayerOfTheMonth[];
+  linked: boolean;
+  team?: string;
+  side?: string;
+  cardFaces?: boolean;
+}) {
   const latest = awards[0];
   const earlier = awards.slice(1);
   return (
@@ -179,7 +193,7 @@ export function PlayerOfTheMonthBoard({ awards, linked, team }: { awards: Player
       {latest ? (
         <>
           <div className="leaderboard-slot leaderboard-slot-1 flex items-center gap-3 rounded-2xl px-3 py-3">
-            <Face name={latest.name} />
+            <Face name={latest.name} card={cardFaces} side={side} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-black tracking-tight">
                 <Name name={latest.name} linked={linked} team={team} />

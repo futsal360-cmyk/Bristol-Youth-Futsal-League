@@ -113,7 +113,7 @@ async function SeniorPlayer({
   if (playerOnly && seniorSlug(senior.player ?? "") !== slug) {
     redirect(appMode ? `/seniors/${seniorSlug(senior.player ?? "")}?app=1` : seniorHome(senior));
   }
-  const appTab = query.view === "games" ? "games" : playerProfileTab(query.view);
+  const appTab = query.view === "games" ? "games" : playerProfileTab(query.view, appMode);
   const view =
     query.view === "games"
       ? "games"
@@ -214,7 +214,7 @@ async function SeniorPlayer({
             sides={played.map((record) => record.side)}
             hrefFor={(name) => {
               const params = new URLSearchParams();
-              if (appTab !== "overview" && appTab !== "games") params.set("view", appTab);
+              if (appTab !== "attributes" && appTab !== "games") params.set("view", appTab);
               params.set("team", sideQuery(name as SeniorSide));
               params.set("app", "1");
               return `/seniors/${slug}?${params.toString()}`;
@@ -236,11 +236,11 @@ async function SeniorPlayer({
             team={team}
             nextStep={side ? packingCoachReport(player, side, packing.totals, packing.matches)?.nextStep ?? null : null}
             app
-            initialTab={appTab === "games" ? "overview" : appTab}
+            initialTab={appTab === "games" ? "attributes" : appTab}
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
               side ? (
-                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} matches={packing.matches} app />
+                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} matches={packing.matches} overall={ratings?.overall} app />
               ) : (
                 <p className="px-4 py-3 text-sm leading-6 text-[#c5d0dc]">A coaches report appears once this player has two games for one team.</p>
               )
@@ -263,6 +263,8 @@ async function SeniorPlayer({
                       awards={playersOfTheMonth(side, packing.matches)}
                       linked={Boolean(senior.staff)}
                       team={team}
+                      side={side}
+                      cardFaces
                     />
                   </div>
                   <CategoryNav categories={awardCategories} />
@@ -284,6 +286,8 @@ async function SeniorPlayer({
                     linked={Boolean(senior.staff)}
                     team={team}
                     focus={player}
+                    side={side}
+                    cardFaces
                   />
                 </section>
               ) : (

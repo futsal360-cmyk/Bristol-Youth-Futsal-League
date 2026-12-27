@@ -1,4 +1,5 @@
 import { Bebas_Neue } from "next/font/google";
+import { seniorPortrait } from "@/data/senior-profiles";
 import { isYouthSide } from "@/data/senior-teams";
 
 const cardNameFont = Bebas_Neue({
@@ -39,6 +40,7 @@ export function PackingLeagueCard({
   overall,
   youthCard = false,
   compact = false,
+  mini = false,
 }: {
   name: string;
   side: string;
@@ -46,13 +48,14 @@ export function PackingLeagueCard({
   overall?: number | null;
   youthCard?: boolean;
   compact?: boolean;
+  mini?: boolean;
 }) {
   const youth = youthCard || isYouthSide(side);
   const league = packingLeagueBadge(side, youth);
   const parts = name.trim().split(/\s+/).filter(Boolean);
 
   return (
-    <figure className={`packing-league-card${youth ? " is-youth" : ""}${compact ? " is-compact" : ""}`}>
+    <figure className={`packing-league-card${youth ? " is-youth" : ""}${compact || mini ? " is-compact" : ""}${mini ? " is-mini" : ""}`}>
       <div className="packing-league-card-stage" aria-hidden="true" />
       <div className="packing-league-card-frame">
         <div className="packing-league-card-sheen" aria-hidden="true" />
@@ -81,5 +84,23 @@ export function PackingLeagueCard({
         {youth ? <span className="packing-league-card-side">{side}</span> : null}
       </figcaption>
     </figure>
+  );
+}
+
+export function PackingLeagueFace({
+  name,
+  side,
+  overall,
+}: {
+  name: string;
+  side: string;
+  overall?: number | null;
+}) {
+  return (
+    <span className="packing-league-face">
+      <span className="packing-league-face-scale">
+        <PackingLeagueCard name={name} side={side} image={seniorPortrait(name)} overall={overall} mini />
+      </span>
+    </span>
   );
 }

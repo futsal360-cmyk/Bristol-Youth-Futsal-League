@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { PackingLeagueCard } from "@/components/packing-league-card";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
-import { matchRatingColor, matchRatingText, ratingBand, type SeniorRatings } from "@/data/senior-ratings";
+import { matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
 import type { SeniorMatch } from "@/data/senior-profiles";
 import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-tab";
 
@@ -37,8 +37,8 @@ type FormMatch = {
 export type { PlayerProfileTab };
 
 const tabs: { id: PlayerProfileTab; label: string }[] = [
-  { id: "overview", label: "Overview" },
   { id: "attributes", label: "Attributes" },
+  { id: "overview", label: "Overview" },
   { id: "form", label: "Form" },
   { id: "reports", label: "Report" },
   { id: "awards", label: "Awards" },
@@ -46,7 +46,8 @@ const tabs: { id: PlayerProfileTab; label: string }[] = [
 
 function tabHref(slug: string, tab: PlayerProfileTab, team?: string, app?: boolean, base = "/seniors") {
   const params = new URLSearchParams();
-  if (tab !== "overview") params.set("view", tab);
+  const fallback = app ? "attributes" : "overview";
+  if (tab !== fallback) params.set("view", tab);
   if (team) params.set("team", team);
   if (app) params.set("app", "1");
   const query = params.toString();
@@ -107,11 +108,11 @@ export function PlayerProfileDashboard({
       const view = new URLSearchParams(window.location.search).get("view") ?? undefined;
       if (view === "games" || view === "youth") return;
       setShowExtra(false);
-      setTab(playerProfileTab(view));
+      setTab(playerProfileTab(view, app));
     };
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
-  }, []);
+  }, [app]);
 
   function openTab(next: PlayerProfileTab) {
     setShowExtra(false);
@@ -180,17 +181,26 @@ export function PlayerProfileDashboard({
           </section>
         ) : null}
         {!showExtra && tab === "attributes" ? (
-          <section className="player-panel" aria-labelledby="player-attributes-heading">
-            <p className="player-section-kicker">Player analytics</p>
-            <h1 id="player-attributes-heading" className="text-xl font-black tracking-tight text-white">
-              Attributes
+          <section className="player-attr-card" aria-labelledby="player-attributes-heading">
+            <h1 id="player-attributes-heading" className="sr-only">
+              {name} attributes
             </h1>
+            <PackingLeagueCard name={name} side={side} image={image} overall={ratings?.overall} compact />
             {ratings ? (
-              <div className="mt-3">
-                <PlayerStatsBoard ratings={ratings} name={name} panel="attributes" compact average={null} />
-              </div>
+              <ol className="player-attr-card-stats">
+                {ratingGroups.flatMap((group) => {
+                  const value = ratings[group.key];
+                  if (value == null) return [];
+                  return [
+                    <li key={group.key} className="player-attr-card-row">
+                      <strong style={{ color: ratingBand(value) }}>{value}</strong>
+                      <span>{group.label}</span>
+                    </li>,
+                  ];
+                })}
+              </ol>
             ) : (
-              <p className="mt-3 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">
+              <p className="player-attr-card-empty">
                 Attribute marks use only this team’s games, and only once there are enough of them.
               </p>
             )}

@@ -3571,3 +3571,100 @@ html[data-seniors-app="true"] body:has(.youth-pack-stage) {
 .player-overview-id:has(.packing-league-card) {
   display: block;
 }
+
+.player-attr-card {
+  overflow: hidden;
+  border-radius: 1.55rem;
+  border: 1px solid rgb(255 224 168 / 0.28);
+  background:
+    radial-gradient(80% 42% at 50% 0%, rgb(141 78 200 / 0.34), transparent 62%),
+    linear-gradient(180deg, #3a1d68 0%, #241044 46%, #140a28 100%);
+  box-shadow:
+    0 22px 40px rgb(8 4 18 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+  padding: 0.9rem 0.85rem 1rem;
+}
+
+.player-attr-card .packing-league-card {
+  width: min(100%, 18.5rem);
+}
+
+.player-attr-card-stats {
+  display: grid;
+  gap: 0;
+  margin: 0.95rem 0.35rem 0;
+  padding: 0.15rem 0.2rem 0.1rem;
+  list-style: none;
+}
+
+.player-attr-card-row {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.62rem 0.15rem;
+  border-top: 1px solid rgb(255 224 168 / 0.16);
+}
+
+.player-attr-card-row strong {
+  font-size: 1.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #f6d98a;
+}
+
+.player-attr-card-row span {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff8e8;
+}
+
+.player-attr-card-empty {
+  margin: 0.9rem 0.2rem 0;
+  border-radius: 1rem;
+  border: 1px solid rgb(232 184 74 / 0.3);
+  background: rgb(232 184 74 / 0.1);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e6c15a;
+}
+
+.player-attr-card .player-overview-cabinet,
+.player-attr-card > :last-child {
+  margin-top: 0.9rem;
+}
+
+.packing-league-face {
+  display: block;
+  width: 3.7rem;
+  height: 5.05rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: 0.55rem;
+}
+
+.packing-league-face-scale {
+  display: block;
+  width: 18.5rem;
+  transform: scale(0.2);
+  transform-origin: top left;
+}
+
+.packing-league-card.is-mini {
+  width: 18.5rem;
+}
+
+.coach-report-app .coach-report-head {
+  grid-template-columns: 1fr;
+  justify-items: stretch;
+}
+
+.coach-report-card {
+  width: min(100%, 16.5rem);
+  margin-inline: auto;
+}

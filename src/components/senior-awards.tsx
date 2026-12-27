@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AwardIcon, AwardsCabinet } from "@/components/awards-cabinet";
+import { PackingLeagueFace } from "@/components/packing-league-card";
 import { seniorPortrait } from "@/data/senior-profiles";
 import { awardCategories, type AwardBoard, type AwardCategory, type Medal } from "@/data/senior-awards";
 import { matchRatingText } from "@/data/senior-ratings";
@@ -8,7 +9,18 @@ import { seniorBySlug, seniorSlug } from "@/data/seniors";
 
 const medalLabel: Record<Medal, string> = { gold: "Gold", silver: "Silver", bronze: "Bronze" };
 
-function Face({ name, large = false }: { name: string; large?: boolean }) {
+function Face({
+  name,
+  large = false,
+  card = false,
+  side,
+}: {
+  name: string;
+  large?: boolean;
+  card?: boolean;
+  side?: string;
+}) {
+  if (card && side) return <PackingLeagueFace name={name} side={side} />;
   const size = large ? "h-16 w-16 text-lg ring-[#e8b84a]/80" : "h-12 w-12 text-sm ring-white/15";
   const image = seniorPortrait(name);
   if (image) {
@@ -147,7 +159,21 @@ export function AwardHub({
   );
 }
 
-export function AwardCard({ board, linked, team, focus }: { board: AwardBoard; linked: boolean; team?: string; focus?: string }) {
+export function AwardCard({
+  board,
+  linked,
+  team,
+  focus,
+  side,
+  cardFaces = false,
+}: {
+  board: AwardBoard;
+  linked: boolean;
+  team?: string;
+  focus?: string;
+  side?: string;
+  cardFaces?: boolean;
+}) {
   const won = Boolean(focus && board.standings.some((row) => row.name === focus));
   const state = board.status === "unavailable" || board.status === "empty" ? "unearned" : won ? "won" : "available";
   return (
@@ -162,7 +188,7 @@ export function AwardCard({ board, linked, team, focus }: { board: AwardBoard; l
             {board.standings.map((row) => (
               <li key={row.name} className={`leaderboard-slot leaderboard-slot-${row.place}${focus === row.name ? " is-you" : ""} flex items-center gap-3 rounded-2xl px-3 py-3`}>
                 <MedalMark medal={row.medal} place={row.place} />
-                <Face name={row.name} />
+                <Face name={row.name} card={cardFaces} side={side} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-black tracking-tight">
                     <Name name={row.name} linked={linked} team={team} />
@@ -188,12 +214,16 @@ export function AwardSections({
   linked,
   team,
   focus,
+  side,
+  cardFaces = false,
 }: {
   categories: AwardCategory[];
   boards: AwardBoard[];
   linked: boolean;
   team?: string;
   focus?: string;
+  side?: string;
+  cardFaces?: boolean;
 }) {
   return (
     <div className="mt-8 space-y-10">
@@ -205,7 +235,7 @@ export function AwardSections({
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">{category.summary}</p>
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
               {cards.map((board) => (
-                <AwardCard key={board.id} board={board} linked={linked} team={team} focus={focus} />
+                <AwardCard key={board.id} board={board} linked={linked} team={team} focus={focus} side={side} cardFaces={cardFaces} />
               ))}
             </div>
           </section>
