@@ -1251,6 +1251,14 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   padding-bottom: calc(7.4rem + env(safe-area-inset-bottom));
 }
 
+.player-dash-app:has(.player-attr-card):has(.player-dock.is-six) .player-dash-body {
+  padding-bottom: 0;
+}
+
+.player-dock.is-six .player-dock-item span {
+  white-space: nowrap;
+}
+
 .player-dock-item span {
   max-width: 100%;
   text-align: center;
@@ -4739,6 +4747,17 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   overflow: auto;
 }
 
+.player-attr-card:has(.player-radar-drop) .packing-league-card {
+  flex: 0 0 auto;
+  min-height: min-content;
+}
+
+.player-attr-card:has(.player-radar-drop) .packing-league-card.is-compact .packing-league-card-frame,
+.player-attr-card:has(.player-radar-drop) .packing-league-card.is-youth.is-compact .packing-league-card-frame {
+  flex: 0 0 auto;
+  min-height: 8.2rem;
+}
+
 .player-dash-app .player-radar-drop {
   margin: 0.15rem 0.45rem 0.45rem;
   padding: 0.55rem 0.65rem 0.6rem;
@@ -5484,7 +5503,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 
 .player-attr-card .packing-league-card.is-compact .packing-league-card-frame,
 .player-attr-card .packing-league-card.is-youth.is-compact .packing-league-card-frame {
-  min-height: 0;
+  min-height: 7.4rem;
   flex: 1 1 0;
   background:
     radial-gradient(46% 42% at 50% 38%, rgb(255 255 255 / 0.34), transparent 62%),

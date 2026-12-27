@@ -45,13 +45,13 @@ type FormMatch = {
 
 export type { PlayerProfileTab };
 
-const tabs: { id: PlayerProfileTab; label: string }[] = [
+const tabs: { id: PlayerProfileTab; label: string; dockLabel?: string }[] = [
   { id: "attributes", label: "Attributes" },
   { id: "overview", label: "Overview" },
   { id: "form", label: "Form" },
   { id: "reports", label: "Report" },
   { id: "awards", label: "Awards" },
-  { id: "packing", label: "What is Packing?" },
+  { id: "packing", label: "What is Packing?", dockLabel: "Packing" },
 ];
 
 function tabHref(slug: string, tab: PlayerProfileTab, team?: string, app?: boolean, base = "/seniors") {
@@ -390,7 +390,7 @@ export function PlayerProfileDashboard({
               onClick={() => openTab(item.id)}
             >
               <TabIcon id={item.id} />
-              <span>{item.label}</span>
+              <span>{item.dockLabel ?? item.label}</span>
             </button>
           );
         })}
