@@ -8,6 +8,7 @@ import { PerformanceTrend } from "@/components/performance-trend";
 import { matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
 import type { SeniorMatch } from "@/data/senior-profiles";
 import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-tab";
+import type { OverviewAttributeDetail } from "@/data/overview-attribute-detail";
 
 const attrStatFont = Oswald({
   subsets: ["latin"],
@@ -84,6 +85,7 @@ export function PlayerProfileDashboard({
   formExtra = null,
   nextStep = null,
   nextStepArea = null,
+  attributeDetails = [],
 }: {
   slug: string;
   name: string;
@@ -108,6 +110,7 @@ export function PlayerProfileDashboard({
   formExtra?: ReactNode;
   nextStep?: string | null;
   nextStepArea?: string | null;
+  attributeDetails?: readonly OverviewAttributeDetail[];
 }) {
   const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
   const [showExtra, setShowExtra] = useState(Boolean(extra));
@@ -173,6 +176,7 @@ export function PlayerProfileDashboard({
                     compact
                     showcase
                     dismissOnOutside
+                    attributeDetails={attributeDetails}
                   />
                 ) : (
                   <p className="mt-3 rounded-2xl border border-white/10 bg-black/25 px-3 py-3 text-sm leading-6 text-[#c5d0dc]">

@@ -6,6 +6,7 @@ import { radarAverageMark, radarReach } from "@/components/radar-scale";
 import { useTeamRadarScope } from "@/components/team-radar-scope";
 import { matchRatingColor, matchRatingText, ratingAverageScore, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
 import { youthRatingBaseline } from "@/data/senior-teams";
+import type { OverviewAttributeDetail } from "@/data/overview-attribute-detail";
 
 type AttributeKey = (typeof ratingGroups)[number]["key"];
 
@@ -28,6 +29,7 @@ export function PlayerStatsBoard({
   showcase = false,
   dismissOnOutside = false,
   youth = false,
+  attributeDetails = [],
 }: {
   ratings: SeniorRatings;
   name: string;
@@ -43,6 +45,7 @@ export function PlayerStatsBoard({
   showcase?: boolean;
   dismissOnOutside?: boolean;
   youth?: boolean;
+  attributeDetails?: readonly OverviewAttributeDetail[];
 }) {
   const { showTeamAverage } = useTeamRadarScope();
   const squadAverage = showTeamAverage ? teamAverage : null;
@@ -140,7 +143,7 @@ export function PlayerStatsBoard({
   const radar = (
       <section id="radial-bars" className={`scroll-mt-36 ${panel === "all" ? "border-b border-white/10" : ""} ${compact ? "p-0" : "p-3 sm:p-4"} ${chartFirst && panel === "all" ? "lg:order-1" : ""}`}>
         {compact ? null : <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Ability chart</h2>}
-        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} dismissOnOutside={dismissOnOutside} youth={youth} />
+        <AttributeRadialBars ratings={ratings} groups={groups} name={headlineName ?? name} teamAverage={squadAverage} averageLabel={averageLabel} active={active} pinned={pinned} onHover={setHover} onSelect={setPinned} compact={compact} showcase={showcase} dismissOnOutside={dismissOnOutside} youth={youth} attributeDetails={attributeDetails} />
         {children}
       </section>
   );
@@ -244,6 +247,8 @@ function AttributeRadialBars({
   showcase = false,
   dismissOnOutside = false,
   youth = false,
+  pinned = null,
+  attributeDetails = [],
 }: {
   ratings: SeniorRatings;
   groups: readonly (typeof ratingGroups)[number][];
@@ -251,12 +256,14 @@ function AttributeRadialBars({
   teamAverage: SeniorRatings | null;
   averageLabel: string;
   active: AttributeKey | null;
+  pinned?: AttributeKey | null;
   onHover: (key: AttributeKey | null) => void;
   onSelect: (key: AttributeKey | null) => void;
   compact?: boolean;
   showcase?: boolean;
   dismissOnOutside?: boolean;
   youth?: boolean;
+  attributeDetails?: readonly OverviewAttributeDetail[];
 }) {
   const uid = useId().replace(/:/g, "");
   const size = 620;
@@ -341,14 +348,19 @@ function AttributeRadialBars({
   }
 
   function choose(key: AttributeKey) {
+    if (showcase && pinned === key) {
+      onSelect(null);
+      onHover(null);
+      return;
+    }
     onSelect(key);
     onHover(key);
   }
 
   const viewX = showcase ? -92 : -78;
-  const viewY = showcase ? -10 : 18;
+  const viewY = showcase ? -28 : 18;
   const viewW = showcase ? 804 : 776;
-  const viewH = showcase ? 662 : 588;
+  const viewH = showcase ? 692 : 588;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
@@ -540,14 +552,14 @@ function AttributeRadialBars({
           const side = Math.cos(angle);
           const vertical = Math.sin(angle);
           const distance = showcase
-            ? radius + (Math.abs(side) > 0.45 ? 30 : 36)
+            ? radius + (Math.abs(side) > 0.45 ? 34 : 46)
             : radius + (Math.abs(side) > 0.45 ? 12 : 18);
           const [x, y] = at(index, distance);
           const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
           const lines = labelLines(group.key);
           const on = active === group.key;
           const shift = lines.length > 1 ? -6 : 0;
-          const topNudge = vertical < -0.7 ? (showcase ? -8 : -4) : vertical > 0.7 ? (showcase ? 10 : 6) : 0;
+          const topNudge = vertical < -0.7 ? (showcase ? -14 : -4) : vertical > 0.7 ? (showcase ? 10 : 6) : 0;
           return (
             <text
               key={`${group.key}-label`}
@@ -574,7 +586,7 @@ function AttributeRadialBars({
           );
         })}
       </svg>
-      {activeGroup && activeValue != null && tooltipAnchor ? (
+      {!showcase && activeGroup && activeValue != null && tooltipAnchor ? (
         <div
           role="tooltip"
           data-radar-keep={dismissOnOutside ? "" : undefined}
@@ -608,6 +620,14 @@ function AttributeRadialBars({
         </div>
       ) : null}
       </div>
+      {showcase && pinned ? (
+        <OverviewAttributeDrop
+          detail={attributeDetails.find((item) => item.key === pinned) ?? null}
+          label={chartLabels[pinned]}
+          score={shownScore(ratings, pinned)}
+          teamScore={comparison ? shownScore(comparison, pinned) : null}
+        />
+      ) : null}
       {showcase ? null : <details className="group mt-2 px-1">
         <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-[#d5deea] hover:bg-white/10 [&::-webkit-details-marker]:hidden">
           <span>{comparison ? "Team comparison" : "Attribute scores"}</span>
@@ -664,5 +684,40 @@ function AttributeRadialBars({
       </figcaption>
       )}
     </figure>
+  );
+}
+
+function OverviewAttributeDrop({
+  detail,
+  label,
+  score,
+  teamScore,
+}: {
+  detail: OverviewAttributeDetail | null;
+  label: string;
+  score: number;
+  teamScore: number | null;
+}) {
+  return (
+    <div className="player-radar-drop" data-radar-keep="" role="region" aria-label={`${label} packing details`}>
+      <div className="player-radar-drop-head">
+        <p>{label}</p>
+        <strong style={{ color: ratingBand(score) }}>{formatScore(score)}</strong>
+        {teamScore != null ? <span>Team {formatScore(teamScore)}</span> : null}
+      </div>
+      {detail ? (
+        <dl>
+          {detail.rows.map((row) => (
+            <div key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="player-radar-drop-empty">Packing counts appear once this team’s games are recorded.</p>
+      )}
+      <p className="player-radar-drop-note">{detail?.note ?? "This score compares the player with teammates who have enough games for this team."}</p>
+    </div>
   );
 }

@@ -4588,6 +4588,11 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   font-size: 0.98rem;
 }
 
+.player-dash-app .player-overview .packing-league-card-name {
+  padding-top: 0.48rem;
+  padding-bottom: 0.28rem;
+}
+
 .player-dash-app .player-rating-summary {
   gap: 0.65rem;
   margin-top: 0.15rem;
@@ -4688,6 +4693,81 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   width: 100%;
   max-width: none;
   max-height: none;
+}
+
+.player-dash-app .player-radar-drop {
+  margin: 0.15rem 0.45rem 0.45rem;
+  padding: 0.55rem 0.65rem 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 0.95rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(42 28 88 / 0.28)),
+    rgb(48 34 104 / 0.72);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+.player-dash-app .player-radar-drop-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.player-dash-app .player-radar-drop-head p {
+  margin: 0;
+  color: #fff4d2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.player-dash-app .player-radar-drop-head strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.player-dash-app .player-radar-drop-head span {
+  margin-left: auto;
+  color: #ffe7a8;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.player-dash-app .player-radar-drop dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28rem 0.7rem;
+  margin: 0.45rem 0 0;
+}
+
+.player-dash-app .player-radar-drop dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.player-dash-app .player-radar-drop dt {
+  color: #efe7ff;
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
+.player-dash-app .player-radar-drop dd {
+  margin: 0;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-dash-app .player-radar-drop-note,
+.player-dash-app .player-radar-drop-empty {
+  margin: 0.42rem 0 0;
+  color: #fffaf4;
+  font-size: 0.74rem;
+  line-height: 1.4;
 }
 
 .player-dash-app .player-next-step {

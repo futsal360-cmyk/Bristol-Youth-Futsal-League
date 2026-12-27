@@ -14,6 +14,7 @@ import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
 import { packingCoachReport, packingMission } from "@/data/packing-feedback";
+import { overviewAttributeDetails } from "@/data/overview-attribute-detail";
 import { AwardSections, AwardsCabinet, CategoryNav } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
@@ -219,6 +220,11 @@ async function SeniorPlayer({
             team={team}
             nextStep={coachReport?.nextStep ?? null}
             nextStepArea={coachReport?.priorities[0]?.title ?? null}
+            attributeDetails={overviewAttributeDetails(
+              side ? packing.totals.find((row) => row.name === player && row.side === side) ?? null : null,
+              side ? packing.totals.filter((row) => row.side === side) : [],
+              goals?.total ?? null,
+            )}
             app
             signOut={signedInHere ? signOutSeniorApp : signOutClub}
             initialTab={appTab === "games" ? "attributes" : appTab}
