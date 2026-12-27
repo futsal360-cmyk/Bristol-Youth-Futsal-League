@@ -5453,3 +5453,253 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
     font-size: 1.28rem;
   }
 }
+
+/* Attributes, radar and coaching insight polish. Visual only. */
+.player-attr-card {
+  padding-bottom: 0.55rem;
+}
+
+.player-attr-card .packing-league-card {
+  min-height: 0;
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-frame,
+.player-attr-card .packing-league-card.is-youth.is-compact .packing-league-card-frame {
+  min-height: 0;
+  flex: 1 1 0;
+  background:
+    radial-gradient(46% 42% at 50% 38%, rgb(255 255 255 / 0.34), transparent 62%),
+    radial-gradient(34% 30% at 50% 82%, rgb(255 209 102 / 0.18), transparent 72%),
+    radial-gradient(38% 32% at 18% 88%, rgb(76 201 255 / 0.16), transparent 66%),
+    radial-gradient(36% 30% at 86% 18%, rgb(255 122 217 / 0.14), transparent 64%),
+    linear-gradient(165deg, #7a5ed4 0%, #4c3a98 50%, #322668 100%);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-photo {
+  filter:
+    drop-shadow(0 16px 18px rgb(18 10 40 / 0.34))
+    drop-shadow(0 0 22px rgb(255 236 186 / 0.16));
+}
+
+.player-attr-card-stats {
+  flex: 0 0 auto;
+  gap: 0.22rem;
+  margin: 0 0.62rem 0.18rem;
+  padding-top: 0.28rem;
+}
+
+.player-attr-card-row {
+  row-gap: 0.18rem;
+  padding: 0.26rem 0.48rem 0.28rem;
+}
+
+.player-attr-card-row strong {
+  font-size: 1.88rem;
+}
+
+.player-attr-card-row > span:not(.player-attr-card-bar) {
+  overflow: hidden;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.player-attr-card-bar {
+  height: 0.44rem;
+}
+
+.player-dash-app .player-overview,
+.player-dash-app .player-radar-card,
+.player-dash-app .player-radar-card.is-showcase,
+.player-dash-app .player-radar-showcase,
+.player-dash-app #radial-bars {
+  overflow: visible;
+}
+
+.player-dash-app .player-overview-stage .player-radar-card svg {
+  overflow: visible;
+  max-height: calc(100dvh - 27.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.player-dash-app:has(.player-overview) .player-dash-body {
+  padding-bottom: calc(9.2rem + env(safe-area-inset-bottom));
+}
+
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.player-overview) {
+  padding-bottom: calc(9.3rem + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(6.4rem + env(safe-area-inset-bottom));
+}
+
+.player-dash-app .player-next-step {
+  gap: 0.85rem;
+  padding: 1.05rem 1rem 1.1rem;
+  border-color: rgb(255 209 102 / 0.5);
+}
+
+.player-dash-app .player-next-step-head {
+  padding-bottom: 0.15rem;
+}
+
+.player-dash-app .player-next-step h2 {
+  margin-top: 0.22rem;
+  font-size: 1.56rem;
+}
+
+.player-dash-app .player-next-step-explain {
+  padding: 0.1rem 0.1rem 0.15rem;
+  color: rgb(239 231 255 / 0.86);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.player-dash-app .player-next-step-action {
+  padding: 0.82rem 0.88rem 0.88rem;
+  border-color: rgb(255 209 102 / 0.55);
+  border-left: 3px solid #ffd166;
+  background:
+    linear-gradient(180deg, rgb(255 236 186 / 0.16), rgb(255 209 102 / 0.08));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+.player-dash-app .player-next-step-action-label {
+  color: #ffe7a8;
+}
+
+.player-dash-app .player-next-step-action p:last-child {
+  margin-top: 0.34rem;
+  color: #fffaf4;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (max-height: 860px) {
+  .player-attr-card .packing-league-card.is-compact .packing-league-card-frame {
+    margin-top: 0.62rem;
+  }
+
+  .player-attr-card .packing-league-card-name {
+    padding-top: 0.38rem;
+    padding-bottom: 0.32rem;
+  }
+
+  .player-attr-card .packing-league-card-fullname {
+    font-size: 1.46rem;
+  }
+
+  .player-attr-card-stats {
+    gap: 0.16rem;
+  }
+
+  .player-attr-card-row {
+    padding-top: 0.2rem;
+    padding-bottom: 0.22rem;
+    row-gap: 0.14rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.72rem;
+  }
+
+  .player-attr-card-bar {
+    height: 0.4rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .player-attr-card-row {
+    grid-template-columns: 4.15rem minmax(0, 1fr);
+  }
+
+  .player-attr-card-row > span:not(.player-attr-card-bar) {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(9.2rem, 46vw);
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 7.6rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 7.95rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 32.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .player-dash-app .player-next-step h2 {
+    font-size: 1.28rem;
+  }
+}
+
+@media (max-height: 860px) {
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(9.8rem, 44vw);
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 8.35rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 8.7rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 30.2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 740px) {
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 31.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .player-dash-app .player-next-step h2 {
+    font-size: 1.32rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .player-dash-app .player-radar-toolbar {
+    flex-wrap: nowrap;
+    gap: 0.28rem;
+  }
+
+  .player-dash-app .player-radar-legend,
+  .player-dash-app .player-radar-compare {
+    width: auto;
+    padding-inline: 0.42rem;
+    font-size: 0.56rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(8.8rem, 44vw);
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 7.15rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 7.45rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 34.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .player-dash-app .player-next-step {
+    padding: 0.82rem 0.82rem 0.88rem;
+  }
+
+  .player-dash-app .player-next-step h2 {
+    font-size: 1.22rem;
+  }
+}

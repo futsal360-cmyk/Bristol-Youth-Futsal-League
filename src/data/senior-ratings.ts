@@ -243,5 +243,6 @@ export function matchRatingText(value: number) {
 }
 
 export function attributeRatingText(value: number) {
-  return (Math.round(value * 10) / 10).toFixed(1);
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }

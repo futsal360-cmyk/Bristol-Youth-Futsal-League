@@ -222,7 +222,7 @@ export function PlayerProfileDashboard({
                 </div>
                 {nextStepExplain ? <p className="player-next-step-explain">{nextStepExplain}</p> : null}
                 <div className="player-next-step-action">
-                  <p className="player-next-step-action-label">Recommended action</p>
+                  <p className="player-next-step-action-label">Try this next</p>
                   <p>{nextStep}</p>
                 </div>
               </div>

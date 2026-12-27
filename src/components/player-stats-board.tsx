@@ -276,7 +276,7 @@ function AttributeRadialBars({
   const teamStroke = showcase ? "#ffd166" : "#e2e8f0";
   const count = Math.max(groups.length, 1);
   const slice = (Math.PI * 2) / count;
-  const gap = showcase ? 0.028 : 0.046;
+  const gap = showcase ? 0.046 : 0.046;
   const [focus, setFocus] = useState<"player" | "team" | null>(null);
   const [showComparison, setShowComparison] = useState(true);
   const comparison = showComparison ? teamAverage : null;
@@ -357,10 +357,10 @@ function AttributeRadialBars({
     onHover(key);
   }
 
-  const viewX = showcase ? -142 : -78;
-  const viewY = showcase ? -42 : 18;
-  const viewW = showcase ? 924 : 776;
-  const viewH = showcase ? 742 : 588;
+  const viewX = showcase ? -168 : -78;
+  const viewY = showcase ? -58 : 18;
+  const viewW = showcase ? 976 : 776;
+  const viewH = showcase ? 778 : 588;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;
@@ -431,7 +431,7 @@ function AttributeRadialBars({
         <circle cx={cx} cy={cy} r={radius + 2} fill={`url(#${uid}-field)`} />
         {showcase ? (
           <>
-            <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#efe7ff" strokeOpacity="0.38" strokeWidth="1.6" />
+            <circle cx={cx} cy={cy} r={radius + 8} fill="none" stroke="#efe7ff" strokeOpacity="0.58" strokeWidth="2" />
             {[0.28, 0.52, 0.76].map((step) => (
               <circle
                 key={step}
@@ -440,8 +440,8 @@ function AttributeRadialBars({
                 r={inner + (radius - inner) * step}
                 fill="none"
                 stroke="#f4eeff"
-                strokeOpacity="0.28"
-                strokeWidth="1.15"
+                strokeOpacity="0.42"
+                strokeWidth="1.25"
               />
             ))}
           </>
@@ -487,19 +487,27 @@ function AttributeRadialBars({
               }}
               className="cursor-pointer"
             >
-              <path d={ringSlice(index, inner, radius)} fill="transparent" />
+              <path
+                d={ringSlice(index, inner, radius)}
+                fill={showcase ? (index % 2 === 0 ? "#4c3894" : "#24184f") : "transparent"}
+                fillOpacity={showcase ? 0.92 : 1}
+                stroke={showcase ? "rgb(255 255 255 / 0.3)" : "none"}
+                strokeWidth={showcase ? 1.35 : 0}
+              />
               {Array.from({ length: segments }, (_, step) => {
                 const [ringInner, ringOuter] = ringBounds(step);
                 const fill = Math.min(1, Math.max(0, filled - step));
                 const outerTrack = step >= Math.ceil(filled) + 1;
                 return (
                   <g key={step} opacity={layer("player")}>
-                    {outerTrack ? null : <path d={ringSlice(index, ringInner, ringOuter)} fill="#4a3d6c" fillOpacity="0.5" />}
+                    {outerTrack ? null : <path d={ringSlice(index, ringInner, ringOuter)} fill="#4a3d6c" fillOpacity={showcase ? 0.28 : 0.5} />}
                     {fill > 0 ? (
                       <path
                         d={ringSlice(index, ringInner, ringInner + (ringOuter - ringInner) * fill)}
                         fill={on ? playerFillActive : playerFill}
-                        fillOpacity={showcase ? (on ? 1 : 0.98) : on ? 0.88 : 0.78}
+                        fillOpacity={showcase ? 1 : on ? 0.88 : 0.78}
+                        stroke={showcase ? "rgb(255 255 255 / 0.28)" : "none"}
+                        strokeWidth={showcase ? 0.7 : 0}
                         filter={showcase || on ? `url(#${uid}-glow)` : undefined}
                       />
                     ) : null}
@@ -512,10 +520,10 @@ function AttributeRadialBars({
                     <path
                       d={teamArc(index, radarReach(teamValue))}
                       fill="none"
-                      stroke="#2a1848"
-                      strokeWidth={on || focus === "team" ? 4.2 : 3.6}
+                      stroke="#1b1038"
+                      strokeWidth={on || focus === "team" ? 2.5 : 2.15}
                       strokeLinecap="round"
-                      strokeOpacity="0.42"
+                      strokeOpacity="0.38"
                       opacity={layer("team")}
                     />
                   ) : null}
@@ -523,9 +531,9 @@ function AttributeRadialBars({
                     d={teamArc(index, radarReach(teamValue))}
                     fill="none"
                     stroke={teamStroke}
-                    strokeWidth={showcase ? (on || focus === "team" ? 2.4 : 1.9) : on || focus === "team" ? 2.1 : 1.7}
+                    strokeWidth={showcase ? (on || focus === "team" ? 1.55 : 1.25) : on || focus === "team" ? 2.1 : 1.7}
                     strokeLinecap="round"
-                    strokeOpacity={showcase ? (on ? 0.72 : 0.48) : on ? 0.95 : 0.82}
+                    strokeOpacity={showcase ? (on ? 0.82 : 0.64) : on ? 0.95 : 0.82}
                     opacity={layer("team")}
                   />
                 </>
@@ -536,9 +544,9 @@ function AttributeRadialBars({
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill="#ffffff"
-                fontSize={showcase ? "28" : "13"}
+                fontSize={showcase ? "30" : "13"}
                 fontWeight="800"
-                style={{ paintOrder: "stroke", stroke: "rgba(8,12,18,0.7)", strokeWidth: 3 }}
+                style={{ paintOrder: "stroke", stroke: "rgba(8,12,18,0.78)", strokeWidth: 3.4 }}
               >
                 {attributeRatingText(value)}
               </text>
@@ -552,14 +560,14 @@ function AttributeRadialBars({
           const side = Math.cos(angle);
           const vertical = Math.sin(angle);
           const distance = showcase
-            ? radius + (Math.abs(side) > 0.45 ? 40 : 52)
+            ? radius + (Math.abs(side) > 0.45 ? 46 : 58)
             : radius + (Math.abs(side) > 0.45 ? 12 : 18);
           const [x, y] = at(index, distance);
           const anchor = side < -0.35 ? "end" : side > 0.35 ? "start" : "middle";
           const lines = labelLines(group.key);
           const on = active === group.key;
-          const shift = lines.length > 1 ? -6 : 0;
-          const topNudge = vertical < -0.7 ? (showcase ? -14 : -4) : vertical > 0.7 ? (showcase ? 10 : 6) : 0;
+          const shift = lines.length > 1 ? -8 : 0;
+          const topNudge = vertical < -0.7 ? (showcase ? -16 : -4) : vertical > 0.7 ? (showcase ? 14 : 6) : 0;
           return (
             <text
               key={`${group.key}-label`}
@@ -568,7 +576,7 @@ function AttributeRadialBars({
               textAnchor={anchor}
               dominantBaseline="middle"
               fill={on ? "#ffffff" : "#fffaf4"}
-              fontSize={showcase ? "27" : "15"}
+              fontSize={showcase ? "25" : "15"}
               fontWeight="800"
               className="cursor-pointer"
               data-radar-keep={dismissOnOutside ? "" : undefined}
