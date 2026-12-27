@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { Oswald } from "next/font/google";
 import { PackingLeagueCard } from "@/components/packing-league-card";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { matchRatingColor, matchRatingText, ratingBand, ratingGroups, type SeniorRatings } from "@/data/senior-ratings";
 import type { SeniorMatch } from "@/data/senior-profiles";
 import { playerProfileTab, type PlayerProfileTab } from "@/data/player-profile-tab";
+
+const attrStatFont = Oswald({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 export type FormPackingGame = {
   date: string;
@@ -72,8 +78,8 @@ export function PlayerProfileDashboard({
   extra = null,
   report,
   awardsPanel,
-  cabinetPanel = null,
-  compare = null,
+  cabinetPanel: _cabinetPanel = null,
+  compare: _compare = null,
   formExtra = null,
   nextStep = null,
 }: {
@@ -187,13 +193,13 @@ export function PlayerProfileDashboard({
             </h1>
             <PackingLeagueCard name={name} side={side} image={image} overall={ratings?.overall} compact />
             {ratings ? (
-              <ol className="player-attr-card-stats">
+              <ol className={`${attrStatFont.className} player-attr-card-stats`}>
                 {ratingGroups.flatMap((group) => {
                   const value = ratings[group.key];
                   if (value == null) return [];
                   return [
                     <li key={group.key} className="player-attr-card-row">
-                      <strong style={{ color: ratingBand(value) }}>{value}</strong>
+                      <strong>{value}</strong>
                       <span>{group.label}</span>
                     </li>,
                   ];
@@ -204,8 +210,6 @@ export function PlayerProfileDashboard({
                 Attribute marks use only this team’s games, and only once there are enough of them.
               </p>
             )}
-            {cabinetPanel ? <div className="player-overview-cabinet">{cabinetPanel}</div> : null}
-            {compare}
           </section>
         ) : null}
         {!showExtra && tab === "form" ? (

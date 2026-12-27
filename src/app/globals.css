@@ -3572,59 +3572,123 @@ html[data-seniors-app="true"] body:has(.youth-pack-stage) {
   display: block;
 }
 
-.player-attr-card {
+.seniors-app-shell:has(.player-attr-card),
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.player-attr-card) {
+  height: 100dvh;
+  min-height: 100dvh;
   overflow: hidden;
-  border-radius: 1.55rem;
-  border: 1px solid rgb(255 224 168 / 0.28);
-  background:
-    radial-gradient(80% 42% at 50% 0%, rgb(141 78 200 / 0.34), transparent 62%),
-    linear-gradient(180deg, #3a1d68 0%, #241044 46%, #140a28 100%);
-  box-shadow:
-    0 22px 40px rgb(8 4 18 / 0.4),
-    inset 0 1px 0 rgb(255 255 255 / 0.14);
-  padding: 0.9rem 0.85rem 1rem;
+  padding-top: calc(0.4rem + env(safe-area-inset-top));
+  padding-bottom: calc(4.7rem + env(safe-area-inset-bottom));
+}
+
+.seniors-app-shell:has(.player-attr-card) .seniors-app-top {
+  display: none;
+}
+
+.player-dash-app:has(.player-attr-card),
+.player-dash-app:has(.player-attr-card) .player-dash-body,
+.player-dash-app:has(.player-attr-card) .player-dash-view {
+  height: 100%;
+  min-height: 0;
+}
+
+.player-dash-app:has(.player-attr-card) .player-dash-body {
+  padding-bottom: 0;
+}
+
+.player-dash-app:has(.player-attr-card) .player-dash-view {
+  align-content: center;
+}
+
+.player-attr-card {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 22rem);
+  margin-inline: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0.15rem 0 0.2rem;
 }
 
 .player-attr-card .packing-league-card {
-  width: min(100%, 18.5rem);
+  width: min(100%, 16.4rem);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-frame {
+  margin-top: 0.72rem;
+  height: 11.6rem;
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-portrait {
+  inset: -0.45rem 0 0;
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-photo {
+  height: 12.1rem;
+}
+
+.player-attr-card .packing-league-card-fullname {
+  font-size: 1.28rem;
 }
 
 .player-attr-card-stats {
   display: grid;
   gap: 0;
-  margin: 0.95rem 0.35rem 0;
-  padding: 0.15rem 0.2rem 0.1rem;
+  width: min(100%, 16.4rem);
+  margin: 0.55rem 0 0;
+  padding: 0.2rem 0.15rem 0.05rem;
   list-style: none;
+  border-radius: 1.05rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 28%),
+    radial-gradient(90% 70% at 50% 0%, rgb(141 78 200 / 0.28), transparent 62%),
+    linear-gradient(180deg, rgb(42 20 78 / 0.72), rgb(12 8 22 / 0.55));
+  box-shadow:
+    inset 0 1px 0 rgb(255 241 194 / 0.18),
+    0 14px 28px rgb(8 4 18 / 0.28);
 }
 
 .player-attr-card-row {
   display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0.7rem;
-  padding: 0.62rem 0.15rem;
-  border-top: 1px solid rgb(255 224 168 / 0.16);
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.34rem 0.7rem;
+  border-top: 1px solid rgb(255 224 168 / 0.12);
+}
+
+.player-attr-card-row:first-child {
+  border-top: 0;
 }
 
 .player-attr-card-row strong {
-  font-size: 1.85rem;
-  font-weight: 800;
+  font-size: 1.55rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 0.9;
-  letter-spacing: -0.04em;
-  color: #f6d98a;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fff6d2 0%, #f0c14a 48%, #c8891d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(40 18 4 / 0.55)) drop-shadow(0 0 10px rgb(232 184 74 / 0.28));
 }
 
 .player-attr-card-row span {
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #fff8e8;
+  color: #f7f1ff;
+  text-shadow: 0 1px 0 rgb(12 8 22 / 0.55);
 }
 
 .player-attr-card-empty {
-  margin: 0.9rem 0.2rem 0;
+  margin: 0.7rem 0 0;
+  width: min(100%, 16.4rem);
   border-radius: 1rem;
   border: 1px solid rgb(232 184 74 / 0.3);
   background: rgb(232 184 74 / 0.1);
@@ -3632,11 +3696,6 @@ html[data-seniors-app="true"] body:has(.youth-pack-stage) {
   font-size: 0.9rem;
   line-height: 1.5;
   color: #e6c15a;
-}
-
-.player-attr-card .player-overview-cabinet,
-.player-attr-card > :last-child {
-  margin-top: 0.9rem;
 }
 
 .packing-league-face {
