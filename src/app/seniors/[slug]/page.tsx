@@ -34,6 +34,7 @@ import {
   playersOfTheMonth,
   type PlayerOfTheMonth,
   isSeniorGoalkeeper,
+  isYouthSide,
   leagueRecordForSide,
   playersOnSide,
   profileForSide,
@@ -563,7 +564,7 @@ function ManagerRatings({
     <article className="player-dashboard seniors-board youth-pack-card mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
       <div className="hidden h-1.5 bg-gradient-to-r from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd] xl:block" />
       <div className={ratings ? "xl:grid xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start" : ""}>
-        <PlayerIdentity name={name} side={side} overall={ratings?.overall} awards={awards} />
+        <PlayerIdentity name={name} side={side} image={seniorPortrait(name)} overall={ratings?.overall} awards={awards} youthCard={isYouthSide(side)} />
         {ratings ? (
           <PlayerStatsBoard
             ratings={ratings}

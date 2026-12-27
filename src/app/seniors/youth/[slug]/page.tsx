@@ -13,6 +13,7 @@ import { PlayerIdentity } from "@/components/player-header-name";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { TeamRadarProvider } from "@/components/team-radar-scope";
 import { packingMission } from "@/data/packing-feedback";
+import { seniorPortrait } from "@/data/senior-profiles";
 import { averageSeniorRatings, seniorRatings } from "@/data/senior-ratings";
 import {
   averageMatchRating,
@@ -165,7 +166,7 @@ async function YouthPlayer({
         ) : (
           <article className="player-dashboard seniors-board youth-pack-card mt-8 overflow-hidden rounded-[2rem] border border-white/10 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)]">
             <div className="hidden h-1.5 bg-gradient-to-r from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd] xl:block" />
-            <PlayerIdentity name={player.name} side={group} youthCard />
+            <PlayerIdentity name={player.name} side={group} image={seniorPortrait(player.name)} youthCard />
             <section className="border-b border-white/10 p-5 sm:p-6">
               <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Attributes</h2>
               <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm text-[#e6c15a]">

@@ -1,6 +1,6 @@
 import { Oswald } from "next/font/google";
 import { MonthAwards } from "@/components/senior-leaderboard";
-import { SeniorLogo } from "@/components/senior-logo";
+import { PackingLeagueCard } from "@/components/packing-league-card";
 import { ratingBand } from "@/data/senior-ratings";
 import type { PlayerOfTheMonth } from "@/data/senior-teams";
 
@@ -66,34 +66,12 @@ export function PlayerIdentity({
   youthCard?: boolean;
 }) {
   return (
-    <header className={`seniors-hero relative overflow-visible xl:flex xl:flex-col${youthCard ? " youth-pack-hero" : ""}`}>
+    <header className={`seniors-hero relative overflow-visible${youthCard ? " youth-pack-hero" : ""}`}>
       <div className={`h-1.5 bg-gradient-to-r ${youthCard ? "from-[#7dffa8] via-[#f6d98a] to-[#c4b5fd]" : "from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]"} xl:hidden`} />
-      <SeniorLogo className="seniors-logo" />
-      <div className={`grid items-end ${image ? "sm:grid-cols-[12rem_1fr] xl:grid-cols-1" : ""}`}>
-        {image ? (
-          <img
-            src={image}
-            alt=""
-            width={320}
-            height={384}
-            className="mx-auto h-64 w-full max-w-xs object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] sm:h-[18rem] sm:max-w-none xl:h-[17.5rem] xl:pt-4"
-          />
-        ) : null}
-        <div className="px-5 pb-5 pr-24 pt-4 sm:px-6 sm:pb-6 sm:pr-28 xl:px-5 xl:pr-5 xl:pt-3">
-          <div className={youthCard ? "grid gap-5" : "flex flex-wrap items-end justify-between gap-4 xl:block"}>
-            <div className="min-w-0">
-              {youthCard ? (
-                <p className="youth-pack-kicker">
-                  <span>Youth player card</span>
-                  <span className="youth-pack-age">{side}</span>
-                </p>
-              ) : (
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
-              )}
-              <PlayerHeaderName>{name}</PlayerHeaderName>
-            </div>
-            {overall != null ? <PlayerHeaderOverall value={overall} name={name} youthCard={youthCard} /> : null}
-          </div>
+      <div className="w-full px-4 pb-5 pt-4 sm:px-5 xl:px-4">
+        <PackingLeagueCard name={name} side={side} image={image} overall={overall} youthCard={youthCard} />
+        <div className="mt-4">
+          <h1 className="sr-only">{name}</h1>
           {mission ? (
             <div className={`mt-4 rounded-2xl border px-3 py-3 ${youthCard ? "border-[#7dffa8]/35 bg-[#7dffa8]/10" : "border-[#e8b84a]/30 bg-[#e8b84a]/10"}`}>
               <p className={`text-[0.65rem] font-bold uppercase tracking-[0.18em] ${youthCard ? "text-[#d9ffe8]" : "text-[#f3d48a]"}`}>Your mission</p>

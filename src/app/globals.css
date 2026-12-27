@@ -533,7 +533,14 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 
 @media (min-width: 1280px) {
   .player-dashboard .seniors-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     border-right: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .player-dashboard .seniors-hero > div {
+    width: 100%;
   }
 
   .player-dashboard .seniors-hero > .seniors-logo {
@@ -3135,4 +3142,432 @@ html[data-seniors-app="true"] body:has(.youth-pack-stage) {
 .player-form-pack-grid div {
   border-color: rgb(196 181 253 / 0.24);
   background: rgb(42 33 84 / 0.62);
+}
+
+.packing-league-card {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: min(100%, 22rem);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 1.45rem;
+  border: 1px solid rgb(255 224 168 / 0.28);
+  background: #0b0712;
+  box-shadow:
+    0 22px 40px rgb(8 4 18 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 1px rgb(141 78 200 / 0.22);
+}
+
+.packing-league-card.is-youth {
+  border-color: rgb(196 181 253 / 0.32);
+  background: #0a0814;
+  box-shadow:
+    0 22px 40px rgb(16 10 36 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 1px rgb(125 255 168 / 0.14);
+}
+
+.packing-league-card.is-compact {
+  width: 100%;
+}
+
+.packing-league-card-stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 48% at 12% 18%, rgb(72 32 118 / 0.28), transparent 58%),
+    radial-gradient(62% 46% at 92% 22%, rgb(168 96 24 / 0.16), transparent 56%),
+    radial-gradient(80% 50% at 50% 100%, rgb(8 4 14 / 0.35), transparent 62%),
+    linear-gradient(180deg, #1a0e2c 0%, #100818 46%, #08050e 100%);
+}
+
+.packing-league-card.is-youth .packing-league-card-stage {
+  background:
+    radial-gradient(70% 48% at 12% 18%, rgb(125 255 168 / 0.1), transparent 58%),
+    radial-gradient(62% 46% at 92% 22%, rgb(196 181 253 / 0.16), transparent 56%),
+    linear-gradient(180deg, #1a1530 0%, #120e24 48%, #090814 100%);
+}
+
+.packing-league-card-stage::before,
+.packing-league-card-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.packing-league-card-stage::before {
+  background:
+    repeating-linear-gradient(-24deg, transparent 0 16px, rgb(255 224 138 / 0.045) 16px 17px),
+    radial-gradient(circle at 18% 22%, rgb(255 255 255 / 0.1) 0 1.4px, transparent 1.8px),
+    radial-gradient(circle at 82% 28%, rgb(255 214 120 / 0.1) 0 1.4px, transparent 1.8px);
+  background-size: auto, 18px 18px, 22px 22px;
+}
+
+.packing-league-card-stage::after {
+  background:
+    linear-gradient(90deg, rgb(52 24 86 / 0.22), transparent 28%, transparent 72%, rgb(120 68 16 / 0.12)),
+    linear-gradient(180deg, transparent 58%, rgb(6 3 10 / 0.82) 100%);
+}
+
+.packing-league-card-frame {
+  position: relative;
+  z-index: 1;
+  margin: 1.2rem 0.8rem 0;
+  height: 19.6rem;
+  overflow: visible;
+  border-radius: 1.05rem;
+  border: 2px solid rgb(255 224 138 / 0.72);
+  background:
+    radial-gradient(78% 58% at 50% 8%, rgb(186 112 255 / 0.42), transparent 58%),
+    radial-gradient(46% 38% at 12% 88%, rgb(232 184 74 / 0.22), transparent 62%),
+    radial-gradient(42% 34% at 92% 18%, rgb(255 214 120 / 0.18), transparent 58%),
+    linear-gradient(165deg, #4a2278 0%, #2a1450 28%, #160c28 68%, #0c0816 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 241 194 / 0.42),
+    inset 0 -18px 28px rgb(8 4 16 / 0.45),
+    inset 0 0 0 1px rgb(255 224 138 / 0.28),
+    0 0 0 1px rgb(92 45 145 / 0.55),
+    0 10px 22px rgb(8 4 18 / 0.38),
+    0 0 28px rgb(141 78 200 / 0.34);
+}
+
+.packing-league-card.is-youth .packing-league-card-frame {
+  border-color: rgb(196 181 253 / 0.78);
+  background:
+    radial-gradient(78% 58% at 50% 8%, rgb(125 255 168 / 0.22), transparent 58%),
+    radial-gradient(46% 38% at 12% 88%, rgb(196 181 253 / 0.24), transparent 62%),
+    radial-gradient(42% 34% at 92% 18%, rgb(217 255 232 / 0.14), transparent 58%),
+    linear-gradient(165deg, #4d3d86 0%, #342864 30%, #221a44 70%, #16122c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(217 255 232 / 0.32),
+    inset 0 -18px 28px rgb(10 8 24 / 0.42),
+    inset 0 0 0 1px rgb(125 255 168 / 0.28),
+    0 0 0 1px rgb(125 255 168 / 0.22),
+    0 10px 22px rgb(10 8 24 / 0.34),
+    0 0 28px rgb(125 255 168 / 0.18);
+}
+
+.packing-league-card-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 18%, rgb(255 255 255 / 0.16) 32%, transparent 46%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 22%),
+    repeating-linear-gradient(-28deg, transparent 0 14px, rgb(255 224 138 / 0.07) 14px 15px),
+    radial-gradient(circle at 18% 24%, rgb(255 255 255 / 0.18) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle at 78% 32%, rgb(255 214 120 / 0.2) 0 1.2px, transparent 1.7px);
+  background-size: auto, auto, auto, 16px 16px, 20px 20px;
+}
+
+.packing-league-card.is-youth .packing-league-card-sheen {
+  background:
+    linear-gradient(118deg, transparent 18%, rgb(255 255 255 / 0.14) 32%, transparent 46%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 22%),
+    repeating-linear-gradient(-28deg, transparent 0 14px, rgb(125 255 168 / 0.08) 14px 15px),
+    radial-gradient(circle at 18% 24%, rgb(217 255 232 / 0.2) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle at 78% 32%, rgb(196 181 253 / 0.22) 0 1.2px, transparent 1.7px);
+  background-size: auto, auto, auto, 16px 16px, 20px 20px;
+}
+
+.packing-league-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(92 45 145 / 0.28), transparent 26%, transparent 74%, rgb(232 184 74 / 0.2)),
+    linear-gradient(180deg, transparent 62%, rgb(8 4 16 / 0.55) 100%);
+}
+
+.packing-league-card.is-youth .packing-league-card-sheen::after {
+  background:
+    linear-gradient(90deg, rgb(125 255 168 / 0.16), transparent 26%, transparent 74%, rgb(196 181 253 / 0.2)),
+    linear-gradient(180deg, transparent 62%, rgb(10 8 24 / 0.5) 100%);
+}
+
+.packing-league-card-portrait {
+  position: absolute;
+  inset: -0.85rem 0 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 0 0 0.95rem 0.95rem;
+  pointer-events: none;
+}
+
+.packing-league-card-photo {
+  position: absolute;
+  left: 50%;
+  bottom: -0.15rem;
+  display: block;
+  width: auto;
+  height: 20.35rem;
+  max-width: none;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.packing-league-card-fallback {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 4.5rem;
+  font-weight: 900;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.packing-league-card.is-compact .packing-league-card-frame {
+  margin-top: 1.05rem;
+  height: 16.1rem;
+}
+
+.packing-league-card.is-compact .packing-league-card-portrait {
+  inset: -0.7rem 0 0;
+}
+
+.packing-league-card.is-compact .packing-league-card-photo {
+  height: 16.7rem;
+}
+
+.packing-league-card-mark {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  z-index: 2;
+  width: 2.4rem;
+  height: 2.4rem;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.4));
+}
+
+.packing-league-card-ovr {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  display: grid;
+  width: 3.7rem;
+  height: 3.7rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 2px solid #f3d48a;
+  background:
+    radial-gradient(circle at 32% 24%, rgb(255 241 194 / 0.42), transparent 38%),
+    linear-gradient(165deg, #6a34a4 0%, #3b1d62 42%, #1a0c2c 78%, #0c0814 100%);
+  padding: 0.22rem 0.28rem 0.3rem;
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgb(232 184 74 / 0.55),
+    0 8px 16px rgb(0 0 0 / 0.48),
+    0 0 18px rgb(232 184 74 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.38),
+    inset 0 -8px 12px rgb(8 4 16 / 0.4);
+}
+
+.packing-league-card-ovr::before {
+  content: "";
+  position: absolute;
+  inset: 0.18rem;
+  border-radius: inherit;
+  border: 1px solid rgb(255 241 194 / 0.28);
+  pointer-events: none;
+}
+
+.packing-league-card.is-youth .packing-league-card-ovr {
+  border-color: #7dffa8;
+  background:
+    radial-gradient(circle at 32% 24%, rgb(217 255 232 / 0.38), transparent 38%),
+    linear-gradient(165deg, #5a4aa0 0%, #342864 44%, #1c1638 78%, #100e22 100%);
+  box-shadow:
+    0 0 0 1px rgb(125 255 168 / 0.45),
+    0 8px 16px rgb(0 0 0 / 0.42),
+    0 0 18px rgb(125 255 168 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 -8px 12px rgb(8 6 20 / 0.38);
+}
+
+.packing-league-card-ovr span {
+  position: relative;
+  z-index: 1;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffe08a;
+  text-shadow: 0 1px 0 rgb(20 8 32 / 0.55);
+}
+
+.packing-league-card.is-youth .packing-league-card-ovr span {
+  color: #d9ffe8;
+}
+
+.packing-league-card-ovr strong {
+  position: relative;
+  z-index: 1;
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+  color: #fff8e4;
+  text-shadow:
+    0 1px 0 rgb(20 8 32 / 0.55),
+    0 0 10px rgb(255 224 138 / 0.35);
+}
+
+.packing-league-card.is-youth .packing-league-card-ovr strong {
+  color: #f4fff8;
+  text-shadow:
+    0 1px 0 rgb(16 12 32 / 0.55),
+    0 0 10px rgb(125 255 168 / 0.32);
+}
+
+.packing-league-card.is-compact .packing-league-card-ovr {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.packing-league-card.is-compact .packing-league-card-ovr strong {
+  font-size: 1.35rem;
+}
+
+.packing-league-card-badge {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 3;
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  background: #fff;
+  object-fit: contain;
+  padding: 0.2rem;
+  box-shadow: 0 8px 14px rgb(0 0 0 / 0.35);
+}
+
+.packing-league-card.is-compact .packing-league-card-badge {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+.packing-league-card-name {
+  position: relative;
+  z-index: 1;
+  padding: 0.72rem 0.7rem 0.95rem;
+  text-align: center;
+  color: #fff;
+}
+
+.packing-league-card-nameplate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+}
+
+.packing-league-card-flourish {
+  flex: 0 0 auto;
+  width: 1.55rem;
+  height: 0.64rem;
+  fill: #f3d48a;
+  filter: drop-shadow(0 1px 0 rgb(20 8 32 / 0.55));
+}
+
+.packing-league-card-flourish.is-flip {
+  transform: scaleX(-1);
+}
+
+.packing-league-card.is-youth .packing-league-card-flourish {
+  fill: #7dffa8;
+}
+
+.packing-league-card-fullname {
+  display: block;
+  min-width: 0;
+  font-size: 1.72rem;
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff8e8;
+  text-shadow:
+    0 1px 0 rgb(20 8 32 / 0.7),
+    0 0 14px rgb(255 224 138 / 0.22);
+  overflow-wrap: anywhere;
+}
+
+.packing-league-card.is-youth .packing-league-card-fullname {
+  color: #f4fff8;
+  text-shadow:
+    0 1px 0 rgb(16 12 32 / 0.7),
+    0 0 14px rgb(125 255 168 / 0.2);
+}
+
+.packing-league-card.is-compact .packing-league-card-fullname {
+  font-size: 1.48rem;
+}
+
+.packing-league-card-side {
+  display: block;
+  margin-top: 0.45rem;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3d48a;
+}
+
+.packing-league-card.is-youth .packing-league-card-side {
+  color: #d9ffe8;
+}
+
+@container (max-width: 18.5rem) {
+  .packing-league-card-badge {
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 2.85rem;
+    height: 2.85rem;
+    padding: 0.16rem;
+  }
+
+  .packing-league-card-photo {
+    height: 18.7rem;
+  }
+
+  .packing-league-card-nameplate {
+    gap: 0.28rem;
+  }
+
+  .packing-league-card-flourish {
+    width: 1.2rem;
+    height: 0.5rem;
+  }
+
+  .packing-league-card-fullname {
+    font-size: 1.28rem;
+    letter-spacing: 0.03em;
+  }
+
+  .packing-league-card-ovr {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .packing-league-card-ovr strong {
+    font-size: 1.32rem;
+  }
+}
+
+.player-overview-id:has(.packing-league-card) {
+  display: block;
 }

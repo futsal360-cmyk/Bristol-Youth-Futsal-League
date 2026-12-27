@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { PackingLeagueCard } from "@/components/packing-league-card";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
 import { matchRatingColor, matchRatingText, ratingBand, type SeniorRatings } from "@/data/senior-ratings";
@@ -50,10 +51,6 @@ function tabHref(slug: string, tab: PlayerProfileTab, team?: string, app?: boole
   if (app) params.set("app", "1");
   const query = params.toString();
   return query ? `${base}/${slug}?${query}` : `${base}/${slug}`;
-}
-
-function firstName(name: string) {
-  return name.split(" ")[0] ?? name;
 }
 
 export function PlayerProfileDashboard({
@@ -136,14 +133,10 @@ export function PlayerProfileDashboard({
           <section className="player-overview" aria-labelledby="player-overview-heading">
             <div className="player-overview-stage">
             <header className="player-overview-id">
-              <Portrait image={image} name={name} />
-              <div className="min-w-0">
-                <p className="player-section-kicker">Welcome back</p>
-                <h1 id="player-overview-heading" className="text-xl font-black uppercase tracking-tight text-white">
-                  {name}
-                </h1>
-                <p className="player-section-meta truncate text-sm text-[#c5d0dc]">{side}</p>
-              </div>
+              <PackingLeagueCard name={name} side={side} image={image} overall={ratings?.overall} compact />
+              <h1 id="player-overview-heading" className="sr-only">
+                {name}
+              </h1>
             </header>
             <div className="player-rating-summary">
               <p className="player-rating-card">
@@ -350,25 +343,6 @@ function packingStats(game: FormPackingGame | null) {
     rows.push({ label, value: packingNumber(value) });
   }
   return rows;
-}
-
-function Portrait({ image, name }: { image: string; name: string }) {
-  if (image) {
-    return (
-      <img
-        src={image}
-        alt=""
-        width={96}
-        height={112}
-        className="player-overview-photo"
-      />
-    );
-  }
-  return (
-    <div className="player-overview-photo player-home-fallback" aria-hidden="true">
-      {firstName(name).slice(0, 1)}
-    </div>
-  );
 }
 
 function TabIcon({ id }: { id: PlayerProfileTab }) {
