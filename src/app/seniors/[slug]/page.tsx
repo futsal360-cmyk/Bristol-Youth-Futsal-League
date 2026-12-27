@@ -182,6 +182,7 @@ async function SeniorPlayer({
 
   if (appMode) {
     const ratings = seniorRatings(player, goals, profile, false);
+    const coachReport = side ? packingCoachReport(player, side, packing.totals, packing.matches) : null;
     const packingRows = side && !profile ? ratedPackingMatches(player, side, packing.matches) : [];
     const packingAverage = averageMatchRating(packingRows);
     const average = profile?.averageRating ?? packingAverage;
@@ -216,7 +217,8 @@ async function SeniorPlayer({
             matches={matches}
             packingGames={side ? packing.matches.filter((game) => game.name === player && game.side === side) : []}
             team={team}
-            nextStep={side ? packingCoachReport(player, side, packing.totals, packing.matches)?.nextStep ?? null : null}
+            nextStep={coachReport?.nextStep ?? null}
+            nextStepArea={coachReport?.priorities[0]?.title ?? null}
             app
             signOut={signedInHere ? signOutSeniorApp : signOutClub}
             initialTab={appTab === "games" ? "attributes" : appTab}

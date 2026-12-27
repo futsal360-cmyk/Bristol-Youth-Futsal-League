@@ -83,6 +83,7 @@ export function PlayerProfileDashboard({
   compare: _compare = null,
   formExtra = null,
   nextStep = null,
+  nextStepArea = null,
 }: {
   slug: string;
   name: string;
@@ -106,6 +107,7 @@ export function PlayerProfileDashboard({
   compare?: ReactNode;
   formExtra?: ReactNode;
   nextStep?: string | null;
+  nextStepArea?: string | null;
 }) {
   const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
   const [showExtra, setShowExtra] = useState(Boolean(extra));
@@ -148,11 +150,11 @@ export function PlayerProfileDashboard({
               </h1>
             </header>
             <div className="player-rating-summary">
-              <p className="player-rating-card">
+              <p className="player-rating-card is-ovr">
                 <span>OVR</span>
                 <strong style={{ color: ratings ? ratingBand(ratings.overall) : "#9aa6b6" }}>{ratings ? ratings.overall : "—"}</strong>
               </p>
-              <p className="player-rating-card">
+              <p className="player-rating-card is-average">
                 <span>Average rating</span>
                 <strong style={{ color: average != null ? matchRatingColor(average) : "#9aa6b6" }}>
                   {average != null ? matchRatingText(average) : "—"}
@@ -181,8 +183,20 @@ export function PlayerProfileDashboard({
             </div>
             {nextStep ? (
               <div className="player-next-step">
-                <p className="player-section-kicker">Next</p>
-                <h2>Next step</h2>
+                <div className="player-next-step-head">
+                  <span className="player-next-step-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.8" />
+                      <circle cx="12" cy="12" r="3.1" fill="currentColor" />
+                      <path d="M12 3.4v2.2M12 18.4v2.2M3.4 12h2.2M18.4 12h2.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="player-section-kicker">Coaching insight</p>
+                    <h2>Next step</h2>
+                    {nextStepArea ? <p className="player-next-step-area">{nextStepArea}</p> : null}
+                  </div>
+                </div>
                 <p>{nextStep}</p>
               </div>
             ) : null}
