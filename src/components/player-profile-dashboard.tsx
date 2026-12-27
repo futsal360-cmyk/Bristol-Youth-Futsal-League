@@ -203,6 +203,9 @@ export function PlayerProfileDashboard({
                     <li key={group.key} className="player-attr-card-row">
                       <strong>{value}</strong>
                       <span>{group.label}</span>
+                      <span className="player-attr-card-bar" aria-hidden="true">
+                        <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+                      </span>
                     </li>,
                   ];
                 })}

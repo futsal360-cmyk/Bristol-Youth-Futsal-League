@@ -2709,9 +2709,9 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
 }
 
 .player-dash-app .player-dock-item.is-active {
-  background: rgb(125 255 168 / 0.16);
-  color: var(--app-gold-soft);
-  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  background: linear-gradient(180deg, rgb(232 184 74 / 0.22), rgb(109 62 168 / 0.28));
+  color: #f6e2a8;
+  box-shadow: inset 0 0 0 1px rgb(232 184 74 / 0.72), inset 0 1px 0 rgb(255 241 194 / 0.28);
 }
 
 .player-dash-app button:focus-visible,
@@ -3651,6 +3651,13 @@ html[data-seniors-app="true"] body:has(.youth-pack-stage) {
   display: block;
 }
 
+html[data-seniors-app="true"] body:has(.player-attr-card) {
+  background:
+    radial-gradient(90% 48% at 50% -8%, rgb(196 154 255 / 0.42), transparent 58%),
+    radial-gradient(54% 36% at 100% 8%, rgb(232 184 74 / 0.18), transparent 54%),
+    linear-gradient(180deg, #5a4890 0%, #3c2f6c 46%, #2a2150 100%);
+}
+
 .seniors-app-shell:has(.player-attr-card),
 html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.player-attr-card) {
   height: 100dvh;
@@ -3660,6 +3667,10 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   padding-right: 0.22rem;
   padding-bottom: calc(4.35rem + env(safe-area-inset-bottom));
   padding-left: 0.22rem;
+  background:
+    radial-gradient(90% 48% at 50% -8%, rgb(196 154 255 / 0.42), transparent 58%),
+    radial-gradient(54% 36% at 100% 8%, rgb(232 184 74 / 0.18), transparent 54%),
+    linear-gradient(180deg, #5a4890 0%, #3c2f6c 46%, #2a2150 100%);
 }
 
 .player-dash-app:has(.player-attr-card),
@@ -3700,14 +3711,14 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   height: 100%;
   margin: 0;
   overflow: hidden;
-  border-radius: 1.35rem;
-  border: 1px solid rgb(255 224 168 / 0.28);
-  background: #0b0712;
+  border-radius: 1.45rem;
+  border: 1px solid rgb(232 196 112 / 0.42);
+  background: #120c1c;
   box-shadow:
-    0 18px 34px rgb(8 4 18 / 0.42),
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 0 0 1px rgb(141 78 200 / 0.22);
-  padding: 0.42rem 0 0;
+    0 22px 40px rgb(18 10 32 / 0.38),
+    inset 0 1px 0 rgb(255 236 186 / 0.22),
+    0 0 0 1px rgb(168 122 64 / 0.18);
+  padding: 0.72rem 0 0;
 }
 
 .player-attr-card::before {
@@ -3716,10 +3727,8 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(70% 48% at 12% 18%, rgb(72 32 118 / 0.28), transparent 58%),
-    radial-gradient(62% 46% at 92% 22%, rgb(168 96 24 / 0.16), transparent 56%),
-    radial-gradient(80% 50% at 50% 100%, rgb(8 4 14 / 0.35), transparent 62%),
-    linear-gradient(180deg, #1a0e2c 0%, #100818 46%, #08050e 100%);
+    radial-gradient(70% 42% at 50% 0%, rgb(122 78 176 / 0.28), transparent 62%),
+    linear-gradient(180deg, #22162f 0%, #140e1c 48%, #0c0912 100%);
 }
 
 .player-attr-card:has(.is-youth) {
@@ -3756,45 +3765,83 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 
 .player-attr-card .packing-league-card.is-compact .packing-league-card-frame {
   flex: 1 1 auto;
-  margin: 1.05rem 0.42rem 0;
+  margin: 0.95rem 0.48rem 0;
   height: auto;
-  min-height: 11.2rem;
+  min-height: 10.4rem;
   overflow: visible;
+  border-color: rgb(232 196 112 / 0.55);
+  background:
+    radial-gradient(80% 62% at 50% 0%, rgb(132 86 188 / 0.34), transparent 64%),
+    linear-gradient(180deg, #3a2460 0%, #1c1230 58%, #100c18 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 236 186 / 0.28),
+    inset 0 -16px 24px rgb(8 4 14 / 0.35);
+}
+
+.player-attr-card .packing-league-card-sheen {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 28%),
+    linear-gradient(115deg, transparent 30%, rgb(255 236 186 / 0.08) 48%, transparent 62%);
 }
 
 .player-attr-card .packing-league-card.is-compact .packing-league-card-portrait {
-  inset: -0.82rem 0 0;
+  inset: -0.62rem 0 0;
   overflow: visible;
   border-radius: 0;
 }
 
 .player-attr-card .packing-league-card.is-compact .packing-league-card-photo {
-  height: calc(100% + 0.9rem);
+  height: calc(100% + 0.7rem);
   max-height: none;
+  filter: drop-shadow(0 10px 16px rgb(8 4 14 / 0.45));
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-ovr {
+  width: 3.45rem;
+  height: 3.45rem;
+  border: 1px solid rgb(255 236 186 / 0.85);
+  background:
+    radial-gradient(circle at 32% 22%, #fff8dc 0%, #f0d27a 28%, #c8962e 62%, #8d6414 100%);
+  box-shadow:
+    0 0 0 1px rgb(122 78 20 / 0.55),
+    0 8px 16px rgb(8 4 12 / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -6px 10px rgb(92 58 8 / 0.35);
+}
+
+.player-attr-card .packing-league-card-ovr span,
+.player-attr-card .packing-league-card-ovr strong {
+  color: #2a1a06;
+  text-shadow: 0 1px 0 rgb(255 244 206 / 0.45);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-ovr strong {
+  font-size: 1.42rem;
 }
 
 .player-attr-card .packing-league-card-name {
-  padding: 0.55rem 0.7rem 0.45rem;
+  padding: 0.48rem 0.7rem 0.32rem;
 }
 
 .player-attr-card .packing-league-card-fullname {
-  font-size: 1.55rem;
+  font-size: 1.62rem;
+  letter-spacing: 0.04em;
 }
 
 .player-attr-card-stats {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   justify-content: space-evenly;
   width: auto;
-  margin: 0 0.55rem 0.55rem;
-  padding: 0.1rem 0.1rem 0.15rem;
+  margin: 0 0.7rem 0.62rem;
+  padding: 0.18rem 0.15rem 0.1rem;
   list-style: none;
   border-radius: 0;
   border: 0;
-  border-top: 1px solid rgb(255 224 168 / 0.16);
+  border-top: 1px solid rgb(232 196 112 / 0.22);
   background: none;
   box-shadow: none;
 }
@@ -3805,12 +3852,15 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 
 .player-attr-card-row {
   display: grid;
-  grid-template-columns: 3.3rem minmax(9.6rem, max-content);
+  grid-template-columns: 3.15rem minmax(0, 1fr);
+  grid-template-areas:
+    "value label"
+    "bar bar";
   align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.38rem 0.85rem;
-  border-top: 1px solid rgb(255 224 168 / 0.12);
+  column-gap: 0.55rem;
+  row-gap: 0.16rem;
+  padding: 0.28rem 0.35rem 0.32rem;
+  border-top: 1px solid rgb(232 196 112 / 0.1);
 }
 
 .player-attr-card-row:first-child {
@@ -3818,25 +3868,66 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 }
 
 .player-attr-card-row strong {
-  font-size: 1.62rem;
+  grid-area: value;
+  font-size: 1.82rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #fff6d2 0%, #f0c14a 48%, #c8891d 100%);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #fffdf4 0%, #ffe08a 42%, #f0b429 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 0 rgb(40 18 4 / 0.55)) drop-shadow(0 0 10px rgb(232 184 74 / 0.28));
+  filter: drop-shadow(0 1px 0 rgb(40 18 4 / 0.4)) drop-shadow(0 0 12px rgb(255 214 110 / 0.38));
 }
 
-.player-attr-card-row span {
-  font-size: 0.9rem;
+.player-attr-card-row > span:not(.player-attr-card-bar) {
+  grid-area: label;
+  font-size: 0.86rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f7f1ff;
-  text-shadow: 0 1px 0 rgb(12 8 22 / 0.55);
+  color: #fff8ee;
+  text-shadow: 0 1px 0 rgb(12 8 22 / 0.45);
+}
+
+.player-attr-card-bar {
+  grid-area: bar;
+  display: block;
+  height: 0.28rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(48 32 74 / 0.92);
+  box-shadow: inset 0 0 0 1px rgb(196 154 255 / 0.12);
+}
+
+.player-attr-card-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c8962e 0%, #f0d27a 55%, #fff1c2 100%);
+  box-shadow: 0 0 8px rgb(232 184 74 / 0.35);
+}
+
+@media (max-height: 700px) {
+  .player-attr-card .packing-league-card.is-compact .packing-league-card-frame {
+    min-height: 8.8rem;
+    margin-top: 0.85rem;
+  }
+
+  .player-attr-card-row {
+    padding-top: 0.16rem;
+    padding-bottom: 0.18rem;
+    row-gap: 0.1rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.52rem;
+  }
+
+  .player-attr-card .packing-league-card-fullname {
+    font-size: 1.38rem;
+  }
 }
 
 .player-attr-card-empty {
