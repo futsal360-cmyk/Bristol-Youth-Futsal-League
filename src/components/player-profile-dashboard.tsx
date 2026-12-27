@@ -142,7 +142,7 @@ export function PlayerProfileDashboard({
           <section className="player-overview" aria-labelledby="player-overview-heading">
             <div className="player-overview-stage">
             <header className="player-overview-id">
-              <PackingLeagueCard name={name} side={side} image={image} overall={ratings?.overall} compact />
+              <PackingLeagueCard name={name} side={side} image={image} compact />
               <h1 id="player-overview-heading" className="sr-only">
                 {name}
               </h1>
