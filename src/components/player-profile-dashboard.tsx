@@ -200,7 +200,12 @@ export function PlayerProfileDashboard({
                   const value = ratings[group.key];
                   if (value == null) return [];
                   return [
-                    <li key={group.key} className="player-attr-card-row">
+                    <li
+                      key={group.key}
+                      className="player-attr-card-row"
+                      data-attr={group.key}
+                      style={{ ["--attr-score" as string]: String(value) }}
+                    >
                       <strong>{value}</strong>
                       <span>{group.label}</span>
                       <span className="player-attr-card-bar" aria-hidden="true">

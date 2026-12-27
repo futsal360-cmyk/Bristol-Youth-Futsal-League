@@ -3970,3 +3970,304 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   padding-top: 1rem;
   padding-bottom: 0.85rem;
 }
+
+/* Brighter Futsal 360 player app theme. Visual only. */
+html[data-seniors-app="true"] .seniors-app-shell,
+.player-dash-app {
+  --app-bg: #3b2d78;
+  --app-surface: #5a46a8;
+  --app-surface-2: #7460c4;
+  --app-inset: rgb(255 255 255 / 0.12);
+  --app-line: rgb(255 255 255 / 0.28);
+  --app-line-strong: rgb(255 214 110 / 0.7);
+  --app-gold: #ffd166;
+  --app-gold-soft: #fff1c2;
+  --app-purple: #d7c6ff;
+  --app-text: #fffaf4;
+  --app-muted: #efe7ff;
+  --app-faint: #ddd2ff;
+  --app-blue: #4cc9ff;
+  --app-teal: #2ee6c5;
+  --app-coral: #ff7a6e;
+  --app-pink: #ff7ad9;
+}
+
+html[data-seniors-app="true"] body:has(.seniors-stage),
+html[data-seniors-app="true"] body:has(.youth-pack-stage),
+html[data-seniors-app="true"] .seniors-app-shell,
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage,
+html[data-seniors-app="true"] .seniors-app-shell.youth-pack-stage,
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage.youth-pack-stage,
+html[data-seniors-app="true"] body:has(.player-attr-card),
+.seniors-app-shell:has(.player-attr-card),
+html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.player-attr-card) {
+  background:
+    radial-gradient(70% 42% at 8% -6%, rgb(76 201 255 / 0.38), transparent 56%),
+    radial-gradient(62% 40% at 96% 0%, rgb(255 122 217 / 0.32), transparent 54%),
+    radial-gradient(48% 32% at 50% 12%, rgb(255 209 102 / 0.22), transparent 58%),
+    radial-gradient(54% 36% at 80% 88%, rgb(46 230 197 / 0.2), transparent 60%),
+    linear-gradient(165deg, #6d58c8 0%, #4b3a96 42%, #3a2d78 100%);
+}
+
+.player-dash-app .player-overview,
+.player-dash-app .player-panel,
+.player-dash-app .coach-report-app,
+.seniors-app-shell .seniors-app-welcome {
+  border-color: rgb(255 255 255 / 0.28);
+  background:
+    radial-gradient(80% 50% at 0% 0%, rgb(76 201 255 / 0.22), transparent 58%),
+    radial-gradient(70% 46% at 100% 0%, rgb(255 122 217 / 0.18), transparent 56%),
+    linear-gradient(180deg, #7a64d0 0%, #5644a8 100%);
+  box-shadow:
+    0 16px 32px rgb(42 24 88 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.player-dash-app .player-rating-card,
+.player-dash-app .player-form-stat,
+.player-dash-app .player-form-match,
+.player-dash-app .leaderboard-card {
+  border-color: rgb(255 255 255 / 0.22);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05)),
+    rgb(74 56 150 / 0.55);
+}
+
+.player-dash-app .player-form-match:active,
+.player-dash-app .player-form-match.is-open {
+  border-color: rgb(255 209 102 / 0.55);
+  background: rgb(90 68 176 / 0.72);
+}
+
+.player-dash-app .player-dock {
+  border-color: rgb(255 255 255 / 0.28);
+  background:
+    linear-gradient(180deg, rgb(122 96 210 / 0.96), rgb(74 54 150 / 0.96));
+  box-shadow:
+    0 12px 28px rgb(42 24 88 / 0.32),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.player-dash-app .player-dock-item {
+  color: rgb(255 250 244 / 0.82);
+}
+
+.player-dash-app .player-dock-item.is-active {
+  background: linear-gradient(180deg, #ffe08a 0%, #ff7ad9 48%, #4cc9ff 100%);
+  color: #2a1848;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 0 14px rgb(255 122 217 / 0.35);
+}
+
+.player-app-signout button {
+  border-color: rgb(255 255 255 / 0.35);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06));
+  color: #fffaf4;
+}
+
+.player-attr-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#3a2468, #3a2468) padding-box,
+    linear-gradient(135deg, #4cc9ff, #ff7ad9, #ffd166, #2ee6c5) border-box;
+  box-shadow:
+    0 18px 36px rgb(42 24 88 / 0.32),
+    0 0 24px rgb(76 201 255 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+  animation: app-card-in 480ms ease;
+}
+
+.player-attr-card::before {
+  background:
+    radial-gradient(70% 46% at 18% 8%, rgb(76 201 255 / 0.28), transparent 58%),
+    radial-gradient(62% 42% at 88% 12%, rgb(255 122 217 / 0.24), transparent 56%),
+    radial-gradient(50% 36% at 50% 100%, rgb(255 209 102 / 0.16), transparent 60%),
+    linear-gradient(180deg, #5b3ea8 0%, #3d2a78 48%, #2c215c 100%);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-frame {
+  border-color: rgb(255 255 255 / 0.42);
+  background:
+    radial-gradient(70% 58% at 50% 8%, rgb(255 255 255 / 0.22), transparent 58%),
+    radial-gradient(46% 40% at 12% 88%, rgb(46 230 197 / 0.28), transparent 62%),
+    radial-gradient(42% 36% at 90% 18%, rgb(255 122 217 / 0.26), transparent 60%),
+    linear-gradient(165deg, #7b5ad4 0%, #4d3798 46%, #2f2468 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 22px rgb(76 201 255 / 0.22),
+    0 10px 22px rgb(32 18 68 / 0.28);
+}
+
+.player-attr-card .packing-league-card-sheen {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 30%),
+    linear-gradient(115deg, transparent 28%, rgb(255 255 255 / 0.16) 48%, transparent 64%);
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-photo {
+  filter: drop-shadow(0 12px 18px rgb(24 12 52 / 0.4)) drop-shadow(0 0 16px rgb(76 201 255 / 0.18));
+}
+
+.player-attr-card .packing-league-card.is-compact .packing-league-card-ovr {
+  width: 3.7rem;
+  height: 3.7rem;
+  border: 2px solid #fff4c8;
+  background:
+    radial-gradient(circle at 30% 22%, #fffdf2 0%, #ffe08a 32%, #ffb703 68%, #ff7ad9 100%);
+  box-shadow:
+    0 0 0 3px rgb(76 201 255 / 0.35),
+    0 0 18px rgb(255 209 102 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  animation: app-badge-pop 620ms ease;
+}
+
+.player-attr-card .packing-league-card-ovr span,
+.player-attr-card .packing-league-card-ovr strong {
+  color: #3a2208;
+}
+
+.player-attr-card-stats {
+  border-top-color: rgb(255 255 255 / 0.18);
+  gap: 0.22rem;
+}
+
+.player-attr-card-row {
+  --attr-accent: #ffd166;
+  margin: 0;
+  padding: 0.28rem 0.42rem 0.32rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--attr-accent) 22%, transparent), rgb(255 255 255 / 0.05));
+  animation: app-row-in 520ms ease both;
+}
+
+.player-attr-card-row[data-attr="passing"] { --attr-accent: #4cc9ff; }
+.player-attr-card-row[data-attr="dribbling"] { --attr-accent: #2ee6c5; }
+.player-attr-card-row[data-attr="shooting"] { --attr-accent: #ff7a6e; }
+.player-attr-card-row[data-attr="movement"] { --attr-accent: #ffd166; }
+.player-attr-card-row[data-attr="ballWinning"] { --attr-accent: #ff7ad9; }
+.player-attr-card-row[data-attr="defence"] { --attr-accent: #b388ff; }
+.player-attr-card-row[data-attr="decisionMaking"] { --attr-accent: #7ee0ff; }
+
+.player-attr-card-row:nth-child(1) { animation-delay: 40ms; }
+.player-attr-card-row:nth-child(2) { animation-delay: 80ms; }
+.player-attr-card-row:nth-child(3) { animation-delay: 120ms; }
+.player-attr-card-row:nth-child(4) { animation-delay: 160ms; }
+.player-attr-card-row:nth-child(5) { animation-delay: 200ms; }
+.player-attr-card-row:nth-child(6) { animation-delay: 240ms; }
+.player-attr-card-row:nth-child(7) { animation-delay: 280ms; }
+
+.player-attr-card-row strong {
+  font-size: 1.92rem;
+  background: none;
+  color: var(--attr-accent);
+  -webkit-text-fill-color: var(--attr-accent);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--attr-accent) 55%, transparent));
+}
+
+.player-attr-card-row > span:not(.player-attr-card-bar) {
+  color: #fffaf4;
+}
+
+.player-attr-card-bar {
+  height: 0.42rem;
+  background: rgb(36 24 72 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.player-attr-card-bar > span {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--attr-accent) 55%, #fff), var(--attr-accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--attr-accent) 55%, transparent);
+  transform-origin: left center;
+  animation: app-bar-grow 700ms ease both;
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+  border-color: rgb(255 255 255 / 0.4);
+  box-shadow:
+    0 0 16px rgb(76 201 255 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+
+.player-dash-app .player-overview,
+.player-dash-app .player-panel,
+.player-dash-app .coach-report-app {
+  animation: app-card-in 420ms ease;
+}
+
+html[data-seniors-app="true"] .seniors-app-shell .rounded-\[1\.5rem\].border-white\/10 {
+  border-color: rgb(255 255 255 / 0.28);
+  background:
+    radial-gradient(80% 50% at 0% 0%, rgb(76 201 255 / 0.18), transparent 58%),
+    radial-gradient(70% 46% at 100% 0%, rgb(255 122 217 / 0.14), transparent 56%),
+    linear-gradient(180deg, #7a64d0 0%, #5644a8 100%);
+  box-shadow:
+    0 16px 32px rgb(42 24 88 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+html[data-seniors-app="true"] .seniors-app-shell input[type="email"],
+html[data-seniors-app="true"] .seniors-app-shell input[type="password"] {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(42 28 92 / 0.42);
+  color: #fffaf4;
+}
+
+html[data-seniors-app="true"] .seniors-app-shell input[type="email"]:focus-visible,
+html[data-seniors-app="true"] .seniors-app-shell input[type="password"]:focus-visible {
+  --tw-ring-color: #4cc9ff;
+}
+
+html[data-seniors-app="true"] .seniors-app-shell .text-\[\#9aa6b6\],
+html[data-seniors-app="true"] .seniors-app-shell .text-\[\#c5d0dc\] {
+  color: #efe7ff;
+}
+
+@keyframes app-card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes app-row-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes app-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes app-badge-pop {
+  from { transform: scale(0.82); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (max-height: 700px) {
+  .player-attr-card-row {
+    padding-top: 0.16rem;
+    padding-bottom: 0.18rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.58rem;
+  }
+
+  .player-attr-card-bar {
+    height: 0.32rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-attr-card,
+  .player-attr-card-row,
+  .player-attr-card-bar > span,
+  .player-attr-card .packing-league-card.is-compact .packing-league-card-ovr,
+  .player-dash-app .player-overview,
+  .player-dash-app .player-panel,
+  .player-dash-app .coach-report-app {
+    animation: none;
+  }
+}
