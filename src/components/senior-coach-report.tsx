@@ -1,4 +1,3 @@
-import { PackingLeagueCard } from "@/components/packing-league-card";
 import { SeniorLogo } from "@/components/senior-logo";
 import { packingCoachReport, type PackingReportMatch } from "@/data/packing-feedback";
 import type { PackingTotals } from "@/data/senior-leaderboard";
@@ -11,7 +10,6 @@ export function SeniorCoachReport({
   side,
   packing,
   matches = [],
-  overall,
   app = false,
 }: {
   name: string;
@@ -19,11 +17,10 @@ export function SeniorCoachReport({
   side: SeniorSide;
   packing: readonly PackingTotals[];
   matches?: readonly PackingReportMatch[];
-  overall?: number | null;
   app?: boolean;
 }) {
   const report = packingCoachReport(name, side, packing, matches);
-  const image = seniorPortrait(name);
+  const image = app ? null : seniorPortrait(name);
   const title = profile?.name ?? name;
   const pictureLines = report?.picture.split(/(?<=\.)\s+/).filter(Boolean) ?? [];
   const missionAction = report?.priorities[0]?.how ?? report?.challenge ?? "";
@@ -41,11 +38,7 @@ export function SeniorCoachReport({
             <p className="coach-report-label">Coaches report</p>
           </div>
         </div>
-        {app ? (
-          <div className="coach-report-card">
-            <PackingLeagueCard name={title} side={side} image={image} overall={overall} compact />
-          </div>
-        ) : image ? (
+        {image ? (
           <div className="coach-report-photo-wrap">
             <img src={image} alt="" width={160} height={192} className="coach-report-photo" />
           </div>

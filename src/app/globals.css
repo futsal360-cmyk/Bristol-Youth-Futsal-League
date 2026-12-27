@@ -2285,8 +2285,70 @@ html[data-seniors-app="true"] .seniors-app-top button:active {
   }
 }
 
+.player-dash-app .player-overview .packing-league-card.is-compact {
+  width: 10.4rem;
+  margin-inline: auto;
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+  margin: 0.55rem 0.38rem 0;
+  height: 8.6rem;
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-portrait {
+  inset: -0.4rem 0 0;
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+  height: 8.9rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-mark,
+.player-dash-app .player-overview .packing-league-card-badge {
+  top: 0.32rem;
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-mark {
+  left: 0.32rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-badge {
+  right: 0.32rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-ovr {
+  right: 0.28rem;
+  bottom: 0.28rem;
+  width: 2.15rem;
+  height: 2.15rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-ovr span {
+  font-size: 0.42rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-ovr strong {
+  font-size: 0.82rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-name {
+  padding: 0.38rem 0.2rem 0.2rem;
+}
+
+.player-dash-app .player-overview .packing-league-card-fullname {
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.player-dash-app .player-overview .packing-league-card-flourish {
+  width: 0.7rem;
+  height: 0.32rem;
+}
+
 .player-dash-app .player-overview-stage .player-radar-card svg {
-  max-height: calc(100dvh - 18.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 13.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 @media (max-width: 360px) {
@@ -3752,8 +3814,9 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 
 .player-attr-card-row {
   display: grid;
-  grid-template-columns: 3.3rem minmax(0, 1fr);
+  grid-template-columns: 3.3rem minmax(9.6rem, max-content);
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
   padding: 0.38rem 0.85rem;
   border-top: 1px solid rgb(255 224 168 / 0.12);
@@ -3822,9 +3885,6 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 .coach-report-app .coach-report-head {
   grid-template-columns: 1fr;
   justify-items: stretch;
-}
-
-.coach-report-card {
-  width: min(100%, 16.5rem);
-  margin-inline: auto;
+  padding-top: 1rem;
+  padding-bottom: 0.85rem;
 }
