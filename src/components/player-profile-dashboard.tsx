@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Oswald } from "next/font/google";
+import { AttributePackingDrop } from "@/components/attribute-packing-drop";
 import { PackingLeagueCard } from "@/components/packing-league-card";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
@@ -115,6 +116,7 @@ export function PlayerProfileDashboard({
   const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
   const [showExtra, setShowExtra] = useState(Boolean(extra));
   const [openMatch, setOpenMatch] = useState<number | null>(null);
+  const [openAttr, setOpenAttr] = useState<(typeof ratingGroups)[number]["key"] | null>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -126,6 +128,21 @@ export function PlayerProfileDashboard({
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, [app]);
+
+  useEffect(() => {
+    setOpenAttr(null);
+  }, [tab, showExtra]);
+
+  useEffect(() => {
+    if (!openAttr) return;
+    const dismiss = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-attr-keep]")) return;
+      setOpenAttr(null);
+    };
+    window.addEventListener("pointerdown", dismiss);
+    return () => window.removeEventListener("pointerdown", dismiss);
+  }, [openAttr]);
 
   function openTab(next: PlayerProfileTab) {
     setShowExtra(false);
@@ -217,18 +234,33 @@ export function PlayerProfileDashboard({
                 {ratingGroups.flatMap((group) => {
                   const value = ratings[group.key];
                   if (value == null) return [];
+                  const open = openAttr === group.key;
+                  const teamScore = teamAverage?.[group.key] ?? null;
                   return [
-                    <li
-                      key={group.key}
-                      className="player-attr-card-row"
-                      data-attr={group.key}
-                      style={{ ["--attr-score" as string]: String(value) }}
-                    >
-                      <strong>{value}</strong>
-                      <span>{group.label}</span>
-                      <span className="player-attr-card-bar" aria-hidden="true">
-                        <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-                      </span>
+                    <li key={group.key} className="player-attr-card-item">
+                      <button
+                        type="button"
+                        className="player-attr-card-row"
+                        data-attr={group.key}
+                        data-attr-keep=""
+                        aria-expanded={open}
+                        style={{ ["--attr-score" as string]: String(value) }}
+                        onClick={() => setOpenAttr(open ? null : group.key)}
+                      >
+                        <strong>{value}</strong>
+                        <span>{group.label}</span>
+                        <span className="player-attr-card-bar" aria-hidden="true">
+                          <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+                        </span>
+                      </button>
+                      {open ? (
+                        <AttributePackingDrop
+                          detail={attributeDetails.find((item) => item.key === group.key) ?? null}
+                          label={group.label}
+                          score={value}
+                          teamScore={teamScore}
+                        />
+                      ) : null}
                     </li>,
                   ];
                 })}

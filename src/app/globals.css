@@ -3750,7 +3750,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
-  min-height: 0;
+  min-height: min-content;
   margin: 0;
   overflow: visible;
   border: 0;
@@ -3767,7 +3767,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   flex: 1 1 auto;
   margin: 0.95rem 0.48rem 0;
   height: auto;
-  min-height: 10.4rem;
+  min-height: 7.8rem;
   overflow: visible;
   border-color: rgb(232 196 112 / 0.55);
   background:
@@ -3820,7 +3820,10 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 }
 
 .player-attr-card .packing-league-card-name {
-  padding: 0.48rem 0.7rem 0.32rem;
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 0.52rem 0.7rem 0.46rem;
 }
 
 .player-attr-card .packing-league-card-fullname {
@@ -3830,7 +3833,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 
 .player-attr-card-stats {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -3844,6 +3847,24 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   border-top: 1px solid rgb(232 196 112 / 0.22);
   background: none;
   box-shadow: none;
+}
+
+.player-attr-card-item {
+  display: grid;
+  gap: 0.28rem;
+}
+
+button.player-attr-card-row {
+  width: 100%;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.player-attr-card .player-radar-drop {
+  margin: 0 0 0.12rem;
 }
 
 .player-attr-card:has(.is-youth) .player-attr-card-stats {
@@ -4151,13 +4172,13 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 .player-attr-card-row[data-attr="defence"] { --attr-accent: #b388ff; }
 .player-attr-card-row[data-attr="decisionMaking"] { --attr-accent: #7ee0ff; }
 
-.player-attr-card-row:nth-child(1) { animation-delay: 40ms; }
-.player-attr-card-row:nth-child(2) { animation-delay: 80ms; }
-.player-attr-card-row:nth-child(3) { animation-delay: 120ms; }
-.player-attr-card-row:nth-child(4) { animation-delay: 160ms; }
-.player-attr-card-row:nth-child(5) { animation-delay: 200ms; }
-.player-attr-card-row:nth-child(6) { animation-delay: 240ms; }
-.player-attr-card-row:nth-child(7) { animation-delay: 280ms; }
+.player-attr-card-item:nth-child(1) .player-attr-card-row { animation-delay: 40ms; }
+.player-attr-card-item:nth-child(2) .player-attr-card-row { animation-delay: 80ms; }
+.player-attr-card-item:nth-child(3) .player-attr-card-row { animation-delay: 120ms; }
+.player-attr-card-item:nth-child(4) .player-attr-card-row { animation-delay: 160ms; }
+.player-attr-card-item:nth-child(5) .player-attr-card-row { animation-delay: 200ms; }
+.player-attr-card-item:nth-child(6) .player-attr-card-row { animation-delay: 240ms; }
+.player-attr-card-item:nth-child(7) .player-attr-card-row { animation-delay: 280ms; }
 
 .player-attr-card-row strong {
   font-size: 1.92rem;
@@ -4512,8 +4533,8 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   }
 
   .player-attr-card .packing-league-card-name {
-    padding-top: 0.28rem;
-    padding-bottom: 0.18rem;
+    padding-top: 0.36rem;
+    padding-bottom: 0.32rem;
   }
 
   .player-attr-card .packing-league-card-fullname {
@@ -4693,6 +4714,10 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
   width: 100%;
   max-width: none;
   max-height: none;
+}
+
+.player-attr-card:has(.player-radar-drop) {
+  overflow: auto;
 }
 
 .player-dash-app .player-radar-drop {
