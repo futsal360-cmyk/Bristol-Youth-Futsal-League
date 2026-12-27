@@ -198,7 +198,7 @@ async function Leaderboard({
           </div>
           <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
             {boards
-              .filter((board) => board.category === category.id)
+              .filter((board) => board.category === category.id && board.standings.length > 0)
               .map((board) => (
                 <AwardCard key={board.id} board={board} linked={namesLinked} team={sideQuery(side)} />
               ))}

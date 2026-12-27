@@ -189,7 +189,7 @@ function TeamBlock({
       <div className={youthCard ? "youth-pack-card rounded-[2rem] border border-white/10 p-5 sm:p-6" : undefined}>
         <h3 className="text-2xl font-black tracking-tight text-white">{label} awards cabinet</h3>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">Awards for {label} only.</p>
-        <CategoryNav categories={awardCategories} />
+        <CategoryNav categories={awardCategories.filter((category) => awards.some((board) => board.category === category.id && board.standings.length > 0))} />
         <AwardSections categories={awardCategories} boards={awards} linked={false} />
       </div>
     );

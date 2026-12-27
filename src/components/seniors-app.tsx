@@ -31,7 +31,8 @@ export function SeniorsApp() {
     }
     const mark = () => {
       const standalone = isStandalone();
-      document.documentElement.dataset.seniorsApp = standalone ? "true" : "false";
+      const appQuery = new URLSearchParams(window.location.search).get("app") === "1";
+      document.documentElement.dataset.seniorsApp = standalone || appQuery || window.location.pathname === "/seniors/app" ? "true" : "false";
       if (!standalone) return;
       const path = window.location.pathname;
       const params = new URLSearchParams(window.location.search);

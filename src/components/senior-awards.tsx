@@ -197,7 +197,7 @@ export function AwardCard({
                     {medalLabel[row.medal]} · {row.appearances} {row.appearances === 1 ? "game" : "games"}
                   </p>
                 </div>
-                <p className="px-1 text-right text-2xl font-black tabular-nums text-[#ffe7a3]">{row.stat}</p>
+                <p className="award-standing-score px-1 text-right text-2xl font-black tabular-nums text-[#ffe7a3]">{row.stat}</p>
               </li>
             ))}
           </ol>
@@ -228,7 +228,8 @@ export function AwardSections({
   return (
     <div className="mt-8 space-y-10">
       {categories.map((category) => {
-        const cards = boards.filter((board) => board.category === category.id);
+        const cards = boards.filter((board) => board.category === category.id && board.standings.length > 0);
+        if (cards.length === 0) return null;
         return (
           <section key={category.id} id={category.id} className="scroll-mt-24">
             <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">{category.title}</h2>

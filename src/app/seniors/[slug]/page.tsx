@@ -189,6 +189,24 @@ async function SeniorPlayer({
     const average = profile?.averageRating ?? packingAverage;
     const matches = profile?.matches ?? packingRows;
     const highlights = clipsForPlayer(clips, player, seniorAliases(player));
+    const monthAwards = side ? playersOfTheMonth(side, packing.matches) : [];
+    const awardBoards = side
+      ? buildAwardBoards({
+          matches: packing.matches,
+          side,
+          group: keeper ? "goalkeepers" : "outfield",
+          period: totalPeriod,
+          official:
+            (side === "Seniors" ? squad !== null : leagueSquad !== null)
+              ? roster.flatMap((name) => {
+                  const record = officialSideRecord(name, side, squad, leagueSquad);
+                  return record ? [{ name, appearances: record.appearances, goals: record.goals }] : [];
+                })
+              : null,
+        })
+      : [];
+    const visibleAwardBoards = awardBoards.filter((board) => board.standings.length > 0);
+    const visibleAwardCategories = awardCategories.filter((category) => visibleAwardBoards.some((board) => board.category === category.id));
     return (
       <div className="seniors-stage seniors-app-shell player-profile-stage youth-pack-stage">
         <SeniorsAppMode />
@@ -249,37 +267,30 @@ async function SeniorPlayer({
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side}</p>
                   <h1 className="mt-2 text-2xl font-black tracking-tight text-white">Team awards</h1>
                   <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">Awards for {side}, from every recorded game.</p>
-                  <div className="mt-4">
-                    <PlayerOfTheMonthBoard
-                      awards={playersOfTheMonth(side, packing.matches)}
-                      linked={Boolean(senior.staff)}
-                      team={team}
-                      side={side}
-                      cardFaces
-                    />
-                  </div>
-                  <CategoryNav categories={awardCategories} />
+                  {monthAwards.length > 0 ? (
+                    <div className="mt-4">
+                      <PlayerOfTheMonthBoard
+                        awards={monthAwards}
+                        linked={Boolean(senior.staff)}
+                        team={team}
+                        side={side}
+                        cardFaces
+                      />
+                    </div>
+                  ) : null}
+                  {visibleAwardCategories.length > 0 ? <CategoryNav categories={visibleAwardCategories} /> : null}
                   <AwardSections
-                    categories={awardCategories}
-                    boards={buildAwardBoards({
-                      matches: packing.matches,
-                      side,
-                      group: keeper ? "goalkeepers" : "outfield",
-                      period: totalPeriod,
-                      official:
-                        (side === "Seniors" ? squad !== null : leagueSquad !== null)
-                          ? roster.flatMap((name) => {
-                              const record = officialSideRecord(name, side, squad, leagueSquad);
-                              return record ? [{ name, appearances: record.appearances, goals: record.goals }] : [];
-                            })
-                          : null,
-                    })}
+                    categories={visibleAwardCategories}
+                    boards={visibleAwardBoards}
                     linked={Boolean(senior.staff)}
                     team={team}
                     focus={player}
                     side={side}
                     cardFaces
                   />
+                  {monthAwards.length === 0 && visibleAwardBoards.length === 0 ? (
+                    <p className="mt-4 text-sm leading-6 text-[#9aa6b6]">Awards appear here once players have enough games.</p>
+                  ) : null}
                 </section>
               ) : (
                 <p className="text-sm leading-6 text-[#9aa6b6]">Team awards appear once this player has two games for one team.</p>

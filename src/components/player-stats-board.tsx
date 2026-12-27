@@ -358,10 +358,10 @@ function AttributeRadialBars({
     onHover(key);
   }
 
-  const viewX = showcase ? -92 : -78;
-  const viewY = showcase ? -28 : 18;
-  const viewW = showcase ? 804 : 776;
-  const viewH = showcase ? 692 : 588;
+  const viewX = showcase ? -128 : -78;
+  const viewY = showcase ? -36 : 18;
+  const viewW = showcase ? 896 : 776;
+  const viewH = showcase ? 724 : 588;
   const activeIndex = activeGroup ? groups.findIndex((group) => group.key === activeGroup.key) : -1;
   const tooltipAnchor = activeIndex >= 0 ? at(activeIndex, radius * 0.42) : null;
   const tooltipBelow = tooltipAnchor ? Math.sin(tooltipAnchor[2]) < -0.15 : false;

@@ -66,9 +66,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="seniors-app-launch" strategy="beforeInteractive">{`
           (function () {
             var standalone = window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && navigator.standalone);
-            if (!standalone) return;
             var path = window.location.pathname;
             var params = new URLSearchParams(window.location.search);
+            if (standalone || params.get("app") === "1" || path === "/seniors/app") {
+              document.documentElement.dataset.seniorsApp = "true";
+            }
+            if (!standalone) return;
             if (path === "/seniors" || path === "/login/seniors") {
               window.location.replace("/seniors/app");
               return;

@@ -4713,7 +4713,7 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 .player-dash-app .player-overview-stage .player-radar-card svg {
   width: 100%;
   max-width: none;
-  max-height: none;
+  max-height: calc(100dvh - 23.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 .player-attr-card:has(.player-radar-drop) {
@@ -4882,5 +4882,164 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
 
   .player-dash-app .player-radar-compare {
     width: 100%;
+  }
+}
+
+.player-dash-app .award-card,
+.player-dash-app .leaderboard-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.player-dash-app .award-card .leaderboard-slot,
+.player-dash-app .leaderboard-card .leaderboard-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.55rem 0.6rem;
+}
+
+.player-dash-app .award-card .leaderboard-slot > .min-w-0,
+.player-dash-app .leaderboard-card .leaderboard-slot > .min-w-0 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.player-dash-app .award-card .leaderboard-rank,
+.player-dash-app .leaderboard-card .leaderboard-rank {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.player-dash-app .packing-league-face {
+  width: 3.15rem;
+  height: 4.3rem;
+}
+
+.player-dash-app .packing-league-face-scale {
+  transform: scale(0.17);
+}
+
+.player-dash-app .award-standing-score,
+.player-dash-app .leaderboard-score {
+  min-width: 0;
+  padding: 0.28rem 0.4rem;
+  font-size: 1.12rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.player-dash-app .award-card h3,
+.player-dash-app .leaderboard-card h2,
+.player-dash-app .leaderboard-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.player-dash-app .award-category-nav {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.player-dash-app .player-overview .packing-league-card.is-compact {
+  width: min(10.4rem, 46vw);
+}
+
+@media (max-height: 740px) {
+  .player-dash-app .player-overview {
+    padding-top: 0.55rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 7.4rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 7.7rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    max-height: calc(100dvh - 21.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .player-attr-card-stats {
+    margin-bottom: 0.38rem;
+  }
+
+  .player-attr-card-row {
+    padding-top: 0.18rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .player-attr-card-row strong {
+    font-size: 1.7rem;
+  }
+}
+
+.player-dash-app .award-card .leaderboard-slot .truncate,
+.player-dash-app .leaderboard-card .leaderboard-slot .truncate {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+.player-dash-app .award-card .leaderboard-slot .text-xs,
+.player-dash-app .leaderboard-card .leaderboard-slot .text-xs {
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+@media (max-height: 700px) {
+  .player-dash-app .player-overview {
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .player-dash-app .player-overview-stage {
+    gap: 0.5rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact {
+    width: min(8.7rem, 40vw);
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-frame {
+    height: 6.7rem;
+  }
+
+  .player-dash-app .player-overview .packing-league-card.is-compact .packing-league-card-photo {
+    height: 7rem;
+  }
+
+  .player-dash-app .player-overview-stage .player-radar-card svg {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 22.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 390px) {
+  .player-dash-app .award-card .leaderboard-slot,
+  .player-dash-app .leaderboard-card .leaderboard-slot {
+    gap: 0.35rem;
+    padding: 0.48rem 0.45rem;
+  }
+
+  .player-dash-app .packing-league-face {
+    width: 2.85rem;
+    height: 3.9rem;
+  }
+
+  .player-dash-app .packing-league-face-scale {
+    transform: scale(0.154);
+  }
+
+  .player-dash-app .award-standing-score,
+  .player-dash-app .leaderboard-score {
+    font-size: 1.02rem;
+    padding-inline: 0.28rem;
   }
 }
