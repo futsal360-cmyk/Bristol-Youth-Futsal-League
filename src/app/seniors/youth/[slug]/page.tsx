@@ -7,6 +7,7 @@ import { signOutSenior } from "@/app/login/seniors/actions";
 import { ManagerProfile } from "@/components/manager-profile";
 import { PageBand } from "@/components/page-band";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { PackingGuide } from "@/components/packing-guide";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { PlayerIdentity } from "@/components/player-header-name";
@@ -81,7 +82,16 @@ async function YouthPlayer({
   const requested = youthGroupFromSlug(player.groups, one(query.team));
   const group = requested ?? player.groups[0];
   if (!group) notFound();
-  const view = one(query.view) === "games" ? "games" : one(query.view) === "reports" ? "reports" : one(query.view) === "profile" ? "profile" : "manager";
+  const view =
+    one(query.view) === "games"
+      ? "games"
+      : one(query.view) === "reports"
+        ? "reports"
+        : one(query.view) === "packing"
+          ? "packing"
+          : one(query.view) === "profile"
+            ? "profile"
+            : "manager";
   const rows = youthRowsFor(packing.totals);
   const games = youthGamesFor(packing.matches);
   const side = group as SeniorSide;
@@ -115,7 +125,7 @@ async function YouthPlayer({
           </button>
         </form>
       </div>
-      <SeniorProfileTabs slug={slug} view={view} manager team={team} base="/seniors/youth" />
+      <SeniorProfileTabs slug={slug} view={view} manager team={team} base="/seniors/youth" packing />
       {player.groups.length > 1 ? (
         <SeniorSideTabs
           current={group}
@@ -129,7 +139,9 @@ async function YouthPlayer({
         />
       ) : null}
       <TeamRadarProvider>
-        {view === "games" ? (
+        {view === "packing" ? (
+          <PackingGuide />
+        ) : view === "games" ? (
           <SeniorVeoGames games={[]} />
         ) : view === "reports" ? (
           <SeniorCoachReport name={player.name} profile={profile} side={side} packing={packing.totals} matches={packing.matches} />

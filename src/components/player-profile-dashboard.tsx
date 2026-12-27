@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Oswald } from "next/font/google";
 import { AttributePackingDrop } from "@/components/attribute-packing-drop";
+import { PackingGuide } from "@/components/packing-guide";
 import { PackingLeagueCard } from "@/components/packing-league-card";
 import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { PerformanceTrend } from "@/components/performance-trend";
@@ -50,6 +51,7 @@ const tabs: { id: PlayerProfileTab; label: string }[] = [
   { id: "form", label: "Form" },
   { id: "reports", label: "Report" },
   { id: "awards", label: "Awards" },
+  { id: "packing", label: "What is Packing?" },
 ];
 
 function tabHref(slug: string, tab: PlayerProfileTab, team?: string, app?: boolean, base = "/seniors") {
@@ -79,6 +81,7 @@ export function PlayerProfileDashboard({
   base = "/seniors",
   initialTab,
   extra = null,
+  showPackingGuide = false,
   report,
   awardsPanel,
   cabinetPanel: _cabinetPanel = null,
@@ -105,6 +108,7 @@ export function PlayerProfileDashboard({
   base?: string;
   initialTab: PlayerProfileTab;
   extra?: ReactNode;
+  showPackingGuide?: boolean;
   report: ReactNode;
   awardsPanel: ReactNode;
   cabinetPanel?: ReactNode;
@@ -115,7 +119,8 @@ export function PlayerProfileDashboard({
   nextStepExplain?: string | null;
   attributeDetails?: readonly OverviewAttributeDetail[];
 }) {
-  const [tab, setTab] = useState<PlayerProfileTab>(initialTab);
+  const [tab, setTab] = useState<PlayerProfileTab>(initialTab === "packing" && !showPackingGuide ? (app ? "attributes" : "overview") : initialTab);
+  const visibleTabs = showPackingGuide ? tabs : tabs.filter((item) => item.id !== "packing");
   const [showExtra, setShowExtra] = useState(Boolean(extra));
   const [openMatch, setOpenMatch] = useState<number | null>(null);
   const [openAttr, setOpenAttr] = useState<(typeof ratingGroups)[number]["key"] | null>(null);
@@ -125,11 +130,12 @@ export function PlayerProfileDashboard({
       const view = new URLSearchParams(window.location.search).get("view") ?? undefined;
       if (view === "games" || view === "youth") return;
       setShowExtra(false);
-      setTab(playerProfileTab(view, app));
+      const next = playerProfileTab(view, app);
+      setTab(next === "packing" && !showPackingGuide ? (app ? "attributes" : "overview") : next);
     };
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
-  }, [app]);
+  }, [app, showPackingGuide]);
 
   useEffect(() => {
     setOpenAttr(null);
@@ -360,6 +366,11 @@ export function PlayerProfileDashboard({
         ) : null}
         {!showExtra && tab === "reports" ? <div className="player-panel player-panel-flush">{report}</div> : null}
         {!showExtra && tab === "awards" ? <div className="player-panel">{awardsPanel}</div> : null}
+        {!showExtra && tab === "packing" && showPackingGuide ? (
+          <div className="player-panel packing-guide-panel">
+            <PackingGuide app />
+          </div>
+        ) : null}
         </div>
         {app && signOut ? (
           <form action={signOut} className="player-app-signout">
@@ -367,8 +378,8 @@ export function PlayerProfileDashboard({
           </form>
         ) : null}
       </div>
-      <nav className="player-dock" aria-label="Player profile">
-        {tabs.map((item) => {
+      <nav className={visibleTabs.length > 5 ? "player-dock is-six" : "player-dock"} aria-label="Player profile">
+        {visibleTabs.map((item) => {
           const on = !showExtra && tab === item.id;
           return (
             <button
@@ -440,7 +451,9 @@ function TabIcon({ id }: { id: PlayerProfileTab }) {
           ? "M4 16.5 9 11l3.5 3.5L20 7"
           : id === "reports"
             ? "M7 4h10v16H7zM9.5 8h5M9.5 12h5M9.5 16h3"
-            : "M12 4.5 14 9h4.5l-3.6 2.8 1.4 4.4L12 13.8 7.7 16.2l1.4-4.4L5.5 9H10z";
+            : id === "packing"
+              ? "M12 4.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM12 10.4v5.2M12 8.1h.01"
+              : "M12 4.5 14 9h4.5l-3.6 2.8 1.4 4.4L12 13.8 7.7 16.2l1.4-4.4L5.5 9H10z";
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
       <path d={path} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

@@ -14,6 +14,8 @@ import { PlayerStatsBoard } from "@/components/player-stats-board";
 import { averageSeniorRatings, compareSnapshot, seniorGoalContext, seniorRatings, type GoalContext, type SeniorRatings } from "@/data/senior-ratings";
 import { SeniorCompare } from "@/components/senior-compare";
 import { packingCoachReport, packingMission } from "@/data/packing-feedback";
+import { playerHasPackingStats } from "@/data/packing-guide";
+import { PackingGuide } from "@/components/packing-guide";
 import { overviewAttributeDetails } from "@/data/overview-attribute-detail";
 import { AwardSections, AwardsCabinet, CategoryNav } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
@@ -123,9 +125,11 @@ async function SeniorPlayer({
           ? "awards"
           : query.view === "youth"
             ? "youth"
-            : query.view === "profile"
-              ? "profile"
-              : "manager";
+            : query.view === "packing"
+              ? "packing"
+              : query.view === "profile"
+                ? "profile"
+                : "manager";
   const [squad, leagueSquad, clips, packing, games, youthPacking] = await Promise.all([
     loadFullTimeSquad(),
     loadNationalLeague(),
@@ -140,6 +144,10 @@ async function SeniorPlayer({
   const played = sideRecordsFor(player, sheetCountsFor(player, packing.matches), squad, leagueSquad);
   const requested = sideFromQuery(one(query.team));
   const side = chosenSide(played, requested);
+  const hasPackingStats =
+    playerHasPackingStats(player, packing.matches, side) ||
+    youthStats.groups.length > 0 ||
+    playerHasPackingStats(player, youthPacking.matches);
   const roster = side ? playersOnSide(side, packing.matches, squad, leagueSquad) : [];
   const profile = side ? profileForSide(player, packing.totals, side, packing.recentMatches) : null;
   const packingRows = side && !profile ? ratedPackingMatches(player, side, packing.matches) : [];
@@ -235,6 +243,7 @@ async function SeniorPlayer({
             averageLabel={averageLabel}
             matches={matches}
             packingGames={side ? packing.matches.filter((game) => game.name === player && game.side === side) : []}
+            showPackingGuide={hasPackingStats}
             team={team}
             nextStep={coachReport?.nextStep ?? null}
             nextStepArea={coachReport?.priorities[0]?.title ?? null}
@@ -246,7 +255,7 @@ async function SeniorPlayer({
             )}
             app
             signOut={signedInHere ? signOutSeniorApp : signOutClub}
-            initialTab={appTab === "games" ? "attributes" : appTab}
+            initialTab={appTab === "games" ? "attributes" : appTab === "packing" && !hasPackingStats ? "attributes" : appTab}
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
               side ? (
@@ -368,6 +377,7 @@ async function SeniorPlayer({
         manager={senior.staff}
         team={team}
         youthHref={youthStats.groups.length > 0 ? `/seniors/${slug}?view=youth` : undefined}
+        packing={hasPackingStats}
       />
       </div>
       {showingYouth && youthGroup && youthStats.groups.length > 1 ? (
@@ -395,7 +405,7 @@ async function SeniorPlayer({
           {requested} is not shown. This player needs two games for that team before those stats are counted. These figures are {side} games only.
         </p>
       ) : null}
-      {!side && !showingYouth ? (
+      {!side && !showingYouth && view !== "packing" ? (
         <p className="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-6 text-white/70">
           Stats and comparisons start once a player has two games for one team. Games for a team they have played fewer times are not counted.
         </p>
@@ -415,7 +425,9 @@ async function SeniorPlayer({
           })}
         />
       ) : null}
-      {showingYouth ? null : view === "games" ? (
+      {showingYouth ? null : view === "packing" && hasPackingStats ? (
+        <PackingGuide />
+      ) : view === "games" ? (
         <SeniorVeoGames games={games} />
       ) : !side ? null : view === "reports" ? (
         <SeniorCoachReport

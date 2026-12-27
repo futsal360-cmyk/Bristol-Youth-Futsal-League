@@ -36,11 +36,12 @@ export function SeniorVeoGames({ games }: { games: SeniorFullGame[] }) {
   );
 }
 
-function playerHref(slug: string, view: "profile" | "manager" | "games" | "reports", team?: string, base = "/seniors") {
+function playerHref(slug: string, view: "profile" | "manager" | "games" | "reports" | "packing", team?: string, base = "/seniors") {
   const params = new URLSearchParams();
   if (view === "profile") params.set("view", "profile");
   if (view === "games") params.set("view", "games");
   if (view === "reports") params.set("view", "reports");
+  if (view === "packing") params.set("view", "packing");
   if (team) params.set("team", team);
   const query = params.toString();
   return query ? `${base}/${slug}?${query}` : `${base}/${slug}`;
@@ -53,13 +54,15 @@ export function SeniorProfileTabs({
   team,
   base = "/seniors",
   youthHref,
+  packing = false,
 }: {
   slug: string;
-  view: "profile" | "manager" | "games" | "reports" | "youth";
+  view: "profile" | "manager" | "games" | "reports" | "youth" | "packing";
   manager: boolean;
   team?: string;
   base?: string;
   youthHref?: string;
+  packing?: boolean;
 }) {
   const item = (on: boolean) =>
     `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
@@ -94,6 +97,15 @@ export function SeniorProfileTabs({
       {youthHref ? (
         <Link href={youthHref} aria-current={view === "youth" ? "page" : undefined} className={item(view === "youth")}>
           Youth
+        </Link>
+      ) : null}
+      {packing ? (
+        <Link
+          href={playerHref(slug, "packing", team, base)}
+          aria-current={view === "packing" ? "page" : undefined}
+          className={item(view === "packing")}
+        >
+          What is Packing?
         </Link>
       ) : null}
     </nav>
