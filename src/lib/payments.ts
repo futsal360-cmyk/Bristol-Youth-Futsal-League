@@ -234,9 +234,6 @@ export async function completeMembershipPayment(sessionId: string) {
   if (saved.errors.childName) {
     return { status: "already" as const, firstName: prepared.registration.child_first_name, email };
   }
-  if (saved.errors.number) {
-    return { status: "number" as const, firstName: prepared.registration.child_first_name, email };
-  }
   return { status: "error" as const };
 }
 

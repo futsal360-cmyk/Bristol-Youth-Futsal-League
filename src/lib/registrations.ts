@@ -225,13 +225,6 @@ export function prepareRegistration(
 const playerIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function duplicateMessage(body: string): SignupState {
-  if (body.includes("registrations_team_number")) {
-    return {
-      status: "error",
-      message: "That shirt number is already used on this team. Choose another number.",
-      errors: { number: "Already used on this team." },
-    };
-  }
   if (body.includes("registrations_team_child")) {
     return {
       status: "error",

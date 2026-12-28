@@ -17,7 +17,7 @@ create table if not exists public.registrations (
   shirt_number integer not null check (shirt_number between 1 and 99)
 );
 
-create unique index if not exists registrations_team_number_idx
+create index if not exists registrations_team_number_idx
   on public.registrations (team, shirt_number);
 
 create unique index if not exists registrations_team_child_idx
@@ -35,3 +35,8 @@ grant update on table public.registrations to service_role;
 alter table public.registrations drop constraint if exists registrations_position_check;
 alter table public.registrations add constraint registrations_position_check
   check (position in ('Goalkeeper', 'Outfielder', 'Fixo', 'Ala', 'Pivot'));
+
+-- Existing projects: more than one player on a team may share a shirt number.
+drop index if exists public.registrations_team_number_idx;
+create index if not exists registrations_team_number_idx
+  on public.registrations (team, shirt_number);

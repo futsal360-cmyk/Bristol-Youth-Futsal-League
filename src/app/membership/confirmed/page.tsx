@@ -35,7 +35,7 @@ async function PaymentResult({
   const result = sessionId ? await completeMembershipPayment(sessionId) : { status: "invalid" as const };
 
   const message = confirmationMessage(result.status, "firstName" in result ? result.firstName : undefined);
-  const paid = result.status === "registered" || result.status === "already" || result.status === "number";
+  const paid = result.status === "registered" || result.status === "already";
 
   return (
     <PageBand width="max-w-3xl" className="seniors-stage">
@@ -67,9 +67,6 @@ function confirmationMessage(status: string, firstName?: string) {
   }
   if (status === "already" && firstName) {
     return `${firstName} is already registered for that team. The players page shows that first name only.`;
-  }
-  if (status === "number" && firstName) {
-    return `${firstName}’s payment was received, but that shirt number is already used on the team. Email ${site.contact.email} or call ${site.contact.phone} and the league will sort it out. Do not pay again.`;
   }
   if (status === "unpaid") {
     return "The payment was not completed, so the player has not been registered.";
