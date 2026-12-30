@@ -7,9 +7,11 @@ import { signOutClub } from "@/app/login/actions";
 import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
+import { AwardOverlapGraphs } from "@/components/award-overlap-graphs";
 import { AwardCard, AwardHub } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs } from "@/components/senior-veo-games";
+import { buildAwardOverlaps } from "@/data/award-overlaps";
 import { awardCategories, buildAwardBoards, monthLabel, monthsIn, totalPeriod } from "@/data/senior-awards";
 import { loadPackingRecords, type LeaderboardGroup } from "@/data/senior-leaderboard";
 import { officialSideRecord, playersOfTheMonth, playersOnSide, seniorSides, sheetCountsFor, sideFromQuery, sideQuery, sideRecordsFor, type SeniorSide } from "@/data/senior-teams";
@@ -133,6 +135,13 @@ async function Leaderboard({
   const showMonth = requestedAward === "player-of-the-month";
   const award = selected || showMonth ? requestedAward : undefined;
   const category = awardCategories.find((item) => item.id === one(params.category)) ?? (selected ? awardCategories.find((item) => item.id === selected.category) : undefined);
+  const overlaps = buildAwardOverlaps({
+    matches: packing.matches,
+    side,
+    group,
+    period,
+    official,
+  });
 
   return (
     <PageBand className="seniors-stage youth-pack-stage">
@@ -222,7 +231,7 @@ async function Leaderboard({
           </div>
         </div>
       ) : (
-        <div className="mt-8">
+        <div className="mt-8 grid gap-6">
           <AwardHub
             hrefFor={(id) => leaderboardHref(side, group, period, undefined, id)}
             linked={namesLinked}
@@ -232,6 +241,7 @@ async function Leaderboard({
               winners: playersOfTheMonth(name, packing.matches).filter((row) => period === totalPeriod || row.month === period),
             }))}
           />
+          <AwardOverlapGraphs graphs={overlaps} linked={namesLinked} team={sideQuery(side)} />
         </div>
       )}
     </PageBand>

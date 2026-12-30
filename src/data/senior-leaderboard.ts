@@ -233,6 +233,7 @@ export type PackingMatch = {
   positiveInvolvement?: number;
   negativeTackles?: number;
   negativeRuns?: number;
+  shots?: number;
   // Competition code from the csv output league column, such as T2S.
   league?: string;
   // Weighted net for this match: the sheet's W columns, positive minus negative.
@@ -371,6 +372,7 @@ export function packingFromSheet(text: string): { totals: PackingTotals[]; match
       positiveInvolvement: pi,
       negativeTackles: nt,
       negativeRuns: nr,
+      shots,
       league: league || undefined,
       weighted: ppW + pdW + prW + piW - (npW + ndW + nrW + ntW),
     });
