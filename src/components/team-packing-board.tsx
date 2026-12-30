@@ -59,6 +59,7 @@ export function TeamPackingBoard({
   scorer,
   playerHrefs,
   compareSides = [...seniorSides],
+  view = "full",
 }: {
   games: SideGame[];
   side: string;
@@ -66,6 +67,7 @@ export function TeamPackingBoard({
   scorer: { name: string; href: string; goals: number } | null;
   playerHrefs?: Record<string, string>;
   compareSides?: string[];
+  view?: "full" | "squad" | "team";
 }) {
   const hrefFor = useCallback(
     (name: string) =>
@@ -118,8 +120,13 @@ export function TeamPackingBoard({
     });
   }
 
+  const showTeam = view !== "squad";
+  const showSquad = view !== "team";
+
   return (
     <div className="mt-5 grid gap-4">
+      {showTeam ? (
+      <>
       <section className="rounded-[1.75rem] border border-[#6d28d9]/40 bg-black/30 p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -283,6 +290,10 @@ export function TeamPackingBoard({
         )}
       </Fold>
 
+      </>
+      ) : null}
+
+      {showSquad ? (
       <Fold title="Squad">
         <div className="flex flex-wrap gap-1" role="group" aria-label="Packing focus">
           {focusChoices.map((item) => (
@@ -404,7 +415,9 @@ export function TeamPackingBoard({
           {rows.length === 0 ? <p className="mt-3 text-sm text-[#9aa6b6]">No recorded appearances in this view.</p> : null}
         </div>
       </Fold>
+      ) : null}
 
+      {showTeam ? (
       <Fold title="Against the team average">
         <p className="text-xs leading-5 text-[#9aa6b6]">
           The average uses established players and the developing sample. Limited data is left out. Every figure is per 20 minutes of that player’s own court time.
@@ -429,6 +442,7 @@ export function TeamPackingBoard({
         </div>
         {comparisons.length === 0 ? <p className="mt-3 text-sm text-[#9aa6b6]">Not enough players with two appearances in this view.</p> : null}
       </Fold>
+      ) : null}
     </div>
   );
 }

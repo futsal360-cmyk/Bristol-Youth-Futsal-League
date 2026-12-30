@@ -162,6 +162,29 @@ export function SeniorPlayerHubTabs({
   );
 }
 
+export function SeniorSquadViewTabs({
+  current,
+  squadHref,
+  teamHref,
+}: {
+  current: "squad" | "team";
+  squadHref: string;
+  teamHref: string;
+}) {
+  const item = (on: boolean) =>
+    `inline-flex rounded-full px-4 py-2 text-sm font-semibold transition ${on ? "bg-white text-[#1a1204] shadow-[0_8px_20px_rgba(0,0,0,0.25)]" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
+  return (
+    <nav className="mt-4 inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/10 bg-black/30 p-1" aria-label="Player statistics views">
+      <Link href={squadHref} aria-current={current === "squad" ? "page" : undefined} className={item(current === "squad")}>
+        Squad
+      </Link>
+      <Link href={teamHref} aria-current={current === "team" ? "page" : undefined} className={item(current === "team")}>
+        Team Statistics
+      </Link>
+    </nav>
+  );
+}
+
 export function SeniorSectionTabs({
   current,
   statsHref,

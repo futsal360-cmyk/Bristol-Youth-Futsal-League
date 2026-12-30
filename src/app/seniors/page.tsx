@@ -7,7 +7,7 @@ import { signOutSenior } from "@/app/login/seniors/actions";
 import { PageBand } from "@/components/page-band";
 import { SeniorLogo } from "@/components/senior-logo";
 import { SeniorsInstallHint } from "@/components/seniors-app";
-import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
+import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs, SeniorSquadViewTabs, SeniorVeoGames } from "@/components/senior-veo-games";
 import { loadSeniorFullGames } from "@/data/senior-veo";
 import { loadPackingRecords } from "@/data/senior-leaderboard";
 import { compareSnapshot, seniorGoalContext } from "@/data/senior-ratings";
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 export default function SeniorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[]; view?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading seniors…" brand="seniors" full />}>
@@ -49,9 +49,10 @@ function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function teamHref(side: SeniorSide, player: boolean) {
+function teamHref(side: SeniorSide, player: boolean, teamStats = false) {
   const params = new URLSearchParams();
   if (player) params.set("board", "team");
+  if (!player && teamStats) params.set("view", "team");
   if (side !== "Seniors") params.set("team", sideQuery(side));
   const query = params.toString();
   return query ? `/seniors?${query}` : "/seniors";
@@ -60,7 +61,7 @@ function teamHref(side: SeniorSide, player: boolean) {
 async function SeniorsHome({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; team?: string | string[]; board?: string | string[]; view?: string | string[] }>;
 }) {
   const senior = await readSeniorAccess();
   if (!senior) redirect("/login/seniors");
@@ -69,6 +70,7 @@ async function SeniorsHome({
   if (playerOnly && one(params.board) !== "team" && one(params.tab) !== "veo") redirect(seniorHome(senior));
   const signedInHere = await readSeniorSession();
   const games = one(params.tab) === "veo";
+  const teamStats = !playerOnly && one(params.view) === "team";
   const side = sideFromQuery(one(params.team)) ?? "Seniors";
   const [squad, leagueSquad, packing] = await Promise.all([loadFullTimeSquad(), loadNationalLeague(), loadPackingRecords()]);
   const players = playersOnSide(side, packing.matches, squad, leagueSquad).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
@@ -122,19 +124,26 @@ async function SeniorsHome({
           youthHref={isLeagueAdmin(senior) ? "/seniors/youth" : undefined}
         />
       )}
-      {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide, playerOnly)} />}
+      {games ? null : <SeniorSideTabs current={side} hrefFor={(name) => teamHref(name as SeniorSide, playerOnly, teamStats)} />}
+      {games || playerOnly ? null : (
+        <SeniorSquadViewTabs
+          current={teamStats ? "team" : "squad"}
+          squadHref={teamHref(side, false)}
+          teamHref={teamHref(side, false, true)}
+        />
+      )}
       {games ? null : (
         <>
           {recordNotice ? <p className="mt-4 rounded-2xl border border-[#e8b84a]/30 bg-[#e8b84a]/10 px-4 py-3 text-sm leading-6 text-[#f3d48a]">{recordNotice}</p> : null}
           {packing.fresh ? null : <p className="mt-4 rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-6 text-white/70">The packing sheet could not be loaded. Refresh the page to read it again.</p>}
-          <TeamPackingBoard games={packing.matches} side={side} linked={!playerOnly} scorer={scorer ?? null} />
+          <TeamPackingBoard games={packing.matches} side={side} linked={!playerOnly} scorer={scorer ?? null} view={playerOnly ? "full" : teamStats ? "team" : "squad"} />
         </>
       )}
       </div>
 
       {games ? (
         <SeniorVeoGames games={await loadSeniorFullGames()} />
-      ) : senior.staff ? (
+      ) : senior.staff && teamStats ? (
         <SeniorCompare
           side={side}
           players={players.flatMap((player) => {
