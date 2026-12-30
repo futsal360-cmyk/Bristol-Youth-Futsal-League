@@ -9,8 +9,10 @@ import { matchMonth, totalPeriod, type OfficialLine } from "@/data/senior-awards
 import { averagePackingRating, type SeniorSide } from "@/data/senior-teams";
 
 // Overlap graphs use the same packing sheet as the awards cabinet.
-// A player needs two games for the selected team. Each circle holds the top
-// quarter of that squad for one measure. Ties at the cutoff stay in the circle.
+// A player needs two games for the selected team. Packing games and official
+// appearances both count, matching Golden Boot. Packing time is still required
+// so shots, dribbles, and the other rates can be drawn. Each circle holds the
+// top quarter of that squad for one measure. Ties at the cutoff stay in the circle.
 
 export type OverlapMetric = {
   id: string;
@@ -78,6 +80,18 @@ function periodMatches(matches: readonly PackingMatch[], side: SeniorSide, perio
   return matches.filter((match) => match.side === side && (period === totalPeriod || matchMonth(match.date) === period));
 }
 
+function overlapNameKey(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+function officialByKey(official: OfficialLine[] | null) {
+  return new Map((official ?? []).map((line) => [overlapNameKey(line.name), line]));
+}
+
 function squadRows(
   matches: readonly PackingMatch[],
   side: SeniorSide,
@@ -117,13 +131,16 @@ function squadRows(
     current.weighted += match.weighted ?? match.positive - match.negative;
     byName.set(match.name, current);
   }
-  const officialByName = new Map((official ?? []).map((line) => [line.name, line]));
+  const officialLines = officialByKey(official);
   return [...byName.values()]
-    .filter((row) => row.appearances >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group))
+    .filter((row) => {
+      const officialGames = officialLines.get(overlapNameKey(row.name))?.appearances ?? 0;
+      return Math.max(row.appearances, officialGames) >= minimumLeaderboardMatches && row.time > 0 && inGroup(row.name, group);
+    })
     .map((row) => ({
       ...row,
       rating: averagePackingRating(row.name, side, matches),
-      goals: official ? (officialByName.get(row.name)?.goals ?? 0) : null,
+      goals: official ? (officialLines.get(overlapNameKey(row.name))?.goals ?? 0) : null,
     }));
 }
 

@@ -115,9 +115,10 @@ async function Leaderboard({
   const requested = one(params.month);
   const period = requested && months.includes(requested) ? requested : totalPeriod;
   const goalsAvailable = side === "Seniors" ? squad !== null : leagueSquad !== null;
+  const officialNames = [...new Set([...roster, ...sideMatches.map((match) => match.name)])];
   const official =
     goalsAvailable && period === totalPeriod
-      ? roster.flatMap((player) => {
+      ? officialNames.flatMap((player) => {
           const record = officialSideRecord(player, side, squad, leagueSquad);
           return record ? [{ name: player, appearances: record.appearances, goals: record.goals }] : [];
         })
