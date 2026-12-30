@@ -270,7 +270,7 @@ export function LeagueRecord({
   if (!record || lines.length === 0) return null;
 
   return (
-    <section className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
+    <section id="national-league-record" className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">National Futsal League</h2>
         <a href={record.profileUrl} className="text-sm font-semibold text-[#f3d48a] underline-offset-4 hover:underline">

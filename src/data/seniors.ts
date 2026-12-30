@@ -40,6 +40,10 @@ export const seniorPlayers = [
   "Cosmo Browne",
   "Freddie Morley",
   "Adam Johnston",
+  "Pablo Benitez Dorado",
+  "Lucas Saviano Rodriguez",
+  "Kevin Arulson Rose Prakash",
+  "Rauri O'Brien",
 ] as const;
 
 export type SeniorPlayerName = (typeof seniorPlayers)[number];

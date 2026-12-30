@@ -42,6 +42,10 @@ const sheetPlayerNames: Record<string, SeniorPlayerName> = {
   jono: "Jono Tyrrell",
   dylan: "Dylan Danhawoor",
   erfan: "Erfan Abbasi",
+  pablo: "Pablo Benitez Dorado",
+  kevin: "Kevin Arulson Rose Prakash",
+  lucas: "Lucas Saviano Rodriguez",
+  rauri: "Rauri O'Brien",
 };
 
 export function sheetPlayerName(raw: string): string | null {

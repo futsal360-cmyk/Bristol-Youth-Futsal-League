@@ -140,17 +140,17 @@ export function MonthAwards({ awards }: { awards: PlayerOfTheMonth[] }) {
           <div
             tabIndex={0}
             className="flex items-center gap-2 rounded-2xl border border-[#7ad7ff]/45 bg-[#0c1c2e] py-1.5 pl-1.5 pr-4 shadow-[0_10px_24px_rgba(59,109,255,0.28)] outline-none focus-visible:ring-2 focus-visible:ring-[#7ad7ff]"
-            aria-label={`Player of the month ${award.label}. ${award.matches.map((match) => `${match.opponent} ${matchRatingText(match.rating)}`).join(", ")}`}
+            aria-label={`Player of the term ${award.label}. ${award.matches.map((match) => `${match.opponent} ${matchRatingText(match.rating)}`).join(", ")}`}
           >
             <MonthMedal id={`potm-${award.month}`} />
             <span>
-              <span className="block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#9aefff]">Player of the month</span>
+              <span className="block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#9aefff]">Player of the term</span>
               <span className="mt-0.5 block text-sm font-black tracking-tight text-white">{award.label}</span>
             </span>
             <span className="ml-2 text-lg font-black tabular-nums text-[#e7f8ff]">{matchRatingText(award.average)}</span>
           </div>
           <div className="potm-games pointer-events-none absolute left-0 top-full z-50 mt-2 hidden w-72 rounded-2xl border border-white/15 p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.55)] group-hover:block group-focus-within:block">
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Games that month</p>
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#e8b84a]">Games that term</p>
             <ul className="mt-2 space-y-2">
               {award.matches.map((match) => (
                 <li key={`${award.month}-${match.opponent}`} className="flex items-center justify-between gap-3 text-sm">
@@ -189,7 +189,7 @@ export function PlayerOfTheMonthBoard({
   const latest = awards[0];
   const earlier = awards.slice(1);
   return (
-    <Board kicker="Player of the month" title={latest ? latest.label : "No winner yet"}>
+    <Board kicker="Player of the term" title={latest ? latest.label : "No winner yet"}>
       {latest ? (
         <>
           <div className="leaderboard-slot leaderboard-slot-1 flex items-center gap-3 rounded-2xl px-3 py-3">
@@ -219,7 +219,7 @@ export function PlayerOfTheMonthBoard({
           ) : null}
         </>
       ) : (
-        <p className="text-sm text-white/70">No finished month has a player with two games yet.</p>
+        <p className="text-sm text-white/70">No finished term has a player with two games yet.</p>
       )}
     </Board>
   );

@@ -6051,3 +6051,553 @@ html[data-seniors-app="true"] .seniors-app-shell.player-profile-stage:has(.playe
     width: min(100%, 17.4rem);
   }
 }
+
+.overlap-card {
+  isolation: isolate;
+}
+
+.overlap-shell {
+  padding: 1.05rem 0.85rem 1.15rem;
+}
+
+.overlap-intro {
+  padding: 0 0.2rem;
+}
+
+.overlap-kicker {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f3d48a;
+}
+
+.overlap-intro h2 {
+  margin: 0.35rem 0 0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.overlap-intro > p:last-child {
+  margin: 0.55rem 0 0;
+  max-width: 38rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #c5d0dc;
+}
+
+.overlap-tab-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.overlap-tabs {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 0.28rem;
+  overflow-x: auto;
+  padding: 0.22rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(8 10 22 / 0.38);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  scrollbar-width: none;
+}
+
+.overlap-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.overlap-tab {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: rgb(255 255 255 / 0.72);
+  background: transparent;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.overlap-tab:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.overlap-tab.is-active {
+  color: #1a1204;
+  background: linear-gradient(180deg, #fff6d2 0%, #f0c14a 100%);
+  box-shadow: 0 8px 18px rgb(240 193 74 / 0.28);
+}
+
+.overlap-tab:focus-visible {
+  outline: 2px solid #f3d48a;
+  outline-offset: 2px;
+}
+
+.overlap-swipe-hint {
+  display: none;
+  margin: 0;
+  flex: none;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(243 212 138 / 0.8);
+}
+
+.overlap-scroller {
+  display: flex;
+  margin-top: 0.9rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+
+.overlap-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.overlap-scroller.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.overlap-slide {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 100%;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.overlap-panel {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(90% 70% at 0% 0%, rgb(125 255 168 / 0.12), transparent 46%),
+    radial-gradient(80% 60% at 100% 0%, rgb(196 181 253 / 0.16), transparent 50%),
+    linear-gradient(180deg, rgb(18 16 36 / 0.55), rgb(10 12 24 / 0.42));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.overlap-panel-head {
+  padding: 0.95rem 0.95rem 0.2rem;
+}
+
+.overlap-panel-head h3 {
+  margin: 0.28rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.overlap-summary {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #c5d0dc;
+}
+
+.overlap-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overlap-metrics li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.86);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.overlap-metrics span {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+}
+
+.overlap-empty-banner {
+  margin: 0.7rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #f3d48a;
+}
+
+.overlap-panel-body {
+  padding: 0.35rem 0.55rem 0.9rem;
+}
+
+.overlap-diagram-wrap {
+  min-width: 0;
+}
+
+.overlap-diagram {
+  position: relative;
+  width: min(100%, 26.5rem);
+  margin: 0.15rem auto 0;
+  aspect-ratio: 5 / 6.25;
+  overflow: visible;
+}
+
+.overlap-diagram-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.overlap-empty {
+  position: absolute;
+  inset-inline: 1.5rem;
+  top: 42%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #c5d0dc;
+}
+
+.overlap-region {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 7.6rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem 0.12rem;
+  transform: translate(-50%, -50%);
+}
+
+.overlap-region[data-region="001"] {
+  max-width: 11.2rem;
+}
+
+.overlap-region[data-region="100"],
+.overlap-region[data-region="010"] {
+  max-width: 6.8rem;
+}
+
+.overlap-region.is-many,
+.overlap-region.is-crowd,
+.overlap-region.is-pack {
+  flex-direction: row;
+}
+
+.overlap-region.is-crowd {
+  max-width: 8.4rem;
+}
+
+.overlap-region[data-region="001"].is-crowd,
+.overlap-region[data-region="001"].is-many {
+  max-width: 11.4rem;
+}
+
+.overlap-region.is-pack {
+  max-width: 9.6rem;
+}
+
+.overlap-chip {
+  display: flex;
+  width: 3.15rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+}
+
+.overlap-region.is-crowd .overlap-chip,
+.overlap-region.is-pack .overlap-chip {
+  width: 2.7rem;
+}
+
+.overlap-region.is-crowd .overlap-face,
+.overlap-region.is-pack .overlap-face {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.overlap-region.is-crowd .overlap-chip-name,
+.overlap-region.is-pack .overlap-chip-name {
+  max-width: 2.7rem;
+  font-size: 0.5rem;
+}
+
+.overlap-region.is-pack .overlap-chip {
+  width: 2.35rem;
+}
+
+.overlap-region.is-pack .overlap-face {
+  width: 1.18rem;
+  height: 1.18rem;
+}
+
+.overlap-region.is-pack .overlap-chip-name {
+  max-width: 2.35rem;
+  font-size: 0.46rem;
+}
+
+.overlap-chip-link:hover {
+  filter: brightness(1.12);
+}
+
+.overlap-face {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: top;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28), 0 6px 14px rgb(0 0 0 / 0.28);
+}
+
+.overlap-face-fallback {
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 0.52rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.overlap-chip-name {
+  max-width: 3.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.overlap-centre-note {
+  margin: 0.15rem 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.overlap-regions {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overlap-region-card {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1rem;
+  padding: 0.55rem 0.7rem 0.6rem;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.overlap-region-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3d48a;
+}
+
+.overlap-region-dots {
+  display: inline-flex;
+  gap: 0.16rem;
+}
+
+.overlap-region-dots span {
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 1px solid;
+  border-radius: 999px;
+  opacity: 0.35;
+}
+
+.overlap-region-dots span.is-on {
+  opacity: 1;
+}
+
+.overlap-region-players {
+  display: grid;
+  gap: 0.28rem;
+  margin: 0.38rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overlap-region-players li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+  font-size: 0.84rem;
+}
+
+.overlap-player-name {
+  font-weight: 700;
+  color: #fff;
+}
+
+a.overlap-player-name {
+  text-decoration: underline;
+  text-decoration-color: rgb(240 193 74 / 0.5);
+  text-underline-offset: 0.22em;
+}
+
+.overlap-player-values {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: #ffe7a3;
+}
+
+.overlap-pager {
+  display: flex;
+  justify-content: center;
+  gap: 0.32rem;
+  margin-top: 0.75rem;
+}
+
+.overlap-pager span {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.overlap-pager span.is-active {
+  width: 1.05rem;
+  background: #f0c14a;
+}
+
+@media (min-width: 640px) {
+  .overlap-shell {
+    padding: 1.45rem 1.35rem 1.5rem;
+  }
+
+  .overlap-intro h2 {
+    font-size: 1.7rem;
+  }
+
+  .overlap-tab {
+    padding: 0.46rem 0.86rem;
+    font-size: 0.74rem;
+  }
+
+  .overlap-panel-head {
+    padding: 1.15rem 1.2rem 0.25rem;
+  }
+
+  .overlap-panel-head h3 {
+    font-size: 1.35rem;
+  }
+
+  .overlap-panel-body {
+    padding: 0.45rem 1rem 1.15rem;
+  }
+
+  .overlap-region.is-many {
+    flex-direction: row;
+  }
+
+  .overlap-face {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .overlap-chip {
+    width: 3.45rem;
+  }
+
+  .overlap-chip-name {
+    max-width: 4.4rem;
+    font-size: 0.6rem;
+  }
+
+  .overlap-region.is-crowd .overlap-chip,
+  .overlap-region.is-pack .overlap-chip {
+    width: 2.9rem;
+  }
+
+  .overlap-region.is-crowd .overlap-face,
+  .overlap-region.is-pack .overlap-face {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+
+  .overlap-region.is-crowd .overlap-chip-name,
+  .overlap-region.is-pack .overlap-chip-name {
+    max-width: 2.9rem;
+    font-size: 0.54rem;
+  }
+}
+
+@media (min-width: 720px) {
+  .overlap-swipe-hint {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 900px) {
+  .overlap-panel-body.has-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(16.5rem, 0.88fr);
+    gap: 0.4rem 1.1rem;
+    align-items: start;
+  }
+
+  .overlap-diagram {
+    width: min(100%, 32rem);
+  }
+
+  .overlap-region[data-region="001"] {
+    max-width: 13rem;
+  }
+
+  .overlap-regions {
+    margin-top: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlap-scroller,
+  .overlap-tab {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}

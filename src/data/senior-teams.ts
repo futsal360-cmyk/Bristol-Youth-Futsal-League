@@ -409,42 +409,79 @@ function monthLabel(month: string) {
   return name ? `${name} ${year}` : month;
 }
 
-// A finished month only. The current month can still change, so it is not awarded yet.
+// The packing season starts in September. Terms are the two-month pairs that
+// follow from that: Sep–Oct, Nov–Dec, Jan–Feb, Mar–Apr, May–Jun, Jul–Aug.
+// A month with no games still belongs to its pair, so a lone September sits in
+// September–October rather than being awarded on its own.
+export function termStartMonth(month: string) {
+  const year = month.slice(0, 4);
+  const part = Number(month.slice(5, 7));
+  if (!/^\d{4}$/.test(year) || !Number.isInteger(part) || part < 1 || part > 12) return month;
+  const start = part % 2 === 1 ? part : part - 1;
+  return `${year}-${String(start).padStart(2, "0")}`;
+}
+
+export function termLabel(term: string) {
+  const start = Number(term.slice(5, 7));
+  const year = term.slice(0, 4);
+  const first = monthNames[start - 1];
+  const second = monthNames[start];
+  if (!first || !second || !/^\d{4}$/.test(year)) return monthLabel(term);
+  return `${first}–${second} ${year}`;
+}
+
+export function awardInPeriod(award: { month: string }, period: string) {
+  return period === "total" || award.month === period || termStartMonth(period) === award.month;
+}
+
+function currentMonthKey(now: Date) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function termEndMonth(term: string) {
+  const start = Number(term.slice(5, 7));
+  if (!Number.isInteger(start) || start < 1 || start > 11) return term;
+  return `${term.slice(0, 4)}-${String(start + 1).padStart(2, "0")}`;
+}
+
+// A finished term only. The current term can still change, so it is not awarded yet.
 export function playersOfTheMonth(side: SeniorSide, games: readonly SideGame[], now = new Date()): PlayerOfTheMonth[] {
-  const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const current = currentMonthKey(now);
   const names = [...new Set(games.filter((game) => game.side === side).map((game) => game.name))];
   const winners = new Map<string, PlayerOfTheMonth>();
   for (const name of names) {
-    const byMonth = new Map<string, ReturnType<typeof matchesForSide>>();
+    const byTerm = new Map<string, ReturnType<typeof matchesForSide>>();
     for (const match of matchesForSide(name, side, games)) {
       const month = match.date?.slice(0, 7) ?? "";
-      if (!month || month >= current || match.rating == null) continue;
-      const rows = byMonth.get(month) ?? [];
+      if (!month || match.rating == null) continue;
+      const term = termStartMonth(month);
+      if (termEndMonth(term) >= current) continue;
+      const rows = byTerm.get(term) ?? [];
       rows.push(match);
-      byMonth.set(month, rows);
+      byTerm.set(term, rows);
     }
-    for (const [month, rows] of byMonth) {
+    for (const [term, rows] of byTerm) {
       if (rows.length < minimumSideGames) continue;
       const average = averageMatchRating(rows);
       if (average == null) continue;
       const ordered = [...rows].sort((left, right) => (left.date ?? "").localeCompare(right.date ?? ""));
       const next = {
         name,
-        month,
-        label: monthLabel(month),
+        month: term,
+        label: termLabel(term),
         games: ordered.length,
         average,
         matches: ordered.flatMap((row) =>
           row.rating == null ? [] : [{ opponent: row.opponent, rating: row.rating, score: row.score, result: row.result }],
         ),
       };
-      const currentWinner = winners.get(month);
+      const currentWinner = winners.get(term);
       const better =
         !currentWinner ||
         next.average > currentWinner.average ||
         (next.average === currentWinner.average &&
           (next.games > currentWinner.games || (next.games === currentWinner.games && next.name.localeCompare(currentWinner.name, "en") < 0)));
-      if (better) winners.set(month, next);
+      if (better) winners.set(term, next);
     }
   }
   return [...winners.values()].sort((left, right) => right.month.localeCompare(left.month));

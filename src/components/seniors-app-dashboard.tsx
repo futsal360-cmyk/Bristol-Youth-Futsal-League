@@ -207,9 +207,9 @@ export function SeniorsAppDashboard({
             note="Highest match mark"
           />
           <Milestone
-            label="Monthly"
+            label="Term"
             value={awards.length > 0 ? String(awards.length) : "—"}
-            note={awards[0]?.label ?? "No monthly award yet"}
+            note={awards[0]?.label ?? "No term award yet"}
           />
         </div>
         {medals.length > 0 ? (
@@ -292,10 +292,10 @@ export function SeniorsAppAwards({
       <section className="seniors-app-welcome">
         <p className="text-[0.65rem] font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Futsal 360 · {side}</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-white">Awards</h1>
-        <p className="mt-2 text-sm leading-6 text-[#c5d0dc]">Your top-three finishes and monthly awards for this team.</p>
+        <p className="mt-2 text-sm leading-6 text-[#c5d0dc]">Your top-three finishes and term awards for this team.</p>
       </section>
       {awards.length > 0 ? (
-        <AppSection kicker="Month" title="Player of the month">
+        <AppSection kicker="Term" title="Player of the term">
           <ul className="grid gap-2">
             {awards.map((award) => (
               <li key={award.month} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">

@@ -71,13 +71,13 @@ export function AwardHub({
         <div className="px-4 py-6 sm:px-6 sm:py-7">
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#7ad7ff]/15 shadow-[0_0_18px_rgba(122,215,255,0.35)]">
-              <AwardIcon id="player-of-the-month" />
+              <AwardIcon id="player-of-the-term" />
             </span>
             <div>
               <h2 id="potm-heading" className="text-xl font-black tracking-tight text-white sm:text-2xl">
-                Player of the month
+                Player of the term
               </h2>
-              <p className="text-sm text-[#9aa6b6]">Latest winner for each team</p>
+              <p className="text-sm text-[#9aa6b6]">Latest winner for each team, over a two-month term</p>
             </div>
           </div>
           <ul className="mt-5 grid gap-3 lg:grid-cols-3">

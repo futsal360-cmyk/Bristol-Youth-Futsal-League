@@ -1,26 +1,34 @@
+"use client";
+
 import Link from "next/link";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overlapRegionLabel, type OverlapGraph, type OverlapPlayer } from "@/data/award-overlaps";
 import { seniorPortrait } from "@/data/senior-profiles";
 import { seniorBySlug, seniorSlug } from "@/data/seniors";
 
 const circleTone = [
-  { fill: "rgba(125, 255, 168, 0.16)", stroke: "#7dffa8", label: "#b8ffd0" },
-  { fill: "rgba(196, 181, 253, 0.18)", stroke: "#c4b5fd", label: "#ddd6fe" },
-  { fill: "rgba(232, 184, 74, 0.16)", stroke: "#e8b84a", label: "#f3d48a" },
+  { fill: "rgba(125, 255, 168, 0.18)", stroke: "#7dffa8", label: "#c8ffd8" },
+  { fill: "rgba(196, 181, 253, 0.2)", stroke: "#c4b5fd", label: "#e4dcff" },
+  { fill: "rgba(232, 184, 74, 0.18)", stroke: "#e8b84a", label: "#f6d98a" },
 ] as const;
 
 const regionSpot: Record<string, { left: string; top: string }> = {
-  "100": { left: "21%", top: "37%" },
-  "010": { left: "79%", top: "37%" },
-  "001": { left: "50%", top: "75%" },
-  "110": { left: "50%", top: "32%" },
-  "101": { left: "34%", top: "53%" },
-  "011": { left: "66%", top: "53%" },
-  "111": { left: "50%", top: "48%" },
+  "100": { left: "22%", top: "36%" },
+  "010": { left: "78%", top: "36%" },
+  "001": { left: "50%", top: "62%" },
+  "110": { left: "50%", top: "31%" },
+  "101": { left: "33%", top: "49%" },
+  "011": { left: "67%", top: "49%" },
+  "111": { left: "50%", top: "45%" },
 };
 
 function regionKey(circles: [boolean, boolean, boolean]) {
   return circles.map((on) => (on ? "1" : "0")).join("");
+}
+
+function diagramUnit(unit: string, lowerIsBetter?: boolean) {
+  if (lowerIsBetter) return "lower is better";
+  return unit;
 }
 
 function shortName(name: string) {
@@ -32,14 +40,14 @@ function shortName(name: string) {
 function Face({ name }: { name: string }) {
   const image = seniorPortrait(name);
   if (image) {
-    return <img src={image} alt="" width={28} height={28} loading="lazy" className="h-6 w-6 rounded-full object-cover object-top ring-1 ring-white/25 sm:h-7 sm:w-7" />;
+    return <img src={image} alt="" width={32} height={32} loading="lazy" className="overlap-face" />;
   }
   const initials = name
     .split(" ")
     .slice(0, 2)
     .map((part) => part[0] ?? "")
     .join("");
-  return <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-[0.55rem] font-black text-white ring-1 ring-white/20 sm:h-7 sm:w-7 sm:text-[0.6rem]">{initials}</span>;
+  return <span className="overlap-face overlap-face-fallback">{initials}</span>;
 }
 
 function PlayerChip({
@@ -56,19 +64,19 @@ function PlayerChip({
   const body = (
     <>
       <Face name={player.name} />
-      <span className="max-w-[3.3rem] truncate text-center text-[0.58rem] font-bold leading-3 text-white sm:max-w-[4.6rem] sm:text-[0.62rem]">{label}</span>
+      <span className="overlap-chip-name">{label}</span>
     </>
   );
   if (!linked || !seniorBySlug(seniorSlug(player.name))) {
     return (
-      <span className="flex w-[3.1rem] flex-col items-center gap-0.5 sm:w-[3.4rem]" title={title}>
+      <span className="overlap-chip" title={title}>
         {body}
       </span>
     );
   }
   const href = team ? `/seniors/${seniorSlug(player.name)}?team=${team}` : `/seniors/${seniorSlug(player.name)}`;
   return (
-    <Link href={href} className="flex w-[3.1rem] flex-col items-center gap-0.5 hover:brightness-110 sm:w-[3.4rem]" title={title}>
+    <Link href={href} className="overlap-chip overlap-chip-link" title={title}>
       {body}
     </Link>
   );
@@ -81,35 +89,45 @@ function OverlapDiagram({ graph, linked, team }: { graph: OverlapGraph; linked: 
     grouped.set(key, [...(grouped.get(key) ?? []), player]);
   }
   const centre = grouped.get("111") ?? [];
+  const glowId = `overlap-glow-${graph.id}`;
 
   return (
-    <div>
-      <div className="relative mx-auto aspect-[5/5.6] w-full max-w-[34rem]">
-        <svg viewBox="0 0 560 630" className="absolute inset-0 h-full w-full" aria-hidden="true">
+    <div className="overlap-diagram-wrap">
+      <div className="overlap-diagram">
+        <svg viewBox="0 0 560 700" className="overlap-diagram-svg" aria-hidden="true">
+          <defs>
+            <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
           <text x="36" y="36" fill={circleTone[0].label} fontSize="16" fontWeight="800">
             {graph.metrics[0].label}
           </text>
           <text x="36" y="54" fill="rgba(255,255,255,0.55)" fontSize="11">
-            {graph.metrics[0].unit}
+            {diagramUnit(graph.metrics[0].unit, graph.metrics[0].lowerIsBetter)}
           </text>
           <text x="524" y="36" textAnchor="end" fill={circleTone[1].label} fontSize="16" fontWeight="800">
             {graph.metrics[1].label}
           </text>
           <text x="524" y="54" textAnchor="end" fill="rgba(255,255,255,0.55)" fontSize="11">
-            {graph.metrics[1].unit}
+            {diagramUnit(graph.metrics[1].unit, graph.metrics[1].lowerIsBetter)}
           </text>
-          <circle cx="200" cy="250" r="132" fill={circleTone[0].fill} stroke={circleTone[0].stroke} strokeWidth="2.2" />
-          <circle cx="360" cy="250" r="132" fill={circleTone[1].fill} stroke={circleTone[1].stroke} strokeWidth="2.2" />
-          <circle cx="280" cy="378" r="132" fill={circleTone[2].fill} stroke={circleTone[2].stroke} strokeWidth="2.2" />
-          <text x="280" y="590" textAnchor="middle" fill={circleTone[2].label} fontSize="16" fontWeight="800">
+          <circle cx="200" cy="250" r="132" fill={circleTone[0].fill} stroke={circleTone[0].stroke} strokeWidth="2.4" filter={`url(#${glowId})`} />
+          <circle cx="360" cy="250" r="132" fill={circleTone[1].fill} stroke={circleTone[1].stroke} strokeWidth="2.4" filter={`url(#${glowId})`} />
+          <circle cx="280" cy="378" r="132" fill={circleTone[2].fill} stroke={circleTone[2].stroke} strokeWidth="2.4" filter={`url(#${glowId})`} />
+          <text x="280" y="656" textAnchor="middle" fill={circleTone[2].label} fontSize="16" fontWeight="800">
             {graph.metrics[2].label}
           </text>
-          <text x="280" y="608" textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="11">
-            {graph.metrics[2].unit}
+          <text x="280" y="676" textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="11">
+            {diagramUnit(graph.metrics[2].unit, graph.metrics[2].lowerIsBetter)}
           </text>
         </svg>
         {graph.players.length === 0 ? (
-          <p className="absolute inset-x-8 top-[42%] text-center text-sm leading-6 text-[#9aa6b6]">{graph.empty ?? "Nobody is in the top quarter yet."}</p>
+          <p className="overlap-empty">{graph.empty ?? "Nobody is in the top quarter yet."}</p>
         ) : (
           Object.entries(regionSpot).map(([key, spot]) => {
             const players = grouped.get(key) ?? [];
@@ -117,7 +135,9 @@ function OverlapDiagram({ graph, linked, team }: { graph: OverlapGraph; linked: 
             return (
               <div
                 key={key}
-                className={`absolute flex max-w-[8.4rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 ${players.length > 1 ? "flex-col sm:flex-row sm:flex-wrap" : ""}`}
+                data-region={key}
+                data-count={players.length}
+                className={`overlap-region ${players.length > 1 ? "is-many" : ""} ${players.length > 2 ? "is-crowd" : ""} ${players.length > 4 ? "is-pack" : ""}`}
                 style={{ left: spot.left, top: spot.top }}
               >
                 {players.map((player) => (
@@ -129,7 +149,7 @@ function OverlapDiagram({ graph, linked, team }: { graph: OverlapGraph; linked: 
         )}
       </div>
       {graph.players.length > 0 && centre.length === 0 ? (
-        <p className="mt-1 text-center text-xs font-semibold text-white/55">No player is in the top quarter for all three.</p>
+        <p className="overlap-centre-note">No player is in the top quarter for all three.</p>
       ) : null}
     </div>
   );
@@ -143,28 +163,35 @@ function RegionList({ graph, linked, team }: { graph: OverlapGraph; linked: bool
     grouped.set(key, [...(grouped.get(key) ?? []), player]);
   }
   return (
-    <ul className="mt-4 grid gap-2">
+    <ul className="overlap-regions">
       {order.map((key) => {
         const players = grouped.get(key) ?? [];
         if (players.length === 0) return null;
         const circles = [key[0] === "1", key[1] === "1", key[2] === "1"] as [boolean, boolean, boolean];
         return (
-          <li key={key} className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2">
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#f3d48a]">{overlapRegionLabel(circles, graph.metrics)}</p>
-            <ul className="mt-1 grid gap-1">
+          <li key={key} className="overlap-region-card">
+            <p className="overlap-region-label">
+              <span className="overlap-region-dots" aria-hidden="true">
+                {circles.map((on, index) => (
+                  <span key={graph.metrics[index].id} className={on ? "is-on" : ""} style={{ background: on ? circleTone[index].stroke : "transparent", borderColor: circleTone[index].stroke }} />
+                ))}
+              </span>
+              {overlapRegionLabel(circles, graph.metrics)}
+            </p>
+            <ul className="overlap-region-players">
               {players.map((player) => (
-                <li key={player.name} className="flex items-baseline justify-between gap-3 text-sm">
+                <li key={player.name}>
                   {linked && seniorBySlug(seniorSlug(player.name)) ? (
                     <Link
                       href={team ? `/seniors/${seniorSlug(player.name)}?team=${team}` : `/seniors/${seniorSlug(player.name)}`}
-                      className="font-semibold text-white underline decoration-[#f0c14a]/50 underline-offset-4 hover:decoration-[#f0c14a]"
+                      className="overlap-player-name"
                     >
                       {player.name}
                     </Link>
                   ) : (
-                    <span className="font-semibold text-white">{player.name}</span>
+                    <span className="overlap-player-name">{player.name}</span>
                   )}
-                  <span className="shrink-0 tabular-nums text-[#ffe7a3]">{player.values.join(" · ")}</span>
+                  <span className="overlap-player-values">{player.values.join(" · ")}</span>
                 </li>
               ))}
             </ul>
@@ -172,6 +199,31 @@ function RegionList({ graph, linked, team }: { graph: OverlapGraph; linked: bool
         );
       })}
     </ul>
+  );
+}
+
+function GraphPanel({ graph, linked, team }: { graph: OverlapGraph; linked: boolean; team?: string }) {
+  return (
+    <article className="overlap-panel">
+      <header className="overlap-panel-head">
+        <p className="overlap-kicker">Top quarter overlap</p>
+        <h3>{graph.title}</h3>
+        <p className="overlap-summary">{graph.summary}</p>
+        <ul className="overlap-metrics">
+          {graph.metrics.map((metric, index) => (
+            <li key={metric.id}>
+              <span style={{ background: circleTone[index].stroke }} />
+              {metric.label}
+            </li>
+          ))}
+        </ul>
+        {graph.empty && graph.players.length === 0 ? <p className="overlap-empty-banner">{graph.empty}</p> : null}
+      </header>
+      <div className={`overlap-panel-body ${graph.players.length > 0 ? "has-list" : ""}`}>
+        <OverlapDiagram graph={graph} linked={linked} team={team} />
+        {graph.players.length > 0 ? <RegionList graph={graph} linked={linked} team={team} /> : null}
+      </div>
+    </article>
   );
 }
 
@@ -184,31 +236,195 @@ export function AwardOverlapGraphs({
   linked: boolean;
   team?: string;
 }) {
+  const reactId = useId();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const dragRef = useRef<{ pointerId: number; startX: number; startScroll: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const [active, setActive] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const goTo = useCallback((index: number, behavior: ScrollBehavior = "smooth") => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const next = Math.max(0, Math.min(graphs.length - 1, index));
+    const slide = scroller.children[next] as HTMLElement | undefined;
+    scroller.scrollTo({ left: slide?.offsetLeft ?? next * scroller.clientWidth, behavior });
+    setActive(next);
+  }, [graphs.length]);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const sync = () => {
+      const slides = [...scroller.children] as HTMLElement[];
+      const index = slides.reduce((best, slide, slideIndex) => {
+        const distance = Math.abs(slide.offsetLeft - scroller.scrollLeft);
+        const bestDistance = Math.abs((slides[best]?.offsetLeft ?? 0) - scroller.scrollLeft);
+        return distance < bestDistance ? slideIndex : best;
+      }, 0);
+      setActive(Math.max(0, Math.min(graphs.length - 1, index)));
+    };
+    scroller.addEventListener("scroll", sync, { passive: true });
+    const onResize = () => {
+      const slide = scroller.children[active] as HTMLElement | undefined;
+      scroller.scrollTo({ left: slide?.offsetLeft ?? active * scroller.clientWidth, behavior: "auto" });
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      scroller.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [active, graphs.length]);
+
+  useEffect(() => {
+    tabRefs.current[active]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [active]);
+
+  function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault();
+      goTo(active + 1);
+      tabRefs.current[Math.min(graphs.length - 1, active + 1)]?.focus();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      goTo(active - 1);
+      tabRefs.current[Math.max(0, active - 1)]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      goTo(0);
+      tabRefs.current[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      goTo(graphs.length - 1);
+      tabRefs.current[graphs.length - 1]?.focus();
+    }
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startScroll: scroller.scrollLeft, moved: false };
+    scroller.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    const scroller = scrollerRef.current;
+    if (!drag || !scroller || drag.pointerId !== event.pointerId) return;
+    const delta = event.clientX - drag.startX;
+    if (!drag.moved && Math.abs(delta) < 8) return;
+    drag.moved = true;
+    setDragging(true);
+    scroller.scrollLeft = drag.startScroll - delta;
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    const scroller = scrollerRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const moved = drag.moved;
+    dragRef.current = null;
+    setDragging(false);
+    if (!scroller || !moved) return;
+    suppressClick.current = true;
+    const slides = [...scroller.children] as HTMLElement[];
+    const index = slides.reduce((best, slide, slideIndex) => {
+      const distance = Math.abs(slide.offsetLeft - scroller.scrollLeft);
+      const bestDistance = Math.abs((slides[best]?.offsetLeft ?? 0) - scroller.scrollLeft);
+      return distance < bestDistance ? slideIndex : best;
+    }, 0);
+    goTo(index);
+  }
+
   if (graphs.length === 0) return null;
+
+  const current = graphs[active] ?? graphs[0];
+
   return (
-    <section className="leaderboard-card" aria-labelledby="overlap-heading">
+    <section className="leaderboard-card overlap-card" aria-labelledby="overlap-heading">
       <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
-      <div className="px-4 py-6 sm:px-6 sm:py-7">
-        <h2 id="overlap-heading" className="text-xl font-black tracking-tight text-white sm:text-2xl">
-          Overlap
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#9aa6b6]">
-          Each circle holds the top quarter of this squad for that measure. A player in an overlap is in the top quarter for every circle that covers them. Two games are required.
-        </p>
-        <div className="mt-6 grid gap-5">
-          {graphs.map((graph) => (
-            <article key={graph.id} className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-[radial-gradient(circle_at_top,#243044_0%,#101820_72%)]">
-              <div className="h-1 bg-gradient-to-r from-[#e8b84a] via-[#fff1c2] to-[#e8b84a]" />
-              <div className="px-4 py-4">
-                <h3 className="text-lg font-black tracking-tight text-white">{graph.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-[#9aa6b6]">{graph.summary}</p>
-                {graph.empty && graph.players.length === 0 ? <p className="mt-4 text-sm leading-6 text-[#f3d48a]">{graph.empty}</p> : null}
-                <OverlapDiagram graph={graph} linked={linked} team={team} />
-                {graph.players.length > 0 ? <RegionList graph={graph} linked={linked} team={team} /> : null}
-              </div>
-            </article>
+      <div className="overlap-shell">
+        <header className="overlap-intro">
+          <p className="overlap-kicker">Squad map</p>
+          <h2 id="overlap-heading">Overlap</h2>
+          <p>
+            Each circle holds the top quarter of this squad for that measure. A player in an overlap is in the top quarter for every circle that covers them. Two games are required.
+          </p>
+        </header>
+
+        <div className="overlap-tab-row">
+          <div
+            className="overlap-tabs"
+            role="tablist"
+            aria-label="Overlap graphs"
+            onKeyDown={onTabKey}
+          >
+            {graphs.map((graph, index) => {
+              const selected = index === active;
+              return (
+                <button
+                  key={graph.id}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${reactId}-tab-${graph.id}`}
+                  aria-selected={selected}
+                  aria-controls={`${reactId}-panel-${graph.id}`}
+                  tabIndex={selected ? 0 : -1}
+                  className={`overlap-tab ${selected ? "is-active" : ""}`}
+                  onClick={() => goTo(index)}
+                >
+                  {graph.title}
+                </button>
+              );
+            })}
+          </div>
+          <p className="overlap-swipe-hint">
+            <span aria-hidden="true">↔</span> Swipe
+          </p>
+        </div>
+
+        <div
+          ref={scrollerRef}
+          className={`overlap-scroller ${dragging ? "is-dragging" : ""}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
+          onClickCapture={(event) => {
+            if (!suppressClick.current) return;
+            suppressClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
+          {graphs.map((graph, index) => (
+            <div
+              key={graph.id}
+              className="overlap-slide"
+              role="tabpanel"
+              id={`${reactId}-panel-${graph.id}`}
+              aria-labelledby={`${reactId}-tab-${graph.id}`}
+              aria-hidden={index !== active}
+            >
+              <GraphPanel graph={graph} linked={linked} team={team} />
+            </div>
           ))}
         </div>
+
+        <div className="overlap-pager" aria-hidden="true">
+          {graphs.map((graph, index) => (
+            <span key={graph.id} className={index === active ? "is-active" : ""} />
+          ))}
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {current ? `${current.title} overlap graph` : ""}
+        </p>
       </div>
     </section>
   );

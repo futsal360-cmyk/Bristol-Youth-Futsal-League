@@ -129,7 +129,12 @@ export const loadNationalLeague = cache(async (): Promise<NationalLeagueSquad | 
 
 export function nationalLeagueRecord(squad: NationalLeagueSquad | null, playerName: string) {
   if (!squad) return null;
-  return squad.byKey.get(leagueKey(playerName)) ?? null;
+  const exact = squad.byKey.get(leagueKey(playerName));
+  if (exact) return exact;
+  const wanted = leagueKey(playerName);
+  if (wanted.length < 4) return null;
+  const matches = [...squad.byKey.entries()].filter(([key]) => key.startsWith(wanted) || wanted.startsWith(key));
+  return matches.length === 1 ? matches[0][1] : null;
 }
 
 export function leagueTotal(record: NationalLeagueRecord) {

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import type { CabinetAward, Medal } from "@/data/senior-awards";
 
 const iconPaths: Record<string, string> = {
+  "player-of-the-term": "M16 6l2.2 4.6 5 .7-3.6 3.5.9 5.1L16 17.5 11.5 19.9l.9-5.1L8.8 11.3l5-.7z",
   "player-of-the-month": "M16 6l2.2 4.6 5 .7-3.6 3.5.9 5.1L16 17.5 11.5 19.9l.9-5.1L8.8 11.3l5-.7z",
   "rising-star": "M7 22l6-6 4 4 8-9M18 11h7v7",
   "playmaker-progress": "M6 22c6-2 8-10 20-12M22 6l4 4-4 4",
@@ -32,7 +33,7 @@ const iconPaths: Record<string, string> = {
 };
 
 export function AwardIcon({ id, stroke = "#e8b84a" }: { id: string; stroke?: string }) {
-  if (id === "player-of-the-month") {
+  if (id === "player-of-the-term" || id === "player-of-the-month") {
     return (
       <svg viewBox="0 0 32 32" className="h-8 w-8 drop-shadow-[0_0_8px_rgba(125,214,255,0.9)]" aria-hidden="true">
         <defs>

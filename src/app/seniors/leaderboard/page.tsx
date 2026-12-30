@@ -14,7 +14,7 @@ import { SeniorPlayerHubTabs, SeniorSectionTabs, SeniorSideTabs } from "@/compon
 import { buildAwardOverlaps } from "@/data/award-overlaps";
 import { awardCategories, buildAwardBoards, monthLabel, monthsIn, totalPeriod } from "@/data/senior-awards";
 import { loadPackingRecords, type LeaderboardGroup } from "@/data/senior-leaderboard";
-import { officialSideRecord, playersOfTheMonth, playersOnSide, seniorSides, sheetCountsFor, sideFromQuery, sideQuery, sideRecordsFor, type SeniorSide } from "@/data/senior-teams";
+import { awardInPeriod, officialSideRecord, playersOfTheMonth, playersOnSide, seniorSides, sheetCountsFor, sideFromQuery, sideQuery, sideRecordsFor, type SeniorSide } from "@/data/senior-teams";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { loadFullTimeSquad } from "@/lib/fulltime";
 import { loadNationalLeague } from "@/lib/national-league";
@@ -132,7 +132,7 @@ async function Leaderboard({
   });
   const requestedAward = one(params.award);
   const selected = boards.find((board) => board.id === requestedAward);
-  const showMonth = requestedAward === "player-of-the-month";
+  const showMonth = requestedAward === "player-of-the-term" || requestedAward === "player-of-the-month";
   const award = selected || showMonth ? requestedAward : undefined;
   const category = awardCategories.find((item) => item.id === one(params.category)) ?? (selected ? awardCategories.find((item) => item.id === selected.category) : undefined);
   const overlaps = buildAwardOverlaps({
@@ -221,7 +221,7 @@ async function Leaderboard({
           <div className="mt-4">
             {showMonth ? (
               <PlayerOfTheMonthBoard
-                awards={playersOfTheMonth(side, packing.matches).filter((row) => period === totalPeriod || row.month === period)}
+                awards={playersOfTheMonth(side, packing.matches).filter((row) => awardInPeriod(row, period))}
                 linked={namesLinked}
                 team={sideQuery(side)}
               />
@@ -238,7 +238,7 @@ async function Leaderboard({
             teams={(ownSides ?? [...seniorSides]).map((name) => ({
               side: name,
               team: sideQuery(name),
-              winners: playersOfTheMonth(name, packing.matches).filter((row) => period === totalPeriod || row.month === period),
+              winners: playersOfTheMonth(name, packing.matches).filter((row) => awardInPeriod(row, period)),
             }))}
           />
           <AwardOverlapGraphs graphs={overlaps} linked={namesLinked} team={sideQuery(side)} />
