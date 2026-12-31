@@ -54,7 +54,7 @@ export const previousDivisions: PreviousDivision[] = [
     rows: [
       row("Bristol Manor Farm u10s A", 12, 8, 3, 1, 12, 27),
       row("Develop u10s", 11, 5, 1, 5, 10, 16),
-      row("F360 u10s Purple", 10, 4, 0, 6, -8, 12),
+      row("Cheltenham Spa U11s Girls", 10, 4, 0, 6, -8, 12),
       row("Downend u10s", 12, 3, 2, 7, -2, 11),
       row("Bristol Futsal u10.", 7, 2, 2, 3, -12, 8),
       row("F360 u11s Blacks", 0, 0, 0, 0, 0, 0),
@@ -155,7 +155,7 @@ export const previousScorers: PreviousScorer[] = [];
 // The bare Autumn name "Futsal 360" is matched separately: its short key is the same as the girls side "Futsal360".
 const previousNamesByTeam: Record<string, readonly string[]> = {
   "Manor Farm Girls u10": ["Bristol manor farm u10s Girls", "Manor Farm girls u10"],
-  "F360 u10s": ["F360 u10s Purple"],
+  "Cheltenham Spa U11s Girls": ["F360 u10s Purple", "F360 u10s", "F360 u10", "Futsal 360 u10s", "Futsal 360 u10", "Futsal 360 u10s Purple"],
   "Bristol Manor Farm U9s": ["Manor Farm u9"],
   "Futsal 360 U9s": ["Futsal 360 u9 Purples", "Futsal 360 u9 Purple", "Futsal 360 u9 Black"],
   "Bristol Manor Farm u10": ["Bristol Manor Farm u10s A", "Bristol Manor Farm", "Manor Farm u10"],

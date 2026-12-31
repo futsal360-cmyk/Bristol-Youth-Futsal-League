@@ -64,7 +64,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
   ],
   U10s: [
     entered("Clevedon U10s"),
-    entered("F360 u10s"),
+    entered("Cheltenham Spa U11s Girls"),
     entered("Downend u10"),
     entered("Bristol Futsal U10s"),
     entered("Bristol Manor Farm u10"),
@@ -109,6 +109,12 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
 };
 
 const renamedTeams: Record<string, string> = {
+  "F360 u10s": "Cheltenham Spa U11s Girls",
+  "F360 u10": "Cheltenham Spa U11s Girls",
+  "F360 u10s Purple": "Cheltenham Spa U11s Girls",
+  "Futsal 360 u10s": "Cheltenham Spa U11s Girls",
+  "Futsal 360 u10": "Cheltenham Spa U11s Girls",
+  "Futsal 360 u10s Purple": "Cheltenham Spa U11s Girls",
   "Futsal 360 u9 Purples": "Futsal 360 U9s",
   "Manor Farm u9": "Bristol Manor Farm U9s",
   "Manor Farm girls u10": "Manor Farm Girls u10",

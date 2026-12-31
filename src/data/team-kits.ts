@@ -39,6 +39,7 @@ const kits: Record<string, TeamKit> = {
   "manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
   "bristol manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
   "cheltenham girls u12s": { shirt: red, trim: white, pattern: "cuffs" },
+  "cheltenham spa u11s girls": { shirt: red, trim: white, pattern: "cuffs" },
   "tidenham u11/12s": { shirt: gold },
   "tidenham u12": { shirt: gold },
   "bristol futsal u12": { shirt: black, trim: gold, pattern: "cuffs" },

@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { ageGroups, divisionLabel, leagueTables, teamDivision, type AgeGroup, type Fixture } from "@/data/demo";
+import { ageGroups, currentTeamName, divisionLabel, leagueTables, teamDivision, type AgeGroup, type Fixture } from "@/data/demo";
 
 const sheetCsvUrl =
   "https://docs.google.com/spreadsheets/d/1kCEzsXU43tMnNXOcr-ooLEoPzBV2ouRk054nkPWVH_A/export?format=csv&gid=363230717";
@@ -132,9 +132,10 @@ export function fixturesFromSheet(text: string): Fixture[] {
 }
 
 export function resolveTeam(raw: string, division: AgeGroup | null) {
-  const cleaned = raw.trim().replace(/\s+/g, " ");
+  const cleaned = currentTeamName(raw.trim().replace(/\s+/g, " "));
   const inDivision = division ? leagueTables[division].map((row) => row.team) : [];
-  return matchName(cleaned, inDivision) ?? matchName(cleaned, ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team))) ?? cleaned;
+  const matched = matchName(cleaned, inDivision) ?? matchName(cleaned, ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team)));
+  return currentTeamName(matched ?? cleaned);
 }
 
 function matchName(query: string, teams: string[]) {
