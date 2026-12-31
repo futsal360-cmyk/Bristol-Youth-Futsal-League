@@ -1,4 +1,4 @@
-import { ageGroups, currentTeamName, teamDivision, type AgeGroup } from "@/data/demo";
+import { ageGroups, registeredTeamName, teamDivision, type AgeGroup } from "@/data/demo";
 import { teamKit } from "@/data/team-kits";
 
 export type FutsalPosition = "Goalkeeper" | "Outfielder";
@@ -136,7 +136,7 @@ export function registeredPlayerProfile(player: {
   position: string;
   number: number;
 }): PlayerProfile {
-  const team = currentTeamName(player.team);
+  const team = registeredTeamName(player.team, player.division);
   const division = (teamDivision(team) ?? ageGroups.find((group) => group === player.division) ?? player.division) as AgeGroup;
   const position = asPosition(player.position);
   return {

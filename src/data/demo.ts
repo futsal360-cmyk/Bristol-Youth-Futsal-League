@@ -58,7 +58,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Bristol Manor Farm U9s"),
     entered("Bristol Futsal u10"),
     entered("Manor Farm Girls u10"),
-    entered("Bristol Manor Farm U10s"),
+    entered("Bristol Manor Farm u10"),
     entered("G4A Elite"),
     entered("Develop U9s"),
   ],
@@ -67,7 +67,7 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Cheltenham Spa U11s Girls"),
     entered("Downend u10"),
     entered("Bristol Futsal U10s"),
-    entered("Bristol Manor Farm u10"),
+    entered("Bristol Manor Farm u10 A"),
     entered("Develop fc u10"),
   ],
   "U11 Gold": [
@@ -118,9 +118,13 @@ const renamedTeams: Record<string, string> = {
   "Futsal 360 u9 Purples": "Futsal 360 U9s",
   "Manor Farm u9": "Bristol Manor Farm U9s",
   "Manor Farm girls u10": "Manor Farm Girls u10",
-  "Manor Farm 10s B": "Bristol Manor Farm U10s",
+  "Manor Farm 10s B": "Bristol Manor Farm u10",
+  "Bristol Manor Farm U10s": "Bristol Manor Farm u10",
+  "Bristol Manor Farm u10s": "Bristol Manor Farm u10",
   "Bristol Futsal": "Bristol Futsal U12s",
   "Manor Farm u10": "Bristol Manor Farm u10",
+  "Bristol Manor Farm u10s A": "Bristol Manor Farm u10 A",
+  "Manor Farm u10 A": "Bristol Manor Farm u10 A",
   "Futsal 360 u11 A": "Futsal 360 u11",
   Tidenham: "Tidenham U11/12s",
   "Tidenham U12": "Tidenham U11/12s",
@@ -166,7 +170,74 @@ export function sameLeagueTeam(left: string, right: string) {
   const cheltenhamLeft = cheltenhamTeamName(left);
   const cheltenhamRight = cheltenhamTeamName(right);
   if (cheltenhamLeft || cheltenhamRight) return Boolean(cheltenhamLeft && cheltenhamLeft === cheltenhamRight);
+  const manorLeft = manorFarmU10Side(left);
+  const manorRight = manorFarmU10Side(right);
+  if (manorLeft || manorRight) return Boolean(manorLeft && manorLeft === manorRight);
   return a.startsWith(`${b} `) || b.startsWith(`${a} `);
+}
+
+// The U9/10s side is Bristol Manor Farm u10. The U10s side is Bristol Manor Farm u10 A.
+export function manorFarmU10Side(team: string) {
+  const key = team.trim().toLowerCase().replace(/\s+/g, " ");
+  if (key === "bristol manor farm u10 a" || key === "manor farm u10 a" || key === "bristol manor farm u10s a") {
+    return "Bristol Manor Farm u10 A";
+  }
+  if (
+    key === "bristol manor farm u10" ||
+    key === "manor farm u10" ||
+    key === "bristol manor farm u10s" ||
+    key === "manor farm 10s b"
+  ) {
+    return "Bristol Manor Farm u10";
+  }
+  return null;
+}
+
+export function manorFarmTeamForDivision(team: string, division: string | null) {
+  const side = manorFarmU10Side(team);
+  if (!side) return null;
+  if (division === "U10s") return "Bristol Manor Farm u10 A";
+  if (division === "U9/10s") return "Bristol Manor Farm u10";
+  return side;
+}
+
+const manorFarmRegistrationNames = [
+  "Bristol Manor Farm u10",
+  "Bristol Manor Farm u10 A",
+  "Bristol Manor Farm U10s",
+  "Bristol Manor Farm u10s",
+  "Bristol Manor Farm u10s A",
+  "Manor Farm u10",
+  "Manor Farm u10 A",
+  "Manor Farm 10s B",
+];
+
+// Parent registrations keep the stored division, so an older U10s name cannot move a child onto the U9/10s side.
+export function registeredTeamName(team: string, division?: string | null) {
+  const cleaned = team.trim().replace(/\s+/g, " ");
+  if (manorFarmU10Side(cleaned)) {
+    return manorFarmTeamForDivision(cleaned, division ?? null) ?? currentTeamName(cleaned);
+  }
+  return currentTeamName(cleaned);
+}
+
+export function registrationLookupNames(teams: string[]) {
+  const names = new Set(teamNamesForLookup(teams));
+  if (teams.some((team) => manorFarmU10Side(registeredTeamName(team)))) {
+    for (const name of manorFarmRegistrationNames) names.add(name);
+  }
+  return [...names];
+}
+
+function migrateLegacyManorFarmTeams(teams: string[]) {
+  const hasOldU9Name = teams.some((team) => team.trim().toLowerCase() === "bristol manor farm u10s");
+  if (!hasOldU9Name) return teams;
+  return teams.map((team) => {
+    const key = team.trim().toLowerCase();
+    if (key === "bristol manor farm u10") return "Bristol Manor Farm u10 A";
+    if (key === "bristol manor farm u10s") return "Bristol Manor Farm u10";
+    return team;
+  });
 }
 
 // One squad entered in two divisions. Both names stay on the tables.
@@ -205,7 +276,7 @@ export function pairedTeams(team: string) {
 
 export function squadTeams(teams: string[]) {
   const official = new Set(ageGroups.flatMap((division) => leagueTables[division].map((row) => row.team)));
-  return teamNamesForLookup(teams).filter((name) => official.has(name));
+  return teamNamesForLookup(migrateLegacyManorFarmTeams(teams)).filter((name) => official.has(name));
 }
 
 export function fixtureWhen(fixture: Fixture) {
