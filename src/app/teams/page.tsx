@@ -27,7 +27,7 @@ export default function TeamsPage({
     <LeaguePage>
       <StagePanel>
         <PageHeading kicker="Winter League" title="Teams">
-          Thirty-nine sides across seven divisions, listed alphabetically.
+          Thirty-eight sides across seven divisions, listed alphabetically.
         </PageHeading>
       </StagePanel>
       <Suspense fallback={<div className="mt-8"><PageSkeleton label="Loading teams…" /></div>}>

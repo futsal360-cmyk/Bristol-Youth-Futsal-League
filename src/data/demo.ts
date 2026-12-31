@@ -74,7 +74,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Futsal 360 u11"),
     entered("Kings Weston u11"),
     entered("Clevedon U11s"),
-    entered("Tidenham U11/12s"),
     entered("F360 Winterborne U11"),
     entered("Bristol Manor Farm U11"),
     entered("Cheltenham Girls U12s"),
