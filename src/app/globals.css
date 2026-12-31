@@ -6634,6 +6634,15 @@ a.overlap-player-name {
   font-weight: 800;
 }
 
+.scout-report-download:disabled {
+  opacity: 0.7;
+}
+
+.scout-report-download-error {
+  margin-top: 0.55rem;
+  color: #f3d48a !important;
+}
+
 .scout-report-download-menu {
   position: absolute;
   right: 0;
@@ -6685,10 +6694,6 @@ a.overlap-player-name {
   font-weight: 800 !important;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.scout-report-print-store {
-  display: none;
 }
 
 .youth-pack-stage .scout-report,
@@ -7036,45 +7041,3 @@ a.overlap-player-name {
   }
 }
 
-@media print {
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-
-  body.is-printing-term-report {
-    background: white !important;
-  }
-
-  body.is-printing-term-report header,
-  body.is-printing-term-report footer,
-  body.is-printing-term-report nav,
-  body.is-printing-term-report .scout-report-toolbar,
-  body.is-printing-term-report .scout-report-downloads,
-  body.is-printing-term-report .seniors-app-only,
-  body.is-printing-term-report .player-dock,
-  body.is-printing-term-report .coach-report:not(.scout-report) {
-    display: none !important;
-  }
-
-  body.is-printing-term-report .scout-report-print-store {
-    display: block;
-  }
-
-  body.is-printing-term-report .scout-report {
-    display: none !important;
-  }
-
-  body.is-printing-term-report .scout-report.is-print-target {
-    display: block !important;
-    margin: 0;
-    box-shadow: none;
-    border: 0;
-  }
-
-  .scout-report-section,
-  .scout-report-cards li,
-  .scout-report-figures div {
-    break-inside: avoid;
-  }
-}

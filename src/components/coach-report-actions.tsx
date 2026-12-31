@@ -6,11 +6,19 @@ import type { TermOption } from "@/data/term-coach-report";
 export function CoachReportDownloads({
   terms,
   filenameBase,
+  source,
+  name,
+  side,
 }: {
   terms: TermOption[];
   filenameBase: string;
+  source: "seniors" | "youth";
+  name: string;
+  side: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [busyTerm, setBusyTerm] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const ready = terms.some((term) => term.available);
@@ -53,6 +61,7 @@ export function CoachReportDownloads({
                   ? "Download a term report when this player has two games in that two-month term."
                   : "A term report can be downloaded after two games in a two-month term."}
               </p>
+              {error ? <p className="scout-report-download-error">{error}</p> : null}
               <ul>
                 {terms.map((term) => (
                   <li key={term.term}>
@@ -67,9 +76,20 @@ export function CoachReportDownloads({
                       <button
                         type="button"
                         className="scout-report-download"
-                        onClick={() => downloadTermReport(term, filenameBase)}
+                        disabled={busyTerm === term.term}
+                        onClick={() =>
+                          downloadTermReportPdf({
+                            source,
+                            name,
+                            side,
+                            term,
+                            filenameBase,
+                            onBusy: setBusyTerm,
+                            onError: setError,
+                          })
+                        }
                       >
-                        Download
+                        {busyTerm === term.term ? "Preparing PDF" : "Download"}
                       </button>
                     ) : (
                       <span className="scout-report-download-locked">Locked</span>
@@ -85,20 +105,56 @@ export function CoachReportDownloads({
   );
 }
 
-function downloadTermReport(term: TermOption, filenameBase: string) {
-  const reports = document.querySelectorAll<HTMLElement>(".scout-report");
-  reports.forEach((report) => {
-    report.classList.toggle("is-print-target", report.dataset.term === term.term);
-  });
-  document.body.classList.add("is-printing-term-report");
-  const previous = document.title;
-  document.title = `${filenameBase} ${term.label}`.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
-  const restore = () => {
-    document.title = previous;
-    document.body.classList.remove("is-printing-term-report");
-    reports.forEach((report) => report.classList.remove("is-print-target"));
-    window.removeEventListener("afterprint", restore);
-  };
-  window.addEventListener("afterprint", restore);
-  window.print();
+async function downloadTermReportPdf({
+  source,
+  name,
+  side,
+  term,
+  filenameBase,
+  onBusy,
+  onError,
+}: {
+  source: "seniors" | "youth";
+  name: string;
+  side: string;
+  term: TermOption;
+  filenameBase: string;
+  onBusy: (term: string | null) => void;
+  onError: (message: string | null) => void;
+}) {
+  onBusy(term.term);
+  onError(null);
+  const query = new URLSearchParams({ source, name, side, term: term.term });
+  try {
+    const response = await fetch(`/api/term-coach-report?${query.toString()}`, { credentials: "same-origin" });
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(payload?.error || "The PDF could not be downloaded.");
+    }
+    const blob = await response.blob();
+    if (blob.type && blob.type !== "application/pdf" && !blob.type.includes("pdf")) {
+      throw new Error("The PDF could not be downloaded.");
+    }
+    const filename =
+      filenameFromHeader(response.headers.get("Content-Disposition")) ||
+      `${filenameBase} ${term.label}`.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") + ".pdf";
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  } catch (caught) {
+    onError(caught instanceof Error ? caught.message : "The PDF could not be downloaded.");
+  } finally {
+    onBusy(null);
+  }
+}
+
+function filenameFromHeader(header: string | null) {
+  const match = header?.match(/filename="([^"]+)"/);
+  return match?.[1] ?? null;
 }

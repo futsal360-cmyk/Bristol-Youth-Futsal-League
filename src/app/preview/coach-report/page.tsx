@@ -59,7 +59,7 @@ async function CoachReportPreview({
         ]}
       >
         <>
-          <TermCoachReports name={player.name} profile={profile} side={side} matches={packing.matches} />
+          <TermCoachReports name={player.name} profile={profile} side={side} matches={packing.matches} source="youth" />
           <SeniorCoachReport name={player.name} profile={profile} side={side} packing={packing.totals} matches={packing.matches} />
         </>
       </PreviewFrame>

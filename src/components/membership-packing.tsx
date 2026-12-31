@@ -192,6 +192,7 @@ function TeamBlock({
           side={packingSide}
           matches={games}
           officialSeason={side ? officialSideRecord(name, side, squad ?? null, leagueSquad ?? null) : null}
+          source={youthCard ? "youth" : "seniors"}
         />
         <SeniorCoachReport name={name} profile={profile} side={packingSide} packing={totals} matches={games} />
       </>
