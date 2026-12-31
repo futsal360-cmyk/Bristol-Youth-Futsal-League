@@ -1,9 +1,9 @@
-import { Bebas_Neue } from "next/font/google";
+import localFont from "next/font/local";
 import { isCheltenhamSpaGirlsTeam, kitArtwork, teamKit, type TeamKit } from "@/data/team-kits";
 
-const kitLetterFont = Bebas_Neue({
-  subsets: ["latin"],
-  weight: "400",
+const kitLetterFont = localFont({
+  src: "../fonts/letter-jacket-outline.woff2",
+  display: "swap",
 });
 
 const lightInk = "#f7f7f7";
@@ -12,6 +12,7 @@ const darkInk = "#141414";
 type Lettering = {
   fill: string;
   outline: string;
+  edge: boolean;
 };
 
 function channel(hex: string, start: number) {
@@ -45,9 +46,9 @@ function letteringForColours(colours: string[]): Lettering {
   const usable = colours.filter((colour) => /^#[0-9a-fA-F]{6}$/.test(colour));
   const grounds = usable.length > 0 ? usable : ["#1a1a1a"];
   const fill = weakestContrast(darkInk, grounds) >= weakestContrast(lightInk, grounds) ? darkInk : lightInk;
-  if (fill === lightInk) return { fill, outline: darkInk };
-  const crossesDark = grounds.some((colour) => contrast(darkInk, colour) < 4.5);
-  return { fill, outline: crossesDark || grounds.length > 1 ? lightInk : darkInk };
+  const outline = fill === lightInk ? darkInk : lightInk;
+  // Outline lettering is a thin stroke, so a weak kit contrast gets a keyline in the opposite ink.
+  return { fill, outline, edge: weakestContrast(fill, grounds) < 4.5 };
 }
 
 function kitLettering(kit: TeamKit | null, fallback: string): Lettering {
@@ -221,10 +222,37 @@ function Futsal360Shirt({
 }
 
 function nameSize(name: string) {
-  if (name.length > 12) return "7cqw";
-  if (name.length > 9) return "8.5cqw";
-  if (name.length > 7) return "10cqw";
-  return "12cqw";
+  if (name.length > 12) return "6.2cqw";
+  if (name.length > 9) return "7.2cqw";
+  if (name.length > 7) return "8cqw";
+  if (name.length > 5) return "9.2cqw";
+  return "11cqw";
+}
+
+function KitPrint({
+  text,
+  lettering,
+  className,
+  style,
+}: {
+  text: string;
+  lettering: Lettering;
+  className: string;
+  style: { top?: string; fontSize: string; letterSpacing: string };
+}) {
+  return (
+    <span
+      className={`${kitLetterFont.className} pointer-events-none absolute left-1/2 -translate-x-1/2 ${className}`}
+      style={{
+        ...style,
+        color: lettering.fill,
+        WebkitTextStroke: lettering.edge ? `0.028em ${lettering.outline}` : undefined,
+        paintOrder: "stroke fill",
+      }}
+    >
+      {text}
+    </span>
+  );
 }
 
 function PhotoShirt({
@@ -246,7 +274,6 @@ function PhotoShirt({
 }) {
   const digits = typeof number === "number" ? String(number) : "";
   const printed = shirtName(name);
-  const outlined = lettering.outline !== lettering.fill;
 
   return (
     <div
@@ -258,34 +285,28 @@ function PhotoShirt({
       <img src={src} alt="" width={780} height={819} className="h-full w-full object-contain" />
       {badge ? <KitBadge src={badge} wide={badge.includes("develop")} /> : null}
       {printed ? (
-        <span
-          className={`${kitLetterFont.className} pointer-events-none absolute left-1/2 max-w-[62%] -translate-x-1/2 truncate text-center uppercase leading-none`}
+        <KitPrint
+          text={printed}
+          lettering={lettering}
+          className="max-w-[80%] truncate text-center uppercase leading-none"
           style={{
-            top: "19%",
-            color: lettering.fill,
+            top: "18%",
             fontSize: nameSize(printed),
-            letterSpacing: printed.length > 9 ? "0.08em" : "0.14em",
-            WebkitTextStroke: outlined ? `0.07em ${lettering.outline}` : undefined,
-            paintOrder: "stroke fill",
+            letterSpacing: "0",
           }}
-        >
-          {printed}
-        </span>
+        />
       ) : null}
       {digits ? (
-        <span
-          className={`${kitLetterFont.className} pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 leading-none`}
+        <KitPrint
+          text={digits}
+          lettering={lettering}
+          className="-translate-y-1/2 leading-none"
           style={{
-            top: "52%",
-            color: lettering.fill,
+            top: "53%",
             fontSize: digits.length > 1 ? "42cqw" : "50cqw",
-            letterSpacing: digits.length > 1 ? "0.01em" : "0",
-            WebkitTextStroke: outlined ? `0.035em ${lettering.outline}` : undefined,
-            paintOrder: "stroke fill",
+            letterSpacing: "0.02em",
           }}
-        >
-          {digits}
-        </span>
+        />
       ) : null}
     </div>
   );
