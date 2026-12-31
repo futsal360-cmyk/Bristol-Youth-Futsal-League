@@ -1,23 +1,68 @@
+import { Bebas_Neue } from "next/font/google";
 import { isCheltenhamSpaGirlsTeam, kitArtwork, teamKit, type TeamKit } from "@/data/team-kits";
 
+const kitLetterFont = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const lightInk = "#f7f7f7";
+const darkInk = "#141414";
+
+type Lettering = {
+  fill: string;
+  outline: string;
+};
+
 function channel(hex: string, start: number) {
-  return parseInt(hex.slice(start, start + 2), 16);
+  return parseInt(hex.slice(start, start + 2), 16) / 255;
 }
 
-function brightness(hex: string) {
-  return channel(hex, 1) * 0.299 + channel(hex, 3) * 0.587 + channel(hex, 5) * 0.114;
+function linear(value: number) {
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
-function numberInk(hex: string) {
-  return brightness(hex) > 150 ? "#0b1016" : "#ffffff";
+function luminance(hex: string) {
+  const raw = hex.replace("#", "");
+  const red = linear(channel(raw, 0));
+  const green = linear(channel(raw, 2));
+  const blue = linear(channel(raw, 4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function kitNumberInk(kit: TeamKit) {
-  if (kit.number) return kit.number;
-  if (kit.pattern === "hoops" || kit.pattern === "stripes") return "#0b1016";
-  const body = numberInk(kit.shirt);
-  if (kit.pattern === "cuffs" && kit.trim && body === "#ffffff" && brightness(kit.trim) > 120) return kit.trim;
-  return body;
+function contrast(left: string, right: string) {
+  const lighter = Math.max(luminance(left), luminance(right));
+  const darker = Math.min(luminance(left), luminance(right));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function weakestContrast(ink: string, colours: string[]) {
+  return Math.min(...colours.map((colour) => contrast(ink, colour)));
+}
+
+// Shirt numbers and names use the ink that stays readable on every colour the print crosses.
+function letteringForColours(colours: string[]): Lettering {
+  const usable = colours.filter((colour) => /^#[0-9a-fA-F]{6}$/.test(colour));
+  const grounds = usable.length > 0 ? usable : ["#1a1a1a"];
+  const fill = weakestContrast(darkInk, grounds) >= weakestContrast(lightInk, grounds) ? darkInk : lightInk;
+  if (fill === lightInk) return { fill, outline: darkInk };
+  const crossesDark = grounds.some((colour) => contrast(darkInk, colour) < 4.5);
+  return { fill, outline: crossesDark || grounds.length > 1 ? lightInk : darkInk };
+}
+
+function kitLettering(kit: TeamKit | null, fallback: string): Lettering {
+  if (!kit) return letteringForColours([fallback]);
+  const colours = [kit.shirt];
+  if (kit.trim && (kit.pattern === "stripes" || kit.pattern === "hoops" || kit.pattern === "waves")) colours.push(kit.trim);
+  return letteringForColours(colours);
+}
+
+function photoLettering(src: string): Lettering {
+  if (src.includes("example-green-gold")) return letteringForColours(["#008f2f", "#14c450"]);
+  if (src.includes("f360-back")) return letteringForColours(["#3e018c", "#7210c7"]);
+  if (src.includes("valley-futsal")) return letteringForColours(["#23211d", "#c9a227"]);
+  if (src.includes("g4a-elite")) return letteringForColours(["#d0122d"]);
+  return letteringForColours(["#1a1a1a"]);
 }
 
 function KitBadge({ src, wide }: { src: string; wide: boolean }) {
@@ -103,13 +148,32 @@ export function FutsalShirt({
   className?: string;
 }) {
   if (kitImage) {
-    return <PhotoShirt src={kitImage} number={number} name={name} className={className} label="Green and gold shirt" badge={badge} />;
+    return (
+      <PhotoShirt
+        src={kitImage}
+        number={number}
+        name={name}
+        className={className}
+        label="Green and gold shirt"
+        lettering={photoLettering(kitImage)}
+        badge={badge}
+      />
+    );
   }
   if (team && isFutsal360Team(team)) {
     return <Futsal360Shirt number={number} name={name} className={className} badge={badge} />;
   }
   if (team && isG4ATeam(team) && typeof number !== "number") {
-    return <PhotoShirt src="/kits/g4a-elite.png" number={number} name={name} className={className} label="G4A Elite shirt" />;
+    return (
+      <PhotoShirt
+        src="/kits/g4a-elite.png"
+        number={number}
+        name={name}
+        className={className}
+        label="G4A Elite shirt"
+        lettering={photoLettering("/kits/g4a-elite.png")}
+      />
+    );
   }
   const kit = team ? teamKit(team) : null;
   const src =
@@ -118,7 +182,7 @@ export function FutsalShirt({
       : team && isDevelopTeam(team) && !kit
         ? "/kits/solid-1a1a1a.png"
         : kitArtwork(team ?? "", color);
-  const ink = kit ? kitNumberInk(kit) : numberInk(color);
+  const lettering = team && isValleyFutsalTeam(team) ? photoLettering(src) : kitLettering(kit, color);
   return (
     <PhotoShirt
       src={src}
@@ -126,7 +190,7 @@ export function FutsalShirt({
       name={name}
       className={className}
       label="Club shirt"
-      ink={ink}
+      lettering={lettering}
       badge={badge}
     />
   );
@@ -143,7 +207,24 @@ function Futsal360Shirt({
   className: string;
   badge?: string | null;
 }) {
-  return <PhotoShirt src="/f360-back.webp" number={number} name={name} className={className} label="Futsal 360 shirt" badge={badge} />;
+  return (
+    <PhotoShirt
+      src="/f360-back.webp"
+      number={number}
+      name={name}
+      className={className}
+      label="Futsal 360 shirt"
+      lettering={photoLettering("/f360-back.webp")}
+      badge={badge}
+    />
+  );
+}
+
+function nameSize(name: string) {
+  if (name.length > 12) return "7cqw";
+  if (name.length > 9) return "8.5cqw";
+  if (name.length > 7) return "10cqw";
+  return "12cqw";
 }
 
 function PhotoShirt({
@@ -152,7 +233,7 @@ function PhotoShirt({
   name,
   className,
   label,
-  ink = "#ffffff",
+  lettering,
   badge,
 }: {
   src: string;
@@ -160,12 +241,12 @@ function PhotoShirt({
   name?: string;
   className: string;
   label: string;
-  ink?: string;
+  lettering: Lettering;
   badge?: string | null;
 }) {
   const digits = typeof number === "number" ? String(number) : "";
   const printed = shirtName(name);
-  const shadow = ink === "#ffffff" ? "0 1px 0 rgba(0, 0, 0, 0.35)" : "0 1px 0 rgba(255, 255, 255, 0.45)";
+  const outlined = lettering.outline !== lettering.fill;
 
   return (
     <div
@@ -178,14 +259,14 @@ function PhotoShirt({
       {badge ? <KitBadge src={badge} wide={badge.includes("develop")} /> : null}
       {printed ? (
         <span
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold uppercase leading-none"
+          className={`${kitLetterFont.className} pointer-events-none absolute left-1/2 max-w-[62%] -translate-x-1/2 truncate text-center uppercase leading-none`}
           style={{
-            top: "21%",
-            color: ink,
-            fontFamily: "Arial, Helvetica, sans-serif",
-            fontSize: printed.length > 8 ? "8cqw" : "11cqw",
-            letterSpacing: "0.16em",
-            textShadow: shadow,
+            top: "19%",
+            color: lettering.fill,
+            fontSize: nameSize(printed),
+            letterSpacing: printed.length > 9 ? "0.08em" : "0.14em",
+            WebkitTextStroke: outlined ? `0.07em ${lettering.outline}` : undefined,
+            paintOrder: "stroke fill",
           }}
         >
           {printed}
@@ -193,14 +274,14 @@ function PhotoShirt({
       ) : null}
       {digits ? (
         <span
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-black leading-none"
+          className={`${kitLetterFont.className} pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 leading-none`}
           style={{
-            top: "50%",
-            color: ink,
-            fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
-            fontSize: digits.length > 1 ? "34cqw" : "42cqw",
-            letterSpacing: "-0.04em",
-            textShadow: shadow,
+            top: "52%",
+            color: lettering.fill,
+            fontSize: digits.length > 1 ? "42cqw" : "50cqw",
+            letterSpacing: digits.length > 1 ? "0.01em" : "0",
+            WebkitTextStroke: outlined ? `0.035em ${lettering.outline}` : undefined,
+            paintOrder: "stroke fill",
           }}
         >
           {digits}
