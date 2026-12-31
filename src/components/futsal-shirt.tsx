@@ -1,23 +1,23 @@
-import localFont from "next/font/local";
+import { Anton, Russo_One } from "next/font/google";
 import { isCheltenhamSpaGirlsTeam, kitArtwork, teamKit, type TeamKit } from "@/data/team-kits";
 
-const kitLetterFont = localFont({
-  src: "../fonts/letter-jacket.woff2",
+const kitNumberFont = Anton({
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
-const kitOutlineFont = localFont({
-  src: "../fonts/letter-jacket-outline.woff2",
+const kitNameFont = Russo_One({
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
-const lightInk = "#f7f7f7";
-const darkInk = "#141414";
+const lightInk = "#ffffff";
+const darkInk = "#121212";
 
 type Lettering = {
-  top: string;
-  mid: string;
-  bottom: string;
+  fill: string;
   edge: string;
   shadow: string;
 };
@@ -38,51 +38,35 @@ function luminance(hex: string) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function contrast(left: string, right: string) {
-  const lighter = Math.max(luminance(left), luminance(right));
-  const darker = Math.min(luminance(left), luminance(right));
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-function weakestContrast(ink: string, colours: string[]) {
-  return Math.min(...colours.map((colour) => contrast(ink, colour)));
-}
-
 function channels(hex: string) {
   const raw = hex.replace("#", "");
   return [parseInt(raw.slice(0, 2), 16), parseInt(raw.slice(2, 4), 16), parseInt(raw.slice(4, 6), 16)] as const;
 }
 
-// Gold, yellow, and other light shirts need dark print. Mid greens and dark kits read better as silver with a dark keyline.
-function needsDarkPrint(colours: string[]) {
-  return colours.some((colour) => {
-    if (luminance(colour) >= 0.5) return true;
-    const [red, green, blue] = channels(colour);
-    return luminance(colour) >= 0.33 && red >= 170 && green >= 120 && blue <= 130;
-  });
+function isLightGround(hex: string) {
+  if (luminance(hex) >= 0.45) return true;
+  const [red, green, blue] = channels(hex);
+  return luminance(hex) >= 0.33 && red >= 170 && green >= 120 && blue <= 130;
 }
 
-// Shirt numbers and names use the ink that stays readable on every colour the print crosses.
+// Light shirts get dark print. Dark shirts and mixed stripes get white print with a dark keyline.
 function letteringForColours(colours: string[]): Lettering {
   const usable = colours.filter((colour) => /^#[0-9a-fA-F]{6}$/.test(colour));
   const grounds = usable.length > 0 ? usable : ["#1a1a1a"];
-  const darkPrint =
-    needsDarkPrint(grounds) || weakestContrast(darkInk, grounds) >= weakestContrast(lightInk, grounds) + 2.8;
+  const lights = grounds.filter(isLightGround);
+  const darks = grounds.filter((colour) => !isLightGround(colour));
+  const darkPrint = lights.length > 0 && darks.length === 0;
   if (darkPrint) {
     return {
-      top: "#5c5c5c",
-      mid: "#2c2c2c",
-      bottom: "#101010",
-      edge: "#f6f6f6",
-      shadow: "drop-shadow(0.014em 0.046em 0.03em rgb(0 0 0 / 0.48))",
+      fill: darkInk,
+      edge: "#ffffff",
+      shadow: "0 0.04em 0 rgb(255 255 255 / 0.35), 0 0.08em 0.12em rgb(0 0 0 / 0.28)",
     };
   }
   return {
-    top: "#ffffff",
-    mid: "#f1f1f1",
-    bottom: "#cfcfcf",
-    edge: "#141414",
-    shadow: "drop-shadow(0 0.01em 0 rgb(255 255 255 / 0.16)) drop-shadow(0.012em 0.048em 0.032em rgb(0 0 0 / 0.5))",
+    fill: lightInk,
+    edge: "#111111",
+    shadow: "0 0.05em 0 rgb(0 0 0 / 0.45), 0 0.1em 0.14em rgb(0 0 0 / 0.35)",
   };
 }
 
@@ -257,61 +241,42 @@ function Futsal360Shirt({
 }
 
 function nameSize(name: string) {
-  if (name.length > 12) return "5.6cqw";
-  if (name.length > 11) return "6cqw";
-  if (name.length > 9) return "6.8cqw";
-  if (name.length > 7) return "7.8cqw";
-  if (name.length > 5) return "8.8cqw";
-  return "10.4cqw";
+  if (name.length > 12) return "6.6cqw";
+  if (name.length > 11) return "7.2cqw";
+  if (name.length > 9) return "8.2cqw";
+  if (name.length > 7) return "9.4cqw";
+  if (name.length > 5) return "11cqw";
+  return "12.6cqw";
 }
 
 function KitPrint({
   text,
   lettering,
+  fontClass,
   className,
   style,
 }: {
   text: string;
   lettering: Lettering;
+  fontClass: string;
   className: string;
-  style: { top?: string; fontSize: string; letterSpacing: string };
+  style: { top?: string; fontSize: string; letterSpacing: string; stroke: string };
 }) {
-  const face = {
-    fontSize: style.fontSize,
-    letterSpacing: style.letterSpacing,
-  };
-
   return (
     <span
-      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 ${className}`}
+      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 ${fontClass} ${className}`}
       style={{
         top: style.top,
-        filter: lettering.shadow,
+        fontSize: style.fontSize,
+        letterSpacing: style.letterSpacing,
+        lineHeight: 1,
+        color: lettering.fill,
+        WebkitTextStroke: `${style.stroke} ${lettering.edge}`,
+        paintOrder: "stroke fill",
+        textShadow: lettering.shadow,
       }}
     >
-      <span className="inline-grid whitespace-nowrap leading-none">
-        <span
-          className={`${kitLetterFont.className} col-start-1 row-start-1`}
-          style={{
-            ...face,
-            lineHeight: 1,
-            backgroundImage: `linear-gradient(180deg, ${lettering.top} 0%, ${lettering.mid} 46%, ${lettering.bottom} 100%)`,
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          {text}
-        </span>
-        <span
-          aria-hidden="true"
-          className={`${kitOutlineFont.className} col-start-1 row-start-1`}
-          style={{ ...face, lineHeight: 1, color: lettering.edge }}
-        >
-          {text}
-        </span>
-      </span>
+      {text}
     </span>
   );
 }
@@ -349,11 +314,13 @@ function PhotoShirt({
         <KitPrint
           text={printed}
           lettering={lettering}
-          className="max-w-[84%] text-center uppercase leading-none"
+          fontClass={kitNameFont.className}
+          className="max-w-[86%] text-center uppercase leading-none"
           style={{
-            top: "18%",
+            top: "17.5%",
             fontSize: nameSize(printed),
-            letterSpacing: "0",
+            letterSpacing: printed.length > 9 ? "0.02em" : "0.06em",
+            stroke: "0.11em",
           }}
         />
       ) : null}
@@ -361,11 +328,13 @@ function PhotoShirt({
         <KitPrint
           text={digits}
           lettering={lettering}
+          fontClass={kitNumberFont.className}
           className="-translate-y-1/2 leading-none"
           style={{
-            top: "53%",
-            fontSize: digits.length > 1 ? "38cqw" : "46cqw",
-            letterSpacing: "0.02em",
+            top: "52%",
+            fontSize: digits.length > 1 ? "42cqw" : "50cqw",
+            letterSpacing: digits.length > 1 ? "0.01em" : "0",
+            stroke: "0.07em",
           }}
         />
       ) : null}
