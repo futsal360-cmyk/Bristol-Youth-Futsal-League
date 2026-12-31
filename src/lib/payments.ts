@@ -205,6 +205,7 @@ export async function completeMembershipPayment(sessionId: string) {
   formData.set("phone", metadata.parent_phone);
   formData.set("childName", metadata.child_full_name);
   formData.set("team", metadata.team);
+  formData.set("division", metadata.division);
   formData.set("position", metadata.position);
   formData.set("number", metadata.shirt_number);
   formData.set("consent", "yes");

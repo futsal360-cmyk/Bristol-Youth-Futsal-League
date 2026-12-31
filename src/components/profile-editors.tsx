@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveParentProfile, savePlayerProfile, type ProfileEditState } from "@/app/account/actions";
 import { fieldClass, formPanelClass, okNoticeClass } from "@/components/stage-panel";
-import { ageGroups, currentTeamName, divisionLabel, leagueTables } from "@/data/demo";
+import { ageGroups, divisionLabel, leagueTables, registeredTeamName } from "@/data/demo";
 
 const idle: ProfileEditState = { status: "idle", message: "", errors: {} };
 const positions = ["Goalkeeper", "Outfielder"] as const;
@@ -78,8 +78,8 @@ export function ParentDetailsEditor({ name, phone }: { name: string; phone: stri
   );
 }
 
-function listedTeam(team: string) {
-  const official = currentTeamName(team);
+function listedTeam(team: string, division?: string) {
+  const official = registeredTeamName(team, division);
   for (const group of ageGroups) {
     if (leagueTables[group].some((row) => row.team === official)) return official;
   }
@@ -94,13 +94,14 @@ export function PlayerProfileEditor({
     fullName: string;
     firstName: string;
     team: string;
+    division: string;
     position: string;
     number: number;
   };
 }) {
   const [state, action, pending] = useActionState(savePlayerProfile, idle);
   const [childName, setChildName] = useState(player.fullName);
-  const [team, setTeam] = useState(listedTeam(player.team));
+  const [team, setTeam] = useState(listedTeam(player.team, player.division));
   const [position, setPosition] = useState(player.position === "Goalkeeper" ? "Goalkeeper" : "Outfielder");
   const [number, setNumber] = useState(String(player.number));
   const teamChoices = ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team));
@@ -135,7 +136,7 @@ export function PlayerProfileEditor({
             {ageGroups.map((group) => (
               <optgroup key={group} label={divisionLabel(group)}>
                 {leagueTables[group].map((row) => (
-                  <option key={row.team} value={row.team}>
+                  <option key={`${group}-${row.team}`} value={row.team}>
                     {row.team}
                   </option>
                 ))}

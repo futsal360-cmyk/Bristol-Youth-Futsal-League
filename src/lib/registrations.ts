@@ -1,4 +1,4 @@
-import { currentTeamName, teamDivision, type AgeGroup } from "@/data/demo";
+import { registeredTeamName, teamDivision, type AgeGroup } from "@/data/demo";
 import { teamKit } from "@/data/team-kits";
 import {
   leagueShirtColor,
@@ -133,7 +133,9 @@ export function readPlayerFields(
 ): { ok: true; player: PlayerDetails } | { ok: false; message: string; errors: SignupState["errors"] } {
   const errors: SignupState["errors"] = {};
   const childName = text(formData, "childName");
-  const team = text(formData, "team");
+  const submittedTeam = text(formData, "team");
+  const submittedDivision = text(formData, "division");
+  const team = registeredTeamName(submittedTeam, submittedDivision || null);
   const position = text(formData, "position");
   const number = Number(text(formData, "number"));
   const childParts = childName.split(" ");
@@ -500,7 +502,7 @@ function publicPlayer(row: RegistrationRow): PlayerProfile | null {
   if (!row.position?.trim()) return null;
   if (!Number.isInteger(row.shirt_number) || row.shirt_number < 1 || row.shirt_number > 99) return null;
   const firstName = row.child_first_name.trim().split(/\s+/)[0];
-  const team = currentTeamName(row.team);
+  const team = registeredTeamName(row.team, row.division);
   const division = teamDivision(team);
   if (!firstName || !row.id || !row.team || !division) return null;
   return {
@@ -551,12 +553,13 @@ export async function registrationIdentity(id: string): Promise<{
     }[];
     const row = rows[0];
     if (!row?.id || !row.child_full_name || !row.team || !row.parent_email) return null;
+    const team = registeredTeamName(row.team, row.division);
     return {
       id: row.id,
       fullName: row.child_full_name,
       firstName: row.child_first_name?.trim().split(/\s+/)[0] || row.child_full_name,
-      team: row.team,
-      division: row.division ?? "",
+      team,
+      division: teamDivision(team) ?? row.division ?? "",
       position: row.position ?? "",
       number: row.shirt_number ?? 0,
       parentEmail: row.parent_email,

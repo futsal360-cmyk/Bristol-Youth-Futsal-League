@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { promisify } from "node:util";
-import { ageGroups, currentTeamName, leagueTables, squadTeams, teamDivision, teamNamesForLookup } from "@/data/demo";
+import { ageGroups, leagueTables, registeredTeamName, registrationLookupNames, squadTeams, teamDivision } from "@/data/demo";
 import { site } from "@/data/site";
 
 export const adminEmail = "admin@futsoul.info";
@@ -474,7 +474,7 @@ function registrationColumns(includeContacts: boolean) {
 function clubPlayers(rows: PlayerRow[], includeContacts: boolean): ClubPlayer[] {
   return rows.flatMap((row) => {
     if (!row.id || !row.child_full_name || !row.team) return [];
-    const team = currentTeamName(row.team);
+    const team = registeredTeamName(row.team, row.division);
     return [
       {
         id: row.id,
@@ -493,14 +493,15 @@ function clubPlayers(rows: PlayerRow[], includeContacts: boolean): ClubPlayer[] 
 
 export async function playersForTeams(teams: string[], includeContacts = false): Promise<ClubPlayer[] | null> {
   if (teams.length === 0) return [];
-  const list = teamNamesForLookup(teams).map((team) => `"${team.replaceAll('"', "")}"`).join(",");
+  const list = registrationLookupNames(teams).map((team) => `"${team.replaceAll('"', "")}"`).join(",");
   const result = await rest(
     encodeURI(
       `registrations?select=${registrationColumns(includeContacts)}&team=in.(${list})&order=team.asc,shirt_number.asc`,
     ),
   );
   if (!result.ok) return null;
-  return clubPlayers(result.rows as PlayerRow[], includeContacts);
+  const wanted = new Set(teams.map((team) => registeredTeamName(team).toLowerCase()));
+  return clubPlayers(result.rows as PlayerRow[], includeContacts).filter((player) => wanted.has(player.team.toLowerCase()));
 }
 
 export async function allRegisteredPlayers(includeContacts = false): Promise<ClubPlayer[] | null> {

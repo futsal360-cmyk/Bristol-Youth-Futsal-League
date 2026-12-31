@@ -158,7 +158,7 @@ export function SignupForm({ connected, payments }: { connected: boolean; paymen
               {ageGroups.map((group) => (
                 <optgroup key={group} label={divisionLabel(group)}>
                   {leagueTables[group].map((row) => (
-                    <option key={row.team} value={row.team}>
+                    <option key={`${group}-${row.team}`} value={row.team}>
                       {row.team}
                     </option>
                   ))}

@@ -201,6 +201,34 @@ export function manorFarmTeamForDivision(team: string, division: string | null) 
   return side;
 }
 
+const manorFarmRegistrationNames = [
+  "Bristol Manor Farm u10",
+  "Bristol Manor Farm u10 A",
+  "Bristol Manor Farm U10s",
+  "Bristol Manor Farm u10s",
+  "Bristol Manor Farm u10s A",
+  "Manor Farm u10",
+  "Manor Farm u10 A",
+  "Manor Farm 10s B",
+];
+
+// Parent registrations keep the stored division, so an older U10s name cannot move a child onto the U9/10s side.
+export function registeredTeamName(team: string, division?: string | null) {
+  const cleaned = team.trim().replace(/\s+/g, " ");
+  if (manorFarmU10Side(cleaned)) {
+    return manorFarmTeamForDivision(cleaned, division ?? null) ?? currentTeamName(cleaned);
+  }
+  return currentTeamName(cleaned);
+}
+
+export function registrationLookupNames(teams: string[]) {
+  const names = new Set(teamNamesForLookup(teams));
+  if (teams.some((team) => manorFarmU10Side(registeredTeamName(team)))) {
+    for (const name of manorFarmRegistrationNames) names.add(name);
+  }
+  return [...names];
+}
+
 function migrateLegacyManorFarmTeams(teams: string[]) {
   const hasOldU9Name = teams.some((team) => team.trim().toLowerCase() === "bristol manor farm u10s");
   if (!hasOldU9Name) return teams;
