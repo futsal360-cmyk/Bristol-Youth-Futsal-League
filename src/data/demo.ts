@@ -127,6 +127,11 @@ const renamedTeams: Record<string, string> = {
   "Winterborne U11": "F360 Winterborne U11",
   "Manor Farm U11": "Bristol Manor Farm U11",
   "Cheltenham girls u12s": "Cheltenham Girls U12s",
+  "Cheltenham Girls": "Cheltenham Girls U12s",
+  "Cheltenham Town Girls U12": "Cheltenham Girls U12s",
+  "Cheltenham Spa": "Cheltenham Spa U11s Girls",
+  "Cheltenham Spa Girls": "Cheltenham Spa U11s Girls",
+  "Cheltenham Spa U11s": "Cheltenham Spa U11s Girls",
   "Futsal 360 u13 B": "Futsal 360 u13 Blacks",
   "Futsal 360 u12 A": "Futsal 360 u12",
   "Futsal 360 u13 A": "Futsal 360 U13",
@@ -141,7 +146,27 @@ const renamedTeams: Record<string, string> = {
 };
 
 export function currentTeamName(team: string) {
-  return renamedTeams[team] ?? team;
+  const cleaned = team.trim().replace(/\s+/g, " ");
+  return renamedTeams[cleaned] ?? renamedTeams[team] ?? cheltenhamTeamName(cleaned) ?? cleaned;
+}
+
+// Cheltenham Spa and Cheltenham Girls are separate sides. A shared "Cheltenham" prefix is not enough to join them.
+function cheltenhamTeamName(team: string) {
+  const key = team.toLowerCase();
+  if (!key.includes("cheltenham")) return null;
+  if (/\bspa\b/.test(key)) return "Cheltenham Spa U11s Girls";
+  if (/\bgirls?\b/.test(key)) return "Cheltenham Girls U12s";
+  return null;
+}
+
+export function sameLeagueTeam(left: string, right: string) {
+  const a = currentTeamName(left).toLowerCase();
+  const b = currentTeamName(right).toLowerCase();
+  if (a === b) return true;
+  const cheltenhamLeft = cheltenhamTeamName(left);
+  const cheltenhamRight = cheltenhamTeamName(right);
+  if (cheltenhamLeft || cheltenhamRight) return Boolean(cheltenhamLeft && cheltenhamLeft === cheltenhamRight);
+  return a.startsWith(`${b} `) || b.startsWith(`${a} `);
 }
 
 // One squad entered in two divisions. Both names stay on the tables.
@@ -190,12 +215,8 @@ export function fixtureWhen(fixture: Fixture) {
 export const latestResults: Result[] = [];
 
 export function fixturesForTeams(teams: string[], fixtures: Fixture[]) {
-  const names = new Set(teamNamesForLookup(teams).map((team) => team.toLowerCase()));
-  const named = (side: string) => {
-    const key = side.toLowerCase();
-    if (names.has(key)) return true;
-    return [...names].some((team) => team === key || team.startsWith(`${key} `));
-  };
+  const names = teamNamesForLookup(teams);
+  const named = (side: string) => names.some((team) => sameLeagueTeam(team, side));
   return fixtures.filter((fixture) => named(fixture.home) || named(fixture.away));
 }
 

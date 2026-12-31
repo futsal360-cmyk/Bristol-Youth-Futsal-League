@@ -1,4 +1,4 @@
-import { fixturesForTeams, teamNamesForLookup, type Fixture } from "@/data/demo";
+import { fixturesForTeams, sameLeagueTeam, teamNamesForLookup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, type SheetResult } from "@/data/result-sheet";
 import { isLeagueAdmin, type ClubAccount } from "@/lib/clubs";
@@ -15,8 +15,8 @@ export function clubEditWindowOpen(date: string, now = new Date()) {
 export function clubCanEnterMatch(club: ClubAccount, home: string, away: string) {
   if (isLeagueAdmin(club)) return true;
   if (!club.approved) return false;
-  const names = new Set(teamNamesForLookup(club.teams).map((team) => team.toLowerCase()));
-  return names.has(home.toLowerCase()) || names.has(away.toLowerCase());
+  const names = teamNamesForLookup(club.teams);
+  return names.some((team) => sameLeagueTeam(team, home) || sameLeagueTeam(team, away));
 }
 
 export function matchEntryHref(club: ClubAccount, key: string) {

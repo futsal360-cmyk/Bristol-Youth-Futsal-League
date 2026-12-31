@@ -152,7 +152,7 @@ function matchSpelling(wanted: string, teams: string[]) {
   if (stemmed.length === 1) return stemmed[0];
   const prefixed = teams.filter((team) => {
     const name = team.toLowerCase();
-    return name.startsWith(`${wanted} `) || name.startsWith(wanted);
+    return name === wanted || name.startsWith(`${wanted} `);
   });
   if (prefixed.length === 1) return prefixed[0];
   return undefined;
