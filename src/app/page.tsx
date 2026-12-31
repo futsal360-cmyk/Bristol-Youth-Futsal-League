@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { ActionGallery } from "@/components/action-gallery";
 import { CompetitionChampions } from "@/components/competition-champions";
 import { Hero } from "@/components/hero";
+import { HomeMatchSwipe } from "@/components/home-match-swipe";
+import { HomeMembership } from "@/components/home-membership";
 import { LatestResults } from "@/components/latest-results";
 import { LeagueTable } from "@/components/league-table";
 import { Sponsorship } from "@/components/sponsorship";
@@ -35,7 +37,7 @@ export default function Home({
       <Hero />
       <ActionGallery />
       <section className="band-a" aria-label="Honours and Team of the Week">
-        <div className="mx-auto grid max-w-7xl items-stretch gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl items-stretch gap-6 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-2">
           <CompetitionChampions />
           <div className="relative h-full min-h-64">
             <Suspense fallback={<div className="min-h-64 rounded-[2rem] bg-brand lg:absolute lg:inset-0" aria-busy="true" aria-label="Loading Team of the Week" />}>
@@ -47,8 +49,9 @@ export default function Home({
       <Suspense fallback={<PageSkeleton label="Loading the division…" />}>
         <HomeDivision searchParams={searchParams} />
       </Suspense>
-      <Venues />
+      <HomeMembership />
       <Sponsorship />
+      <Venues />
     </>
   );
 }
@@ -72,10 +75,10 @@ async function HomeDivision({
   redirectDefaultDivision(divisionValue, "/");
   const division = selectedDivision(divisionValue);
   return (
-    <>
-      <LeagueTable division={division} path="/" />
-      <UpcomingFixtures />
-      <LatestResults division={division} />
-    </>
+    <HomeMatchSwipe
+      tables={<LeagueTable division={division} path="/" framed={false} />}
+      fixtures={<UpcomingFixtures embedded />}
+      results={<LatestResults division={division} embedded />}
+    />
   );
 }

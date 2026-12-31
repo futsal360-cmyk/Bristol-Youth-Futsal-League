@@ -85,10 +85,15 @@ export async function FixtureList({
   return <ExpandableFixtures soon={soon} later={later} laterCount={later.length} />;
 }
 
-export function UpcomingFixtures({ division }: { division?: AgeGroup }) {
-  return (
-    <section className="band-a" aria-labelledby="fixtures-heading">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+export function UpcomingFixtures({
+  division,
+  embedded = false,
+}: {
+  division?: AgeGroup;
+  embedded?: boolean;
+}) {
+  const body = (
+    <>
       <SectionHeading
         id="fixtures-heading"
         eyebrow="Schedule"
@@ -99,7 +104,14 @@ export function UpcomingFixtures({ division }: { division?: AgeGroup }) {
       <div className="mt-8">
         <FixtureList division={division} nextMonthOnly includeRounds />
       </div>
-      </div>
+    </>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <section className="band-a" aria-labelledby="fixtures-heading">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">{body}</div>
     </section>
   );
 }

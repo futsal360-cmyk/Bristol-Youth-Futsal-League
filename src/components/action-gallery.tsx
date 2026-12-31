@@ -60,7 +60,7 @@ export function ActionGallery() {
 
   return (
     <section className="band-b" aria-labelledby="gallery-heading">
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#f3d48a]">Gallery</p>

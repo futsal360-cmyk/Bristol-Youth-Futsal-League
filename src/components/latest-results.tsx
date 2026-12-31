@@ -10,15 +10,20 @@ import { WatchCamera } from "@/components/watch-camera";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { memberSignedIn } from "@/lib/parents";
 
-export async function LatestResults({ division }: { division: AgeGroup }) {
+export async function LatestResults({
+  division,
+  embedded = false,
+}: {
+  division: AgeGroup;
+  embedded?: boolean;
+}) {
   const [member, club] = await Promise.all([memberSignedIn(), readClubSession()]);
   const canRecord = isLeagueAdmin(club);
   const recorded = (await loadRecordedResults()).filter((result) => result.division === division).slice(0, 6);
   const divisionResults = previousResultsForDivision(division, leagueTables[division].map((row) => row.team)).slice(0, 6);
 
-  return (
-    <section className="band-b" aria-labelledby="results-heading">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+  const body = (
+    <>
         <SectionHeading
           id="results-heading"
           eyebrow="Match centre"
@@ -116,7 +121,14 @@ export async function LatestResults({ division }: { division: AgeGroup }) {
             ))}
           </ul>
         )}
-      </div>
+    </>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <section className="band-b" aria-labelledby="results-heading">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">{body}</div>
     </section>
   );
 }
