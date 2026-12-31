@@ -18,7 +18,6 @@ export const leagueClubs = [
   { name: "Longwell", teams: ["Longwell Green U15s"] },
   { name: "Mangotsfield", teams: ["Mangotsfield United U15s"] },
   { name: "Manor Farm", teams: ["Bristol Manor Farm U9s", "Manor Farm Girls u10", "Bristol Manor Farm u10", "Bristol Manor Farm u10 A", "Bristol Manor Farm U11"] },
-  { name: "Tidenham", teams: ["Tidenham U11/12s"] },
   { name: "Valley Futsal", teams: ["Valley Futsal u12", "Valley Futsal U13"] },
   { name: "Winterborne", teams: ["F360 Winterborne U11"] },
   { name: "Yate", teams: ["Yate Futsal U16"] },

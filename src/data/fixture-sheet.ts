@@ -132,6 +132,8 @@ export function fixturesFromSheet(text: string): Fixture[] {
 }
 
 export function resolveTeam(raw: string, division: AgeGroup | null) {
+  // Tidenham have left the league. Their remaining fixtures are filled by Futsal 360 u11 for now.
+  if (/\btidenham\b/i.test(raw)) return "Futsal 360 u11";
   const manor = manorFarmTeamForDivision(raw, division);
   if (manor) return manor;
   const cleaned = currentTeamName(raw.trim().replace(/\s+/g, " "));
