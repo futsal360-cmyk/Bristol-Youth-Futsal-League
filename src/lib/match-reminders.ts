@@ -1,4 +1,4 @@
-import { fixturesForTeams, teamNamesForLookup, type Fixture } from "@/data/demo";
+import { fixturesForTeams, sameLeagueTeam, teamNamesForLookup, type Fixture } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { loadRecordedResults, type SheetResult } from "@/data/result-sheet";
 import { site } from "@/data/site";
@@ -156,10 +156,7 @@ async function writeStore(store: Store) {
 }
 
 function clubSide(side: string, teams: string[]) {
-  const names = new Set(teamNamesForLookup(teams).map((team) => team.toLowerCase()));
-  const key = side.toLowerCase();
-  if (names.has(key)) return true;
-  return [...names].some((team) => team === key || team.startsWith(`${key} `) || key.startsWith(`${team} `));
+  return teamNamesForLookup(teams).some((team) => sameLeagueTeam(team, side));
 }
 
 function fixtureLine(fixture: Fixture, teams: string[]) {

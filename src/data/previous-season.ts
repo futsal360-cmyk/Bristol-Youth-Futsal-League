@@ -155,7 +155,7 @@ export const previousScorers: PreviousScorer[] = [];
 // The bare Autumn name "Futsal 360" is matched separately: its short key is the same as the girls side "Futsal360".
 const previousNamesByTeam: Record<string, readonly string[]> = {
   "Manor Farm Girls u10": ["Bristol manor farm u10s Girls", "Manor Farm girls u10"],
-  "Cheltenham Spa U11s Girls": ["F360 u10s Purple", "F360 u10s", "F360 u10", "Futsal 360 u10s", "Futsal 360 u10", "Futsal 360 u10s Purple"],
+  "Cheltenham Spa U11s Girls": ["Cheltenham Spa", "Cheltenham Spa Girls", "Cheltenham Spa U11s", "F360 u10s Purple", "F360 u10s", "F360 u10", "Futsal 360 u10s", "Futsal 360 u10", "Futsal 360 u10s Purple"],
   "Bristol Manor Farm U9s": ["Manor Farm u9"],
   "Futsal 360 U9s": ["Futsal 360 u9 Purples", "Futsal 360 u9 Purple", "Futsal 360 u9 Black"],
   "Bristol Manor Farm u10": ["Bristol Manor Farm u10s A", "Bristol Manor Farm", "Manor Farm u10"],
@@ -172,7 +172,7 @@ const previousNamesByTeam: Record<string, readonly string[]> = {
   "Tidenham U11/12s": ["Tidenham FC"],
   "F360 Winterborne U11": ["Futsal360 Winterbourne"],
   "Bristol Manor Farm U11": ["Bristol Manor Farm u11s"],
-  "Cheltenham Girls U12s": ["Cheltenham Town Girls U12"],
+  "Cheltenham Girls U12s": ["Cheltenham Girls", "Cheltenham Town Girls U12", "Cheltenham girls u12s"],
   "Clevedon U11s": ["Clevedon United u11s"],
   "Futsal 360 u13 Blacks": ["Futsal 360 u13s Black"],
   "Futsal Foxes u13": ["FUTSAL FOXES"],

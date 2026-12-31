@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { leagueTables, teamNamesForLookup, type AgeGroup, type Fixture, type Standing } from "@/data/demo";
+import { currentTeamName, leagueTables, teamNamesForLookup, type AgeGroup, type Fixture, type Standing } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures, parseCsv, parseDivision, resolveTeam } from "@/data/fixture-sheet";
 import type { SavedLineup, SavedScore } from "@/lib/lineups";
 import type { FormResult, PlayerProfile } from "@/data/players";
@@ -238,8 +238,8 @@ export function standingsWithResults(division: AgeGroup, results: SheetResult[])
 }
 
 export function playersOnTeam(players: PlayerProfile[], team: string) {
-  const names = new Set(teamNamesForLookup([team]).map((name) => name.toLowerCase()));
-  return players.filter((player) => names.has(player.team.toLowerCase()));
+  const names = new Set(teamNamesForLookup([team]).map((name) => currentTeamName(name).toLowerCase()));
+  return players.filter((player) => names.has(currentTeamName(player.team).toLowerCase()));
 }
 
 export function playersWithRecordedStats(players: PlayerProfile[], results: SheetResult[]): PlayerProfile[] {
@@ -380,8 +380,8 @@ function mvpPlayer(players: PlayerProfile[], result: SheetResult) {
 function matchedPlayer(players: PlayerProfile[], team: string, raw: string) {
   const first = raw.trim().split(/\s+/)[0]?.toLowerCase();
   if (!first) return null;
-  const names = new Set(teamNamesForLookup([team]).map((name) => name.toLowerCase()));
-  const hits = players.filter((player) => names.has(player.team.toLowerCase()) && player.name.trim().split(/\s+/)[0]?.toLowerCase() === first);
+  const names = new Set(teamNamesForLookup([team]).map((name) => currentTeamName(name).toLowerCase()));
+  const hits = players.filter((player) => names.has(currentTeamName(player.team).toLowerCase()) && player.name.trim().split(/\s+/)[0]?.toLowerCase() === first);
   return hits.length === 1 ? hits[0] : null;
 }
 

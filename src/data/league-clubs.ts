@@ -4,7 +4,8 @@ export const leagueClubs = [
   { name: "Bradley Stoke", teams: ["Bradley Stoke U13s"] },
   { name: "Bristol Futsal", teams: ["Bristol Futsal u10", "Bristol Futsal U10s", "Bristol Futsal U12", "Bristol Futsal U12s"] },
   { name: "Bromley Heath", teams: ["Bromley Heath u12"] },
-  { name: "Cheltenham", teams: ["Cheltenham Girls U12s", "Cheltenham Spa U11s Girls"] },
+  { name: "Cheltenham Girls", teams: ["Cheltenham Girls U12s"] },
+  { name: "Cheltenham Spa", teams: ["Cheltenham Spa U11s Girls"] },
   { name: "Chilcompton", teams: ["Chilcompton U13s"] },
   { name: "Clevedon", teams: ["Clevedon U10s", "Clevedon U11s"] },
   { name: "Develop", teams: ["Develop fc u10", "Develop U9s"] },
@@ -28,4 +29,20 @@ export type LeagueClubName = (typeof leagueClubs)[number]["name"];
 export function teamsForClubs(names: string[]) {
   const wanted = new Set(names);
   return leagueClubs.filter((club) => wanted.has(club.name)).flatMap((club) => [...club.teams]);
+}
+
+const spaTeam = "Cheltenham Spa U11s Girls";
+const girlsTeam = "Cheltenham Girls U12s";
+
+// Older sign-ups stored one "Cheltenham" club that covered both sides.
+export function resolvedClubNames(clubs: string[], evidenceTeams: string[]) {
+  if (!clubs.includes("Cheltenham")) return clubs;
+  const linked = new Set(evidenceTeams.map((team) => team.trim()));
+  const spa = linked.has(spaTeam);
+  const girls = linked.has(girlsTeam);
+  const next = clubs.filter((club) => club !== "Cheltenham");
+  if (spa) next.push("Cheltenham Spa");
+  if (girls) next.push("Cheltenham Girls");
+  if (!spa && !girls) return clubs;
+  return [...new Set(next)];
 }

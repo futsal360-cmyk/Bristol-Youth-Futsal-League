@@ -39,7 +39,12 @@ const kits: Record<string, TeamKit> = {
   "manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
   "bristol manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
   "cheltenham girls u12s": { shirt: red, trim: white, pattern: "cuffs" },
+  "cheltenham girls": { shirt: red, trim: white, pattern: "cuffs" },
+  "cheltenham town girls u12": { shirt: red, trim: white, pattern: "cuffs" },
   "cheltenham spa u11s girls": { shirt: red, trim: white, pattern: "stripes" },
+  "cheltenham spa": { shirt: red, trim: white, pattern: "stripes" },
+  "cheltenham spa girls": { shirt: red, trim: white, pattern: "stripes" },
+  "cheltenham spa u11s": { shirt: red, trim: white, pattern: "stripes" },
   "f360 u10s": { shirt: red, trim: white, pattern: "stripes" },
   "f360 u10": { shirt: red, trim: white, pattern: "stripes" },
   "f360 u10s purple": { shirt: red, trim: white, pattern: "stripes" },
@@ -76,6 +81,9 @@ export function isCheltenhamSpaGirlsTeam(team: string) {
   const key = kitKey(team);
   return (
     key === "cheltenham spa u11s girls" ||
+    key === "cheltenham spa" ||
+    key === "cheltenham spa girls" ||
+    key === "cheltenham spa u11s" ||
     key === "f360 u10s" ||
     key === "f360 u10" ||
     key === "f360 u10s purple" ||
