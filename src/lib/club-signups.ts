@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { squadTeams } from "@/data/demo";
-import { leagueClubs, teamsForClubs } from "@/data/league-clubs";
+import { currentTeamName, squadTeams } from "@/data/demo";
+import { leagueClubs, resolvedClubNames, teamsForClubs } from "@/data/league-clubs";
 import { sendClubApprovalEmail, sendClubDecisionEmail } from "@/lib/club-mail";
 import {
   checkStoredPassword,
@@ -130,10 +130,47 @@ async function readStored(email: string): Promise<StoredClubSignup | null> {
   try {
     const parsed = (await response.json()) as unknown;
     if (!validSignup(parsed) || normalEmail(parsed.email) !== normalEmail(email)) return null;
-    return parsed;
+    return normalizeStoredSignup(parsed);
   } catch {
     return null;
   }
+}
+
+async function parentTeams(email: string) {
+  const supabase = database();
+  if (!supabase) return [];
+  try {
+    const response = await fetch(
+      `${supabase.url}/rest/v1/registrations?parent_email=eq.${encodeURIComponent(normalEmail(email))}&select=team`,
+      { headers: serviceHeaders(supabase.key), cache: "no-store" },
+    );
+    if (!response.ok) return [];
+    const rows = (await response.json()) as Array<{ team?: string }>;
+    return rows.flatMap((row) => (row.team ? [currentTeamName(row.team)] : []));
+  } catch {
+    return [];
+  }
+}
+
+async function normalizeStoredSignup(signup: StoredClubSignup) {
+  if (signup.status !== "pending") return signup;
+  if (!signup.clubs.includes("Cheltenham") && signup.name !== "Cheltenham") return signup;
+  const evidence = await parentTeams(signup.email);
+  const storedTeams = signup.teams.map((team) => currentTeamName(team));
+  const storedSides = storedTeams.filter((team) => team === "Cheltenham Spa U11s Girls" || team === "Cheltenham Girls U12s");
+  const linked = evidence.length > 0 ? evidence : storedSides.length === 1 ? storedSides : [];
+  const clubs = resolvedClubNames(
+    signup.clubs.includes("Cheltenham") ? signup.clubs : [...signup.clubs, "Cheltenham"],
+    linked,
+  );
+  const teams = teamsForClubs(clubs);
+  const name = accountName(clubs);
+  if (clubs.join("\0") === signup.clubs.join("\0") && teams.join("\0") === signup.teams.join("\0") && name === signup.name) {
+    return signup;
+  }
+  const next = { ...signup, clubs, teams, name };
+  await writeStored(next);
+  return next;
 }
 
 async function writeStored(signup: StoredClubSignup) {
@@ -183,7 +220,7 @@ async function listStored(): Promise<StoredClubSignup[] | null> {
       if (!file.ok) return null;
       try {
         const parsed = (await file.json()) as unknown;
-        return validSignup(parsed) ? parsed : null;
+        return validSignup(parsed) ? normalizeStoredSignup(parsed) : null;
       } catch {
         return null;
       }

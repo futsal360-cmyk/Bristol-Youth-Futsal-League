@@ -30,3 +30,19 @@ export function teamsForClubs(names: string[]) {
   const wanted = new Set(names);
   return leagueClubs.filter((club) => wanted.has(club.name)).flatMap((club) => [...club.teams]);
 }
+
+const spaTeam = "Cheltenham Spa U11s Girls";
+const girlsTeam = "Cheltenham Girls U12s";
+
+// Older sign-ups stored one "Cheltenham" club that covered both sides.
+export function resolvedClubNames(clubs: string[], evidenceTeams: string[]) {
+  if (!clubs.includes("Cheltenham")) return clubs;
+  const linked = new Set(evidenceTeams.map((team) => team.trim()));
+  const spa = linked.has(spaTeam);
+  const girls = linked.has(girlsTeam);
+  const next = clubs.filter((club) => club !== "Cheltenham");
+  if (spa) next.push("Cheltenham Spa");
+  if (girls) next.push("Cheltenham Girls");
+  if (!spa && !girls) return clubs;
+  return [...new Set(next)];
+}
