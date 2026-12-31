@@ -6601,3 +6601,480 @@ a.overlap-player-name {
     transition: none;
   }
 }
+
+.scout-report-shell {
+  position: relative;
+  z-index: 6;
+  margin-top: 1.15rem;
+}
+
+.scout-report-shell.is-app {
+  margin: 0.7rem 0.85rem 0;
+}
+
+.scout-report-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.scout-report-downloads {
+  position: relative;
+}
+
+.scout-report-download {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f4efe6;
+  padding: 0 1.15rem;
+  color: #1a1428;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.scout-report-download-menu {
+  position: absolute;
+  right: 0;
+  z-index: 40;
+  margin-top: 0.55rem;
+  width: min(22rem, calc(100vw - 2rem));
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #241b38;
+  padding: 0.9rem 1rem 1rem;
+  color: #e7edf4;
+  box-shadow: 0 18px 40px rgb(8 10 18 / 0.35);
+}
+
+.scout-report-download-menu p {
+  color: #c5d0dc;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.scout-report-download-menu ul {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.scout-report-download-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.scout-report-download-menu strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.scout-report-download-menu span {
+  display: block;
+  color: #9aa6b6;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scout-report-download-locked {
+  color: #f3d48a !important;
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scout-report-print-store {
+  display: none;
+}
+
+.youth-pack-stage .scout-report,
+.scout-report.coach-report {
+  margin-top: 0;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  border: 1px solid #d9d0c3;
+  background: #f7f3ec;
+  color: #1c1915;
+  box-shadow: 0 24px 50px rgb(8 10 18 / 0.28);
+}
+
+.scout-report-cover {
+  padding: 1.35rem 1.2rem 1.2rem;
+  background:
+    linear-gradient(180deg, #1a1428 0%, #241b38 100%);
+  color: #f7f3ec;
+}
+
+.scout-report-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.scout-report-logo {
+  width: 3.1rem;
+  height: 3.1rem;
+}
+
+.scout-report-kicker,
+.scout-report-doc-type,
+.scout-report-index,
+.scout-report-card-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.scout-report-kicker {
+  color: #f3d48a;
+}
+
+.scout-report-doc-type {
+  margin-top: 0.15rem;
+  color: #f7f3ec;
+}
+
+.scout-report-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+  margin-top: 1.15rem;
+}
+
+.scout-report h1 {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.scout-report-meta,
+.scout-report-term {
+  margin-top: 0.4rem;
+  color: #f3d48a;
+  font-weight: 700;
+}
+
+.scout-report-pool {
+  margin-top: 0.35rem;
+  max-width: 38rem;
+  color: #d5cce4;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.scout-report-photo {
+  width: 5.4rem;
+  height: 6.5rem;
+  object-fit: cover;
+  border: 1px solid rgb(243 212 138 / 0.45);
+}
+
+.scout-report-section {
+  padding: 1.2rem 1.2rem 0.4rem;
+  border-top: 1px solid #e4dccf;
+}
+
+.scout-report-index {
+  color: #8a6a2f;
+}
+
+.scout-report h2 {
+  margin-top: 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.scout-report h3 {
+  margin: 0.9rem 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.scout-report-prose,
+.scout-report-lead,
+.scout-report-season,
+.scout-report-rate-line,
+.scout-report-locked,
+.scout-report-award-lead,
+.scout-report-notes p,
+.scout-report-foot p {
+  color: #3d3830;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.scout-report-prose p + p {
+  margin-top: 0.55rem;
+}
+
+.scout-report-lead,
+.scout-report-season,
+.scout-report-rate-line {
+  margin-top: 0.55rem;
+}
+
+.scout-report-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.scout-report-figures div {
+  border: 1px solid #e4dccf;
+  background: #fffdf8;
+  padding: 0.75rem 0.8rem;
+}
+
+.scout-report-figures dt {
+  color: #8a6a2f;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.scout-report-figures dd {
+  margin-top: 0.2rem;
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+
+.scout-report-figures p,
+.scout-report-figure-note {
+  margin-top: 0.2rem;
+  color: #5c564c;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.scout-report-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.8rem;
+}
+
+.scout-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.scout-report-table th,
+.scout-report-table td {
+  border-bottom: 1px solid #e4dccf;
+  padding: 0.5rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.scout-report-table thead th {
+  color: #8a6a2f;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scout-report-table tbody th {
+  font-weight: 800;
+}
+
+.scout-report-table tbody th span {
+  display: block;
+  color: #7a7268;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.scout-report-table .is-up {
+  color: #1f7a3a;
+  font-weight: 800;
+}
+
+.scout-report-table .is-down {
+  color: #9b2f2a;
+  font-weight: 800;
+}
+
+.scout-report-bars {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.scout-report-bars p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.scout-report-bar {
+  height: 0.42rem;
+  background: #e7dfd2;
+}
+
+.scout-report-bar span {
+  display: block;
+  height: 100%;
+  background: #1a1428;
+}
+
+.scout-report-split {
+  display: grid;
+  gap: 1rem;
+}
+
+.scout-report-cards {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.scout-report-cards li {
+  border: 1px solid #e4dccf;
+  background: #fffdf8;
+  padding: 0.8rem;
+}
+
+.scout-report-card-kicker {
+  color: #8a6a2f;
+}
+
+.scout-report-cards h4 {
+  margin-top: 0.2rem;
+  font-size: 1.02rem;
+  font-weight: 900;
+}
+
+.scout-report-card-figure {
+  margin: 0.3rem 0 0.45rem;
+  color: #1a1428;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.scout-report-cards p {
+  color: #3d3830;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.scout-report-card-benefit {
+  margin-top: 0.4rem;
+  font-weight: 700;
+}
+
+.scout-report-mission {
+  margin: 1rem 0 0.6rem;
+  border-left: 3px solid #1a1428;
+  background: #efe7d8;
+  padding: 0.85rem 0.95rem;
+}
+
+.scout-report-awards {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.scout-report-awards li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  border-bottom: 1px solid #e4dccf;
+  padding-bottom: 0.4rem;
+}
+
+.scout-report-awards span {
+  color: #5c564c;
+}
+
+.scout-report-write-lines {
+  display: grid;
+  gap: 1.15rem;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.scout-report-write-lines span {
+  display: block;
+  border-bottom: 1px solid #cfc4b4;
+  height: 1.1rem;
+}
+
+.scout-report-foot {
+  padding: 1rem 1.2rem 1.2rem;
+  border-top: 1px solid #e4dccf;
+}
+
+.scout-report-locked {
+  padding: 1.2rem;
+}
+
+@media (min-width: 760px) {
+  .scout-report-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .scout-report-split {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scout-report-cover,
+  .scout-report-section,
+  .scout-report-foot,
+  .scout-report-locked {
+    padding-left: 1.6rem;
+    padding-right: 1.6rem;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body.is-printing-term-report {
+    background: white !important;
+  }
+
+  body.is-printing-term-report header,
+  body.is-printing-term-report footer,
+  body.is-printing-term-report nav,
+  body.is-printing-term-report .scout-report-toolbar,
+  body.is-printing-term-report .scout-report-downloads,
+  body.is-printing-term-report .seniors-app-only,
+  body.is-printing-term-report .player-dock,
+  body.is-printing-term-report .coach-report:not(.scout-report) {
+    display: none !important;
+  }
+
+  body.is-printing-term-report .scout-report-print-store {
+    display: block;
+  }
+
+  body.is-printing-term-report .scout-report {
+    display: none !important;
+  }
+
+  body.is-printing-term-report .scout-report.is-print-target {
+    display: block !important;
+    margin: 0;
+    box-shadow: none;
+    border: 0;
+  }
+
+  .scout-report-section,
+  .scout-report-cards li,
+  .scout-report-figures div {
+    break-inside: avoid;
+  }
+}

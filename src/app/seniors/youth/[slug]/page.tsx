@@ -9,6 +9,7 @@ import { PageBand } from "@/components/page-band";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { PackingGuide } from "@/components/packing-guide";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
+import { TermCoachReports } from "@/components/term-coach-reports";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { PlayerIdentity } from "@/components/player-header-name";
 import { SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
@@ -144,7 +145,15 @@ async function YouthPlayer({
         ) : view === "games" ? (
           <SeniorVeoGames games={[]} />
         ) : view === "reports" ? (
-          <SeniorCoachReport name={player.name} profile={profile} side={side} packing={packing.totals} matches={packing.matches} />
+          <>
+            <TermCoachReports
+              name={player.name}
+              profile={profile}
+              side={side}
+              matches={packing.matches}
+            />
+            <SeniorCoachReport name={player.name} profile={profile} side={side} packing={packing.totals} matches={packing.matches} />
+          </>
         ) : view === "profile" ? (
           <SeniorProfileView
             name={player.name}

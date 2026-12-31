@@ -1,5 +1,6 @@
 import { AwardSections, CategoryNav } from "@/components/senior-awards";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
+import { TermCoachReports } from "@/components/term-coach-reports";
 import { packingMission } from "@/data/packing-feedback";
 import { SeniorProfileView } from "@/components/senior-profile";
 import { awardCategories, buildAwardBoards, totalPeriod } from "@/data/senior-awards";
@@ -9,6 +10,7 @@ import { isSeniorPlayer, seniorPlayers } from "@/data/seniors";
 import {
   averageMatchRating,
   isSeniorGoalkeeper,
+  officialSideRecord,
   leagueRecordForSide,
   minimumSideGames,
   profileForSide,
@@ -182,7 +184,18 @@ function TeamBlock({
   const record = side === "Seniors" ? fullTimeRecord(squad ?? null, name) : null;
   const league = side ? leagueRecordForSide(nationalLeagueRecord(leagueSquad ?? null, name), side) : null;
   if (view === "reports") {
-    return <SeniorCoachReport name={name} profile={profile} side={packingSide} packing={totals} matches={games} />;
+    return (
+      <>
+        <TermCoachReports
+          name={name}
+          profile={profile}
+          side={packingSide}
+          matches={games}
+          officialSeason={side ? officialSideRecord(name, side, squad ?? null, leagueSquad ?? null) : null}
+        />
+        <SeniorCoachReport name={name} profile={profile} side={packingSide} packing={totals} matches={games} />
+      </>
+    );
   }
   if (view === "awards") {
     return (

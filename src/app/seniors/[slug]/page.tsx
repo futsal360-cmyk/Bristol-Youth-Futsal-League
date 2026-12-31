@@ -20,6 +20,7 @@ import { overviewAttributeDetails } from "@/data/overview-attribute-detail";
 import { AwardSections, AwardsCabinet, CategoryNav } from "@/components/senior-awards";
 import { PlayerOfTheMonthBoard } from "@/components/senior-leaderboard";
 import { SeniorCoachReport } from "@/components/senior-coach-report";
+import { TermCoachReports } from "@/components/term-coach-reports";
 import { LeagueRecord, MatchRatingSummary, SeasonRecord, SeniorProfileView } from "@/components/senior-profile";
 import { SeniorsAppMode, SeniorsDownloadApp, SeniorsPlayerAppNav } from "@/components/seniors-app";
 import { SeniorPlayerHubTabs, SeniorProfileTabs, SeniorSideTabs, SeniorVeoGames } from "@/components/senior-veo-games";
@@ -157,6 +158,7 @@ async function SeniorPlayer({
   const league = side ? leagueRecordForSide(nationalLeagueRecord(leagueSquad, player), side) : null;
   const goals = side ? seniorGoalContext(squad, leagueSquad, player, roster, side) : null;
   const keeper = isLeaderboardGoalkeeper(player);
+  const officialSeason = side ? officialSideRecord(player, side, squad, leagueSquad) : null;
   const teamAverage = side
     ? averageSeniorRatings(
         roster.flatMap((name) => {
@@ -259,7 +261,17 @@ async function SeniorPlayer({
             extra={appTab === "games" ? <SeniorVeoGames games={games} /> : null}
             report={
               side ? (
-                <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} matches={packing.matches} app />
+                <>
+                  <TermCoachReports
+                    name={player}
+                    profile={profile}
+                    side={side}
+                    matches={packing.matches}
+                    app
+                    officialSeason={officialSeason}
+                  />
+                  <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} matches={packing.matches} app />
+                </>
               ) : (
                 <p className="px-4 py-3 text-sm leading-6 text-[#c5d0dc]">A coaches report appears once this player has two games for one team.</p>
               )
@@ -430,13 +442,16 @@ async function SeniorPlayer({
       ) : view === "games" ? (
         <SeniorVeoGames games={games} />
       ) : !side ? null : view === "reports" ? (
-        <SeniorCoachReport
-          name={player}
-          profile={profile}
-          side={side}
-          packing={packing.totals}
-          matches={packing.matches}
-        />
+        <>
+          <TermCoachReports
+            name={player}
+            profile={profile}
+            side={side}
+            matches={packing.matches}
+            officialSeason={officialSeason}
+          />
+          <SeniorCoachReport name={player} profile={profile} side={side} packing={packing.totals} matches={packing.matches} />
+        </>
       ) : view === "awards" ? (
         <section className="mt-8 overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,#3a3154_0%,#2c2540_72%)] p-5 text-[#e7edf4] shadow-[0_28px_70px_rgba(0,0,0,0.35)] sm:p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b84a]">Futsal 360 · {side}</p>
