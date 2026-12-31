@@ -62,7 +62,7 @@ function photoSrc(id: string) {
 
 const hostedAlbums: LeagueAlbum[] = [
   {
-    team: "Bristol Manor Farm U10s",
+    team: "Bristol Manor Farm u10",
     photos: Array.from({ length: 8 }, (_, index) => {
       const name = `${String(index + 1).padStart(2, "0")}.jpg`;
       return {
