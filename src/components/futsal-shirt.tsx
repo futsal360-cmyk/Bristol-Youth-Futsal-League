@@ -1,4 +1,4 @@
-import { kitArtwork, teamKit, type TeamKit } from "@/data/team-kits";
+import { isCheltenhamSpaGirlsTeam, kitArtwork, teamKit, type TeamKit } from "@/data/team-kits";
 
 function channel(hex: string, start: number) {
   return parseInt(hex.slice(start, start + 2), 16);
@@ -34,6 +34,7 @@ function shirtName(name?: string) {
 }
 
 export function isFutsal360Team(team: string) {
+  if (isCheltenhamSpaGirlsTeam(team)) return false;
   return /futsal\s*360|\bf360\b/i.test(team);
 }
 
@@ -62,6 +63,7 @@ export function isBradleyStokeTeam(team: string) {
 }
 
 export function teamCrest(team: string) {
+  if (isCheltenhamSpaGirlsTeam(team)) return "/cheltenham-spa-logo.png";
   if (isFutsal360Team(team)) return "/f360-logo.webp";
   if (isManorFarmTeam(team)) return "/manor-farm-logo.png";
   if (isDownendTeam(team)) return "/downend-logo.png";

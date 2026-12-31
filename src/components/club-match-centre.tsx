@@ -22,7 +22,7 @@ import { veoUrlFor } from "@/data/match-videos";
 import { mvpNote, type PreviousResult } from "@/data/previous-results";
 import { previousDivisionLabel, previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
 import { resultNote, standingsWithResults, type SheetResult } from "@/data/result-sheet";
-import { kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
+import { isCheltenhamSpaGirlsTeam, kitAccent, kitArtwork, teamKit } from "@/data/team-kits";
 import type { HighlightClip } from "@/data/veo-highlights";
 import { HighlightReel } from "@/components/highlight-reel";
 import { MatchCentreNav } from "@/components/match-centre-nav";
@@ -473,6 +473,7 @@ function kitCards(teams: string[]) {
 function crestAlt(team: string) {
   if (/valley\s*futsal|futsal\s*valley/i.test(team)) return "Futsal Valley Wales Academy crest";
   if (/bradley\s*stoke/i.test(team)) return "Bradley Stoke Youth FC crest";
+  if (isCheltenhamSpaGirlsTeam(team)) return "Cheltenham Spa Women FC crest";
   return "";
 }
 

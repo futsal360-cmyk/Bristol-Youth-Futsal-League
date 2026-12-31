@@ -39,7 +39,13 @@ const kits: Record<string, TeamKit> = {
   "manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
   "bristol manor farm u11": { shirt: black, trim: white, pattern: "cuffs" },
   "cheltenham girls u12s": { shirt: red, trim: white, pattern: "cuffs" },
-  "cheltenham spa u11s girls": { shirt: red, trim: white, pattern: "cuffs" },
+  "cheltenham spa u11s girls": { shirt: red, trim: white, pattern: "stripes" },
+  "f360 u10s": { shirt: red, trim: white, pattern: "stripes" },
+  "f360 u10": { shirt: red, trim: white, pattern: "stripes" },
+  "f360 u10s purple": { shirt: red, trim: white, pattern: "stripes" },
+  "futsal 360 u10s": { shirt: red, trim: white, pattern: "stripes" },
+  "futsal 360 u10": { shirt: red, trim: white, pattern: "stripes" },
+  "futsal 360 u10s purple": { shirt: red, trim: white, pattern: "stripes" },
   "tidenham u11/12s": { shirt: gold },
   "tidenham u12": { shirt: gold },
   "bristol futsal u12": { shirt: black, trim: gold, pattern: "cuffs" },
@@ -64,6 +70,19 @@ const kits: Record<string, TeamKit> = {
 
 function kitKey(team: string) {
   return team.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+export function isCheltenhamSpaGirlsTeam(team: string) {
+  const key = kitKey(team);
+  return (
+    key === "cheltenham spa u11s girls" ||
+    key === "f360 u10s" ||
+    key === "f360 u10" ||
+    key === "f360 u10s purple" ||
+    key === "futsal 360 u10s" ||
+    key === "futsal 360 u10" ||
+    key === "futsal 360 u10s purple"
+  );
 }
 
 const futsal360Kit: TeamKit = { shirt: "#4f02a1", trim: "#f3c305", pattern: "cuffs" };
