@@ -7,7 +7,7 @@ import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import { PageBand } from "@/components/page-band";
 import { CardLevels } from "@/components/card-levels";
 import { PlayerProfilePanel } from "@/components/player-profile";
-import { ParentDetailsEditor, PlayerProfileEditor } from "@/components/profile-editors";
+import { ParentDetailsEditor, ProfileEditActions } from "@/components/profile-editors";
 import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
@@ -104,19 +104,21 @@ async function AccountHome({
         </div>
       </header>
 
-      <div className="mt-4 sm:mt-6">
-        <ParentDetailsEditor name={parent.name} phone={parent.phone} />
-      </div>
-
       <div className="mt-6 sm:mt-10">
         {players === null ? (
-          <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            Your player profile could not be loaded. Try again in a moment.
-          </p>
+          <div className="grid gap-4">
+            <ParentDetailsEditor name={parent.name} phone={parent.phone} />
+            <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              Your player profile could not be loaded. Try again in a moment.
+            </p>
+          </div>
         ) : players.length === 0 ? (
-          <p className="text-base leading-7 text-white/70">
-            No player profile is on this account yet. A profile is added after the {site.membershipPrice} payment succeeds.
-          </p>
+          <div className="grid gap-4">
+            <ParentDetailsEditor name={parent.name} phone={parent.phone} />
+            <p className="text-base leading-7 text-white/70">
+              No player profile is on this account yet. A profile is added after the {site.membershipPrice} payment succeeds.
+            </p>
+          </div>
         ) : (
           <div className="grid min-w-0 gap-6 sm:gap-10">
             {playersWithRecordedStats(
@@ -156,10 +158,15 @@ async function AccountHome({
                         registered
                         clips={clipsForPlayer(highlights, source?.fullName ?? "")}
                       />
-                      {source ? <PlayerProfileEditor player={source} /> : null}
+                      {source ? (
+                        <ProfileEditActions parent={{ name: parent.name, phone: parent.phone }} player={source} />
+                      ) : null}
                     </>
                   ) : source ? (
-                    <MembershipPackingProfiles framed view={shown} players={[source]} />
+                    <div className="grid min-w-0 gap-4">
+                      <ParentDetailsEditor name={parent.name} phone={parent.phone} />
+                      <MembershipPackingProfiles framed view={shown} players={[source]} />
+                    </div>
                   ) : null}
                 </section>
               );
