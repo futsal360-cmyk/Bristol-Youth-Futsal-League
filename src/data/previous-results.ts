@@ -163,9 +163,9 @@ function byNewest(a: PreviousResult, b: PreviousResult) {
 }
 
 export function resultsForDivision(division: string) {
-  return previousResults.filter((result) => result.division === division).sort(byNewest);
+  return previousResults.filter((result) => result.division === division && result.note !== "cancelled").sort(byNewest);
 }
 
 export function latestPreviousResults(limit: number) {
-  return [...previousResults].sort(byNewest).slice(0, limit);
+  return previousResults.filter((result) => result.note !== "cancelled").sort(byNewest).slice(0, limit);
 }
