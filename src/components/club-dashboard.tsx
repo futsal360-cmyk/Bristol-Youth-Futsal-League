@@ -12,7 +12,7 @@ import { recordedScorers, type SheetResult } from "@/data/result-sheet";
 import type { HighlightClip } from "@/data/veo-highlights";
 import type { ClubPlayer } from "@/lib/clubs";
 import type { ClubXpLeader } from "@/lib/club-xp";
-import { belongsToClubTeam, clubTeamHref, fixturesForClubTeam, pendingForClubTeam, playersForClubTeam, resultsForClubTeam } from "@/lib/club-week";
+import { belongsToClubTeam, clubTeamHref, fixturesForClubTeam, pendingForClubTeam, playableClubFixtures, playersForClubTeam, resultsForClubTeam } from "@/lib/club-week";
 import type { MatchBill } from "@/lib/match-fees";
 import type { PendingMatch } from "@/lib/match-entry";
 
@@ -74,7 +74,8 @@ export function ClubDashboard({
   const focusTeams = selectedTeam ? [selectedTeam] : teams;
   const named = (team: string) => !selectedTeam || belongsToClubTeam(team, selectedTeam);
   const focusPlayers = selectedTeam ? playersForClubTeam(players, selectedTeam) : players;
-  const focusFixtures = selectedTeam ? fixturesForClubTeam(selectedTeam, fixtures) : fixtures;
+  const playableFixtures = playableClubFixtures(fixtures);
+  const focusFixtures = selectedTeam ? fixturesForClubTeam(selectedTeam, playableFixtures) : playableFixtures;
   const focusRecorded = selectedTeam ? resultsForClubTeam(clubRecorded, selectedTeam) : clubRecorded;
   const focusPending = selectedTeam ? pendingForClubTeam(pending, selectedTeam) : pending;
   const focusBills = selectedTeam ? bills.filter((bill) => named(bill.team)) : bills;
@@ -103,7 +104,7 @@ export function ClubDashboard({
       {!selectedTeam ? (
         <ClubWeekHome
           teams={teams}
-          fixtures={fixtures}
+          fixtures={playableFixtures}
           bills={bills}
           players={players}
           xpLeaders={xpLeaders}

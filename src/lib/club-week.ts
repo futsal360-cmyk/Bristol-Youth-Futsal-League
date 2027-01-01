@@ -41,8 +41,12 @@ export function clubTeamHref(path: string, team: string | null, extra?: Record<s
   return query ? `${path}?${query}` : path;
 }
 
+export function playableClubFixtures(fixtures: Fixture[]) {
+  return fixtures.filter((fixture) => !fixture.cancelled);
+}
+
 export function fixturesThisWeek(fixtures: Fixture[], now = new Date()) {
-  return fixtures.filter((fixture) => inClubWeek(fixture.date, now));
+  return playableClubFixtures(fixtures).filter((fixture) => inClubWeek(fixture.date, now));
 }
 
 export function billsThisWeek(bills: MatchBill[], now = new Date()) {
@@ -58,7 +62,9 @@ export function belongsToClubTeam(side: string, team: string) {
 }
 
 export function fixturesForClubTeam(team: string, fixtures: Fixture[]) {
-  return fixtures.filter((fixture) => belongsToClubTeam(fixture.home, team) || belongsToClubTeam(fixture.away, team));
+  return playableClubFixtures(fixtures).filter(
+    (fixture) => belongsToClubTeam(fixture.home, team) || belongsToClubTeam(fixture.away, team),
+  );
 }
 
 export function playersForClubTeam(players: ClubPlayer[] | null, team: string) {

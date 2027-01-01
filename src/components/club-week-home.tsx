@@ -48,7 +48,6 @@ export function ClubWeekHome({
   const fixtureLabel = (date: string) => (adminEntry ? "Edit game" : clubEditWindowOpen(date) ? "Enter result" : "View game");
   const manyTeams = teams.length > 8;
   const registered = players?.length ?? 0;
-  const openFixtures = weekFixtures.filter((fixture) => !fixture.cancelled).length;
 
   return (
     <div className="mt-8">
@@ -64,8 +63,8 @@ export function ClubWeekHome({
         <SummaryStat
           tone="gold"
           label="Fixtures"
-          value={String(openFixtures)}
-          detail={weekFixtures.length === openFixtures ? "Still to play" : `${weekFixtures.length - openFixtures} cancelled`}
+          value={String(weekFixtures.length)}
+          detail="Still to play"
         />
         <SummaryStat
           tone="pay"
@@ -102,7 +101,7 @@ export function ClubWeekHome({
                     </p>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-white">
                       <TeamName name={fixture.home} crestClassName="h-5 w-5" />
-                      <span className="text-white/40">{fixture.cancelled ? "off" : "vs"}</span>
+                      <span className="text-white/40">vs</span>
                       <TeamName name={fixture.away} crestClassName="h-5 w-5" />
                     </p>
                     <p className="mt-1 text-xs leading-5 text-white/55">
@@ -111,9 +110,7 @@ export function ClubWeekHome({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    {fixture.cancelled ? (
-                      <span className="rounded-full bg-[#f0c14a]/20 px-3 py-1 text-xs font-semibold text-[#ffe08a]">Cancelled</span>
-                    ) : canRecord ? (
+                    {canRecord ? (
                       <Link href={entryHref(fixtureRecordKey(fixture))} className="text-sm font-semibold text-[#f0c14a] underline-offset-4 hover:underline">
                         {fixtureLabel(fixture.date)}
                       </Link>
