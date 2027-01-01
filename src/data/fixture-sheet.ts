@@ -64,7 +64,13 @@ export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loa
     const text = await response.text();
     if (!text.toLowerCase().includes("team 1")) return { fixtures: [], loaded: false };
     const playoffs = playoffsStillListed() ? playoffFixtures : [];
-    return { fixtures: withJanuary29Replacements([...fixturesFromSheet(text), ...playoffs]).map(withCancellation).sort(byKickOff), loaded: true };
+    return {
+      fixtures: withJanuary29Replacements([...fixturesFromSheet(text), ...playoffs])
+        .map(withCancellation)
+        .filter((fixture) => !fixture.cancelled)
+        .sort(byKickOff),
+      loaded: true,
+    };
   } catch {
     return { fixtures: [], loaded: false };
   }

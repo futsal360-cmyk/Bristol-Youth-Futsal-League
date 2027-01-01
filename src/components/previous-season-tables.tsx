@@ -116,7 +116,7 @@ export function PreviousSeasonTables({ videos = {} }: { videos?: Record<string, 
       <div className="mt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-white">Results</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
-          {results.length} published {results.length === 1 ? "match" : "matches"}, newest first. Walkovers and cancellations are included.
+          {results.length} published {results.length === 1 ? "match" : "matches"}, newest first. Walkovers are included.
         </p>
         <div className="mt-4">
           <MatchBoard>

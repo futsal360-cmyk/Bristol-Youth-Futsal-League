@@ -332,7 +332,7 @@ export function playoffFinals() {
 
 export function previousResultsForTeams(teams: string[]) {
   return previousResults
-    .filter((result) => resultMatchesTeams(result, teams, true))
+    .filter((result) => result.note !== "cancelled" && resultMatchesTeams(result, teams, true))
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
 }
@@ -341,7 +341,7 @@ export function previousResultsForDivision(division: string, teams: string[]) {
   const playoff = playoffDivision(division);
   const allowed = new Set(autumnDivisions[division] ?? []);
   const seen = new Set<string>();
-  return [...previousResults.filter((result) => result.division === playoff || (allowed.has(result.division) && resultMatchesTeams(result, teams, true)))]
+  return [...previousResults.filter((result) => result.note !== "cancelled" && (result.division === playoff || (allowed.has(result.division) && resultMatchesTeams(result, teams, true))))]
     .filter((result) => {
       if (seen.has(result.id)) return false;
       seen.add(result.id);
