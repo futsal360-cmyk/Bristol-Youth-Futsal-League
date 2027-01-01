@@ -86,6 +86,7 @@ export function matchBills(teams: string[], fixtures: Fixture[], paid: Set<strin
   const groups = new Map<string, MatchBill>();
   const today = todayValue();
   for (const fixture of fixtures) {
+    if (fixture.cancelled) continue;
     const when = matchDateValue(fixture.date);
     if (when === null || when < today) continue;
     for (const team of [fixture.home, fixture.away]) {

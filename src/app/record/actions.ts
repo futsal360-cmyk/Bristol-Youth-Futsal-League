@@ -90,7 +90,7 @@ async function squadSides(key: string) {
   if (key.startsWith("fixture|")) {
     const { fixtures } = await loadUpcomingFixtures();
     const fixture = fixtures.find((item) => fixtureRecordKey(item) === key);
-    return fixture ? { home: fixture.home, away: fixture.away, date: fixture.date } : null;
+    return fixture && !fixture.cancelled ? { home: fixture.home, away: fixture.away, date: fixture.date } : null;
   }
   const result = (await loadRecordedResults()).find((item) => item.key === key);
   return result ? { home: result.home, away: result.away, date: result.displayDate } : null;

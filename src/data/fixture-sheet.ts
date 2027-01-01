@@ -56,7 +56,7 @@ export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loa
     const text = await response.text();
     if (!text.toLowerCase().includes("team 1")) return { fixtures: [], loaded: false };
     const playoffs = playoffsStillListed() ? playoffFixtures : [];
-    return { fixtures: [...fixturesFromSheet(text), ...playoffs].sort(byKickOff), loaded: true };
+    return { fixtures: [...fixturesFromSheet(text), ...playoffs].map(withCancellation).sort(byKickOff), loaded: true };
   } catch {
     return { fixtures: [], loaded: false };
   }
@@ -162,6 +162,14 @@ function matchSpelling(wanted: string, teams: string[]) {
 
 export function fixtureRecordKey(fixture: Pick<Fixture, "date" | "kickOff" | "home" | "away">) {
   return `fixture|${fixture.date}|${fixture.kickOff}|${fixture.home}|${fixture.away}`;
+}
+
+// U10s at Met Academy on 8 January 2027 are cancelled. The U15s games that night stay on.
+function withCancellation(fixture: Fixture): Fixture {
+  if (fixture.date === "8 Jan 2027" && fixture.ageGroup === "U10s" && fixture.venue === "Met Academy School") {
+    return { ...fixture, cancelled: true };
+  }
+  return fixture;
 }
 
 export function parseDivision(raw: string): AgeGroup | null {

@@ -58,7 +58,8 @@ export async function FixtureList({
       away={fixture.away}
       when={fixtureWhen(fixture)}
       round={fixture.round}
-      recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
+      cancelled={fixture.cancelled}
+      recordHref={canRecord && !fixture.cancelled ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
     />
   ));
 

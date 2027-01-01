@@ -103,6 +103,17 @@ async function SquadPicker({
   }
 
   const fixture = upcoming.fixtures.find((item) => fixtureRecordKey(item) === game);
+  if (fixture?.cancelled) {
+    return (
+      <div className="mt-8 grid gap-6">
+        {notice}
+        <a href={`/record?division=${encodeURIComponent(fixture.ageGroup)}`} className="text-sm font-semibold text-[#ffe08a]">All games</a>
+        <p className="text-base leading-7 text-white/70">
+          {fixture.home} v {fixture.away} on {fixtureWhen(fixture)} is cancelled.
+        </p>
+      </div>
+    );
+  }
   if (fixture) {
     const matched = results.find((item) => sameFixture(item, fixture) && item.key !== fixtureRecordKey(fixture));
     if (matched) {
@@ -190,7 +201,7 @@ async function SquadPicker({
                   key={fixtureRecordKey(item)}
                   href={`/record?game=${encodeURIComponent(fixtureRecordKey(item))}&division=${encodeURIComponent(division)}`}
                   title={`${item.home} v ${item.away}`}
-                  when={item.kickOff}
+                  when={item.cancelled ? `${item.kickOff} · Cancelled` : item.kickOff}
                 />
               ))}
             </ul>

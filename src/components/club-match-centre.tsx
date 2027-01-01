@@ -73,7 +73,7 @@ export function ClubMatchCentre({
   const pendingLabel = (date: string) => (adminEntry ? "Confirm result" : clubEditWindowOpen(date) ? "Edit result" : "View result");
   const latest = clubRecorded[0];
   const latestWatch = latest ? (latest.veo ?? veoUrlFor(latest.id)) : null;
-  const nextFixture = fixtures[0];
+  const nextFixture = fixtures.find((fixture) => !fixture.cancelled) ?? fixtures[0];
 
   return (
     <>
@@ -104,7 +104,8 @@ export function ClubMatchCentre({
                   home={nextFixture.home}
                   away={nextFixture.away}
                   when={fixtureWhen(nextFixture)}
-                  recordHref={canRecord ? entryHref(fixtureRecordKey(nextFixture)) : undefined}
+                  cancelled={nextFixture.cancelled}
+                  recordHref={canRecord && !nextFixture.cancelled ? entryHref(fixtureRecordKey(nextFixture)) : undefined}
                   recordLabel={fixtureLabel(nextFixture.date)}
                   accent={accentFor(nextFixture.home, nextFixture.away)}
                 />
@@ -214,7 +215,8 @@ export function ClubMatchCentre({
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
-                recordHref={canRecord ? entryHref(fixtureRecordKey(fixture)) : undefined}
+                cancelled={fixture.cancelled}
+                recordHref={canRecord && !fixture.cancelled ? entryHref(fixtureRecordKey(fixture)) : undefined}
                 recordLabel={fixtureLabel(fixture.date)}
                 accent={accentFor(fixture.home, fixture.away)}
               />

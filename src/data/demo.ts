@@ -28,6 +28,7 @@ export type Fixture = {
   kickOff: string;
   venue?: string;
   round?: string;
+  cancelled?: boolean;
 };
 
 export type Result = {

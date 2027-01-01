@@ -43,6 +43,7 @@ export function FixtureTicket({
   recordLabel,
   accent,
   round,
+  cancelled = false,
 }: {
   ageGroup: string;
   home: string;
@@ -52,6 +53,7 @@ export function FixtureTicket({
   recordLabel?: string;
   accent?: string | null;
   round?: string;
+  cancelled?: boolean;
 }) {
   return (
     <li style={themeStyle(accent)} className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
@@ -60,20 +62,24 @@ export function FixtureTicket({
         <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
           <DivisionName division={ageGroup} />
         </p>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">{round ?? "Fixture"}</p>
+        <p className={`text-xs font-bold uppercase tracking-[0.16em] ${cancelled ? "text-[#f0b45a]" : "text-white/50"}`}>
+          {cancelled ? "Cancelled" : (round ?? "Fixture")}
+        </p>
       </div>
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 py-5">
         <p className="flex justify-end text-base font-semibold">
           <TeamName name={home} className="flex-row-reverse text-right" />
         </p>
-        <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">vs</p>
+        <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
+          {cancelled ? "Off" : "vs"}
+        </p>
         <p className="text-base font-semibold">
           <TeamName name={away} />
         </p>
       </div>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{when}</p>
-        {recordHref ? <WhoPlayed href={recordHref} label={recordLabel} /> : null}
+        {!cancelled && recordHref ? <WhoPlayed href={recordHref} label={recordLabel} /> : null}
       </div>
     </li>
   );
