@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { ageGroups, currentTeamName, divisionLabel, leagueTables, manorFarmTeamForDivision, teamDivision, type AgeGroup, type Fixture } from "@/data/demo";
+import { ageGroups, currentTeamName, divisionLabel, leagueTables, manorFarmTeamForDivision, sameLeagueTeam, teamDivision, type AgeGroup, type Fixture } from "@/data/demo";
 
 const sheetCsvUrl =
   "https://docs.google.com/spreadsheets/d/1kCEzsXU43tMnNXOcr-ooLEoPzBV2ouRk054nkPWVH_A/export?format=csv&gid=363230717";
@@ -48,6 +48,14 @@ const playoffFixtures: Fixture[] = [
   { date: "18 Dec 2026", kickOff: "19:05", venue: "Winterbourne Sports Village", ageGroup: "U12/13s Gold", home: "1st Place", away: "Second Place", round: "Final" },
 ];
 
+// Friday 29 January 2027. The U13s night at Lyde Green is replaced with these U12s games.
+const january29ReplacementDivision: AgeGroup = "U12/13s Bronze";
+const january29ReplacementFixtures: Fixture[] = [
+  { date: "29 Jan 2027", kickOff: "19:30", venue: "Lyde Green Community School", ageGroup: january29ReplacementDivision, home: "Bristol Futsal U12", away: "Bromley Heath u12" },
+  { date: "29 Jan 2027", kickOff: "19:57", venue: "Lyde Green Community School", ageGroup: january29ReplacementDivision, home: "Futsal 360 u12", away: "Bromley Heath u12" },
+  { date: "29 Jan 2027", kickOff: "20:24", venue: "Lyde Green Community School", ageGroup: january29ReplacementDivision, home: "Futsal 360 u12", away: "Bristol Futsal U12" },
+];
+
 export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loaded: boolean }> {
   await connection();
   try {
@@ -56,7 +64,7 @@ export async function loadUpcomingFixtures(): Promise<{ fixtures: Fixture[]; loa
     const text = await response.text();
     if (!text.toLowerCase().includes("team 1")) return { fixtures: [], loaded: false };
     const playoffs = playoffsStillListed() ? playoffFixtures : [];
-    return { fixtures: [...fixturesFromSheet(text), ...playoffs].map(withCancellation).sort(byKickOff), loaded: true };
+    return { fixtures: withJanuary29Replacements([...fixturesFromSheet(text), ...playoffs]).map(withCancellation).sort(byKickOff), loaded: true };
   } catch {
     return { fixtures: [], loaded: false };
   }
@@ -166,9 +174,43 @@ export function fixtureRecordKey(fixture: Pick<Fixture, "date" | "kickOff" | "ho
   return `fixture|${fixture.date}|${fixture.kickOff}|${fixture.home}|${fixture.away}`;
 }
 
+function withJanuary29Replacements(fixtures: Fixture[]): Fixture[] {
+  const listed = fixtures.some((fixture) => isJanuary29Replacement(fixture));
+  return listed ? fixtures : [...fixtures, ...january29ReplacementFixtures];
+}
+
+function isJanuary29Replacement(fixture: Fixture) {
+  return (
+    fixture.date === "29 Jan 2027" &&
+    january29ReplacementFixtures.some(
+      (replacement) => sameFixtureTeam(fixture.home, replacement.home) && sameFixtureTeam(fixture.away, replacement.away),
+    )
+  );
+}
+
+function sameFixtureTeam(left: string, right: string) {
+  if (sameLeagueTeam(left, right)) return true;
+  const a = currentTeamName(left).toLowerCase();
+  const b = currentTeamName(right).toLowerCase();
+  return a === `${b}s` || b === `${a}s`;
+}
+
+function isU12Or13s(ageGroup: AgeGroup) {
+  return ageGroup === "U12/13s Gold" || ageGroup === "U12/13s Silver" || ageGroup === "U12/13s Bronze";
+}
+
 // U10s at Met Academy on 8 January 2027 are cancelled. The U15s games that night stay on.
+// U13s at Lyde Green on 29 January 2027 are cancelled. The U9/10s games that night stay on.
 function withCancellation(fixture: Fixture): Fixture {
   if (fixture.date === "8 Jan 2027" && fixture.ageGroup === "U10s" && fixture.venue === "Met Academy School") {
+    return { ...fixture, cancelled: true };
+  }
+  if (
+    fixture.date === "29 Jan 2027" &&
+    fixture.venue === "Lyde Green Community School" &&
+    isU12Or13s(fixture.ageGroup) &&
+    !isJanuary29Replacement(fixture)
+  ) {
     return { ...fixture, cancelled: true };
   }
   return fixture;
