@@ -11,27 +11,30 @@ export function ClubTeamNav({
 }) {
   if (teams.length < 2 || teams.length > 8) return null;
   const item = (on: boolean) =>
-    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+    `inline-flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition ${
+      on ? "club-nav-on" : "text-white/80 hover:bg-white/10 hover:text-white"
+    }`;
   return (
-    <nav className="mt-8" aria-label="Club teams">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Teams</p>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        <li>
-          <Link href={hrefFor(null)} aria-current={selected ? undefined : "page"} className={item(!selected)}>
-            Home
-          </Link>
-        </li>
-        {teams.map((team) => {
-          const open = selected === team;
-          return (
-            <li key={team}>
-              <Link href={hrefFor(team)} aria-current={open ? "page" : undefined} className={item(open)}>
-                {team}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav className="mt-5" aria-label="Club teams">
+      <div className="club-nav overflow-x-auto rounded-full p-1">
+        <ul className="flex min-w-max gap-1">
+          <li>
+            <Link href={hrefFor(null)} aria-current={selected ? undefined : "page"} className={item(!selected)}>
+              Home
+            </Link>
+          </li>
+          {teams.map((team) => {
+            const open = selected === team;
+            return (
+              <li key={team}>
+                <Link href={hrefFor(team)} aria-current={open ? "page" : undefined} className={item(open)}>
+                  {team}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }
