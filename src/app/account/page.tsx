@@ -15,7 +15,9 @@ import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { matchPreviewHref } from "@/lib/match-preview";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { registeredPlayerProfile } from "@/data/players";
-import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
+import { loadRecordedResults, matchXpEvents, mvpCardAwards, playersWithRecordedStats } from "@/data/result-sheet";
+import { savedCardsForPlayer } from "@/lib/card-design";
+import { playerAwards } from "@/lib/player-awards";
 import { mvpNote } from "@/data/previous-results";
 import { previousDivisionLabel, previousResultsForTeams, previousSeason } from "@/data/previous-season";
 import { veoUrlFor } from "@/data/match-videos";
@@ -69,6 +71,20 @@ async function AccountHome({
   const players = await playersForParent(parent.email);
   const youth = players?.some((player) => isFutsal360Team(player.team)) ? await loadYouthPacking() : null;
   const recorded = await loadRecordedResults();
+  const registered = players
+    ? players.map((player) =>
+        registeredPlayerProfile({
+          id: player.id,
+          name: player.firstName.trim().split(/\s+/)[0] || player.fullName,
+          team: player.team,
+          division: player.division,
+          position: player.position,
+          number: player.number,
+        }),
+      )
+    : [];
+  const earnedAwards = playerAwards(registered, matchXpEvents(registered, recorded));
+  const mvpCards = mvpCardAwards(registered, recorded);
   const highlights = await loadVeoHighlights();
   const teams = players ? [...new Set(players.map((player) => player.team))] : [];
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
@@ -121,19 +137,7 @@ async function AccountHome({
           </div>
         ) : (
           <div className="grid min-w-0 gap-6 sm:gap-10">
-            {playersWithRecordedStats(
-              players.map((player) =>
-                registeredPlayerProfile({
-                  id: player.id,
-                  name: player.firstName.trim().split(/\s+/)[0] || player.fullName,
-                  team: player.team,
-                  division: player.division,
-                  position: player.position,
-                  number: player.number,
-                }),
-              ),
-              recorded,
-            ).map((player) => {
+            {playersWithRecordedStats(registered, recorded).map((player) => {
               const source = players.find((entry) => entry.id === player.id);
               const linked = Boolean(source && youth && youthPlayerForName(youth.players, source.fullName));
               const shown = linked && (!focus || focus === source?.id) ? view : "league";
@@ -157,6 +161,8 @@ async function AccountHome({
                         player={player}
                         registered
                         clips={clipsForPlayer(highlights, source?.fullName ?? "")}
+                        revealChange
+                        savedCards={savedCardsForPlayer(player, earnedAwards, mvpCards)}
                       />
                       {source ? (
                         <ProfileEditActions parent={{ name: parent.name, phone: parent.phone }} player={source} />

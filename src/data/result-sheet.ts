@@ -363,6 +363,14 @@ export function mvpAwardsFromResults(players: PlayerProfile[], results: SheetRes
   });
 }
 
+export function mvpCardAwards(players: PlayerProfile[], results: SheetResult[]) {
+  return results.flatMap((result) => {
+    const player = mvpPlayer(players, result);
+    if (!player) return [];
+    return [{ playerId: player.id, period: result.displayDate, awardedAt: result.awardedAt ?? result.at }];
+  });
+}
+
 export function recordedScorers(results: SheetResult[]) {
   const totals = new Map<string, { name: string; team: string; division: string; goals: number }>();
   for (const result of results) {
