@@ -17,7 +17,7 @@ const cardOuter = "M28 10 H272 Q290 10 290 28 V402 Q290 420 272 420 H28 Q10 420 
 const cardInner = "M36 20 H264 Q280 20 280 36 V394 Q280 410 264 410 H36 Q20 410 20 394 V36 Q20 20 36 20 Z";
 
 type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember" | "bolt";
-type Motion = "none" | "sweep" | "sparkle" | "holo" | "flames" | "glint";
+type Motion = "none" | "sweep" | "sparkle" | "gem" | "holo" | "flames" | "glint";
 
 type CardTheme = {
   name: string;
@@ -26,6 +26,7 @@ type CardTheme = {
   accent: string;
   ink: string;
   stroke: string;
+  chrome?: string;
   glow?: string;
   pattern: Pattern;
   shape: "standard" | "obsidian";
@@ -55,12 +56,13 @@ const themes: Record<number, CardTheme> = {
   },
   2: {
     name: "Silver",
-    border: ["#ffffff", "#d5dbe3", "#7b8490", "#f8fafc"],
-    face: ["#323844", "#222833", "#141820"],
-    accent: "#e7edf5",
-    ink: "#ffffff",
-    stroke: "#f8fafc",
-    glow: "#d5dbe3",
+    border: ["#ffffff", "#c5ced8", "#5f6874", "#e8eef4"],
+    face: ["#3d4654", "#2a3140", "#171c26"],
+    accent: "#e8eef6",
+    ink: "#f8fafc",
+    stroke: "#f1f5f9",
+    chrome: "#d5dde8",
+    glow: "#c5ced8",
     pattern: "brush",
     shape: "standard",
     motion: "none",
@@ -73,10 +75,11 @@ const themes: Record<number, CardTheme> = {
     accent: "#dbeafe",
     ink: "#ffffff",
     stroke: "#bfdbfe",
+    chrome: "#93c5fd",
     glow: "#60a5fa",
     pattern: "crystal",
     shape: "standard",
-    motion: "sweep",
+    motion: "gem",
     badgeRing: true,
   },
   4: {
@@ -258,6 +261,7 @@ export function PlayerCard({
   const foilMode = honour ? "honour" : cardLevel === 9 ? "none" : cardLevel >= 4 ? "foil" : cardLevel === 3 ? "blue" : "glare";
   const trackFoil = interactive && !reduced && shown.motion !== "holo" && foilMode !== "none";
   const energy = cardLevel >= 4;
+  const chrome = shown.chrome ?? cardGold;
 
   useEffect(() => {
     if (!interactive || level !== undefined || honour) return;
@@ -339,14 +343,51 @@ export function PlayerCard({
             <stop offset="100%" stopColor={shown.face[2]} />
           </linearGradient>
           <linearGradient id={`${rawId}-purple`} x1="0.1" y1="0" x2="0.9" y2="1">
-            <stop offset="0%" stopColor="#3b1768" stopOpacity={shown.ink === "#ffffff" ? "0.42" : "0.16"} />
-            <stop offset="48%" stopColor="#1a0b33" stopOpacity={shown.ink === "#ffffff" ? "0.18" : "0.08"} />
-            <stop offset="100%" stopColor="#2c1254" stopOpacity={shown.ink === "#ffffff" ? "0.46" : "0.18"} />
+            {cardLevel === 2 ? (
+              <>
+                <stop offset="0%" stopColor="#64748b" stopOpacity="0.28" />
+                <stop offset="48%" stopColor="#1e293b" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#334155" stopOpacity="0.32" />
+              </>
+            ) : cardLevel === 3 ? (
+              <>
+                <stop offset="0%" stopColor="#1d4ed8" stopOpacity="0.38" />
+                <stop offset="48%" stopColor="#0b1f4a" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#1e3a8a" stopOpacity="0.42" />
+              </>
+            ) : (
+              <>
+                <stop offset="0%" stopColor="#3b1768" stopOpacity={shown.ink === "#ffffff" ? "0.42" : "0.16"} />
+                <stop offset="48%" stopColor="#1a0b33" stopOpacity={shown.ink === "#ffffff" ? "0.18" : "0.08"} />
+                <stop offset="100%" stopColor="#2c1254" stopOpacity={shown.ink === "#ffffff" ? "0.46" : "0.18"} />
+              </>
+            )}
           </linearGradient>
           <radialGradient id={`${rawId}-shirt-glow`} cx="150" cy="198" r="108" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#c084fc" stopOpacity="0.42" />
-            <stop offset="46%" stopColor="#7c3aed" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#6d28d9" stopOpacity="0" />
+            {cardLevel === 2 ? (
+              <>
+                <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.38" />
+                <stop offset="46%" stopColor="#94a3b8" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#64748b" stopOpacity="0" />
+              </>
+            ) : cardLevel === 3 ? (
+              <>
+                <stop offset="0%" stopColor="#93c5fd" stopOpacity="0.5" />
+                <stop offset="46%" stopColor="#3b82f6" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0" />
+              </>
+            ) : (
+              <>
+                <stop offset="0%" stopColor="#c084fc" stopOpacity="0.42" />
+                <stop offset="46%" stopColor="#7c3aed" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#6d28d9" stopOpacity="0" />
+              </>
+            )}
+          </radialGradient>
+          <radialGradient id={`${rawId}-gem`} cx="150" cy="198" r="118" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#dbeafe" stopOpacity="0.55" />
+            <stop offset="38%" stopColor="#60a5fa" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0" />
           </radialGradient>
           <linearGradient id={`${rawId}-shine`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity={shown.foil ? "0.42" : "0.28"} />
@@ -433,6 +474,12 @@ export function PlayerCard({
             <rect className="card-shine-bar" x="-90" y="0" width="54" height="430" fill="#ffffff" opacity="0.34" />
           ) : null}
           {shown.motion === "sparkle" ? <Sparkles /> : null}
+          {shown.motion === "gem" ? (
+            <>
+              <ellipse className="card-gem-pulse" cx="150" cy="198" rx="86" ry="104" fill={`url(#${rawId}-gem)`} />
+              <GemSparkles />
+            </>
+          ) : null}
           <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
           {foilMode === "foil" ? <path d={inner} fill={`url(#${rawId}-foil)`} opacity={tight ? 0.2 : 0.32} style={{ mixBlendMode: "soft-light" }} /> : null}
           {foilMode !== "none" ? <path d={inner} fill={`url(#${rawId}-glare)`} /> : null}
@@ -442,6 +489,9 @@ export function PlayerCard({
             <path d={inner} fill="none" stroke="#f5c518" strokeWidth="9" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="24 76" />
             <path d={inner} fill="none" stroke="#fff7d6" strokeWidth="3.5" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="8 92" />
           </>
+        ) : null}
+        {cardLevel === 2 ? (
+          <path d={inner} fill="none" stroke="#e8eef6" strokeOpacity="0.62" strokeWidth="1.35" />
         ) : null}
         {cardLevel === 8 ? (
           <>
@@ -475,7 +525,7 @@ export function PlayerCard({
                 shown.badgeRing ? "ring-2 ring-sky-200 shadow-[0_0_12px_rgba(125,211,252,0.95)]" : ""
               } ${mini ? "h-6 w-6" : compact ? "h-8 w-8" : "h-12 w-12"}`}
             />
-            <p className={`mt-1 font-black tabular-nums tracking-wide ${mini ? "text-[0.7rem]" : compact ? "text-sm" : "text-lg"}`} style={{ color: cardGold, textShadow: "0 1px 2px rgba(0, 0, 0, 0.55)" }}>
+            <p className={`mt-1 font-black tabular-nums tracking-wide ${mini ? "text-[0.7rem]" : compact ? "text-sm" : "text-lg"}`} style={{ color: chrome, textShadow: "0 1px 2px rgba(0, 0, 0, 0.55)" }}>
               {playerXp(player)} XP
             </p>
             <p className="sr-only">Shirt number {player.number}.</p>
@@ -492,7 +542,13 @@ export function PlayerCard({
         </div>
         <div className={`relative flex min-h-0 flex-1 items-center justify-center ${mini ? "py-1" : "py-2"}`}>
           <span
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(192,132,252,0.42)_0%,rgba(109,40,217,0.16)_46%,transparent_72%)] blur-md"
+            className={`pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-md ${
+              cardLevel === 2
+                ? "bg-[radial-gradient(circle,rgba(226,232,240,0.38)_0%,rgba(148,163,184,0.14)_46%,transparent_72%)]"
+                : cardLevel === 3
+                  ? "bg-[radial-gradient(circle,rgba(147,197,253,0.5)_0%,rgba(59,130,246,0.2)_46%,transparent_72%)]"
+                  : "bg-[radial-gradient(circle,rgba(192,132,252,0.42)_0%,rgba(109,40,217,0.16)_46%,transparent_72%)]"
+            }`}
             aria-hidden="true"
           />
           {shown.motion === "flames" ? <Flames /> : null}
@@ -518,8 +574,8 @@ export function PlayerCard({
         </p>
         {honour ? null : (
           <p
-            className={`mx-auto mt-1.5 w-fit max-w-full truncate rounded-full border border-[#f5c518]/80 bg-black/55 text-center font-black uppercase tracking-[0.12em] ${mini ? "px-1.5 py-0.5 text-[0.5rem]" : compact ? "px-2 py-0.5 text-[0.68rem]" : "px-3 py-1 text-[0.85rem]"}`}
-            style={{ color: cardGold, textShadow: "0 1px 1px rgba(0, 0, 0, 0.45)" }}
+            className={`mx-auto mt-1.5 w-fit max-w-full truncate rounded-full border bg-black/55 text-center font-black uppercase tracking-[0.12em] ${mini ? "px-1.5 py-0.5 text-[0.5rem]" : compact ? "px-2 py-0.5 text-[0.68rem]" : "px-3 py-1 text-[0.85rem]"}`}
+            style={{ color: chrome, borderColor: `${chrome}cc`, textShadow: "0 1px 1px rgba(0, 0, 0, 0.45)" }}
           >
             Level {level ?? earned.level} · {shown.name}
           </p>
@@ -545,13 +601,14 @@ export function PlayerCard({
           {headlineStats.map((stat) => (
             <div
               key={stat.key}
-              className={`min-w-0 rounded-md border border-[#f5c518]/30 bg-black/35 text-center ${mini ? "px-0.5 py-1" : compact ? "px-0.5 py-1.5" : "px-1 py-2"}`}
+              className={`min-w-0 rounded-md border bg-black/35 text-center ${mini ? "px-0.5 py-1" : compact ? "px-0.5 py-1.5" : "px-1 py-2"}`}
+              style={{ borderColor: `${chrome}4d` }}
             >
-              <StatIcon kind={stat.key} className={`mx-auto ${mini ? "h-2.5 w-2.5" : compact ? "h-3 w-3" : "h-4 w-4"}`} />
+              <StatIcon kind={stat.key} color={chrome} className={`mx-auto ${mini ? "h-2.5 w-2.5" : compact ? "h-3 w-3" : "h-4 w-4"}`} />
               <dd className={`mt-0.5 font-black leading-none tabular-nums text-white ${mini ? "text-sm" : compact ? "text-lg" : featured ? "text-[1.85rem]" : "text-2xl"}`}>
                 {player[stat.key]}
               </dd>
-              <dt className={`font-bold uppercase tracking-wide ${mini ? "mt-0.5 text-[0.38rem]" : compact ? "mt-0.5 text-[0.48rem]" : "mt-1 text-[0.62rem]"}`} style={{ color: cardGold }}>
+              <dt className={`font-bold uppercase tracking-wide ${mini ? "mt-0.5 text-[0.38rem]" : compact ? "mt-0.5 text-[0.48rem]" : "mt-1 text-[0.62rem]"}`} style={{ color: chrome }}>
                 {stat.label}
               </dt>
             </div>
@@ -660,34 +717,34 @@ function TexturePattern({ kind, id }: { kind: Pattern; id: string }) {
   );
 }
 
-function StatIcon({ kind, className }: { kind: (typeof headlineStats)[number]["key"]; className: string }) {
+function StatIcon({ kind, className, color }: { kind: (typeof headlineStats)[number]["key"]; className: string; color: string }) {
   if (kind === "games") {
     return (
       <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
-        <rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke={cardGold} strokeWidth="1.6" />
-        <path d="M3 8h14M7 3v3M13 3v3" fill="none" stroke={cardGold} strokeWidth="1.6" strokeLinecap="round" />
+        <rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke={color} strokeWidth="1.6" />
+        <path d="M3 8h14M7 3v3M13 3v3" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     );
   }
   if (kind === "goals") {
     return (
       <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
-        <circle cx="10" cy="10" r="7" fill="none" stroke={cardGold} strokeWidth="1.6" />
-        <path d="M10 5.2 12.4 7l-.9 2.8H8.5L7.6 7 10 5.2Zm-4.2 4.2 1.8 1.2-.4 2.4-2.2.4M14.2 9.4l-1.8 1.2.4 2.4 2.2.4M8.2 14.6h3.6" fill="none" stroke={cardGold} strokeWidth="1.2" strokeLinejoin="round" />
+        <circle cx="10" cy="10" r="7" fill="none" stroke={color} strokeWidth="1.6" />
+        <path d="M10 5.2 12.4 7l-.9 2.8H8.5L7.6 7 10 5.2Zm-4.2 4.2 1.8 1.2-.4 2.4-2.2.4M14.2 9.4l-1.8 1.2.4 2.4 2.2.4M8.2 14.6h3.6" fill="none" stroke={color} strokeWidth="1.2" strokeLinejoin="round" />
       </svg>
     );
   }
   if (kind === "wins") {
     return (
       <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
-        <path d="M6 4h8v3.2c0 2.4-1.7 4.3-4 4.3S6 9.6 6 7.2V4Z" fill="none" stroke={cardGold} strokeWidth="1.5" />
-        <path d="M6 5.2H4.2c0 2 1 3.2 2.4 3.4M14 5.2h1.8c0 2-1 3.2-2.4 3.4M8 14.2h4M10 11.5v2.7" fill="none" stroke={cardGold} strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M6 4h8v3.2c0 2.4-1.7 4.3-4 4.3S6 9.6 6 7.2V4Z" fill="none" stroke={color} strokeWidth="1.5" />
+        <path d="M6 5.2H4.2c0 2 1 3.2 2.4 3.4M14 5.2h1.8c0 2-1 3.2-2.4 3.4M8 14.2h4M10 11.5v2.7" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
-      <path fill={cardGold} d="M10 2.2 12.1 7l5.2.4-4 3.4 1.3 5-4.6-2.8-4.6 2.8 1.3-5-4-3.4 5.2-.4L10 2.2Z" />
+      <path fill={color} d="M10 2.2 12.1 7l5.2.4-4 3.4 1.3 5-4.6-2.8-4.6 2.8 1.3-5-4-3.4 5.2-.4L10 2.2Z" />
     </svg>
   );
 }
@@ -794,6 +851,31 @@ function Sparkles() {
     <g fill="#ffffff">
       {dots.map(([x, y], index) => (
         <circle key={`${x}-${y}`} className="card-sparkle" cx={x} cy={y} r={index % 2 ? 2.2 : 1.5} style={{ animationDelay: `${index * 180}ms` }} />
+      ))}
+    </g>
+  );
+}
+
+function GemSparkles() {
+  const stars = [
+    { x: 58, y: 78, s: 7.5 },
+    { x: 228, y: 92, s: 6 },
+    { x: 46, y: 196, s: 5.5 },
+    { x: 246, y: 214, s: 7 },
+    { x: 92, y: 268, s: 5 },
+    { x: 198, y: 286, s: 6.5 },
+    { x: 168, y: 148, s: 4.5 },
+    { x: 118, y: 118, s: 5 },
+  ];
+  return (
+    <g>
+      {stars.map((star, index) => (
+        <g key={`${star.x}-${star.y}`} transform={`translate(${star.x} ${star.y})`}>
+          <g className="card-gem-sparkle" style={{ animationDelay: `${index * 160}ms` }}>
+            <path d={`M0 ${-star.s} L${star.s * 0.22} 0 L0 ${star.s} L${-star.s * 0.22} 0 Z`} fill="#e0f2fe" />
+            <path d={`M${-star.s} 0 L0 ${star.s * 0.22} L${star.s} 0 L0 ${-star.s * 0.22} Z`} fill="#ffffff" />
+          </g>
+        </g>
       ))}
     </g>
   );
