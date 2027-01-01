@@ -26,7 +26,7 @@ import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { clubFeeLedgers, loadMatchFeeRecords, loadPaidMatchFees, matchBills, teamPaysMatchFee } from "@/lib/match-fees";
 import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
 import { clubXpLeaders } from "@/lib/club-xp";
-import { selectedClubTeam } from "@/lib/club-week";
+import { selectedClubMembers, selectedClubTeam } from "@/lib/club-week";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -218,7 +218,7 @@ async function ClubHome({
                   ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture. Clubs can edit a game from 7 days before it until 7 days after it.`
                   : "This account is not linked to a team yet."
         }
-        teams={selectedTeam ? [selectedTeam] : shown.teams}
+        teams={selectedTeam ? selectedClubMembers(selectedTeam, shown.teams) : shown.teams}
         logoUrl={shown.logoUrl}
         actions={
           <>

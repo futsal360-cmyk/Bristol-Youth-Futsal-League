@@ -8,7 +8,7 @@ import { site } from "@/data/site";
 import { fixtureRecordKey } from "@/data/fixture-sheet";
 import type { ClubPlayer } from "@/lib/clubs";
 import type { ClubXpLeader } from "@/lib/club-xp";
-import { billsThisWeek, clubWeekLabel, fixturesThisWeek, playersForClubTeam, unpaidBills } from "@/lib/club-week";
+import { billsThisWeek, clubMenuGroups, clubWeekLabel, fixturesThisWeek, playersForClubTeams, unpaidBills } from "@/lib/club-week";
 import type { MatchBill } from "@/lib/match-fees";
 import { clubEditWindowOpen, type PendingMatch } from "@/lib/match-entry";
 import { matchPreviewHref } from "@/lib/match-preview";
@@ -189,12 +189,12 @@ export function ClubWeekHome({
               </p>
             ) : (
               <ul>
-                {teams.map((team) => {
-                  const count = playersForClubTeam(players, team)?.length ?? 0;
+                {clubMenuGroups(teams).map((group) => {
+                  const count = playersForClubTeams(players, group.members)?.length ?? 0;
                   return (
-                    <li key={team} className="border-t border-white/10 first:border-t-0">
-                      <Link href={teamHref(team)} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-white/5 sm:px-5 sm:py-3">
-                        <span className="font-medium text-white">{team}</span>
+                    <li key={group.team} className="border-t border-white/10 first:border-t-0">
+                      <Link href={teamHref(group.team)} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-white/5 sm:px-5 sm:py-3">
+                        <span className="font-medium text-white">{group.label}</span>
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${count === 0 ? "bg-[#f0c14a]/20 text-[#ffe08a]" : "bg-[#38bdf8]/20 text-[#9ee7ff]"}`}>
                           {count === 0 ? "None yet" : count}
                         </span>
