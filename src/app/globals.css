@@ -7200,6 +7200,76 @@ a.overlap-player-name {
   letter-spacing: -0.03em;
 }
 
+.band-a.club-hub > div {
+  padding-top: 1.1rem;
+  padding-bottom: 2rem;
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+}
+
+.club-hub .club-hero {
+  border-radius: 1.35rem;
+}
+
+.club-hub .club-hero-mark {
+  border-radius: 1rem;
+  padding: 0.3rem;
+}
+
+.club-hub .club-stat {
+  border-radius: 1rem;
+  padding: 0.7rem 0.55rem 0.75rem;
+}
+
+.club-hub .club-stat::after {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.club-hub .club-panel {
+  border-radius: 1.15rem;
+}
+
+.club-hub .club-panel-head {
+  padding: 0.7rem 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .band-a.club-hub > div {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .club-hub .club-hero {
+    border-radius: 1.85rem;
+  }
+
+  .club-hub .club-hero-mark {
+    border-radius: 1.35rem;
+    padding: 0.45rem;
+  }
+
+  .club-hub .club-stat {
+    border-radius: 1.4rem;
+    padding: 1.1rem 1.2rem 1.15rem;
+  }
+
+  .club-hub .club-stat::after {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .club-hub .club-panel {
+    border-radius: 1.55rem;
+  }
+
+  .club-hub .club-panel-head {
+    padding: 1rem 1.25rem;
+  }
+}
+
 .band-a:has(.match-preview) > div,
 .band-a:has(.match-preview-missing) > div {
   padding-top: 1.1rem;

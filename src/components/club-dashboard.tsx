@@ -97,7 +97,7 @@ export function ClubDashboard({
     <>
       <ClubTeamNav teams={teams} selected={selectedTeam} hrefFor={hrefFor} />
       {selectedTeam ? (
-        <p className="mt-5 text-sm leading-6 text-white/70">
+        <p className="mt-3 text-sm leading-5 text-white/70 sm:mt-5 sm:leading-6">
           {selectedTeam}. Home has this week’s fixtures, payments, and registered players.
         </p>
       ) : null}

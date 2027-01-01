@@ -51,16 +51,16 @@ export function ClubWeekHome({
   const registered = players?.length ?? 0;
 
   return (
-    <div className="mt-8">
+    <div className="club-week mt-5 sm:mt-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="club-section-title text-2xl font-semibold tracking-tight text-white">This week</h2>
-          <p className="mt-1 text-sm leading-6 text-white/65">{clubWeekLabel()}</p>
+          <h2 className="club-section-title text-xl font-semibold tracking-tight text-white sm:text-2xl">This week</h2>
+          <p className="mt-1 text-sm leading-5 text-white/65 sm:leading-6">{clubWeekLabel()}</p>
         </div>
       </div>
-      {notice ? <p className="mt-4 rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
+      {notice ? <p className="mt-3 rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-semibold text-[#1a1204] sm:mt-4">{notice}</p> : null}
 
-      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
         <SummaryStat
           tone="gold"
           label="Fixtures"
@@ -81,20 +81,20 @@ export function ClubWeekHome({
         />
       </ul>
 
-      <div className="mt-5 grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
+      <div className="mt-4 grid items-start gap-3 sm:mt-5 sm:gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
         <section className="club-panel club-panel-gold">
           <div className="club-panel-head">
             <h3 className="text-sm font-semibold text-white">Fixtures this week</h3>
             <p className="rounded-full bg-[#f0c14a] px-2.5 py-0.5 text-xs font-bold text-[#1a1204]">{weekFixtures.length}</p>
           </div>
           {weekFixtures.length === 0 ? (
-            <p className="px-5 py-6 text-sm leading-6 text-white/65">No fixtures for your teams this week.</p>
+            <p className="px-4 py-4 text-sm leading-6 text-white/65 sm:px-5 sm:py-6">No fixtures for your teams this week.</p>
           ) : (
             <ul>
               {weekFixtures.map((fixture) => (
                 <li
                   key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
-                  className="flex flex-col gap-3 border-t border-white/10 px-5 py-4 first:border-t-0 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 border-t border-white/10 px-4 py-3 first:border-t-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-4"
                 >
                   <div className="min-w-0">
                     <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#f0c14a]">
@@ -134,7 +134,7 @@ export function ClubWeekHome({
             <div className="club-panel-head">
               <h3 className="text-sm font-semibold text-white">Payments to be made</h3>
             </div>
-            <div className="px-5 py-4">
+            <div className="px-4 py-3 sm:px-5 sm:py-4">
               {waived ? (
                 <p className="text-sm leading-6 text-white/65">Futsal 360 teams do not pay the match fee.</p>
               ) : shownBills.length === 0 ? (
@@ -142,7 +142,7 @@ export function ClubWeekHome({
               ) : (
                 <ul className="grid gap-3">
                   {shownBills.map((bill) => (
-                    <li key={`${bill.team}-${bill.date}`} className="rounded-2xl border border-[#ff8a3d]/30 bg-[#ff8a3d]/10 px-4 py-3">
+                    <li key={`${bill.team}-${bill.date}`} className="rounded-2xl border border-[#ff8a3d]/30 bg-[#ff8a3d]/10 px-3 py-2.5 sm:px-4 sm:py-3">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-sm font-semibold text-white">{bill.team}</p>
@@ -182,9 +182,9 @@ export function ClubWeekHome({
               <h3 className="text-sm font-semibold text-white">Players registered</h3>
             </div>
             {players === null ? (
-              <p className="px-5 py-4 text-sm leading-6 text-white/65">The squad could not be loaded. Try again in a moment.</p>
+              <p className="px-4 py-3 text-sm leading-6 text-white/65 sm:px-5 sm:py-4">The squad could not be loaded. Try again in a moment.</p>
             ) : manyTeams ? (
-              <p className="px-5 py-4 text-sm leading-6 text-white/65">
+              <p className="px-4 py-3 text-sm leading-6 text-white/65 sm:px-5 sm:py-4">
                 {players.length} {players.length === 1 ? "player is" : "players are"} registered across the league.
               </p>
             ) : (
@@ -193,7 +193,7 @@ export function ClubWeekHome({
                   const count = playersForClubTeam(players, team)?.length ?? 0;
                   return (
                     <li key={team} className="border-t border-white/10 first:border-t-0">
-                      <Link href={teamHref(team)} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-white/5">
+                      <Link href={teamHref(team)} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-white/5 sm:px-5 sm:py-3">
                         <span className="font-medium text-white">{team}</span>
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${count === 0 ? "bg-[#f0c14a]/20 text-[#ffe08a]" : "bg-[#38bdf8]/20 text-[#9ee7ff]"}`}>
                           {count === 0 ? "None yet" : count}
@@ -208,7 +208,7 @@ export function ClubWeekHome({
         </div>
       </div>
 
-      <section className="club-panel club-panel-xp mt-4">
+      <section className="club-panel club-panel-xp mt-3 sm:mt-4">
         <div className="club-panel-head">
           <div>
             <h3 className="text-sm font-semibold text-white">Club XP leaders</h3>
@@ -220,16 +220,16 @@ export function ClubWeekHome({
           </div>
         </div>
         {xpLeaders === null ? (
-          <p className="px-5 py-4 text-sm leading-6 text-white/65">The XP table could not be loaded. Try again in a moment.</p>
+          <p className="px-4 py-3 text-sm leading-6 text-white/65 sm:px-5 sm:py-4">The XP table could not be loaded. Try again in a moment.</p>
         ) : xpLeaders.length === 0 ? (
-          <p className="px-5 py-4 text-sm leading-6 text-white/65">No players are registered for this club yet.</p>
+          <p className="px-4 py-3 text-sm leading-6 text-white/65 sm:px-5 sm:py-4">No players are registered for this club yet.</p>
         ) : (
           <ol>
             {xpLeaders.map((player, index) => (
               <li key={player.id} className="border-t border-white/10 first:border-t-0">
                 <Link
                   href={`/players?player=${encodeURIComponent(player.id)}`}
-                  className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-white/5"
+                  className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-white/5 sm:px-5 sm:py-3"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <span className={`club-rank ${index < 3 ? `club-rank-${index + 1}` : ""}`}>{index + 1}</span>
@@ -251,7 +251,7 @@ export function ClubWeekHome({
       </section>
 
       {pending.length > 0 ? (
-        <div className="mt-8">
+        <div className="mt-5 sm:mt-8">
           <h3 className="text-sm font-semibold text-white">{adminEntry ? "Waiting for confirmation" : "Waiting for the league"}</h3>
           <ul className="mt-3 grid gap-3 lg:grid-cols-2">
             {pending.map((result) => (
@@ -293,9 +293,9 @@ function SummaryStat({
 }) {
   return (
     <li className={`club-stat club-stat-${tone}`}>
-      <p className="relative text-xs font-semibold uppercase tracking-[0.14em] opacity-80">{label}</p>
-      <p className="relative mt-2 text-4xl font-semibold tracking-tight">{value}</p>
-      <p className="relative mt-1 text-sm opacity-80">{detail}</p>
+      <p className="relative text-[0.62rem] font-semibold uppercase tracking-[0.12em] opacity-80 sm:text-xs sm:tracking-[0.14em]">{label}</p>
+      <p className="relative mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-4xl">{value}</p>
+      <p className="relative mt-0.5 text-[0.68rem] leading-4 opacity-80 sm:mt-1 sm:text-sm sm:leading-5">{detail}</p>
     </li>
   );
 }

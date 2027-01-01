@@ -78,13 +78,13 @@ export function ClubMatchCentre({
 
   return (
     <>
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Match centre</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">Match centre</h2>
+        <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/70 sm:mt-2 sm:leading-6">
           The next game and the latest result for {name}.
         </p>
         {divisions.length > 0 ? (
-          <div className="mt-4 grid gap-3">
+          <div className="mt-3 grid gap-3 sm:mt-4">
             {divisions.map((division) => (
               <div key={division}>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">{division}</p>
@@ -95,7 +95,7 @@ export function ClubMatchCentre({
             ))}
           </div>
         ) : null}
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Next match</h3>
             {nextFixture ? (
@@ -150,8 +150,8 @@ export function ClubMatchCentre({
       </div>
 
       {pending.length > 0 ? (
-        <div className="mt-12">
-          <h2 className="text-xl font-semibold tracking-tight text-white">
+        <div className="mt-7 sm:mt-12">
+          <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
             {adminEntry ? "Waiting for confirmation" : "Waiting for the league"}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
@@ -186,9 +186,9 @@ export function ClubMatchCentre({
 
       <HighlightReel clips={highlights} />
 
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Squad</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">Squad</h2>
+        <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/70 sm:mt-2 sm:leading-6">
           {showContacts
             ? "Players registered to your teams. Open a profile for the card and stats. Parent contact details stay on this list."
             : "Players registered to your teams. Parent names, emails, and phone numbers stay hidden until the league confirms this account."}
@@ -204,12 +204,12 @@ export function ClubMatchCentre({
         )}
       </div>
 
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Fixtures</h2>
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">Fixtures</h2>
         {fixtures.length === 0 ? (
           <p className="mt-4 text-base text-white/70">No fixtures have been added for your teams yet.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
               <FixtureTicket
                 key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
@@ -228,9 +228,9 @@ export function ClubMatchCentre({
         )}
       </div>
 
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Recent results</h2>
-        <p className="mt-2 text-sm leading-6 text-white/70">
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">Recent results</h2>
+        <p className="mt-1.5 text-sm leading-5 text-white/70 sm:mt-2 sm:leading-6">
           Scores for your teams. The Veo link for a game sits on that result.
         </p>
         {clubRecorded.length === 0 ? (
@@ -270,7 +270,7 @@ export function ClubMatchCentre({
             })}
           </RevealResults>
         )}
-        <h3 className="mt-8 text-lg font-semibold text-white">{previousSeason.name} results</h3>
+        <h3 className="mt-5 text-base font-semibold text-white sm:mt-8 sm:text-lg">{previousSeason.name} results</h3>
         {pastResults.length === 0 ? (
           <p className="mt-4 text-base text-white/70">
             None of your teams have {previousSeason.name} results linked yet.
@@ -313,8 +313,8 @@ export function ClubMatchCentre({
         )}
       </div>
 
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">League tables</h2>
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">League tables</h2>
         {divisions.length === 0 ? (
           <p className="mt-4 text-base text-white/70">
             None of your teams are in the Winter League tables yet. The public tables are on the{" "}
@@ -324,7 +324,7 @@ export function ClubMatchCentre({
             .
           </p>
         ) : (
-          <div className="mt-4 space-y-8">
+          <div className="mt-3 space-y-5 sm:mt-4 sm:space-y-8">
             {divisions.map((division) => (
               <DivisionTable
                 key={division}
@@ -338,9 +338,9 @@ export function ClubMatchCentre({
         )}
       </div>
 
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Past positions</h2>
-        <p className="mt-2 text-sm leading-6 text-white/70">
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">Past positions</h2>
+        <p className="mt-1.5 text-sm leading-5 text-white/70 sm:mt-2 sm:leading-6">
           Finishing places from the {previousSeason.name} for the sides linked to this account. Older seasons are not on this site.
         </p>
         {pastPositions.length === 0 ? (
@@ -376,9 +376,9 @@ export function ClubMatchCentre({
         )}
       </div>
 
-      <div className="mt-12">
-        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Top goal scorers</h2>
-        <p className="mt-2 text-sm leading-6 text-white/70">
+      <div className="mt-7 sm:mt-12">
+        <h2 className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">Top goal scorers</h2>
+        <p className="mt-1.5 text-sm leading-5 text-white/70 sm:mt-2 sm:leading-6">
           Goal totals for players at your teams. The {previousSeason.name} records team scores only, not who scored.
         </p>
         {scorers.length === 0 ? (
@@ -420,9 +420,9 @@ export function ClubIdentity({
   const showShirts = kits.length > 0 && kits.length <= 8;
   const crest = kits.find((kit) => kit.crest);
   if (!showShirts && !logoUrl) return null;
-  const mark = compact ? "h-14 w-14 sm:h-16 sm:w-16" : "h-20 w-20 sm:h-24 sm:w-24";
+  const mark = compact ? "h-11 w-11 sm:h-16 sm:w-16" : "h-20 w-20 sm:h-24 sm:w-24";
   return (
-    <div className={`${compact ? "" : "ml-auto"} flex shrink-0 items-center gap-3`}>
+    <div className={`${compact ? "" : "ml-auto"} flex shrink-0 items-center gap-2 sm:gap-3`}>
       {logoUrl ? (
         <img src={logoUrl} alt="" width={96} height={96} className={`${mark} rounded-2xl bg-white object-contain p-1`} />
       ) : crest?.crest ? (
@@ -430,7 +430,7 @@ export function ClubIdentity({
       ) : null}
       {showShirts
         ? kits.map((kit) => (
-            <FutsalShirt key={kit.artwork} team={kit.team} color={kit.color} className={compact ? "w-12 sm:w-14" : "w-16 sm:w-24"} />
+            <FutsalShirt key={kit.artwork} team={kit.team} color={kit.color} className={compact ? "w-10 sm:w-14" : "w-16 sm:w-24"} />
           ))
         : null}
     </div>
