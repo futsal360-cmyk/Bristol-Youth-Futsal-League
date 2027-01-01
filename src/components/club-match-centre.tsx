@@ -78,7 +78,7 @@ export function ClubMatchCentre({
   return (
     <>
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">Match centre</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Match centre</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           The next game and the latest result for {name}.
         </p>
@@ -149,7 +149,7 @@ export function ClubMatchCentre({
 
       {pending.length > 0 ? (
         <div className="mt-12">
-          <h2 className="text-xl font-black tracking-tight text-white">
+          <h2 className="text-xl font-semibold tracking-tight text-white">
             {adminEntry ? "Waiting for confirmation" : "Waiting for the league"}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
@@ -185,7 +185,7 @@ export function ClubMatchCentre({
       <HighlightReel clips={highlights} />
 
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">Squad</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Squad</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
           {showContacts
             ? "Players registered to your teams. Open a profile for the card and stats. Parent contact details stay on this list."
@@ -203,7 +203,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">Fixtures</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Fixtures</h2>
         {fixtures.length === 0 ? (
           <p className="mt-4 text-base text-white/70">No fixtures have been added for your teams yet.</p>
         ) : (
@@ -226,7 +226,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">Recent results</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Recent results</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           Scores for your teams. The Veo link for a game sits on that result.
         </p>
@@ -311,7 +311,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">League tables</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">League tables</h2>
         {divisions.length === 0 ? (
           <p className="mt-4 text-base text-white/70">
             None of your teams are in the Winter League tables yet. The public tables are on the{" "}
@@ -336,7 +336,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">Past positions</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Past positions</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           Finishing places from the {previousSeason.name} for the sides linked to this account. Older seasons are not on this site.
         </p>
@@ -374,7 +374,7 @@ export function ClubMatchCentre({
       </div>
 
       <div className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">Top goal scorers</h2>
+        <h2 className="club-section-title text-xl font-semibold tracking-tight text-white">Top goal scorers</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           Goal totals for players at your teams. The {previousSeason.name} records team scores only, not who scored.
         </p>
@@ -404,20 +404,31 @@ export function ClubMatchCentre({
   );
 }
 
-export function ClubIdentity({ teams, logoUrl = null }: { teams: string[]; logoUrl?: string | null }) {
+export function ClubIdentity({
+  teams,
+  logoUrl = null,
+  compact = false,
+}: {
+  teams: string[];
+  logoUrl?: string | null;
+  compact?: boolean;
+}) {
   const kits = kitCards(teams);
   const showShirts = kits.length > 0 && kits.length <= 8;
   const crest = kits.find((kit) => kit.crest);
   if (!showShirts && !logoUrl) return null;
+  const mark = compact ? "h-14 w-14 sm:h-16 sm:w-16" : "h-20 w-20 sm:h-24 sm:w-24";
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-3">
+    <div className={`${compact ? "" : "ml-auto"} flex shrink-0 items-center gap-3`}>
       {logoUrl ? (
-        <img src={logoUrl} alt="" width={96} height={96} className="h-20 w-20 rounded-2xl bg-white object-contain p-1 sm:h-24 sm:w-24" />
+        <img src={logoUrl} alt="" width={96} height={96} className={`${mark} rounded-2xl bg-white object-contain p-1`} />
       ) : crest?.crest ? (
-        <img src={crest.crest} alt={crest.crestAlt} width={96} height={96} className="h-20 w-20 object-contain sm:h-24 sm:w-24" />
+        <img src={crest.crest} alt={crest.crestAlt} width={96} height={96} className={`${mark} object-contain`} />
       ) : null}
       {showShirts
-        ? kits.map((kit) => <FutsalShirt key={kit.artwork} team={kit.team} color={kit.color} className="w-16 sm:w-24" />)
+        ? kits.map((kit) => (
+            <FutsalShirt key={kit.artwork} team={kit.team} color={kit.color} className={compact ? "w-12 sm:w-14" : "w-16 sm:w-24"} />
+          ))
         : null}
     </div>
   );

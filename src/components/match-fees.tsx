@@ -15,56 +15,60 @@ export function MatchFees({
   waived?: boolean;
 }) {
   return (
-    <div className="mt-10">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">Match fees</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-        {waived
-          ? "Futsal 360 teams, including Winterbourne 360, do not pay the match fee."
-          : `${site.matchFee} for each team on a match date, paid before the games. One payment covers every game that team plays on that date.`}
-      </p>
-      {notice ? <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
-      {!paymentsReady && !waived ? (
-        <p className="mt-4 text-base text-white/70">Card payment is not available on this copy of the site yet.</p>
-      ) : null}
-      {waived ? null : bills.length === 0 ? (
-        <p className="mt-4 text-base text-white/70">No upcoming match dates for these teams.</p>
-      ) : (
-        <ul className="mt-4 grid gap-3">
-          {bills.map((bill) => (
-            <li key={`${bill.team}-${bill.date}`} className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-white">
-                    {bill.team}
-                    <span className="ml-2 text-sm font-medium text-white/60">{bill.date}</span>
-                  </p>
-                  <ul className="mt-2 space-y-1 text-sm text-white/70">
-                    {bill.games.map((game) => (
-                      <li key={`${game.kickOff}-${game.opponent}`}>
-                        {game.kickOff} against {game.opponent}
-                        {game.venue ? ` · ${game.venue}` : ""}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                {bill.paid ? (
-                  <p className="text-sm font-semibold text-[#b7f7c8]">Paid</p>
-                ) : paymentsReady ? (
-                  <form action={payMatchFee}>
-                    <input type="hidden" name="team" value={bill.team} />
-                    <input type="hidden" name="date" value={bill.date} />
-                    <button type="submit" className="btn h-11 px-5">
-                      Pay {site.matchFee}
-                    </button>
-                  </form>
+    <div className="club-panel club-panel-pay mt-8">
+      <div className="club-panel-head club-panel-head-stack">
+        <h2 className="text-lg font-semibold tracking-tight text-white">Match fees</h2>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-white/60">
+          {waived
+            ? "Futsal 360 teams, including Winterbourne 360, do not pay the match fee."
+            : `${site.matchFee} for each team on a match date, paid before the games. One payment covers every game that team plays on that date.`}
+        </p>
+      </div>
+      <div className="px-5 py-4">
+        {notice ? <p className="mb-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
+        {!paymentsReady && !waived ? (
+          <p className="mb-4 text-sm text-white/65">Card payment is not available on this copy of the site yet.</p>
+        ) : null}
+        {waived ? null : bills.length === 0 ? (
+          <p className="text-sm text-white/65">No upcoming match dates for these teams.</p>
         ) : (
-          <p className="text-sm font-semibold text-white/70">{site.matchFee} due</p>
+          <ul className="grid gap-3">
+            {bills.map((bill) => (
+              <li key={`${bill.team}-${bill.date}`} className="rounded-2xl border border-[#ff8a3d]/30 bg-[#ff8a3d]/10 px-4 py-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-white">
+                      {bill.team}
+                      <span className="ml-2 text-sm font-medium text-white/55">{bill.date}</span>
+                    </p>
+                    <ul className="mt-2 space-y-1 text-sm text-white/65">
+                      {bill.games.map((game) => (
+                        <li key={`${game.kickOff}-${game.opponent}`}>
+                          {game.kickOff} against {game.opponent}
+                          {game.venue ? ` · ${game.venue}` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  {bill.paid ? (
+                    <p className="text-sm font-semibold text-[#b7f7c8]">Paid</p>
+                  ) : paymentsReady ? (
+                    <form action={payMatchFee}>
+                      <input type="hidden" name="team" value={bill.team} />
+                      <input type="hidden" name="date" value={bill.date} />
+                      <button type="submit" className="btn h-10 px-4">
+                        Pay {site.matchFee}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="text-sm font-semibold text-white/70">{site.matchFee} due</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-    </li>
-  ))}
-        </ul>
-      )}
     </div>
   );
 }

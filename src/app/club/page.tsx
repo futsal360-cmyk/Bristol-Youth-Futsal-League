@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
 import { ClubDashboard } from "@/components/club-dashboard";
-import { ClubIdentity } from "@/components/club-match-centre";
+import { ClubHubHeader } from "@/components/club-hub-header";
 import { SquadDirectory } from "@/components/squad-directory";
 import { MatchFeeLedger } from "@/components/match-fees";
 import { SeniorApprovals } from "@/components/senior-approvals";
@@ -25,6 +25,7 @@ import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { clubFeeLedgers, loadMatchFeeRecords, loadPaidMatchFees, matchBills, teamPaysMatchFee } from "@/lib/match-fees";
 import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
+import { clubXpLeaders } from "@/lib/club-xp";
 import { selectedClubTeam } from "@/lib/club-week";
 
 export const metadata: Metadata = {
@@ -126,7 +127,7 @@ async function ClubHome({
       payments,
     );
     return (
-      <PageBand>
+      <PageBand tone="club">
         <AdminHeading name="Match fees" detail="Outstanding balances, and the dates each club has already paid." signOut />
         <AdminTabs current="fees" />
         <MatchFeeLedger clubs={ledger.clubs} unassigned={ledger.unassigned} />
@@ -137,7 +138,7 @@ async function ClubHome({
   if (isLeagueAdmin && tab === "players") {
     const everyone = await allRegisteredPlayers(true);
     return (
-      <PageBand>
+      <PageBand tone="club">
         <AdminHeading
           name="Players"
           detail="Every player registered in the league. Choose a team to see just that squad, or edit a player’s name, team, position, shirt number, and parent contact."
@@ -186,6 +187,7 @@ async function ClubHome({
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
   const accent = clubPageAccent(shown.teams, shown.kitColours);
   const photos = await loadClubPhotos(shown.teams);
+  const xpLeaders = await clubXpLeaders(shown.teams, recorded, players);
   const selectedTeam = selectedClubTeam(teamParam, shown.teams);
   const feeNotice =
     feeResult?.status === "paid"
@@ -201,43 +203,44 @@ async function ClubHome({
               : undefined;
 
   return (
-    <PageBand accent={accent}>
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <div className="min-w-0 max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--club,#f3d48a)]">Club</p>
-          <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">{shown.name}</h1>
-          <p className="mt-3 text-base leading-7 text-white/70">
-            {viewed
-              ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played. Confirm a club result before it goes on the tables.`
-              : isLeagueAdmin
-                ? "League admin. Every team is included until you open a club. Edit game on a fixture or result changes the score, scorers, MVP, and who played. Confirm a club result to publish it."
-                : club.teams.length > 1
-                  ? "Open Home for this week’s fixtures, payments, and registered players. Choose a team for that squad, fixtures, and results."
-                  : club.teams.length > 0
-                    ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture: score, who played, goal scorers, and MVP. Clubs can edit a game from 7 days before it until 7 days after it. The league confirms it before it goes on the tables.`
-                    : "This account is not linked to a team yet."}
-          </p>
-          {viewed ? (
-            <p className="mt-3">
+    <PageBand accent={accent} tone="club">
+      <ClubHubHeader
+        eyebrow={viewed ? "Club view" : isLeagueAdmin ? "League admin" : "Club hub"}
+        name={shown.name}
+        detail={
+          viewed
+            ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played. Confirm a club result before it goes on the tables.`
+            : isLeagueAdmin
+              ? "Every team is included until you open a club. Edit a fixture or result to change the score, scorers, MVP, and who played."
+              : club.teams.length > 1
+                ? "This week’s fixtures, payments, and registered players. Choose a team for that squad, fixtures, and results."
+                : club.teams.length > 0
+                  ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture. Clubs can edit a game from 7 days before it until 7 days after it.`
+                  : "This account is not linked to a team yet."
+        }
+        teams={selectedTeam ? [selectedTeam] : shown.teams}
+        logoUrl={shown.logoUrl}
+        actions={
+          <>
+            {viewed ? (
               <Link href="/club" className="text-sm font-semibold text-[var(--club,#f0b45a)] underline-offset-4 hover:underline">
                 Back to all clubs
               </Link>
-            </p>
-          ) : null}
-          {shown.kitColours && shown.teams.length > 8 ? (
-            <p className="mt-3 text-sm font-semibold text-[var(--club,#f0b45a)]">Kit colours: {shown.kitColours}</p>
-          ) : null}
-          <form action={signOutClub} className="mt-4">
-            <button
-              type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
-        <ClubIdentity teams={selectedTeam ? [selectedTeam] : shown.teams} logoUrl={shown.logoUrl} />
-      </div>
+            ) : null}
+            {shown.kitColours && shown.teams.length > 8 ? (
+              <p className="text-sm font-medium text-[var(--club,#f0b45a)]">Kit colours: {shown.kitColours}</p>
+            ) : null}
+            <form action={signOutClub}>
+              <button
+                type="submit"
+                className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-medium text-white transition hover:border-white/50"
+              >
+                Sign out
+              </button>
+            </form>
+          </>
+        }
+      />
 
       {isLeagueAdmin ? <AdminTabs current="club" /> : null}
 
@@ -312,6 +315,7 @@ async function ClubHome({
         teams={shown.teams}
         selectedTeam={selectedTeam}
         players={players}
+        xpLeaders={xpLeaders}
         fixtures={fixtures}
         recorded={recorded}
         clubRecorded={clubRecorded}
@@ -337,9 +341,10 @@ async function ClubHome({
 
 function AdminTabs({ current }: { current: "club" | "players" | "fees" }) {
   const item = (on: boolean) =>
-    `inline-flex rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-white text-[#1a1204]" : "bg-white/10 text-white hover:bg-white/15"}`;
+    `inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "club-nav-on" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   return (
-    <nav className="mt-8 flex flex-wrap gap-2" aria-label="Admin">
+    <nav className="club-nav mt-5 overflow-x-auto rounded-full p-1" aria-label="Admin">
+      <div className="flex min-w-max gap-1">
       <Link href="/club" aria-current={current === "club" ? "page" : undefined} className={item(current === "club")}>
         Club page
       </Link>
@@ -352,6 +357,7 @@ function AdminTabs({ current }: { current: "club" | "players" | "fees" }) {
       <Link href="/seniors/leaderboard" className={item(false)}>
         Awards cabinet
       </Link>
+      </div>
     </nav>
   );
 }

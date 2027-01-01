@@ -11,6 +11,7 @@ import type { PreviousResult } from "@/data/previous-results";
 import { recordedScorers, type SheetResult } from "@/data/result-sheet";
 import type { HighlightClip } from "@/data/veo-highlights";
 import type { ClubPlayer } from "@/lib/clubs";
+import type { ClubXpLeader } from "@/lib/club-xp";
 import { belongsToClubTeam, clubTeamHref, fixturesForClubTeam, pendingForClubTeam, playersForClubTeam, resultsForClubTeam } from "@/lib/club-week";
 import type { MatchBill } from "@/lib/match-fees";
 import type { PendingMatch } from "@/lib/match-entry";
@@ -22,6 +23,7 @@ export function ClubDashboard({
   teams,
   selectedTeam,
   players,
+  xpLeaders,
   fixtures,
   recorded,
   clubRecorded,
@@ -47,6 +49,7 @@ export function ClubDashboard({
   teams: string[];
   selectedTeam: string | null;
   players: ClubPlayer[] | null;
+  xpLeaders: ClubXpLeader[] | null;
   fixtures: Fixture[];
   recorded: SheetResult[];
   clubRecorded: SheetResult[];
@@ -93,8 +96,8 @@ export function ClubDashboard({
     <>
       <ClubTeamNav teams={teams} selected={selectedTeam} hrefFor={hrefFor} />
       {selectedTeam ? (
-        <p className="mt-6 text-sm leading-6 text-white/70">
-          Showing {selectedTeam}. Use Home for this week’s fixtures, payments, and registered players.
+        <p className="mt-5 text-sm leading-6 text-white/70">
+          {selectedTeam}. Home has this week’s fixtures, payments, and registered players.
         </p>
       ) : null}
       {!selectedTeam ? (
@@ -103,6 +106,7 @@ export function ClubDashboard({
           fixtures={fixtures}
           bills={bills}
           players={players}
+          xpLeaders={xpLeaders}
           pending={pending}
           teamHref={(team) => hrefFor(team)}
           canRecord={canRecord}

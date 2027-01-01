@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { payMatchFee } from "@/app/club/fees/actions";
-import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
-import { fixtureWhen, type Fixture } from "@/data/demo";
+import { DivisionName } from "@/components/division-name";
+import { ResultTicket } from "@/components/match-ticket";
+import { TeamName } from "@/components/team-name";
+import type { Fixture } from "@/data/demo";
 import { site } from "@/data/site";
 import { fixtureRecordKey } from "@/data/fixture-sheet";
 import type { ClubPlayer } from "@/lib/clubs";
+import type { ClubXpLeader } from "@/lib/club-xp";
 import { billsThisWeek, clubWeekLabel, fixturesThisWeek, playersForClubTeam, unpaidBills } from "@/lib/club-week";
 import type { MatchBill } from "@/lib/match-fees";
 import { clubEditWindowOpen, type PendingMatch } from "@/lib/match-entry";
@@ -14,6 +17,7 @@ export function ClubWeekHome({
   fixtures,
   bills,
   players,
+  xpLeaders,
   pending,
   teamHref,
   canRecord,
@@ -26,6 +30,7 @@ export function ClubWeekHome({
   fixtures: Fixture[];
   bills: MatchBill[];
   players: ClubPlayer[] | null;
+  xpLeaders: ClubXpLeader[] | null;
   pending: PendingMatch[];
   teamHref: (team: string) => string;
   canRecord: boolean;
@@ -42,114 +47,208 @@ export function ClubWeekHome({
     adminEntry ? `/record?game=${encodeURIComponent(key)}` : `/club/match?game=${encodeURIComponent(key)}`;
   const fixtureLabel = (date: string) => (adminEntry ? "Edit game" : clubEditWindowOpen(date) ? "Enter result" : "View game");
   const manyTeams = teams.length > 8;
+  const registered = players?.length ?? 0;
+  const openFixtures = weekFixtures.filter((fixture) => !fixture.cancelled).length;
 
   return (
-    <div className="mt-10">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">This week</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-        Fixtures, match fees, and registered players for {clubWeekLabel()}.
-      </p>
-      {notice ? <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
+    <div className="mt-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="club-section-title text-2xl font-semibold tracking-tight text-white">This week</h2>
+          <p className="mt-1 text-sm leading-6 text-white/65">{clubWeekLabel()}</p>
+        </div>
+      </div>
+      {notice ? <p className="mt-4 rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <section className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Fixtures this week</h3>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+        <SummaryStat
+          tone="gold"
+          label="Fixtures"
+          value={String(openFixtures)}
+          detail={weekFixtures.length === openFixtures ? "Still to play" : `${weekFixtures.length - openFixtures} cancelled`}
+        />
+        <SummaryStat
+          tone="pay"
+          label="Payments"
+          value={waived ? "None" : dueThisWeek.length === 0 ? "Clear" : String(dueThisWeek.length)}
+          detail={waived ? "Match fees waived" : dueThisWeek.length === 0 ? "Nothing due this week" : `${site.matchFee} each`}
+        />
+        <SummaryStat
+          tone="players"
+          label="Players"
+          value={players === null ? "—" : String(registered)}
+          detail={players === null ? "Squad unavailable" : "Registered"}
+        />
+      </ul>
+
+      <div className="mt-5 grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
+        <section className="club-panel club-panel-gold">
+          <div className="club-panel-head">
+            <h3 className="text-sm font-semibold text-white">Fixtures this week</h3>
+            <p className="rounded-full bg-[#f0c14a] px-2.5 py-0.5 text-xs font-bold text-[#1a1204]">{weekFixtures.length}</p>
+          </div>
           {weekFixtures.length === 0 ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">No fixtures for your teams this week.</p>
+            <p className="px-5 py-6 text-sm leading-6 text-white/65">No fixtures for your teams this week.</p>
           ) : (
-            <ul className="mt-3 grid gap-3">
+            <ul>
               {weekFixtures.map((fixture) => (
-                <FixtureTicket
+                <li
                   key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
-                  ageGroup={fixture.ageGroup}
-                  home={fixture.home}
-                  away={fixture.away}
-                  when={fixtureWhen(fixture)}
-                  cancelled={fixture.cancelled}
-                  recordHref={canRecord && !fixture.cancelled ? entryHref(fixtureRecordKey(fixture)) : undefined}
-                  recordLabel={fixtureLabel(fixture.date)}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Payments to be made</h3>
-          {waived ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">Futsal 360 teams do not pay the match fee.</p>
-          ) : shownBills.length === 0 ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">No match fees are due.</p>
-          ) : (
-            <ul className="mt-3 grid gap-3">
-              {shownBills.map((bill) => (
-                <li key={`${bill.team}-${bill.date}`} className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
-                  <p className="font-semibold text-white">
-                    {bill.team}
-                    <span className="ml-2 text-sm font-medium text-white/60">{bill.date}</span>
-                  </p>
-                  <p className="mt-1 text-sm text-white/70">
-                    {bill.games.map((game) => `${game.kickOff} against ${game.opponent}`).join(" · ")}
-                  </p>
-                  {paymentsReady ? (
-                    <form action={payMatchFee} className="mt-3">
-                      <input type="hidden" name="team" value={bill.team} />
-                      <input type="hidden" name="date" value={bill.date} />
-                      <button type="submit" className="btn h-11 px-5">
-                        Pay {site.matchFee}
-                      </button>
-                    </form>
-                  ) : (
-                    <p className="mt-2 text-sm font-semibold text-white/70">{site.matchFee} due</p>
-                  )}
+                  className="flex flex-col gap-3 border-t border-white/10 px-5 py-4 first:border-t-0 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#f0c14a]">
+                      <DivisionName division={fixture.ageGroup} />
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-white">
+                      <TeamName name={fixture.home} crestClassName="h-5 w-5" />
+                      <span className="text-white/40">{fixture.cancelled ? "off" : "vs"}</span>
+                      <TeamName name={fixture.away} crestClassName="h-5 w-5" />
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-white/55">
+                      {fixture.date} · {fixture.kickOff}
+                      {fixture.venue ? ` · ${fixture.venue}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {fixture.cancelled ? (
+                      <span className="rounded-full bg-[#f0c14a]/20 px-3 py-1 text-xs font-semibold text-[#ffe08a]">Cancelled</span>
+                    ) : canRecord ? (
+                      <Link href={entryHref(fixtureRecordKey(fixture))} className="text-sm font-semibold text-[#f0c14a] underline-offset-4 hover:underline">
+                        {fixtureLabel(fixture.date)}
+                      </Link>
+                    ) : null}
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-          {!waived && dueThisWeek.length === 0 && laterUnpaid.length > 0 ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">These fees are for later match dates.</p>
-          ) : null}
-          {!paymentsReady && !waived && unpaidBills(bills).length > 0 ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">Card payment is not available on this copy of the site yet.</p>
-          ) : null}
         </section>
 
-        <section className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">Players registered</h3>
-          {players === null ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">The squad could not be loaded. Try again in a moment.</p>
-          ) : manyTeams ? (
-            <p className="mt-3 text-sm leading-6 text-white/70">
-              {players.length} {players.length === 1 ? "player is" : "players are"} registered across the league.
-            </p>
-          ) : (
-            <ul className="mt-3 grid gap-2">
-              {teams.map((team) => {
-                const count = playersForClubTeam(players, team)?.length ?? 0;
-                return (
-                  <li key={team}>
-                    <Link
-                      href={teamHref(team)}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10"
-                    >
-                      <span>{team}</span>
-                      <span className={count === 0 ? "text-[#f0b45a]" : "text-white/70"}>
-                        {count === 0 ? "None yet" : `${count} registered`}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+        <div className="grid gap-4">
+          <section className="club-panel club-panel-pay">
+            <div className="club-panel-head">
+              <h3 className="text-sm font-semibold text-white">Payments to be made</h3>
+            </div>
+            <div className="px-5 py-4">
+              {waived ? (
+                <p className="text-sm leading-6 text-white/65">Futsal 360 teams do not pay the match fee.</p>
+              ) : shownBills.length === 0 ? (
+                <p className="text-sm leading-6 text-white/65">No match fees are due.</p>
+              ) : (
+                <ul className="grid gap-3">
+                  {shownBills.map((bill) => (
+                    <li key={`${bill.team}-${bill.date}`} className="rounded-2xl border border-[#ff8a3d]/30 bg-[#ff8a3d]/10 px-4 py-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold text-white">{bill.team}</p>
+                          <p className="mt-1 text-xs text-white/55">{bill.date}</p>
+                        </div>
+                        <p className="text-sm font-semibold text-[#ffb27a]">{site.matchFee}</p>
+                      </div>
+                      <p className="mt-2 text-sm leading-6 text-white/65">
+                        {bill.games.map((game) => `${game.kickOff} against ${game.opponent}`).join(" · ")}
+                      </p>
+                      {paymentsReady ? (
+                        <form action={payMatchFee} className="mt-3">
+                          <input type="hidden" name="team" value={bill.team} />
+                          <input type="hidden" name="date" value={bill.date} />
+                          <button type="submit" className="btn h-10 px-4">
+                            Pay {site.matchFee}
+                          </button>
+                        </form>
+                      ) : (
+                        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#ffb27a]">Due</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!waived && dueThisWeek.length === 0 && laterUnpaid.length > 0 ? (
+                <p className="mt-3 text-sm leading-6 text-white/60">These fees are for later match dates.</p>
+              ) : null}
+              {!paymentsReady && !waived && unpaidBills(bills).length > 0 ? (
+                <p className="mt-3 text-sm leading-6 text-white/60">Card payment is not available on this copy of the site yet.</p>
+              ) : null}
+            </div>
+          </section>
+
+          <section className="club-panel club-panel-players">
+            <div className="club-panel-head">
+              <h3 className="text-sm font-semibold text-white">Players registered</h3>
+            </div>
+            {players === null ? (
+              <p className="px-5 py-4 text-sm leading-6 text-white/65">The squad could not be loaded. Try again in a moment.</p>
+            ) : manyTeams ? (
+              <p className="px-5 py-4 text-sm leading-6 text-white/65">
+                {players.length} {players.length === 1 ? "player is" : "players are"} registered across the league.
+              </p>
+            ) : (
+              <ul>
+                {teams.map((team) => {
+                  const count = playersForClubTeam(players, team)?.length ?? 0;
+                  return (
+                    <li key={team} className="border-t border-white/10 first:border-t-0">
+                      <Link href={teamHref(team)} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-white/5">
+                        <span className="font-medium text-white">{team}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${count === 0 ? "bg-[#f0c14a]/20 text-[#ffe08a]" : "bg-[#38bdf8]/20 text-[#9ee7ff]"}`}>
+                          {count === 0 ? "None yet" : count}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
+
+      <section className="club-panel club-panel-xp mt-4">
+        <div className="club-panel-head">
+          <div>
+            <h3 className="text-sm font-semibold text-white">Club XP leaders</h3>
+            <p className="mt-1 text-xs text-white/55">
+              {xpLeaders && xpLeaders.length > 0 && xpLeaders.every((player) => player.xp === 0)
+                ? "XP updates when matches are recorded."
+                : "Players at this club with the most XP."}
+            </p>
+          </div>
+        </div>
+        {xpLeaders === null ? (
+          <p className="px-5 py-4 text-sm leading-6 text-white/65">The XP table could not be loaded. Try again in a moment.</p>
+        ) : xpLeaders.length === 0 ? (
+          <p className="px-5 py-4 text-sm leading-6 text-white/65">No players are registered for this club yet.</p>
+        ) : (
+          <ol>
+            {xpLeaders.map((player, index) => (
+              <li key={player.id} className="border-t border-white/10 first:border-t-0">
+                <Link
+                  href={`/players?player=${encodeURIComponent(player.id)}`}
+                  className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-white/5"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className={`club-rank ${index < 3 ? `club-rank-${index + 1}` : ""}`}>{index + 1}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-white">{player.name}</span>
+                      <span className="block truncate text-xs text-white/50">
+                        {player.team} · {player.level}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-[var(--club,#f0b45a)] px-2.5 py-1 text-xs font-bold tabular-nums text-[var(--club-ink,#1a1204)]">
+                    {player.xp} XP
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       {pending.length > 0 ? (
         <div className="mt-8">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
-            {adminEntry ? "Waiting for confirmation" : "Waiting for the league"}
-          </h3>
+          <h3 className="text-sm font-semibold text-white">{adminEntry ? "Waiting for confirmation" : "Waiting for the league"}</h3>
           <ul className="mt-3 grid gap-3 lg:grid-cols-2">
             {pending.map((result) => (
               <ResultTicket
@@ -174,5 +273,25 @@ export function ClubWeekHome({
         </div>
       ) : null}
     </div>
+  );
+}
+
+function SummaryStat({
+  tone,
+  label,
+  value,
+  detail,
+}: {
+  tone: "gold" | "pay" | "players";
+  label: string;
+  value: string;
+  detail: string;
+}) {
+  return (
+    <li className={`club-stat club-stat-${tone}`}>
+      <p className="relative text-xs font-semibold uppercase tracking-[0.14em] opacity-80">{label}</p>
+      <p className="relative mt-2 text-4xl font-semibold tracking-tight">{value}</p>
+      <p className="relative mt-1 text-sm opacity-80">{detail}</p>
+    </li>
   );
 }
