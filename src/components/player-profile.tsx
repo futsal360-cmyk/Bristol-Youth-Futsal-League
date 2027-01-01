@@ -80,6 +80,7 @@ export function PlayerProfilePanel({
           </p>
           <p className="mt-1 text-xs leading-5 text-white/50">
             Appearance {xpRates.appearance} · Goal {xpRates.goal} · MVP {xpRates.mvp} · Win {xpRates.win}
+            {` · Player of the Week ${xpRates.playerOfTheWeek} · Player of the Month ${xpRates.playerOfTheMonth}`}
             {player.position === "Goalkeeper" ? ` · Clean sheet ${xpRates.cleanSheet}` : ""}
           </p>
         </div>

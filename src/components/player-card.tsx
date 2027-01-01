@@ -17,7 +17,8 @@ const cardOuter = "M28 10 H272 Q290 10 290 28 V402 Q290 420 272 420 H28 Q10 420 
 const cardInner = "M36 20 H264 Q280 20 280 36 V394 Q280 410 264 410 H36 Q20 410 20 394 V36 Q20 20 36 20 Z";
 
 type Pattern = "carbon" | "brush" | "crystal" | "geo" | "velvet" | "cracks" | "neon" | "foil" | "hex" | "ember" | "bolt";
-type Motion = "none" | "sweep" | "sparkle" | "gem" | "holo" | "flames" | "glint";
+type Motion = "none" | "sweep" | "sparkle" | "gem" | "holo" | "flames" | "glint" | "award";
+type Honour = "month" | "week" | "totw";
 
 type CardTheme = {
   name: string;
@@ -219,6 +220,58 @@ const teamOfTheWeekTheme: CardTheme = {
   foil: true,
 };
 
+const playerOfTheWeekTheme: CardTheme = {
+  name: "Player Of The Week",
+  border: ["#fff7d6", "#f59e0b", "#9a3412", "#fde68a"],
+  face: ["#7c2d12", "#431407", "#1c0a04"],
+  accent: "#fde68a",
+  ink: "#fff7ed",
+  stroke: "#fbbf24",
+  chrome: "#fde68a",
+  glow: "#fb923c",
+  pattern: "foil",
+  shape: "standard",
+  motion: "award",
+  crown: true,
+  foil: true,
+  beams: true,
+  pictureGlow: "#fbbf24",
+};
+
+const playerOfTheMonthTheme: CardTheme = {
+  name: "Player Of The Month",
+  border: ["#ffffff", "#f5c518", "#6d28d9", "#fde68a"],
+  face: ["#4c1d95", "#2e1065", "#14061f"],
+  accent: "#fde68a",
+  ink: "#ffffff",
+  stroke: "#f5c518",
+  chrome: "#fde68a",
+  glow: "#c084fc",
+  pattern: "crystal",
+  shape: "standard",
+  motion: "award",
+  crown: true,
+  foil: true,
+  beams: true,
+  badgeRing: true,
+  pictureGlow: "#e9d5ff",
+};
+
+function honourFor(player: PlayerProfile, teamOfTheWeek: boolean, level?: number): Honour | null {
+  if (level !== undefined) return null;
+  if (player.playerOfTheMonth) return "month";
+  if (player.playerOfTheWeek) return "week";
+  if (teamOfTheWeek || player.teamOfTheWeek) return "totw";
+  return null;
+}
+
+function themeForHonour(honour: Honour | null, level: number, featured: boolean): CardTheme {
+  if (honour === "month") return playerOfTheMonthTheme;
+  if (honour === "week") return playerOfTheWeekTheme;
+  if (honour === "totw") return teamOfTheWeekTheme;
+  return themeFor(level, featured);
+}
+
 function themeFor(level: number, featured: boolean): CardTheme {
   const theme = themes[Math.min(10, Math.max(1, level))] ?? themes[1];
   if (level !== 1 || !featured) return theme;
@@ -248,8 +301,10 @@ export function PlayerCard({
   const rawId = useId().replace(/:/g, "");
   const crest = crestImage ?? teamCrest(player.team) ?? "/logo.webp";
   const earned = levelForXp(playerXp(player));
-  const honour = (teamOfTheWeek || Boolean(player.teamOfTheWeek)) && level === undefined;
-  const shown = honour ? teamOfTheWeekTheme : themeFor(level ?? earned.level, featured);
+  const honourKind = honourFor(player, teamOfTheWeek, level);
+  const honour = honourKind !== null;
+  const shown = themeForHonour(honourKind, level ?? earned.level, featured);
+  const honourLabel = shown.name;
   const outer = cardOuter;
   const inner = cardInner;
   const [spot, setSpot] = useState({ x: 150, y: 140 });
@@ -259,6 +314,7 @@ export function PlayerCard({
   const cardLevel = honour ? 0 : (level ?? earned.level);
   const interactive = featured && !mini && !compact;
   const foilMode = honour ? "honour" : cardLevel === 9 ? "none" : cardLevel >= 4 ? "foil" : cardLevel === 3 ? "blue" : "glare";
+  const awardCard = honourKind === "week" || honourKind === "month";
   const trackFoil = interactive && !reduced && shown.motion !== "holo" && foilMode !== "none";
   const energy = cardLevel >= 4;
   const chrome = shown.chrome ?? cardGold;
@@ -309,7 +365,7 @@ export function PlayerCard({
     >
       <svg
         viewBox="0 0 300 430"
-        className={`block h-auto w-full ${celebrate ? "card-level-up" : energy && interactive && !reduced ? "card-energy" : energy ? "card-energy-still" : "drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]"}`}
+        className={`block h-auto w-full ${celebrate ? "card-level-up" : awardCard && interactive && !reduced ? "card-award" : awardCard ? "card-award-still" : energy && interactive && !reduced ? "card-energy" : energy ? "card-energy-still" : "drop-shadow-[0_16px_24px_rgba(5,8,12,0.35)]"}`}
         aria-hidden="true"
       >
         <defs>
@@ -480,13 +536,14 @@ export function PlayerCard({
               <GemSparkles />
             </>
           ) : null}
+          {shown.motion === "award" ? <AwardBurst month={honourKind === "month"} /> : null}
           <path d="M34 24h120c-20 48-28 110-18 176 6-58 28-112 70-150-28-16-70-24-172-26z" fill={`url(#${rawId}-shine)`} />
           {foilMode === "foil" ? <path d={inner} fill={`url(#${rawId}-foil)`} opacity={tight ? 0.2 : 0.32} style={{ mixBlendMode: "soft-light" }} /> : null}
           {foilMode !== "none" ? <path d={inner} fill={`url(#${rawId}-glare)`} /> : null}
         </g>
-        {shown.motion === "glint" ? (
+        {shown.motion === "glint" || shown.motion === "award" ? (
           <>
-            <path d={inner} fill="none" stroke="#f5c518" strokeWidth="9" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="24 76" />
+            <path d={inner} fill="none" stroke={honourKind === "month" ? "#c084fc" : "#f5c518"} strokeWidth="9" strokeLinecap="round" className="card-rim-chase card-rim-chase-trail" pathLength="100" strokeDasharray="24 76" />
             <path d={inner} fill="none" stroke="#fff7d6" strokeWidth="3.5" strokeLinecap="round" className="card-rim-chase" pathLength="100" strokeDasharray="8 92" />
           </>
         ) : null}
@@ -509,10 +566,11 @@ export function PlayerCard({
           </>
         ) : null}
         {shown.crown ? <Crown /> : null}
+        {awardCard ? <AwardTrophy month={honourKind === "month"} /> : null}
       </svg>
       <div className="absolute inset-x-[8%] top-[5.5%] bottom-[5.5%] flex flex-col">
         <p className="sr-only">
-          {player.name}. {honour ? "Team Of The Week." : `Level ${level ?? earned.level}, ${shown.name}.`}
+          {player.name}. {honour ? `${honourLabel}.` : `Level ${level ?? earned.level}, ${shown.name}.`}
         </p>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -593,7 +651,7 @@ export function PlayerCard({
             className={`border-t text-center font-black uppercase leading-tight tracking-[0.14em] ${mini ? "mt-1 pt-1 text-[0.55rem]" : tight ? "mt-2 pt-2 text-sm" : "mt-3 pt-3 text-xl"}`}
             style={{ color: shown.accent, borderColor: shown.accent }}
           >
-            Team Of The Week
+            {honourLabel}
           </p>
         ) : null}
         {honour ? null : (
@@ -886,6 +944,48 @@ function Crown() {
     <g transform="translate(236 28)" fill="#fde68a" stroke="#92400e" strokeWidth="0.6">
       <path d="M2 16 L6 6 L12 12 L16 2 L20 12 L26 6 L30 16 Z" />
       <rect x="2" y="16" width="28" height="4" rx="1" />
+    </g>
+  );
+}
+
+function AwardBurst({ month }: { month: boolean }) {
+  const stars = [
+    [52, 78],
+    [92, 54],
+    [214, 62],
+    [248, 108],
+    [64, 168],
+    [236, 176],
+    [78, 268],
+    [222, 286],
+    [118, 318],
+    [176, 86],
+    [148, 58],
+    [188, 248],
+  ];
+  const gold = month ? "#fde68a" : "#fbbf24";
+  return (
+    <g>
+      <ellipse className="card-award-pulse" cx="150" cy="198" rx="78" ry="96" fill={month ? "#c084fc" : "#f59e0b"} opacity="0.18" />
+      <ellipse cx="150" cy="198" rx="58" ry="74" fill="none" stroke={gold} strokeWidth="1.4" opacity="0.35" />
+      {stars.map(([x, y], index) => (
+        <g key={`${x}-${y}`} className="card-award-star" style={{ animationDelay: `${index * 160}ms` }}>
+          <polygon
+            points={`${x},${y - 5.5} ${x + 1.5},${y - 1.5} ${x + 5.5},${y} ${x + 1.5},${y + 1.5} ${x},${y + 5.5} ${x - 1.5},${y + 1.5} ${x - 5.5},${y} ${x - 1.5},${y - 1.5}`}
+            fill={gold}
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function AwardTrophy({ month }: { month: boolean }) {
+  return (
+    <g transform="translate(28 24)" fill={month ? "#fde68a" : "#fdba74"} stroke="#92400e" strokeWidth="0.7">
+      <path d="M8 4h16v7c0 5-3.4 8.4-8 8.4S8 16 8 11V4Z" />
+      <path d="M8 6H4.6c0 3.4 1.6 5.4 3.6 5.8M24 6h3.4c0 3.4-1.6 5.4-3.6 5.8" fill="none" />
+      <path d="M13 19.4h6V23h3.4v2.4H9.6V23H13v-3.6Z" />
     </g>
   );
 }
