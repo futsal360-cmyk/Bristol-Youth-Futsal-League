@@ -8241,23 +8241,31 @@ a.overlap-player-name {
 
 .unlocked-cards-row {
   display: flex;
-  gap: 0.7rem;
-  margin-top: 0.7rem;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
   overflow-x: auto;
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.3rem;
   scrollbar-width: thin;
 }
 
 .unlocked-card-btn {
   display: grid;
-  width: 5.4rem;
-  gap: 0.28rem;
+  width: 3.35rem;
+  gap: 0.22rem;
   padding: 0;
   border: 0;
   background: transparent;
   color: white;
   text-align: center;
   cursor: pointer;
+}
+
+.unlocked-card-swatch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4.15;
+  border: 2px solid;
+  border-radius: 0.42rem;
 }
 
 .unlocked-card-label,
