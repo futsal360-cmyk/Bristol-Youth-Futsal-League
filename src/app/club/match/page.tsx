@@ -63,7 +63,8 @@ async function ClubMatchForm({
     loadLineups(),
     pendingMatchesForTeams(club.teams),
   ]);
-  const fixtures = fixturesForTeams(club.teams, upcoming.fixtures);
+  const clubFixtures = fixturesForTeams(club.teams, upcoming.fixtures);
+  const fixtures = clubFixtures.filter((fixture) => !fixture.cancelled);
   const clubResults = results.filter((result) => clubCanEnterMatch(club, result.home, result.away));
 
   const notice =
@@ -89,7 +90,7 @@ async function ClubMatchForm({
     return <p className="mt-8 text-base leading-7 text-white/70">Registered players could not be loaded. Refresh the page to try again.</p>;
   }
 
-  const fixture = fixtures.find((item) => fixtureRecordKey(item) === game);
+  const fixture = clubFixtures.find((item) => fixtureRecordKey(item) === game);
   const result = clubResults.find((item) => item.key === game);
   const pendingMatch = pending.find((item) => item.key === game);
 
@@ -192,7 +193,7 @@ async function ClubMatchForm({
                 href={`/club/match?game=${encodeURIComponent(fixtureRecordKey(item))}`}
                 title={`${item.home} v ${item.away}`}
                 when={fixtureWhen(item)}
-                action={item.cancelled ? "Cancelled" : clubEditWindowOpen(item.date) ? "Enter result" : "View game"}
+                action={clubEditWindowOpen(item.date) ? "Enter result" : "View game"}
               />
             ))}
           </ul>
