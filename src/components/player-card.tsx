@@ -287,6 +287,8 @@ export function PlayerCard({
   crestImage,
   level,
   teamOfTheWeek = false,
+  honour: forcedHonour,
+  watchLevel = true,
 }: {
   player: PlayerProfile;
   featured?: boolean;
@@ -296,12 +298,14 @@ export function PlayerCard({
   crestImage?: string;
   level?: number;
   teamOfTheWeek?: boolean;
+  honour?: "month" | "week" | "totw" | null;
+  watchLevel?: boolean;
 }) {
   const tight = mini || compact;
   const rawId = useId().replace(/:/g, "");
   const crest = crestImage ?? teamCrest(player.team) ?? "/logo.webp";
   const earned = levelForXp(playerXp(player));
-  const honourKind = honourFor(player, teamOfTheWeek, level);
+  const honourKind = forcedHonour === undefined ? honourFor(player, teamOfTheWeek, level) : forcedHonour;
   const honour = honourKind !== null;
   const shown = themeForHonour(honourKind, level ?? earned.level, featured);
   const honourLabel = shown.name;
@@ -320,7 +324,7 @@ export function PlayerCard({
   const chrome = shown.chrome ?? cardGold;
 
   useEffect(() => {
-    if (!interactive || level !== undefined || honour) return;
+    if (!watchLevel || !interactive || level !== undefined || honour) return;
     const key = `byfl-card-level:${player.id}`;
     let seen: number | null = null;
     try {
@@ -334,7 +338,7 @@ export function PlayerCard({
     setCelebrate(true);
     const timer = window.setTimeout(() => setCelebrate(false), 1200);
     return () => window.clearTimeout(timer);
-  }, [interactive, level, honour, reduced, player.id, earned.level]);
+  }, [watchLevel, interactive, level, honour, reduced, player.id, earned.level]);
   const shirtClass = shown.largerFigure ? "h-full w-auto max-w-[98%]" : "h-full w-auto max-w-[92%]";
 
   const card = (

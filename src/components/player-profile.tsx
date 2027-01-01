@@ -5,9 +5,12 @@ import {
   type PlayerProfile,
 } from "@/data/players";
 import { levelProgress, playerXp, xpRates } from "@/data/player-xp";
+import { CardChangeReveal } from "@/components/card-change-reveal";
 import { HighlightReel } from "@/components/highlight-reel";
 import { PlayerCard } from "@/components/player-card";
+import { UnlockedCards } from "@/components/unlocked-cards";
 import type { HighlightClip } from "@/data/veo-highlights";
+import type { SavedCard } from "@/lib/card-design";
 
 function formLabel(result: FormResult) {
   if (result === "W") return "Win";
@@ -45,17 +48,22 @@ export function PlayerProfilePanel({
   player,
   registered = false,
   clips = [],
+  revealChange = false,
+  savedCards = [],
 }: {
   player: PlayerProfile;
   registered?: boolean;
   clips?: HighlightClip[];
+  revealChange?: boolean;
+  savedCards?: SavedCard[];
 }) {
   const progress = levelProgress(playerXp(player));
 
   return (
     <div className="player-profile-board grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-6">
       <div className="player-profile-card min-w-0">
-        <PlayerCard player={player} featured />
+        {revealChange ? <CardChangeReveal player={player} /> : <PlayerCard player={player} featured />}
+        {savedCards.length > 0 ? <UnlockedCards player={player} cards={savedCards} /> : null}
       </div>
       <div className="player-record min-w-0">
         <div className="player-record-head">
