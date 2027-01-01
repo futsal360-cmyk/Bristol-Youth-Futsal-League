@@ -1014,6 +1014,17 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   50% { opacity: 1; }
 }
 
+@keyframes card-gem-sparkle {
+  0%, 100% { opacity: 0.08; transform: scale(0.55); }
+  38% { opacity: 1; transform: scale(1); }
+  68% { opacity: 0.28; transform: scale(0.78); }
+}
+
+@keyframes card-gem-pulse {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.78; }
+}
+
 @keyframes card-flame {
   0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.72; }
   50% { transform: scaleY(1.16) translateY(-8%); opacity: 1; }
@@ -1025,6 +1036,16 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 
 .card-sparkle {
   animation: card-sparkle 1.8s ease-in-out infinite;
+}
+
+.card-gem-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: card-gem-sparkle 1.55s ease-in-out infinite;
+}
+
+.card-gem-pulse {
+  animation: card-gem-pulse 2.4s ease-in-out infinite;
 }
 
 .card-flame {
@@ -1072,6 +1093,8 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
 @media (prefers-reduced-motion: reduce) {
   .card-shine-bar,
   .card-sparkle,
+  .card-gem-sparkle,
+  .card-gem-pulse,
   .card-flame,
   .card-rim-chase,
   .card-energy,
