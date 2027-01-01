@@ -18,6 +18,7 @@ import {
 } from "@/components/standings-board";
 import { fixtureWhen, goalDifference, points, sortedStandings, type AgeGroup } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { matchPreviewHref } from "@/lib/match-preview";
 import { loadRecordedResults, playersOnTeam, recordedScorers, resultNote, standingsWithResults } from "@/data/result-sheet";
 import { kitDescription, teamKit } from "@/data/team-kits";
 import { wonPlayoffFinal } from "@/data/previous-season";
@@ -153,6 +154,7 @@ export async function TeamCentre({ division, team }: { division: AgeGroup; team:
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
                 cancelled={fixture.cancelled}
+                previewHref={fixture.cancelled ? undefined : matchPreviewHref(fixture)}
               />
             ))}
           </ul>

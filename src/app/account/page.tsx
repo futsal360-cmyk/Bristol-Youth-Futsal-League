@@ -13,6 +13,7 @@ import { WatchCamera } from "@/components/watch-camera";
 import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { matchPreviewHref } from "@/lib/match-preview";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { registeredPlayerProfile } from "@/data/players";
 import { loadRecordedResults, playersWithRecordedStats } from "@/data/result-sheet";
@@ -183,6 +184,7 @@ async function AccountHome({
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
                 cancelled={fixture.cancelled}
+                previewHref={fixture.cancelled ? undefined : matchPreviewHref(fixture)}
                 recordHref={canRecord && !fixture.cancelled ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
               />
             ))}

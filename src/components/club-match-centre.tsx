@@ -18,6 +18,7 @@ import { TeamName } from "@/components/team-name";
 import { WatchCamera } from "@/components/watch-camera";
 import { fixtureWhen, goalDifference, points, sortedStandings, teamNamesForLookup, type AgeGroup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey } from "@/data/fixture-sheet";
+import { matchPreviewHref } from "@/lib/match-preview";
 import { veoUrlFor } from "@/data/match-videos";
 import { mvpNote, type PreviousResult } from "@/data/previous-results";
 import { previousDivisionLabel, previousSeason, wonPlayoffFinal, type PreviousPosition } from "@/data/previous-season";
@@ -105,6 +106,7 @@ export function ClubMatchCentre({
                   away={nextFixture.away}
                   when={fixtureWhen(nextFixture)}
                   cancelled={nextFixture.cancelled}
+                  previewHref={nextFixture.cancelled ? undefined : matchPreviewHref(nextFixture)}
                   recordHref={canRecord && !nextFixture.cancelled ? entryHref(fixtureRecordKey(nextFixture)) : undefined}
                   recordLabel={fixtureLabel(nextFixture.date)}
                   accent={accentFor(nextFixture.home, nextFixture.away)}
@@ -216,6 +218,7 @@ export function ClubMatchCentre({
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
                 cancelled={fixture.cancelled}
+                previewHref={fixture.cancelled ? undefined : matchPreviewHref(fixture)}
                 recordHref={canRecord && !fixture.cancelled ? entryHref(fixtureRecordKey(fixture)) : undefined}
                 recordLabel={fixtureLabel(fixture.date)}
                 accent={accentFor(fixture.home, fixture.away)}
