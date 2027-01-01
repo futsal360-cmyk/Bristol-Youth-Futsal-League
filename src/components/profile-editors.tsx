@@ -8,6 +8,9 @@ import { ageGroups, divisionLabel, leagueTables, registeredTeamName } from "@/da
 const idle: ProfileEditState = { status: "idle", message: "", errors: {} };
 const positions = ["Goalkeeper", "Outfielder"] as const;
 const editorLabel = "block text-xs font-bold uppercase tracking-[0.16em] text-[#f3d48a]";
+const editorButtonClass = "btn h-10 px-4 text-sm sm:h-11 sm:px-5";
+const cancelButtonClass =
+  "inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 sm:h-11 sm:px-5";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -34,9 +37,18 @@ export function ParentDetailsEditor({ name, phone }: { name: string; phone: stri
   const [state, action, pending] = useActionState(saveParentProfile, idle);
   const [parentName, setParentName] = useState(name);
   const [parentPhone, setParentPhone] = useState(phone);
+  const [open, setOpen] = useState(false);
+
+  if (!open) {
+    return (
+      <button type="button" className={editorButtonClass} onClick={() => setOpen(true)}>
+        Your details
+      </button>
+    );
+  }
 
   return (
-    <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel">
+    <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel w-full min-w-0">
       <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">Your details</h2>
       <p className="mt-1.5 text-sm leading-5 text-white/65 sm:mt-2 sm:leading-6">
         This updates the name on your account and the contact details stored with each player you have registered. Your email stays the one you sign in with.
@@ -71,9 +83,14 @@ export function ParentDetailsEditor({ name, phone }: { name: string; phone: stri
           <FieldError message={state.errors.phone} />
         </label>
       </div>
-      <button type="submit" disabled={pending} className="mt-5 btn disabled:cursor-not-allowed sm:mt-6">
-        {pending ? "Saving…" : "Save your details"}
-      </button>
+      <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
+        <button type="submit" disabled={pending} className="btn disabled:cursor-not-allowed">
+          {pending ? "Saving…" : "Save your details"}
+        </button>
+        <button type="button" className={cancelButtonClass} onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }
@@ -110,16 +127,14 @@ export function PlayerProfileEditor({
 
   if (!open) {
     return (
-      <div>
-        <button type="button" className="btn h-10 px-4 text-sm sm:h-11 sm:px-5" onClick={() => setOpen(true)}>
-          Edit Player Details
-        </button>
-      </div>
+      <button type="button" className={editorButtonClass} onClick={() => setOpen(true)}>
+        Edit Player Details
+      </button>
     );
   }
 
   return (
-    <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel">
+    <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel w-full min-w-0">
       <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">Edit {player.firstName || player.fullName}</h2>
       <p className="mt-1.5 text-sm leading-5 text-white/65 sm:mt-2 sm:leading-6">
         Change the name, team, position, or shirt number. The public players page shows the first name, team, position, and shirt number. The surname stays private.
@@ -193,14 +208,33 @@ export function PlayerProfileEditor({
         <button type="submit" disabled={pending} className="btn disabled:cursor-not-allowed">
           {pending ? "Saving…" : "Save player"}
         </button>
-        <button
-          type="button"
-          className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 sm:h-11 sm:px-5"
-          onClick={() => setOpen(false)}
-        >
+        <button type="button" className={cancelButtonClass} onClick={() => setOpen(false)}>
           Cancel
         </button>
       </div>
     </form>
+  );
+}
+
+export function ProfileEditActions({
+  parent,
+  player,
+}: {
+  parent: { name: string; phone: string };
+  player: {
+    id: string;
+    fullName: string;
+    firstName: string;
+    team: string;
+    division: string;
+    position: string;
+    number: number;
+  };
+}) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-start gap-2 sm:gap-3">
+      <ParentDetailsEditor name={parent.name} phone={parent.phone} />
+      <PlayerProfileEditor player={player} />
+    </div>
   );
 }
