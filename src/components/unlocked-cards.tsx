@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PlayerCard } from "@/components/player-card";
+import { cardSwatch, PlayerCard } from "@/components/player-card";
 import { playerForSavedCard, type SavedCard } from "@/lib/card-design";
 import type { PlayerProfile } from "@/data/players";
 
@@ -25,21 +25,30 @@ export function UnlockedCards({ player, cards }: { player: PlayerProfile; cards:
         Unlocked cards
       </h3>
       <ul className="unlocked-cards-row">
-        {cards.map((card) => (
-          <li key={card.id}>
-            <button type="button" className="unlocked-card-btn" onClick={() => setOpen(card)}>
-              <PlayerCard
-                player={playerForSavedCard(player, card)}
-                mini
-                watchLevel={false}
-                honour={card.kind === "level" ? null : card.kind}
-                level={card.level}
-              />
-              <span className="unlocked-card-label">{card.label}</span>
-              <span className="unlocked-card-detail">{card.detail}</span>
-            </button>
-          </li>
-        ))}
+        {cards.map((card) => {
+          const swatch = cardSwatch(card.kind, card.level);
+          return (
+            <li key={card.id}>
+              <button
+                type="button"
+                className="unlocked-card-btn"
+                onClick={() => setOpen(card)}
+                aria-label={`${card.label}, ${card.detail}`}
+              >
+                <span
+                  className="unlocked-card-swatch"
+                  style={{
+                    background: `linear-gradient(160deg, ${swatch.face[0]}, ${swatch.face[1]} 52%, ${swatch.face[2]})`,
+                    borderColor: swatch.border,
+                    boxShadow: `0 0 0 1px ${swatch.glow}33`,
+                  }}
+                />
+                <span className="unlocked-card-label">{card.label}</span>
+                <span className="unlocked-card-detail">{card.detail}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       {open ? (
         <div className="unlocked-card-overlay" role="presentation" onClick={() => setOpen(null)}>

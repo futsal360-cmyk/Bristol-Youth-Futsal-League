@@ -278,6 +278,11 @@ function themeFor(level: number, featured: boolean): CardTheme {
   return { ...theme, face: ["#3a3a3a", "#1f1f1f", "#141414"] };
 }
 
+export function cardSwatch(kind: "level" | Honour, level = 1) {
+  const theme = themeForHonour(kind === "level" ? null : kind, level, false);
+  return { face: theme.face, border: theme.border[1], glow: theme.glow ?? theme.border[0] };
+}
+
 export function PlayerCard({
   player,
   featured = false,
