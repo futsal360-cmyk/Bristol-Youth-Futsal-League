@@ -1,11 +1,13 @@
 import { connection } from "next/server";
 import { currentTeamName, leagueTables, teamNamesForLookup, type AgeGroup, type Fixture, type Standing } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures, parseCsv, parseDivision, resolveTeam } from "@/data/fixture-sheet";
+import { xpRates } from "@/data/player-xp";
 import type { SavedLineup, SavedScore } from "@/lib/lineups";
 import type { FormResult, PlayerProfile } from "@/data/players";
 import type { WeeklyMvpAward } from "@/data/weekly-mvps";
 import { lineupIsPublished, loadLineups, loadRemovedResults } from "@/lib/lineups";
 import { weekOf } from "@/lib/team-of-the-week";
+import { applyPlayerAwards, type MatchXpEvent } from "@/lib/player-awards";
 
 const sheetCsvUrl =
   "https://docs.google.com/spreadsheets/d/1X7xeLpLZ-eKJFjPa1dc1aQXZUMz8x4scVkgcEuun-NY/export?format=csv&gid=1580840246";
@@ -283,16 +285,74 @@ export function playersWithRecordedStats(players: PlayerProfile[], results: Shee
     const mvp = mvpPlayer(players, result);
     if (mvp) recentMvp.add(mvp.id);
   }
-  return players.map((player) => ({
-    ...player,
-    goals: player.goals + (goals.get(player.id) ?? 0),
-    mvp: player.mvp + (mvps.get(player.id) ?? 0),
-    games: player.games + (games.get(player.id) ?? 0),
-    wins: player.wins + (wins.get(player.id) ?? 0),
-    cleanSheets: player.cleanSheets + (cleanSheets.get(player.id) ?? 0),
-    form: form.get(player.id) ?? player.form,
-    teamOfTheWeek: recentMvp.has(player.id),
-  }));
+  return applyPlayerAwards(
+    players.map((player) => ({
+      ...player,
+      goals: player.goals + (goals.get(player.id) ?? 0),
+      mvp: player.mvp + (mvps.get(player.id) ?? 0),
+      games: player.games + (games.get(player.id) ?? 0),
+      wins: player.wins + (wins.get(player.id) ?? 0),
+      cleanSheets: player.cleanSheets + (cleanSheets.get(player.id) ?? 0),
+      form: form.get(player.id) ?? player.form,
+      teamOfTheWeek: recentMvp.has(player.id),
+    })),
+    matchXpEvents(players, results),
+  );
+}
+
+export function matchXpEvents(players: PlayerProfile[], results: SheetResult[]): MatchXpEvent[] {
+  const events: MatchXpEvent[] = [];
+  for (const result of results) {
+    const awardedAt = result.awardedAt ?? result.at;
+    addMatchXp(events, players, result, result.home, result.homeScorers, result.homeSquad, result.lineup?.home, result.homeScore, result.awayScore, awardedAt);
+    addMatchXp(events, players, result, result.away, result.awayScorers, result.awaySquad, result.lineup?.away, result.awayScore, result.homeScore, awardedAt);
+  }
+  return events;
+}
+
+function addMatchXp(
+  events: MatchXpEvent[],
+  players: PlayerProfile[],
+  result: SheetResult,
+  team: string,
+  scorers: Scorer[],
+  squad: string[],
+  lineup: string[] | undefined,
+  scored: number,
+  conceded: number,
+  awardedAt: Date,
+) {
+  const month = monthFromDisplay(result.displayDate);
+  const mvp = mvpPlayer(players, result);
+  for (const player of playersInMatch(players, team, scorers, squad, lineup, result.mvp)) {
+    const goals = scorers
+      .filter((scorer) => matchedPlayer([player], team, scorer.name)?.id === player.id)
+      .reduce((total, scorer) => total + scorer.goals, 0);
+    const won = scored > conceded ? 1 : 0;
+    const sheets = player.position === "Goalkeeper" && conceded === 0 ? 1 : 0;
+    const mvpCount = mvp?.id === player.id ? 1 : 0;
+    events.push({
+      playerId: player.id,
+      date: result.displayDate,
+      month,
+      xp:
+        xpRates.appearance +
+        goals * xpRates.goal +
+        mvpCount * xpRates.mvp +
+        won * xpRates.win +
+        sheets * xpRates.cleanSheet,
+      goals,
+      mvp: mvpCount,
+      awardedAt,
+    });
+  }
+}
+
+function monthFromDisplay(display: string) {
+  const match = display.trim().match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/);
+  const month = match ? monthNames.findIndex((name) => match[2].toLowerCase().startsWith(name.toLowerCase())) : -1;
+  if (!match || month < 0) return "";
+  return `${match[3]}-${String(month + 1).padStart(2, "0")}`;
 }
 
 export function mvpAwardsFromResults(players: PlayerProfile[], results: SheetResult[]): WeeklyMvpAward[] {

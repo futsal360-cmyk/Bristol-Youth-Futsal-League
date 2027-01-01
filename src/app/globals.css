@@ -1048,6 +1048,38 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   animation: card-gem-pulse 2.4s ease-in-out infinite;
 }
 
+@keyframes card-award-pulse {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.38; }
+}
+
+@keyframes card-award-star {
+  0%, 100% { opacity: 0.15; }
+  45% { opacity: 1; }
+}
+
+.card-award-pulse {
+  animation: card-award-pulse 2.2s ease-in-out infinite;
+}
+
+.card-award-star {
+  animation: card-award-star 1.8s ease-in-out infinite;
+}
+
+.card-award,
+.card-award-still {
+  filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)) drop-shadow(0 0 16px rgba(251, 191, 36, 0.55));
+}
+
+.card-award {
+  animation: card-award-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes card-award-glow {
+  0%, 100% { filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.4)); }
+  50% { filter: drop-shadow(0 16px 24px rgba(5, 8, 12, 0.35)) drop-shadow(0 0 22px rgba(253, 224, 138, 0.85)); }
+}
+
 .card-flame {
   transform-origin: bottom center;
   animation: card-flame 1.15s ease-in-out infinite;
@@ -1095,6 +1127,9 @@ html[data-seniors-app="true"] body:has(.seniors-stage) footer {
   .card-sparkle,
   .card-gem-sparkle,
   .card-gem-pulse,
+  .card-award-star,
+  .card-award-pulse,
+  .card-award,
   .card-flame,
   .card-rim-chase,
   .card-energy,

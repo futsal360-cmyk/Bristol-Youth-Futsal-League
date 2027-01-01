@@ -29,7 +29,7 @@ export function CardLevels() {
         Players earn XP each week. The card design changes when they reach the next level. The row below is each design, not a real player’s record.
       </p>
       <p className="mt-2 text-xs font-semibold text-[#f0b45a] sm:text-sm">
-        Appearance {xpRates.appearance} · Goal {xpRates.goal} · MVP {xpRates.mvp} · Win {xpRates.win} · Clean sheet {xpRates.cleanSheet} for goalkeepers
+        Appearance {xpRates.appearance} · Goal {xpRates.goal} · MVP {xpRates.mvp} · Win {xpRates.win} · Clean sheet {xpRates.cleanSheet} for goalkeepers · Player of the Week {xpRates.playerOfTheWeek} · Player of the Month {xpRates.playerOfTheMonth}
       </p>
       <div className="mt-4 max-w-full overflow-x-auto pb-3 [scrollbar-width:thin] sm:mt-6 sm:pb-4">
       <ul className="flex w-max gap-4">

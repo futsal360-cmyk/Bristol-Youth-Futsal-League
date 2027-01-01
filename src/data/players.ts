@@ -27,6 +27,9 @@ export type PlayerProfile = {
   cleanSheets: number;
   form: FormResult[];
   teamOfTheWeek?: boolean;
+  bonusXp?: number;
+  playerOfTheWeek?: boolean;
+  playerOfTheMonth?: boolean;
 };
 
 export const players: PlayerProfile[] = [

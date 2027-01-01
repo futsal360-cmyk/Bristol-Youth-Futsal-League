@@ -30,6 +30,7 @@ export function StatsDashboard({
   matchesByTeam,
   players,
   teamOfTheWeek,
+  playerAwards,
 }: {
   matches: number;
   goals: number;
@@ -39,6 +40,7 @@ export function StatsDashboard({
   matchesByTeam: Record<string, TeamMatch[]>;
   players: PlayerProfile[];
   teamOfTheWeek: ReactNode;
+  playerAwards: ReactNode;
 }) {
   const [tab, setTab] = useState<TabId>("team");
   const [division, setDivision] = useState("All");
@@ -165,7 +167,7 @@ export function StatsDashboard({
           ) : null}
         </div>
       <div hidden={tab !== "players"}>
-        <PlayerBoard players={players} teamOfTheWeek={teamOfTheWeek} />
+        <PlayerBoard players={players} teamOfTheWeek={teamOfTheWeek} playerAwards={playerAwards} />
       </div>
     </div>
   );
@@ -239,14 +241,23 @@ const playerBoards: {
 
 const divisionPanelId = "stats-players-division";
 
-function PlayerBoard({ players, teamOfTheWeek }: { players: PlayerProfile[]; teamOfTheWeek: ReactNode }) {
+function PlayerBoard({
+  players,
+  teamOfTheWeek,
+  playerAwards,
+}: {
+  players: PlayerProfile[];
+  teamOfTheWeek: ReactNode;
+  playerAwards: ReactNode;
+}) {
   const [group, setGroup] = useState<AgeGroup | "All">("All");
   const visible = group === "All" ? players : players.filter((player) => player.division === group);
   const ranked = [...visible].sort((a, b) => playerXp(b) - playerXp(a) || a.name.localeCompare(b.name, "en"));
 
   return (
     <div id="stats-panel-players" role="tabpanel" aria-labelledby="stats-tab-players" className="mt-8">
-      {teamOfTheWeek}
+      {playerAwards}
+      <div className="mt-12">{teamOfTheWeek}</div>
       <div className="mt-10 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Player divisions">
         <PlayerDivisionTab active={group === "All"} onClick={() => setGroup("All")} controls={divisionPanelId}>
           All Players

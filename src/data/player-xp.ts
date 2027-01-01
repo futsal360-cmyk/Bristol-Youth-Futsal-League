@@ -6,6 +6,8 @@ export const xpRates = {
   mvp: 25,
   win: 5,
   cleanSheet: 15,
+  playerOfTheWeek: 50,
+  playerOfTheMonth: 150,
 } as const;
 
 export const cardLevels = [
@@ -23,9 +25,11 @@ export const cardLevels = [
 
 export type CardLevel = (typeof cardLevels)[number];
 
-type XpPlayer = Pick<PlayerProfile, "games" | "goals" | "wins" | "mvp" | "cleanSheets" | "position">;
+type XpPlayer = Pick<PlayerProfile, "games" | "goals" | "wins" | "mvp" | "cleanSheets" | "position"> & {
+  bonusXp?: number;
+};
 
-export function playerXp(player: XpPlayer) {
+export function matchXp(player: XpPlayer) {
   const sheets = player.position === "Goalkeeper" ? player.cleanSheets : 0;
   return (
     player.games * xpRates.appearance +
@@ -34,6 +38,10 @@ export function playerXp(player: XpPlayer) {
     player.wins * xpRates.win +
     sheets * xpRates.cleanSheet
   );
+}
+
+export function playerXp(player: XpPlayer) {
+  return matchXp(player) + (player.bonusXp ?? 0);
 }
 
 export function levelForXp(xp: number): CardLevel {
