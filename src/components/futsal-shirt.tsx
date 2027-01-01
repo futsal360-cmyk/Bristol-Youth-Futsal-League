@@ -127,6 +127,10 @@ export function isBradleyStokeTeam(team: string) {
   return /bradley\s*stoke/i.test(team);
 }
 
+export function isClevedonTeam(team: string) {
+  return /\bclevedon(?:\s+united)?\b/i.test(team);
+}
+
 export function teamCrest(team: string) {
   if (isCheltenhamSpaGirlsTeam(team)) return "/cheltenham-spa-logo.png";
   if (isFutsal360Team(team)) return "/f360-logo.webp";
@@ -137,6 +141,7 @@ export function teamCrest(team: string) {
   if (isValleyFutsalTeam(team)) return "/valley-futsal-logo.png";
   if (isG4ATeam(team)) return "/g4a-elite-logo.png";
   if (isBradleyStokeTeam(team)) return "/bradley-stoke-logo.png";
+  if (isClevedonTeam(team)) return "/clevedon-united-logo.png";
   return null;
 }
 

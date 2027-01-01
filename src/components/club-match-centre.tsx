@@ -490,6 +490,7 @@ function crestAlt(team: string) {
   if (/valley\s*futsal|futsal\s*valley/i.test(team)) return "Futsal Valley Wales Academy crest";
   if (/bradley\s*stoke/i.test(team)) return "Bradley Stoke Youth FC crest";
   if (isCheltenhamSpaGirlsTeam(team)) return "Cheltenham Spa Women FC crest";
+  if (/\bclevedon(?:\s+united)?\b/i.test(team)) return "Clevedon United FC crest";
   return "";
 }
 
