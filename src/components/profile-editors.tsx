@@ -106,6 +106,17 @@ export function PlayerProfileEditor({
   const [number, setNumber] = useState(String(player.number));
   const teamChoices = ageGroups.flatMap((group) => leagueTables[group].map((row) => row.team));
   const teamKnown = teamChoices.includes(team);
+  const [open, setOpen] = useState(false);
+
+  if (!open) {
+    return (
+      <div>
+        <button type="button" className="btn h-10 px-4 text-sm sm:h-11 sm:px-5" onClick={() => setOpen(true)}>
+          Edit Player Details
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel">
@@ -178,9 +189,18 @@ export function PlayerProfileEditor({
           <FieldError message={state.errors.number} />
         </label>
       </div>
-      <button type="submit" disabled={pending} className="mt-5 btn disabled:cursor-not-allowed sm:mt-6">
-        {pending ? "Saving…" : "Save player"}
-      </button>
+      <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
+        <button type="submit" disabled={pending} className="btn disabled:cursor-not-allowed">
+          {pending ? "Saving…" : "Save player"}
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 sm:h-11 sm:px-5"
+          onClick={() => setOpen(false)}
+        >
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }
