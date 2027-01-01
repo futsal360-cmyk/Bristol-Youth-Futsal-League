@@ -63,6 +63,7 @@ function withAdminEdits(sheetResults: SheetResult[], lineups: Record<string, Sav
     return { ...applyScore(result, score), lineup, ...(veo ? { veo } : {}) };
   });
   for (const fixture of fixtures) {
+    if (fixture.cancelled) continue;
     const key = fixtureRecordKey(fixture);
     const saved = lineups[key];
     if (used.has(key) || removed.has(key) || !lineupIsPublished(saved)) continue;

@@ -27,7 +27,7 @@ export async function findMatchSides(key: string) {
   if (key.startsWith("fixture|")) {
     const { fixtures } = await loadUpcomingFixtures();
     const fixture = fixtures.find((item) => fixtureRecordKey(item) === key);
-    return fixture ? { home: fixture.home, away: fixture.away, fixture } : null;
+    return fixture && !fixture.cancelled ? { home: fixture.home, away: fixture.away, fixture } : null;
   }
   const result = (await loadRecordedResults()).find((item) => item.key === key);
   if (result) return { home: result.home, away: result.away, result };
@@ -40,7 +40,7 @@ export async function pendingMatch(key: string) {
   const saved = lineups[key];
   if (!saved?.score || saved.confirmed !== false) return null;
   const fixture = upcoming.fixtures.find((item) => fixtureRecordKey(item) === key);
-  if (!fixture) return null;
+  if (!fixture || fixture.cancelled) return null;
   return pendingFromFixture(fixture, saved);
 }
 
@@ -49,6 +49,7 @@ export async function pendingMatchesForTeams(teams: string[]) {
   const published = new Set(recorded.map((result) => result.key));
   const fixtures = fixturesForTeams(teams, upcoming.fixtures);
   return fixtures.flatMap((fixture) => {
+    if (fixture.cancelled) return [];
     const key = fixtureRecordKey(fixture);
     const saved = lineups[key];
     if (!saved?.score || saved.confirmed !== false || published.has(key)) return [];
@@ -59,6 +60,7 @@ export async function pendingMatchesForTeams(teams: string[]) {
 export async function pendingMatchesForAdmin() {
   const [lineups, upcoming] = await Promise.all([loadLineups(), loadUpcomingFixtures()]);
   return upcoming.fixtures.flatMap((fixture) => {
+    if (fixture.cancelled) return [];
     const saved = lineups[fixtureRecordKey(fixture)];
     if (!saved?.score || saved.confirmed !== false) return [];
     return [pendingFromFixture(fixture, saved)];

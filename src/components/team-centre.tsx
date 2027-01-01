@@ -152,6 +152,7 @@ export async function TeamCentre({ division, team }: { division: AgeGroup; team:
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
+                cancelled={fixture.cancelled}
               />
             ))}
           </ul>
