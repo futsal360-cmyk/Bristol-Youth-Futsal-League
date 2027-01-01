@@ -201,8 +201,7 @@ export const viewerAccess = cache(async function viewerAccess() {
   const [parent, club] = await Promise.all([readParentSession(), readClubSession()]);
   const links: { href: string; label: string; shortLabel: string }[] = [];
   if (club) links.push({ href: "/club", label: "My club", shortLabel: "My club" });
-  if (parent) links.push({ href: "/account", label: "My player profile", shortLabel: "My profile" });
-  return { showPlayers: links.length > 0, links };
+  return { showPlayers: Boolean(club || parent), links, parentName: parent?.name ?? null };
 });
 
 export const memberSignedIn = cache(async function memberSignedIn() {

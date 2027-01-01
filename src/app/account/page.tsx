@@ -1,6 +1,5 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
@@ -9,7 +8,6 @@ import { CardLevels } from "@/components/card-levels";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { ParentDetailsEditor, ProfileEditActions } from "@/components/profile-editors";
 import { WatchCamera } from "@/components/watch-camera";
-import { signOutParent } from "@/app/login/player/actions";
 import { fixtureWhen, fixturesForTeams, resultsForTeams } from "@/data/demo";
 import { fixtureRecordKey, loadUpcomingFixtures } from "@/data/fixture-sheet";
 import { matchPreviewHref } from "@/lib/match-preview";
@@ -94,33 +92,8 @@ async function AccountHome({
 
   return (
     <PageBand className="parent-stage">
-      <header className="parent-hero">
-        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
-          <div className="min-w-0">
-            <p className="parent-kicker">Parent account</p>
-            <h1 className="parent-title">{parent.name}</h1>
-            <p className="parent-detail">
-              Signed in as {parent.email}
-              {parent.phone ? ` · ${parent.phone}` : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 sm:gap-3">
-            <Link href="/membership" className="btn h-10 px-4 text-sm sm:h-11 sm:px-5">
-              Register another player
-            </Link>
-            <form action={signOutParent}>
-              <button
-                type="submit"
-                className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 sm:h-11 sm:px-5"
-              >
-                Sign out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      <div className="mt-6 sm:mt-10">
+      <h1 className="sr-only">My player profile</h1>
+      <div>
         {players === null ? (
           <div className="grid gap-4">
             <ParentDetailsEditor name={parent.name} phone={parent.phone} />

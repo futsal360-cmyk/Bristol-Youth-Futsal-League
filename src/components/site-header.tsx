@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isMatchCentrePath, site, visibleNavLinks } from "@/data/site";
 import { BrandMark } from "@/components/brand-mark";
+import { ParentAccountMenu } from "@/components/parent-account-menu";
 
 function isCurrent(pathname: string, href: string) {
   if (href === "/fixtures") return isMatchCentrePath(pathname);
@@ -14,28 +15,32 @@ function isCurrent(pathname: string, href: string) {
 export type AccountLink = { href: string; label: string; shortLabel: string };
 
 export function SiteHeaderFallback() {
-  return <Header pathname="" showPlayers={false} accountLinks={[]} />;
+  return <Header pathname="" showPlayers={false} accountLinks={[]} parentName={null} />;
 }
 
 export function SiteHeader({
   showPlayers,
   accountLinks = [],
+  parentName = null,
 }: {
   showPlayers: boolean;
   accountLinks?: AccountLink[];
+  parentName?: string | null;
 }) {
   const pathname = usePathname();
-  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} />;
+  return <Header pathname={pathname} showPlayers={showPlayers} accountLinks={accountLinks} parentName={parentName} />;
 }
 
 function Header({
   pathname,
   showPlayers,
   accountLinks,
+  parentName,
 }: {
   pathname: string;
   showPlayers: boolean;
   accountLinks: AccountLink[];
+  parentName: string | null;
 }) {
   const links = visibleNavLinks(showPlayers);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -95,7 +100,7 @@ function Header({
               {menuOpen ? "▴" : "▾"}
             </span>
           </button>
-          {accountLinks.length === 0 ? (
+          {accountLinks.length === 0 && !parentName ? (
             <Link
               href="/login"
               className="inline-flex rounded-full border border-brand/15 px-3 py-1.5 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand/5"
@@ -121,6 +126,7 @@ function Header({
               </Link>
             );
           })}
+          {parentName ? <ParentAccountMenu name={parentName} /> : null}
         </div>
       </div>
       {menuOpen ? (

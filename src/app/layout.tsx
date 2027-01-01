@@ -97,7 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 async function SignedInHeader() {
   const access = await viewerAccess();
-  return <SiteHeader showPlayers={access.showPlayers} accountLinks={access.links} />;
+  return <SiteHeader showPlayers={access.showPlayers} accountLinks={access.links} parentName={access.parentName} />;
 }
 
 async function SignedInFooter() {
