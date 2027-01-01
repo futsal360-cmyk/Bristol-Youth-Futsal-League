@@ -648,7 +648,7 @@ export function PlayerCard({
         ) : null}
         {honour ? (
           <p
-            className={`border-t text-center font-black uppercase leading-tight tracking-[0.14em] ${mini ? "mt-1 pt-1 text-[0.55rem]" : tight ? "mt-2 pt-2 text-sm" : "mt-3 pt-3 text-xl"}`}
+            className={`border-t text-center font-black uppercase leading-tight tracking-[0.14em] ${mini ? "mt-1 mb-0.5 pt-1 text-[0.55rem]" : tight ? "mt-2 mb-1 pt-2 text-sm" : "mt-3 mb-1.5 pt-3 text-xl"}`}
             style={{ color: shown.accent, borderColor: shown.accent }}
           >
             {honourLabel}
