@@ -12,7 +12,7 @@ import { recordedScorers, type SheetResult } from "@/data/result-sheet";
 import type { HighlightClip } from "@/data/veo-highlights";
 import type { ClubPlayer } from "@/lib/clubs";
 import type { ClubXpLeader } from "@/lib/club-xp";
-import { belongsToClubTeam, clubTeamHref, fixturesForClubTeam, pendingForClubTeam, playableClubFixtures, playersForClubTeam, resultsForClubTeam } from "@/lib/club-week";
+import { belongsToClubTeams, clubMenuGroups, clubTeamHref, fixturesForClubTeams, pendingForClubTeams, playableClubFixtures, playersForClubTeams, resultsForClubTeams, selectedClubMembers } from "@/lib/club-week";
 import type { MatchBill } from "@/lib/match-fees";
 import type { PendingMatch } from "@/lib/match-entry";
 
@@ -70,35 +70,39 @@ export function ClubDashboard({
   feeNotice?: string;
 }) {
   const hrefFor = (team: string | null) => clubTeamHref(path, team, extraQuery);
-  const multiTeam = teams.length > 1 && teams.length <= 8;
-  const focusTeams = selectedTeam ? [selectedTeam] : teams;
-  const named = (team: string) => !selectedTeam || belongsToClubTeam(team, selectedTeam);
-  const focusPlayers = selectedTeam ? playersForClubTeam(players, selectedTeam) : players;
+  const menuGroups = clubMenuGroups(teams);
+  const multiTeam = menuGroups.length > 1 && teams.length <= 8;
+  const focusTeams = selectedClubMembers(selectedTeam, teams);
+  const named = (team: string) => !selectedTeam || belongsToClubTeams(team, focusTeams);
+  const focusPlayers = selectedTeam ? playersForClubTeams(players, focusTeams) : players;
   const playableFixtures = playableClubFixtures(fixtures);
-  const focusFixtures = selectedTeam ? fixturesForClubTeam(selectedTeam, playableFixtures) : playableFixtures;
-  const focusRecorded = selectedTeam ? resultsForClubTeam(clubRecorded, selectedTeam) : clubRecorded;
-  const focusPending = selectedTeam ? pendingForClubTeam(pending, selectedTeam) : pending;
+  const focusFixtures = selectedTeam ? fixturesForClubTeams(focusTeams, playableFixtures) : playableFixtures;
+  const focusRecorded = selectedTeam ? resultsForClubTeams(clubRecorded, focusTeams) : clubRecorded;
+  const focusPending = selectedTeam ? pendingForClubTeams(pending, focusTeams) : pending;
   const focusBills = selectedTeam ? bills.filter((bill) => named(bill.team)) : bills;
   const focusDivisions = selectedTeam
-    ? ([teamDivision(selectedTeam)].filter((division): division is AgeGroup => Boolean(division)))
+    ? ageGroups.filter((division) => focusTeams.some((team) => teamDivision(team) === division))
     : divisions;
-  const focusPastResults = selectedTeam ? previousResultsForTeams([selectedTeam]) : pastResults;
-  const focusPastPositions = selectedTeam ? previousPositionsForTeams([selectedTeam]) : pastPositions;
+  const focusPastResults = selectedTeam ? previousResultsForTeams(focusTeams) : pastResults;
+  const focusPastPositions = selectedTeam ? previousPositionsForTeams(focusTeams) : pastPositions;
   const focusScorers = selectedTeam
     ? [
         ...recordedScorers(recorded).filter((scorer) => named(scorer.team)),
-        ...previousScorersForTeams([selectedTeam]),
+        ...previousScorersForTeams(focusTeams),
       ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"))
     : scorers;
   const focusPhotos = selectedTeam ? photos.filter((album) => named(album.team)) : photos;
   const showTeamDetail = Boolean(selectedTeam) || !multiTeam;
+  const selectedLabel = selectedTeam
+    ? (menuGroups.find((group) => group.team === selectedTeam)?.members.join(" · ") ?? selectedTeam)
+    : null;
 
   return (
     <>
       <ClubTeamNav teams={teams} selected={selectedTeam} hrefFor={hrefFor} />
       {selectedTeam ? (
         <p className="mt-3 text-sm leading-5 text-white/70 sm:mt-5 sm:leading-6">
-          {selectedTeam}. Home has this week’s fixtures, payments, and registered players.
+          {selectedLabel}. Home has this week’s fixtures, payments, and registered players.
         </p>
       ) : null}
       {!selectedTeam ? (

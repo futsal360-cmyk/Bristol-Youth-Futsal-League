@@ -13,7 +13,7 @@ import { previousPositionsForTeams, previousResultsForTeams, previousScorersForT
 import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
 import { playersForTeams } from "@/lib/clubs";
 import { clubXpLeaders } from "@/lib/club-xp";
-import { selectedClubTeam } from "@/lib/club-week";
+import { selectedClubMembers, selectedClubTeam } from "@/lib/club-week";
 import { loadPaidMatchFees, matchBills, teamPaysMatchFee } from "@/lib/match-fees";
 import { paymentConfigured } from "@/lib/payments";
 
@@ -76,7 +76,7 @@ async function ValleyPreview({
         eyebrow="Club preview"
         name="Valley Futsal"
         detail="This week’s fixtures, payments, and registered players. Choose a team for that squad. Parent contacts stay hidden on this preview."
-        teams={selectedTeam ? [selectedTeam] : teams}
+        teams={selectedTeam ? selectedClubMembers(selectedTeam, teams) : teams}
       />
       <ClubDashboard
         path="/preview/valley-futsal"
