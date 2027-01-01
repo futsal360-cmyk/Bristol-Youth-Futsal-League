@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FixtureTicket, ResultTicket } from "@/components/match-ticket";
 import { PageBand } from "@/components/page-band";
-import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { CardLevels } from "@/components/card-levels";
 import { PlayerProfilePanel } from "@/components/player-profile";
 import { ParentDetailsEditor, PlayerProfileEditor } from "@/components/profile-editors";
@@ -78,37 +77,38 @@ async function AccountHome({
   const pastResults = previousResultsForTeams(teams);
 
   return (
-    <PageBand className="seniors-stage">
-      <StagePanel>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHeading kicker="Parent" title={parent.name}>
-          Signed in as {parent.email}
-          {parent.phone ? ` · ${parent.phone}` : ""}
-        </PageHeading>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/membership"
-            className="btn h-11 px-5"
-          >
-            Register another player
-          </Link>
-          <form action={signOutParent}>
-            <button
-              type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:border-white"
-            >
-              Sign out
-            </button>
-          </form>
+    <PageBand className="parent-stage">
+      <header className="parent-hero">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <p className="parent-kicker">Parent account</p>
+            <h1 className="parent-title">{parent.name}</h1>
+            <p className="parent-detail">
+              Signed in as {parent.email}
+              {parent.phone ? ` · ${parent.phone}` : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 sm:gap-3">
+            <Link href="/membership" className="btn h-10 px-4 text-sm sm:h-11 sm:px-5">
+              Register another player
+            </Link>
+            <form action={signOutParent}>
+              <button
+                type="submit"
+                className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 sm:h-11 sm:px-5"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
-      </div>
-      </StagePanel>
+      </header>
 
-      <div className="mt-8">
+      <div className="mt-4 sm:mt-6">
         <ParentDetailsEditor name={parent.name} phone={parent.phone} />
       </div>
 
-      <div className="mt-12">
+      <div className="mt-6 sm:mt-10">
         {players === null ? (
           <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             Your player profile could not be loaded. Try again in a moment.
@@ -118,7 +118,7 @@ async function AccountHome({
             No player profile is on this account yet. A profile is added after the {site.membershipPrice} payment succeeds.
           </p>
         ) : (
-          <div className="grid min-w-0 gap-10">
+          <div className="grid min-w-0 gap-6 sm:gap-10">
             {playersWithRecordedStats(
               players.map((player) =>
                 registeredPlayerProfile({
@@ -170,12 +170,12 @@ async function AccountHome({
 
       <CardLevels />
 
-      <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Fixtures</h2>
+      <div className="mt-8 sm:mt-12">
+        <h2 className="parent-section-title">Fixtures</h2>
         {fixtures.length === 0 ? (
-          <p className="mt-4 text-base text-white/70">No fixtures have been added for these teams yet.</p>
+          <p className="mt-3 text-sm text-white/70 sm:mt-4 sm:text-base">No fixtures have been added for these teams yet.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
             {fixtures.map((fixture) => (
               <FixtureTicket
                 key={`${fixture.date}-${fixture.kickOff}-${fixture.home}-${fixture.away}`}
@@ -192,12 +192,12 @@ async function AccountHome({
         )}
       </div>
 
-      <div className="mt-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Results</h2>
+      <div className="mt-8 sm:mt-12">
+        <h2 className="parent-section-title">Results</h2>
         {results.length === 0 ? (
-          <p className="mt-4 text-base text-white/70">No Winter League results have been added for these teams yet.</p>
+          <p className="mt-3 text-sm text-white/70 sm:mt-4 sm:text-base">No Winter League results have been added for these teams yet.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
             {results.map((result) => (
               <ResultTicket
                 key={`${result.date}-${result.home}-${result.away}`}
@@ -217,11 +217,11 @@ async function AccountHome({
             ))}
           </ul>
         )}
-        <h3 className="mt-8 text-lg font-semibold text-white">{previousSeason.name}</h3>
+        <h3 className="mt-6 text-base font-semibold text-white sm:mt-8 sm:text-lg">{previousSeason.name}</h3>
         {pastResults.length === 0 ? (
-          <p className="mt-4 text-base text-white/70">None of these teams have {previousSeason.name} results linked yet.</p>
+          <p className="mt-3 text-sm text-white/70 sm:mt-4 sm:text-base">None of these teams have {previousSeason.name} results linked yet.</p>
         ) : (
-          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+          <ul className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-2">
             {pastResults.map((result) => {
               const watch = veoUrlFor(result.id);
               const played = result.note === "score";

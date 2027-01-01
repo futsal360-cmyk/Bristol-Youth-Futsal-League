@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageBand } from "@/components/page-band";
-import { PageHeading, StagePanel } from "@/components/stage-panel";
 import { MembershipPackingProfiles, isFutsal360Team } from "@/components/membership-packing";
 import type { MemberProfileView } from "@/components/member-profile-tabs";
 import { PlayersExplorer } from "@/components/players-explorer";
@@ -106,11 +105,13 @@ async function PlayerDirectory({
     );
 
   return (
-    <PageBand className="seniors-stage">
-      <StagePanel>
-        <PageHeading kicker="Players" title="Player profiles" />
-      </StagePanel>
-      <div className="mt-8">{content}</div>
+    <PageBand className="parent-stage">
+      <header className="parent-hero">
+        <p className="parent-kicker">Players</p>
+        <h1 className="parent-title">Player profiles</h1>
+        <p className="parent-detail">Cards show a first name, team, shirt number, and season record.</p>
+      </header>
+      <div className="mt-5 sm:mt-8">{content}</div>
     </PageBand>
   );
 }

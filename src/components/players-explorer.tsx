@@ -62,7 +62,7 @@ export function PlayersExplorer({
         <DemoNotice detail="These names, numbers, and shirt colours are samples so the card can be reviewed. They are not registered players or real team kits." />
       )}
 
-      <div className="mt-8">
+      <div className="mt-4 sm:mt-6">
         <p id="player-division-label" className="text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">
           Division
         </p>
@@ -109,7 +109,7 @@ export function PlayersExplorer({
       </div>
 
       {selected ? (
-        <div className="mt-10">
+        <div className="mt-6 sm:mt-10">
           {selected.id === packingPlayerId ? (
             <MemberProfileTabs
               view={profileView}
@@ -129,11 +129,11 @@ export function PlayersExplorer({
         </p>
       )}
 
-      <h2 className="mt-12 text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a]">
+      <h2 className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-[#f3d48a] sm:mt-12">
         {registered ? "Registered players" : "Sample squad"}
       </h2>
       {visible.length === 0 ? null : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
           {visible.map((player) => {
             const active = player.id === selected?.id;
             return (

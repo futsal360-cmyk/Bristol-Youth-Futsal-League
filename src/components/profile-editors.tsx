@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveParentProfile, savePlayerProfile, type ProfileEditState } from "@/app/account/actions";
-import { fieldClass, formPanelClass, okNoticeClass } from "@/components/stage-panel";
+import { fieldClass, okNoticeClass } from "@/components/stage-panel";
 import { ageGroups, divisionLabel, leagueTables, registeredTeamName } from "@/data/demo";
 
 const idle: ProfileEditState = { status: "idle", message: "", errors: {} };
@@ -36,13 +36,13 @@ export function ParentDetailsEditor({ name, phone }: { name: string; phone: stri
   const [parentPhone, setParentPhone] = useState(phone);
 
   return (
-    <form action={action} onReset={(event) => event.preventDefault()} className={formPanelClass}>
-      <h2 className="text-xl font-black tracking-tight text-white">Your details</h2>
-      <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
+    <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel">
+      <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">Your details</h2>
+      <p className="mt-1.5 text-sm leading-5 text-white/65 sm:mt-2 sm:leading-6">
         This updates the name on your account and the contact details stored with each player you have registered. Your email stays the one you sign in with.
       </p>
       <Notice state={state} />
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5">
         <label className={editorLabel}>
           Name
           <input
@@ -71,7 +71,7 @@ export function ParentDetailsEditor({ name, phone }: { name: string; phone: stri
           <FieldError message={state.errors.phone} />
         </label>
       </div>
-      <button type="submit" disabled={pending} className="mt-6 btn disabled:cursor-not-allowed">
+      <button type="submit" disabled={pending} className="mt-5 btn disabled:cursor-not-allowed sm:mt-6">
         {pending ? "Saving…" : "Save your details"}
       </button>
     </form>
@@ -108,14 +108,14 @@ export function PlayerProfileEditor({
   const teamKnown = teamChoices.includes(team);
 
   return (
-    <form action={action} onReset={(event) => event.preventDefault()} className={formPanelClass}>
-      <h2 className="text-xl font-black tracking-tight text-white">Edit {player.firstName || player.fullName}</h2>
-      <p className="mt-2 text-sm leading-6 text-[#9aa6b6]">
+    <form action={action} onReset={(event) => event.preventDefault()} className="parent-panel">
+      <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">Edit {player.firstName || player.fullName}</h2>
+      <p className="mt-1.5 text-sm leading-5 text-white/65 sm:mt-2 sm:leading-6">
         Change the name, team, position, or shirt number. The public players page shows the first name, team, position, and shirt number. The surname stays private.
       </p>
       <Notice state={state} />
       <input type="hidden" name="playerId" value={player.id} />
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5">
         <label className={`${editorLabel} sm:col-span-2`}>
           Child’s full name
           <input
@@ -178,7 +178,7 @@ export function PlayerProfileEditor({
           <FieldError message={state.errors.number} />
         </label>
       </div>
-      <button type="submit" disabled={pending} className="mt-6 btn disabled:cursor-not-allowed">
+      <button type="submit" disabled={pending} className="mt-5 btn disabled:cursor-not-allowed sm:mt-6">
         {pending ? "Saving…" : "Save player"}
       </button>
     </form>
