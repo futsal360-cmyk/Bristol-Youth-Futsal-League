@@ -83,7 +83,6 @@ export const leagueTables: Record<AgeGroup, Standing[]> = {
     entered("Futsal 360 U13"),
     entered("Bristol Globetrotters U12"),
     entered("Valley Futsal U13"),
-    entered("Boco U13"),
   ],
   "U12/13s Silver": [
     entered("Futsal 360 u13 Blacks"),
@@ -141,7 +140,6 @@ const renamedTeams: Record<string, string> = {
   "Futsal 360 u13 A": "Futsal 360 U13",
   "Globetrotters u12": "Bristol Globetrotters U12",
   "Valley Futsal u13": "Valley Futsal U13",
-  "Boco u13": "Boco U13",
   "Futsal 360 u15 Purple": "Futsal 360 U15s",
   Mangotsfield: "Mangotsfield United U15s",
   "Longwell u15": "Longwell Green U15s",
