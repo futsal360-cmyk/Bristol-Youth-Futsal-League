@@ -1,6 +1,5 @@
 import { PlayerCard } from "@/components/player-card";
 import { TeamName } from "@/components/team-name";
-import { xpRates } from "@/data/player-xp";
 import type { PlayerProfile } from "@/data/players";
 import { monthLabel, type PlayerAward } from "@/lib/player-awards";
 
@@ -25,22 +24,17 @@ export function PlayerAwards({
       <h2 id="player-awards-heading" className="text-3xl font-black tracking-tight text-[#ffe08a] sm:text-4xl">
         Player awards
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">
-        Player of the Week is the player with the most XP on each date of games, and adds {xpRates.playerOfTheWeek} XP. Player of the Month is the player with the most XP across a calendar month, and adds {xpRates.playerOfTheMonth} XP. The award card stays for 7 days.
-      </p>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <AwardPanel
           kicker="Player of the Week"
           empty="No Player of the Week yet. The award is given after a date of games is recorded."
           showcase={week}
-          bonus={xpRates.playerOfTheWeek}
           period={week?.award.period ?? ""}
         />
         <AwardPanel
           kicker="Player of the Month"
           empty="No Player of the Month yet. The award is given when a calendar month is complete."
           showcase={month}
-          bonus={xpRates.playerOfTheMonth}
           period={month ? monthLabel(month.award.period) : ""}
         />
       </div>
@@ -83,13 +77,11 @@ function AwardPanel({
   kicker,
   empty,
   showcase,
-  bonus,
   period,
 }: {
   kicker: string;
   empty: string;
   showcase: AwardShowcase | null;
-  bonus: number;
   period: string;
 }) {
   return (
@@ -104,9 +96,6 @@ function AwardPanel({
               <TeamName name={showcase.player.team} />
             </p>
             <p className="mt-3 text-sm font-semibold text-[#ffe08a]">{period}</p>
-            <p className="mt-2 text-sm leading-6 text-white/70">
-              {showcase.award.xp} XP in this {showcase.award.kind === "month" ? "month" : "date"} · +{bonus} XP award
-            </p>
           </div>
         </div>
       ) : (
