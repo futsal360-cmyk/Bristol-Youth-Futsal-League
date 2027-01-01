@@ -182,7 +182,8 @@ async function AccountHome({
                 home={fixture.home}
                 away={fixture.away}
                 when={fixtureWhen(fixture)}
-                recordHref={canRecord ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
+                cancelled={fixture.cancelled}
+                recordHref={canRecord && !fixture.cancelled ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
               />
             ))}
           </ul>
