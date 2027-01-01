@@ -15,7 +15,7 @@ export function MatchFees({
   waived?: boolean;
 }) {
   return (
-    <div className="club-panel club-panel-pay mt-8">
+    <div className="club-panel club-panel-pay mt-5 sm:mt-8">
       <div className="club-panel-head club-panel-head-stack">
         <h2 className="text-lg font-semibold tracking-tight text-white">Match fees</h2>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-white/60">
@@ -24,7 +24,7 @@ export function MatchFees({
             : `${site.matchFee} for each team on a match date, paid before the games. One payment covers every game that team plays on that date.`}
         </p>
       </div>
-      <div className="px-5 py-4">
+      <div className="px-4 py-3 sm:px-5 sm:py-4">
         {notice ? <p className="mb-4 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#1a1204]">{notice}</p> : null}
         {!paymentsReady && !waived ? (
           <p className="mb-4 text-sm text-white/65">Card payment is not available on this copy of the site yet.</p>

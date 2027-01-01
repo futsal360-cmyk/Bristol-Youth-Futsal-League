@@ -4,11 +4,11 @@ import type { LeagueAlbum } from "@/data/league-photos";
 export function ClubPhotos({ albums }: { albums: LeagueAlbum[] }) {
   if (albums.length === 0) return null;
   return (
-    <section className="mt-10" aria-labelledby="club-photos-heading">
-      <h2 id="club-photos-heading" className="club-section-title text-xl font-semibold tracking-tight text-white">
+    <section className="mt-6 sm:mt-10" aria-labelledby="club-photos-heading">
+      <h2 id="club-photos-heading" className="club-section-title text-lg font-semibold tracking-tight text-white sm:text-xl">
         Photos
       </h2>
-      <div className="mt-6 grid gap-8">
+      <div className="mt-4 grid gap-5 sm:mt-6 sm:gap-8">
         {albums.map((album) => (
           <div key={album.team}>
             <h3 className="text-lg font-semibold text-white">
