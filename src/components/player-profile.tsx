@@ -29,10 +29,10 @@ function StatBar({
   const width = Math.max(6, Math.min(100, (value / max) * 100));
 
   return (
-    <div>
+    <div className="player-stat">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-semibold text-brand">{label}</p>
-        <p className="text-sm font-semibold tabular-nums text-foreground">{detail}</p>
+        <p className="text-sm font-semibold text-white/90">{label}</p>
+        <p className="text-sm font-semibold tabular-nums text-[#f3d48a]">{detail}</p>
       </div>
       <div className="player-meter mt-2">
         <div className="player-meter-fill" style={{ width: `${width}%` }} />
@@ -53,83 +53,74 @@ export function PlayerProfilePanel({
   const progress = levelProgress(playerXp(player));
 
   return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="min-w-0">
+    <div className="player-profile-board grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-6">
+      <div className="player-profile-card min-w-0">
         <PlayerCard player={player} featured />
       </div>
-      <div className="player-record min-w-0 p-6 sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-deep">
-          {registered ? "Season record" : "Sample season graphic"}
-        </p>
-        <h3 className="mt-2 text-2xl font-semibold tracking-tight text-brand">{player.name}</h3>
-        <div className="player-level mt-6 px-4 py-4">
+      <div className="player-record min-w-0">
+        <div className="player-record-head">
+          <p className="player-record-kicker">{registered ? "Season record" : "Sample season graphic"}</p>
+          <h3 className="player-record-name">{player.name}</h3>
+          <p className="player-record-meta">
+            {player.team} · {player.position} · #{player.number}
+          </p>
+        </div>
+        <div className="player-level">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-semibold text-brand">
+            <p className="text-sm font-semibold text-white">
               Level {progress.level} · {progress.name}
             </p>
-            <p className="text-sm font-semibold tabular-nums text-foreground">{progress.xp} XP</p>
+            <p className="text-sm font-semibold tabular-nums text-[#f3d48a]">{progress.xp} XP</p>
           </div>
           <div className="player-meter mt-2">
             <div className="player-meter-fill" style={{ width: `${Math.round(progress.fraction * 100)}%` }} />
           </div>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            {progress.next
-              ? `${progress.remaining} XP to ${progress.next.name}`
-              : "Top level"}
+          <p className="mt-2 text-sm leading-5 text-white/70">
+            {progress.next ? `${progress.remaining} XP to ${progress.next.name}` : "Top level"}
           </p>
-          <p className="mt-1 text-xs leading-5 text-muted">
+          <p className="mt-1 text-xs leading-5 text-white/50">
             Appearance {xpRates.appearance} · Goal {xpRates.goal} · MVP {xpRates.mvp} · Win {xpRates.win}
             {player.position === "Goalkeeper" ? ` · Clean sheet ${xpRates.cleanSheet}` : ""}
           </p>
         </div>
-        <div className="mt-6">
-          <div className="space-y-4">
-            <StatBar label="Games played" value={player.games} max={10} detail={String(player.games)} />
-            <StatBar label="Goals scored" value={player.goals} max={10} detail={String(player.goals)} />
-            <StatBar label="Wins" value={player.wins} max={player.games || 1} detail={`${player.wins} of ${player.games}`} />
-            <StatBar label="MVP awards" value={player.mvp} max={5} detail={String(player.mvp)} />
-            <StatBar label="Assists" value={player.assists} max={8} detail={String(player.assists)} />
-            {player.position === "Goalkeeper" ? (
-              <StatBar
-                label="Clean sheets"
-                value={player.cleanSheets}
-                max={player.games || 1}
-                detail={String(player.cleanSheets)}
-              />
-            ) : null}
-          </div>
+        <div className="player-stat-list">
+          <StatBar label="Games played" value={player.games} max={10} detail={String(player.games)} />
+          <StatBar label="Goals scored" value={player.goals} max={10} detail={String(player.goals)} />
+          <StatBar label="Wins" value={player.wins} max={player.games || 1} detail={`${player.wins} of ${player.games}`} />
+          <StatBar label="MVP awards" value={player.mvp} max={5} detail={String(player.mvp)} />
+          <StatBar label="Assists" value={player.assists} max={8} detail={String(player.assists)} />
+          {player.position === "Goalkeeper" ? (
+            <StatBar
+              label="Clean sheets"
+              value={player.cleanSheets}
+              max={player.games || 1}
+              detail={String(player.cleanSheets)}
+            />
+          ) : null}
         </div>
-        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-          <div className="player-chip min-w-0 px-3 py-3">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Goals / game</dt>
-            <dd className="mt-1 text-lg font-semibold text-brand">{goalsPerGame(player)}</dd>
+        <dl className="player-chip-grid">
+          <div className="player-chip">
+            <dt>Goals / game</dt>
+            <dd>{goalsPerGame(player)}</dd>
           </div>
-          <div className="player-chip min-w-0 px-3 py-3">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Win rate</dt>
-            <dd className="mt-1 text-lg font-semibold text-brand">{winRate(player)}</dd>
+          <div className="player-chip">
+            <dt>Win rate</dt>
+            <dd>{winRate(player)}</dd>
           </div>
-          <div className="player-chip min-w-0 px-3 py-3">
-            <dt className="break-words text-xs font-semibold uppercase tracking-wide text-muted">Goal contributions</dt>
-            <dd className="mt-1 text-lg font-semibold text-brand">{player.goals + player.assists}</dd>
+          <div className="player-chip">
+            <dt>Contributions</dt>
+            <dd>{player.goals + player.assists}</dd>
           </div>
         </dl>
-        <div className="mt-6">
-          <p className="text-sm font-semibold text-brand">Recent form</p>
+        <div className="player-form">
+          <p className="text-sm font-semibold text-white">Recent form</p>
           {player.form.length === 0 ? (
-            <p className="mt-3 text-sm leading-6 text-muted">No matches played yet.</p>
+            <p className="mt-2 text-sm leading-6 text-white/60">No matches played yet.</p>
           ) : (
-            <ol className="mt-3 flex gap-2">
+            <ol className="mt-3 flex flex-wrap gap-2">
               {player.form.map((result, index) => (
                 <li key={`${player.id}-${index}`}>
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
-                      result === "W"
-                        ? "bg-accent text-[#1a1a1a]"
-                        : result === "D"
-                          ? "bg-brand/10 text-brand"
-                          : "bg-brand text-white"
-                    }`}
-                  >
+                  <span className={`player-form-mark is-${result.toLowerCase()}`}>
                     <span className="sr-only">{formLabel(result)}</span>
                     <span aria-hidden="true">{result}</span>
                   </span>
@@ -138,7 +129,7 @@ export function PlayerProfilePanel({
             </ol>
           )}
         </div>
-        <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} tone="light" />
+        <HighlightReel clips={clips.map((clip) => ({ ...clip, label: clip.kind }))} tone="dark" />
       </div>
     </div>
   );
