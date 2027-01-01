@@ -5,10 +5,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOutClub } from "@/app/login/actions";
 import { ClubApprovals } from "@/components/club-approvals";
-import { ClubPhotos } from "@/components/club-photos";
-import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
+import { ClubDashboard } from "@/components/club-dashboard";
+import { ClubIdentity } from "@/components/club-match-centre";
 import { SquadDirectory } from "@/components/squad-directory";
-import { MatchFeeLedger, MatchFees } from "@/components/match-fees";
+import { MatchFeeLedger } from "@/components/match-fees";
 import { SeniorApprovals } from "@/components/senior-approvals";
 import { isSeniorStaff } from "@/data/senior-staff";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
@@ -25,6 +25,7 @@ import { clubPageAccent } from "@/data/team-kits";
 import { clipsForPlayer, loadVeoHighlights } from "@/data/veo-highlights";
 import { clubFeeLedgers, loadMatchFeeRecords, loadPaidMatchFees, matchBills, teamPaysMatchFee } from "@/lib/match-fees";
 import { completeMatchFeePayment, paymentConfigured } from "@/lib/payments";
+import { selectedClubTeam } from "@/lib/club-week";
 
 export const metadata: Metadata = {
   title: "Club",
@@ -42,6 +43,7 @@ export default function ClubPage({
     fee?: string | string[];
     session_id?: string | string[];
     tab?: string | string[];
+    team?: string | string[];
   }>;
 }) {
   return (
@@ -61,6 +63,7 @@ async function ClubHome({
     fee?: string | string[];
     session_id?: string | string[];
     tab?: string | string[];
+    team?: string | string[];
   }>;
 }) {
   const club = await readClubSession();
@@ -108,6 +111,7 @@ async function ClubHome({
   const viewed = clubLinks.find((entry) => entry.key === viewId) ?? null;
   const shown = viewed?.shown ?? club;
   const tab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
+  const teamParam = Array.isArray(params.team) ? params.team[0] : params.team;
   if (isLeagueAdmin && tab === "fees") {
     const { fixtures: allFixtures } = await loadUpcomingFixtures();
     const payments = await loadMatchFeeRecords();
@@ -182,6 +186,19 @@ async function ClubHome({
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
   const accent = clubPageAccent(shown.teams, shown.kitColours);
   const photos = await loadClubPhotos(shown.teams);
+  const selectedTeam = selectedClubTeam(teamParam, shown.teams);
+  const feeNotice =
+    feeResult?.status === "paid"
+      ? `${feeResult.team} is paid for ${feeResult.date}. That covers every game that team plays on the date.`
+      : feeFlag === "cancelled"
+        ? "The payment was cancelled. The match fee is still due."
+        : feeFlag === "unavailable"
+          ? "Card payment is not available yet. Nothing has been charged."
+          : feeFlag === "paid"
+            ? "That match date is already paid."
+            : feeFlag === "invalid" || feeFlag === "error" || feeResult?.status === "error" || feeResult?.status === "invalid"
+              ? "The match fee could not be taken. Nothing has been marked as paid."
+              : undefined;
 
   return (
     <PageBand accent={accent}>
@@ -194,9 +211,11 @@ async function ClubHome({
               ? `This is the page ${shown.name} sees. Edit game still changes the score, scorers, MVP, and who played. Confirm a club result before it goes on the tables.`
               : isLeagueAdmin
                 ? "League admin. Every team is included until you open a club. Edit game on a fixture or result changes the score, scorers, MVP, and who played. Confirm a club result to publish it."
-                : club.teams.length > 0
-                  ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture: score, who played, goal scorers, and MVP. Clubs can edit a game from 7 days before it until 7 days after it. The league confirms it before it goes on the tables.`
-                  : "This account is not linked to a team yet."}
+                : club.teams.length > 1
+                  ? "Open Home for this week’s fixtures, payments, and registered players. Choose a team for that squad, fixtures, and results."
+                  : club.teams.length > 0
+                    ? `Signed in for ${club.teams.join(", ")}. Enter a result from a fixture: score, who played, goal scorers, and MVP. Clubs can edit a game from 7 days before it until 7 days after it. The league confirms it before it goes on the tables.`
+                    : "This account is not linked to a team yet."}
           </p>
           {viewed ? (
             <p className="mt-3">
@@ -217,7 +236,7 @@ async function ClubHome({
             </button>
           </form>
         </div>
-        <ClubIdentity teams={shown.teams} logoUrl={shown.logoUrl} />
+        <ClubIdentity teams={selectedTeam ? [selectedTeam] : shown.teams} logoUrl={shown.logoUrl} />
       </div>
 
       {isLeagueAdmin ? <AdminTabs current="club" /> : null}
@@ -286,30 +305,12 @@ async function ClubHome({
       {isLeagueAdmin ? <ClubApprovals pending={pendingClubs} failed={pendingClubs === null} /> : null}
       {isLeagueAdmin ? <SeniorApprovals pending={pendingSeniors} failed={pendingSeniors === null} /> : null}
 
-      <MatchFees
-        bills={bills}
-        paymentsReady={paymentConfigured()}
-        waived={feesWaived}
-        notice={
-          feeResult?.status === "paid"
-            ? `${feeResult.team} is paid for ${feeResult.date}. That covers every game that team plays on the date.`
-            : feeFlag === "cancelled"
-              ? "The payment was cancelled. The match fee is still due."
-              : feeFlag === "unavailable"
-                ? "Card payment is not available yet. Nothing has been charged."
-                : feeFlag === "paid"
-                  ? "That match date is already paid."
-                  : feeFlag === "invalid" || feeFlag === "error" || feeResult?.status === "error" || feeResult?.status === "invalid"
-                    ? "The match fee could not be taken. Nothing has been marked as paid."
-                    : undefined
-        }
-      />
-
-      <ClubPhotos albums={photos} />
-
-      <ClubMatchCentre
+      <ClubDashboard
+        path="/club"
+        extraQuery={viewed ? { view: viewed.key } : undefined}
         name={shown.name}
         teams={shown.teams}
+        selectedTeam={selectedTeam}
         players={players}
         fixtures={fixtures}
         recorded={recorded}
@@ -318,12 +319,17 @@ async function ClubHome({
         divisions={divisions}
         pastPositions={pastPositions}
         scorers={scorers}
+        bills={bills}
+        photos={photos}
         showContacts={shown.approved}
         canRecord={isLeagueAdmin || club.approved}
         adminEntry={isLeagueAdmin}
         pending={pending}
         accent={accent}
         highlights={highlights}
+        paymentsReady={paymentConfigured()}
+        feesWaived={feesWaived}
+        feeNotice={feeNotice}
       />
     </PageBand>
   );

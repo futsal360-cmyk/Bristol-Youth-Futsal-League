@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ClubIdentity, ClubMatchCentre } from "@/components/club-match-centre";
+import { ClubDashboard } from "@/components/club-dashboard";
+import { ClubIdentity } from "@/components/club-match-centre";
 import { PageBand } from "@/components/page-band";
 import { sharedKitAccent } from "@/data/team-kits";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { ageGroups, fixturesForTeams, leagueTables, teamNamesForLookup } from "@/data/demo";
 import { loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { loadClubPhotos } from "@/data/league-photos";
 import { leagueClubs } from "@/data/league-clubs";
 import { previousPositionsForTeams, previousResultsForTeams, previousScorersForTeams } from "@/data/previous-season";
 import { loadRecordedResults, recordedScorers } from "@/data/result-sheet";
 import { playersForTeams } from "@/lib/clubs";
+import { selectedClubTeam } from "@/lib/club-week";
+import { loadPaidMatchFees, matchBills, teamPaysMatchFee } from "@/lib/match-fees";
+import { paymentConfigured } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: "Valley Futsal preview",
@@ -17,17 +22,27 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ValleyFutsalPreviewPage() {
+export default function ValleyFutsalPreviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ team?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<PageSkeleton label="Loading the Valley Futsal preview…" full />}>
-      <ValleyPreview />
+      <ValleyPreview searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ValleyPreview() {
+async function ValleyPreview({
+  searchParams,
+}: {
+  searchParams: Promise<{ team?: string | string[] }>;
+}) {
   const club = leagueClubs.find((entry) => entry.name === "Valley Futsal");
   const teams: string[] = club ? [...club.teams] : [];
+  const teamParam = (await searchParams).team;
+  const selectedTeam = selectedClubTeam(Array.isArray(teamParam) ? teamParam[0] : teamParam, teams);
   const loadedPlayers = await playersForTeams(teams, false);
   const players = loadedPlayers?.map((player) => ({
     ...player,
@@ -35,6 +50,10 @@ async function ValleyPreview() {
   })) ?? null;
   const { fixtures: sheetFixtures } = await loadUpcomingFixtures();
   const fixtures = fixturesForTeams(teams, sheetFixtures);
+  const paidFees = await loadPaidMatchFees();
+  const bills = matchBills(teams, fixtures, paidFees);
+  const squadNames = teamNamesForLookup(teams);
+  const feesWaived = squadNames.length > 0 && squadNames.every((team) => !teamPaysMatchFee(team));
   const pastResults = previousResultsForTeams(teams);
   const divisions = ageGroups.filter((division) => leagueTables[division].some((row) => teams.includes(row.team)));
   const pastPositions = previousPositionsForTeams(teams);
@@ -47,6 +66,7 @@ async function ValleyPreview() {
     ...recordedScorers(recorded).filter((scorer) => clubNames.has(scorer.team.toLowerCase())),
     ...previousScorersForTeams(teams),
   ].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "en"));
+  const photos = await loadClubPhotos(teams);
 
   return (
     <PageBand accent={sharedKitAccent(teams)}>
@@ -55,14 +75,16 @@ async function ValleyPreview() {
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--club,#f3d48a)]">Preview</p>
           <h1 className="mt-2 text-4xl font-black uppercase tracking-tight text-white">Valley Futsal</h1>
           <p className="mt-3 text-base leading-7 text-white/70">
-            This is the match centre for Valley Futsal u12 and Valley Futsal U13. A confirmed club also sees each player’s surname and parent contact on the squad list. Those are left off this preview.
+            Open Home for this week’s fixtures, payments, and registered players. Choose a team for that squad, fixtures, and results. A confirmed club also sees each player’s surname and parent contact on the squad list. Those are left off this preview.
           </p>
         </div>
-        <ClubIdentity teams={teams} />
+        <ClubIdentity teams={selectedTeam ? [selectedTeam] : teams} />
       </div>
-      <ClubMatchCentre
+      <ClubDashboard
+        path="/preview/valley-futsal"
         name="Valley Futsal"
         teams={teams}
+        selectedTeam={selectedTeam}
         players={players}
         fixtures={fixtures}
         recorded={recorded}
@@ -71,8 +93,12 @@ async function ValleyPreview() {
         divisions={divisions}
         pastPositions={pastPositions}
         scorers={scorers}
+        bills={bills}
+        photos={photos}
         showContacts={false}
         canRecord={false}
+        paymentsReady={paymentConfigured()}
+        feesWaived={feesWaived}
       />
     </PageBand>
   );
