@@ -269,8 +269,9 @@ export async function runClubAutomations(now = new Date()) {
     counts[status] += 1;
   };
 
-  const inSeven = loaded.fixtures.filter((fixture) => fixtureYmd(fixture.date) === addDays(today, 7));
-  const inTwo = loaded.fixtures.filter((fixture) => fixtureYmd(fixture.date) === addDays(today, 2));
+  const playable = loaded.fixtures.filter((fixture) => !fixture.cancelled);
+  const inSeven = playable.filter((fixture) => fixtureYmd(fixture.date) === addDays(today, 7));
+  const inTwo = playable.filter((fixture) => fixtureYmd(fixture.date) === addDays(today, 2));
 
   for (const club of clubs) {
     const weekGames = fixturesForTeams(club.teams, inSeven);
@@ -331,7 +332,7 @@ export async function runClubAutomations(now = new Date()) {
   }
 
   for (const club of clubs) {
-    const unpaid = unpaidBills(club, loaded.fixtures, paid);
+    const unpaid = unpaidBills(club, playable, paid);
     for (const bill of unpaid) {
       const ymd = fixtureYmd(bill.date);
       if (!ymd || ymd < today) continue;
@@ -393,11 +394,11 @@ export async function runClubAutomations(now = new Date()) {
 
   if (weekday(today) === 1 && today >= weeklyRoundupStarts) {
     for (const club of clubs) {
-      const upcoming = fixturesForTeams(club.teams, loaded.fixtures).filter((fixture) => {
+      const upcoming = fixturesForTeams(club.teams, playable).filter((fixture) => {
         const ymd = fixtureYmd(fixture.date);
         return ymd !== null && ymd >= today;
       });
-      const unpaid = unpaidBills(club, loaded.fixtures, paid);
+      const unpaid = unpaidBills(club, playable, paid);
       tally(
         await emailClub(
           store,

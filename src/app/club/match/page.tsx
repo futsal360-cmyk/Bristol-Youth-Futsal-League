@@ -93,6 +93,20 @@ async function ClubMatchForm({
   const result = clubResults.find((item) => item.key === game);
   const pendingMatch = pending.find((item) => item.key === game);
 
+  if (fixture?.cancelled) {
+    return (
+      <div className="mt-8 grid gap-6">
+        {notice}
+        <Link href="/club" className="text-sm font-semibold text-[#ffe08a]">
+          Back to club
+        </Link>
+        <p className="text-base leading-7 text-white/70">
+          {fixture.home} v {fixture.away} on {fixtureWhen(fixture)} is cancelled.
+        </p>
+      </div>
+    );
+  }
+
   if (fixture || result || pendingMatch) {
     const home = fixture?.home ?? result?.home ?? pendingMatch!.home;
     const away = fixture?.away ?? result?.away ?? pendingMatch!.away;
@@ -178,7 +192,7 @@ async function ClubMatchForm({
                 href={`/club/match?game=${encodeURIComponent(fixtureRecordKey(item))}`}
                 title={`${item.home} v ${item.away}`}
                 when={fixtureWhen(item)}
-                action={clubEditWindowOpen(item.date) ? "Enter result" : "View game"}
+                action={item.cancelled ? "Cancelled" : clubEditWindowOpen(item.date) ? "Enter result" : "View game"}
               />
             ))}
           </ul>
