@@ -1,5 +1,6 @@
 import { divisionLabel, fixtureWhen, type AgeGroup, type Fixture } from "@/data/demo";
 import { fixtureRecordKey, homepageFixtureVisibility, loadUpcomingFixtures } from "@/data/fixture-sheet";
+import { matchPreviewHref } from "@/lib/match-preview";
 import { isLeagueAdmin, readClubSession } from "@/lib/clubs";
 import { ExpandableFixtures } from "@/components/expandable-fixtures";
 import { FixtureTicket, MatchBoard } from "@/components/match-ticket";
@@ -59,6 +60,7 @@ export async function FixtureList({
       when={fixtureWhen(fixture)}
       round={fixture.round}
       cancelled={fixture.cancelled}
+      previewHref={fixture.cancelled ? undefined : matchPreviewHref(fixture)}
       recordHref={canRecord && !fixture.cancelled ? `/record?game=${encodeURIComponent(fixtureRecordKey(fixture))}` : undefined}
     />
   ));

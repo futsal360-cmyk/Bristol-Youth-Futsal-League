@@ -11,6 +11,7 @@ import type { ClubXpLeader } from "@/lib/club-xp";
 import { billsThisWeek, clubWeekLabel, fixturesThisWeek, playersForClubTeam, unpaidBills } from "@/lib/club-week";
 import type { MatchBill } from "@/lib/match-fees";
 import { clubEditWindowOpen, type PendingMatch } from "@/lib/match-entry";
+import { matchPreviewHref } from "@/lib/match-preview";
 
 export function ClubWeekHome({
   teams,
@@ -101,7 +102,13 @@ export function ClubWeekHome({
                     </p>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-white">
                       <TeamName name={fixture.home} crestClassName="h-5 w-5" />
-                      <span className="text-white/40">vs</span>
+                      <Link
+                        href={matchPreviewHref(fixture)}
+                        aria-label={`Match preview, ${fixture.home} versus ${fixture.away}`}
+                        className="rounded-full bg-white/10 px-2 py-0.5 text-[0.68rem] font-black uppercase tracking-[0.14em] text-[#f0c14a] hover:bg-[#f0c14a] hover:text-[#1a1204]"
+                      >
+                        vs
+                      </Link>
                       <TeamName name={fixture.away} crestClassName="h-5 w-5" />
                     </p>
                     <p className="mt-1 text-xs leading-5 text-white/55">

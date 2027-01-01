@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
 import { DivisionName } from "@/components/division-name";
 import { TeamName } from "@/components/team-name";
 import { accentInk } from "@/data/team-kits";
@@ -44,6 +45,7 @@ export function FixtureTicket({
   accent,
   round,
   cancelled = false,
+  previewHref,
 }: {
   ageGroup: string;
   home: string;
@@ -54,6 +56,7 @@ export function FixtureTicket({
   accent?: string | null;
   round?: string;
   cancelled?: boolean;
+  previewHref?: string;
 }) {
   return (
     <li style={themeStyle(accent)} className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,#1a2740_0%,#0c1118_72%)] text-white shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
@@ -70,9 +73,19 @@ export function FixtureTicket({
         <p className="flex justify-end text-base font-semibold">
           <TeamName name={home} className="flex-row-reverse text-right" />
         </p>
-        <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
-          {cancelled ? "Off" : "vs"}
-        </p>
+        {cancelled || !previewHref ? (
+          <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[var(--club,#f0b45a)]">
+            {cancelled ? "Off" : "vs"}
+          </p>
+        ) : (
+          <Link
+            href={previewHref}
+            aria-label={`Match preview, ${home} versus ${away}`}
+            className="rounded-full bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[var(--club,#f0b45a)] transition hover:bg-[#f0b45a] hover:text-[#1a1204]"
+          >
+            vs
+          </Link>
+        )}
         <p className="text-base font-semibold">
           <TeamName name={away} />
         </p>
