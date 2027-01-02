@@ -491,6 +491,7 @@ function crestAlt(team: string) {
   if (/bradley\s*stoke/i.test(team)) return "Bradley Stoke Youth FC crest";
   if (isCheltenhamSpaGirlsTeam(team)) return "Cheltenham Spa Women FC crest";
   if (/\bclevedon(?:\s+united)?\b/i.test(team)) return "Clevedon United FC crest";
+  if (/\bbanwell\b/i.test(team)) return "Banwell FC crest";
   return "";
 }
 
